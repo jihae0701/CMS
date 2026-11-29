@@ -1,7 +1,7 @@
 # 한글 수식 스크립트 -> LaTeX (미리보기·크기 측정용 근사 변환)
 import re
 
-WORDS = {
+WORDS = {'cdot': '\\cdot ', 'CDOT': '\\cdot ', 
     "le": r"\le ", "ge": r"\ge ", "leq": r"\le ", "geq": r"\ge ", "LEQ": r"\le ", "GEQ": r"\ge ", "ne": r"\ne ", "TIMES": r"\times ", "times": r"\times ",
     "CDOTS": r"\cdots ", "cdots": r"\cdots ", "PLUSMINUS": r"\pm ", "notin": r"\notin ", "nin": r"\notin ",
     "in": r"\in ", "subset": r"\subset ", "nsubset": r"\not\subset ", "cap": r"\cap ", "cup": r"\cup ",
@@ -117,6 +117,7 @@ def convert(script):
     s = re.sub(r"\bbar\s*\{", r"\\overline{", s)
     s = re.sub(r"\bBOX\s*\{", r"\\boxed{", s)     # 빈칸 추론의 빈칸
     s = re.sub(r"(?<!\\)\boverline\s*\{", r"\\overline{", s)
+    s = re.sub(r"(?<!\\)\bvec\s*\{", r"\\overrightarrow{", s)   # 벡터
     s = s.replace("+-", r"\pm ").replace("-+", r"\mp ")
     s = re.sub(r"\broot\s*\{([^{}]*)\}\s*of\s*\{", r"\\sqrt[\1]{", s)   # 한글 수식 n제곱근: root {3} of {abc}
     s = re.sub(r"\bsqrt\s*\{", r"\\sqrt{", s)
