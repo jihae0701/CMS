@@ -103,7 +103,7 @@ def convert(xml):
 
     out = re.sub(r"<hp:t>(.*?)</hp:t>", rep_t, xml, flags=re.S)
     # 집합 조건 막대: 사용자 수정본처럼 `|` → left | (수식 안)
-    out, _ = bars(out)
+    out, _, _bad = bars(out)
     return out, total[0]
 
 

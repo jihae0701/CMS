@@ -47,7 +47,10 @@ I_STEP3 = next(i for i, p in enumerate(TP) if is_box(p) and box_text(p).startswi
 CONCEPTS = [i for i, p in enumerate(TP[:I_STEP2]) if i > I_STEP1 and is_box(p) and re.match(r"^\d\d", box_text(p)) and "개념" in box_text(p)[:60]]
 TYPES = [i for i, p in enumerate(TP) if I_STEP2 < i < I_STEP3 and is_box(p) and re.match(r"^\d\d", box_text(p))]
 LAST_EN = EN_IDX[-1]
-I_TAIL = next(i for i in range(LAST_EN + 1, len(TP)) if 'pageBreak="1"' in TP[i][:250] or 'columnBreak="1"' in TP[i][:250] or is_box(TP[i]))
+# 끝 쪽 시작: 마지막 문항 뒤 첫 쪽·단 나눔 또는 '5. 삼각함수' 같은 단원 끝 상자
+# (2026-11-30: 5·10단원 틀은 마지막 문항의 보기 상자(표)가 미주 뒤에 있어 끝 쪽으로 잘못 잡혔음 → 단원 이름 상자만)
+I_TAIL = next(i for i in range(LAST_EN + 1, len(TP)) if 'pageBreak="1"' in TP[i][:250] or 'columnBreak="1"' in TP[i][:250]
+              or (is_box(TP[i]) and re.match(r"\d+\.\s", box_text(TP[i]))))
 EN_HEAD = re.search(r"<hp:endNote [^>]*>", ts).group(0)
 SUBLIST = re.search(r"<hp:endNote [^>]*>(<hp:subList [^>]*>)", ts).group(1)
 AUTONUM = re.search(r"<hp:ctrl><hp:autoNum [^>]*numType=\"ENDNOTE\">.*?</hp:ctrl>", ts, re.S).group(0)
