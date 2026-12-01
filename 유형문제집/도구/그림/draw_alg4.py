@@ -297,11 +297,25 @@ def m2309():
     return F.render()
 
 
+# ---------------------------------------------------------------- 워크북: 모의 2023 고2 9월 18번 숫자 변형 — (8,3), y=4 (개형 p=5.2)
+def w2309():
+    p = 5.2; q = 3 - L2(8 - p)
+    g = lambda x: L2(x - p) + q
+    F = Frame((-0.8, 21.5), (-1.8, 6.0), 21, 44, (20, 16, 240, 12)); F.axes(); O(F)
+    cv(F, L2, 0.25, 21.3); cv(F, g, p + 0.01, 21.3)
+    F.seg((0, 4), (19.0, 4), 1.5)
+    xb = p + 2 ** -q; xd = p + 2 ** (4 - q)
+    pts(F, (((1, 0), "A", "ct", -2, 6), ((xb, 0), "B", "ct", 4, 6), ((16, 4), "C", "lt", 4, 6), ((xd, 4), "D", "cb", -4, -6)))
+    dot(F, (8, 3)); F.lab((8, 3), "(8,\\,3)", "lt", 6, 4)
+    F.lab((0, 4), "y=4", "lb", 6, -4); F.lab((21.3, L2(21.3)), r"y=\log_2 x", "lc", 6, 0); F.lab((21.3, g(21.3)), r"y=\log_2(x-p)+q", "lc", 6, 0)
+    return F.render()
+
+
 FIGS = {"alg4_k09s.png": k09s, "alg4_k10s.png": k10s, "alg4_k12s.png": k12s, "alg4_k13s.png": k13s, "alg4_k14.png": k14, "alg4_k14s.png": k14s,
         "alg4_k15s.png": k15s, "alg4_k19s.png": k19s, "alg4_k20.png": k20, "alg4_k20s.png": k20s, "alg4_k23.png": k23, "alg4_k23s.png": k23s,
         "alg4_k30s.png": k30s, "alg4_k37s.png": k37s, "alg4_k44.png": k44, "alg4_k44s.png": k44s, "alg4_k50.png": k50, "alg4_k53.png": k53,
         "alg4_k54s1.png": k54s1, "alg4_k54s2.png": k54s2, "alg4_k55.png": k55, "alg4_k55s.png": k55s, "alg4_k58.png": k58,
-        "alg4_on335.png": on335, "alg4_on341.png": on341, "alg4_m2309.png": m2309}
+        "alg4_on335.png": on335, "alg4_on341.png": on341, "alg4_m2309.png": m2309, "alg4_w2309.png": w2309}
 
 if __name__ == "__main__":
     wf = os.path.join(HERE, "alg4_widths.json")
