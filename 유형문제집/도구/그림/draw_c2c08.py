@@ -282,9 +282,10 @@ SMALL = 4968
 FIGS = {"c2c08_e7a.png": (e7a, SMALL, "image3"), "c2c08_e7b.png": (e7b, SMALL, "image4"),
         "c2c08_e7c.png": (e7c, SMALL, "image5"), "c2c08_e7d.png": (e7d, SMALL, "image6"),
         "c2c08_e7e.png": (e7e, SMALL, "image7"),
-        "c2c08_p2a.png": (p2a, None, "opt1"), "c2c08_p2b.png": (p2b, None, "opt2"),
-        "c2c08_p2c.png": (p2c, None, "opt3"), "c2c08_p2d.png": (p2d, None, "opt4"),
-        "c2c08_p2e.png": (p2e, None, "opt5"),
+        # 2번 선지: 다섯 그림이 같은 배율(한 칸 크기)이 되도록, 가장 큰 ①의 긴 변을 10000으로 두고 나머지는 틀 크기에 비례한 폭
+        "c2c08_p2a.png": (p2a, 8700, "image24"), "c2c08_p2b.png": (p2b, 8500, "image25"),
+        "c2c08_p2c.png": (p2c, 8500, "image26"), "c2c08_p2d.png": (p2d, 9500, "image27"),
+        "c2c08_p2e.png": (p2e, 8700, "image28"),
         "c2c08_p8a.png": (p8a, SMALL, "image8"), "c2c08_p8b.png": (p8b, SMALL, "image19"),
         "c2c08_p8c.png": (p8c, SMALL, "image20"), "c2c08_p8d.png": (p8d, SMALL, "image21"),
         "c2c08_p8e.png": (p8e, SMALL, "image22"), "c2c08_p8f.png": (p8f, SMALL, "image23"),
