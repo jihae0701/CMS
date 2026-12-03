@@ -108,7 +108,7 @@ def p8b():
 
 
 def p8c():
-    F = small(); F.polyline([(0.6 * y * y - 1.1, y) for y in [-1.62 + 3.24 * i / 240 for i in range(241)]]); O(F)   # y축을 지나 1·4사분면까지
+    F = small(); F.polyline([(0.75 * y * y - 1.1, y) for y in [-1.72 + 3.44 * i / 240 for i in range(241)]]); O(F)   # y축을 지나 1·4사분면 깊이까지(사용자 요청)
     return F.render()
 
 
