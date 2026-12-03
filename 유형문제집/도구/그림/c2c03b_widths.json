@@ -1,0 +1,122 @@
+{
+ "c2c03b_c1.png": {
+  "doc": 10000,
+  "fit": 10000,
+  "image": "image17"
+ },
+ "c2c03b_c2.png": {
+  "doc": 10000,
+  "fit": 10000,
+  "image": "image18"
+ },
+ "c2c03b_c3.png": {
+  "doc": 10000,
+  "fit": 10000,
+  "image": "image19"
+ },
+ "c2c03b_c4.png": {
+  "doc": 10000,
+  "fit": 10000,
+  "image": "image20"
+ },
+ "c2c03b_c5.png": {
+  "doc": 10000,
+  "fit": 10000,
+  "image": "image21"
+ },
+ "c2c03b_d1.png": {
+  "doc": 9200,
+  "fit": 9200,
+  "image": "image31"
+ },
+ "c2c03b_d2.png": {
+  "doc": 9200,
+  "fit": 9200,
+  "image": "image32"
+ },
+ "c2c03b_d3.png": {
+  "doc": 9200,
+  "fit": 9200,
+  "image": "image33"
+ },
+ "c2c03b_d4.png": {
+  "doc": 9200,
+  "fit": 9200,
+  "image": "image34"
+ },
+ "c2c03b_d5.png": {
+  "doc": 9200,
+  "fit": 9200,
+  "image": "image35"
+ },
+ "c2c03b_k1.png": {
+  "doc": 5970,
+  "fit": 9500,
+  "image": "image8"
+ },
+ "c2c03b_k2.png": {
+  "doc": 6030,
+  "fit": 9500,
+  "image": "image9"
+ },
+ "c2c03b_k3.png": {
+  "doc": 7380,
+  "fit": 10000,
+  "image": "image10"
+ },
+ "c2c03b_k4.png": {
+  "doc": 7590,
+  "fit": 10000,
+  "image": "image11"
+ },
+ "c2c03b_k5.png": {
+  "doc": 7570,
+  "fit": 10000,
+  "image": "image12"
+ },
+ "c2c03b_p04a.png": {
+  "doc": 10000,
+  "fit": 10000,
+  "image": "image28"
+ },
+ "c2c03b_p04b.png": {
+  "doc": 10000,
+  "fit": 10000,
+  "image": "image30"
+ },
+ "c2c03b_p08.png": {
+  "doc": 10000,
+  "fit": 10000,
+  "image": "image13"
+ },
+ "c2c03b_p17.png": {
+  "doc": 17830,
+  "fit": 9500,
+  "image": "image6"
+ },
+ "c2c03b_s08a.png": {
+  "doc": 16000,
+  "fit": 16000,
+  "image": "image14"
+ },
+ "c2c03b_s08b.png": {
+  "doc": 16000,
+  "fit": 16000,
+  "image": "image15"
+ },
+ "c2c03b_s08c.png": {
+  "doc": 16000,
+  "fit": 16000,
+  "image": "image16"
+ },
+ "c2c03b_s17.png": {
+  "doc": 18000,
+  "fit": 18000,
+  "image": "image7"
+ },
+ "c2c03b_s40.png": {
+  "doc": 10000,
+  "fit": 10000,
+  "image": "image29"
+ }
+}
