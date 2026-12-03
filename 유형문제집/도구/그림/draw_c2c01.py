@@ -250,11 +250,70 @@ def s12b():
     return F.render()
 
 
+def flat_arc(F, p, q, label, side, bulge, size=M.FONT):
+    """dim_arc와 같은 모양(가운데를 끊은 점선 호)이되 휘는 정도를 bulge(픽셀)로 직접 정한다(0.2배 최소 없음).
+    호가 축 등과 겹칠 때 사용자 요청으로 곡률을 줄인 그림에 쓴다."""
+    (x1, y1), (x2, y2) = F.P(*p), F.P(*q)
+    mx, my = (x1 + x2) / 2, (y1 + y2) / 2
+    dx, dy = x2 - x1, y2 - y1
+    n = math.hypot(dx, dy)
+    nx, ny = -dy / n * side, dx / n * side
+    cx, cy = mx + nx * 2 * bulge, my + ny * 2 * bulge
+    dash = 'fill="none" stroke="#000" stroke-width="1.5" stroke-dasharray="5,4"'
+    B = lambda t: ((1 - t) ** 2 * x1 + 2 * t * (1 - t) * cx + t * t * x2, (1 - t) ** 2 * y1 + 2 * t * (1 - t) * cy + t * t * y2)
+    def sub(t0, t1):
+        a, b = B(t0), B(t1)
+        d0 = (2 * (1 - t0) * (cx - x1) + 2 * t0 * (x2 - cx), 2 * (1 - t0) * (cy - y1) + 2 * t0 * (y2 - cy))
+        h = (t1 - t0) / 2
+        c = (a[0] + d0[0] * h, a[1] + d0[1] * h)
+        return '<path d="M%.1f,%.1f Q%.1f,%.1f %.1f,%.1f" %s/>' % (a + c + b + (dash,))
+    Mid = B(0.5)
+    half = (len(label) * 0.62 * size) / 2 + 10 if abs(dx) >= abs(dy) else size * 0.75 / 2 + 14
+    t = 0.5
+    while t > 0 and math.hypot(B(t)[0] - Mid[0], B(t)[1] - Mid[1]) < half:
+        t -= 0.002
+    F.svg.append(sub(0, t)); F.svg.append(sub(1 - t, 1))
+    F.labels.append((Mid[0], Mid[1], label, size, "cc", "dim"))
+
+
+# ---------------------------------------------------------------- 02 유형 34번: 평행사변형 ABCD, B(1, 3), D(7, 11), AB=5, BC=7 (문제 그림·해설 그림)
+def _pgram(sol):
+    Bp, Dp, Mp = (1, 3), (7, 11), (4, 7)
+    th = math.acos(0.76); a0 = math.atan2(4, 3) + th
+    Ap = (Bp[0] + 5 * math.cos(a0), Bp[1] + 5 * math.sin(a0))
+    Cp = (2 * Mp[0] - Ap[0], 2 * Mp[1] - Ap[1])
+    F = Frame((-0.9, 9.0), (-0.9, 12.2), 44, 44, (20, 16, 120, 12)); F.axes(); O(F)
+    tri(F, Ap, Bp, Cp, Dp)
+    F.seg(Ap, Cp, STROKE if not sol else LN)
+    if sol:
+        F.seg(Bp, Dp, LN)
+        tick(F, Ap, Mp, 2); tick(F, Mp, Cp, 2)
+        dot(F, Mp); F.pt(Mp, "M", "cb", -4, -12)
+    for q in (Bp, Dp):
+        dot(F, q)
+    flat_arc(F, Bp, Ap, "5", -1, 14)
+    dim_arc(F, Bp, Cp, "7", 1)
+    F.pt(Ap, "A", "rb", -6, -6)
+    F.lab(Bp, r"\mathrm{B}(1,\ 3)", "lt", -6, 12)
+    F.pt(Cp, "C", "lc", 10, 0)
+    F.lab(Dp, r"\mathrm{D}(7,\ 11)", "lc", 10, 0)
+    return F.render()
+
+
+def p34():
+    return _pgram(False)
+
+
+def s34():
+    return _pgram(True)
+
+
 # 그림 파일 -> (함수, 문서 폭). 글자처럼 취급하는 그림(TAC)은 긴 변 10000(None), 오른쪽에 떠 있는 그림은 원래 폭과 비슷하게
 FIGS = {"c2c01_s01.png": (s01, None), "c2c01_bis.png": (p_bis, None), "c2c01_ext.png": (p_ext, None),
         "c2c01_s10a.png": (s10a, None), "c2c01_s10b.png": (s10b, None), "c2c01_s04.png": (s04, None),
         "c2c01_l.png": (p_l, None), "c2c01_s08.png": (s08, None), "c2c01_s09.png": (s09, 6400),
-        "c2c01_s12a.png": (s12a, None), "c2c01_s12b.png": (s12b, None)}
+        "c2c01_s12a.png": (s12a, None), "c2c01_s12b.png": (s12b, None),
+        "c2c01_p34.png": (p34, None), "c2c01_s34.png": (s34, None)}
 
 if __name__ == "__main__":
     wf = os.path.join(HERE, "c2c01_widths.json")
