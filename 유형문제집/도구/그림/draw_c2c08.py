@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """CLIMATH(c) 공통수학2 8단원 '여러 가지 함수' — 사용자 파일의 스캔(TIF·BMP) 그림 14개를 그림 규칙대로 다시 그림 (2026-12-03).
 python 도구/그림/draw_c2c08.py [파일 …]   (KATEX_DIR 필요) → 도구/그림/c2c08_*.png, 문서 폭은 c2c08_widths.json
-값은 문제·해설의 값을 따름. 정의역 안의 그래프는 실선, 밖은 점선(원본과 같게). 문서의 PNG 그림(image8·image12)은 이미 같은 기준이라 그대로 둔다.
+값은 문제·해설의 값을 따름. 정의역 안의 그래프는 실선, 밖은 점선(원본과 같게). 문서의 PNG 그림 image12는 이미 같은 기준이라 그대로 둔다.\n- p8a~p8f (image8 → 각각의 파일): 8번 보기 ㄱ~ㅂ. 문서에는 7번 해설처럼 'ㄱ. [그림]' 꼴로 한 줄에 셋씩 넣는다(새 그림 이름 image8·image19~23).
 - e7a~e7e (image3~7): 7번 해설 ㄱ y=x−1, ㄴ y=x, ㄷ y=x²−1, ㄹ y=|x|, ㅁ y=5. ㄷ·ㄹ은 x축에 평행한 직선(점선)을 함께.
   한 줄에 세 개씩 글자처럼 놓인 그림이라 문서 폭은 원본과 같은 4968(긴 변 10000의 예외).
 - e11 (image9):  f(x)=2x+3, 1≤x≤3 → 5≤y≤9          - e12 (image10): f(x)=2x+2, −1≤x≤1 → 0≤y≤4
@@ -92,6 +92,38 @@ def e7e():
     F = Frame((-1.75, 1.95), (-3.3, 8.4), 60, 60 * 3.7 / 11.7, (10, 10, 10, 10)); F.axes()
     graph(F, lambda x: 5, -1.75, 1.95)
     O(F); F.lab((0, 5), "5", "rb", -6, -5)
+    return F.render()
+
+
+# ---------------------------------------------------------------- 8번 문제 보기 (작은 그림 여섯, 2026-12-03 사용자 요청: 하나였던 image8을 각각의 파일로)
+# y 글자는 y축 화살표 왼쪽, 윗끝 = 화살표 끝 높이(F.axes). 그래프는 y 글자보다 아래에서 끝나게 해 겹치지 않게 함.
+def p8a():
+    F = small(); F.polyline([(-1.6, 0.8), (-0.8, 0.8), (0.8, -0.8), (1.6, -0.8)]); O(F)
+    return F.render()
+
+
+def p8b():
+    F = small(); graph(F, lambda x: 0.8 - 0.3 * 2.718281828 ** (1.1 * x), -1.65, 1.95); O(F)
+    return F.render()
+
+
+def p8c():
+    F = small(); F.polyline([(0.6 * y * y - 1.1, y) for y in [-1.2 + 2.4 * i / 200 for i in range(201)]]); O(F)
+    return F.render()
+
+
+def p8d():
+    F = small(); graph(F, lambda x: -x, -1.3, 1.6); O(F)
+    return F.render()
+
+
+def p8e():
+    F = small(); F.polyline([(-1.5, 0), (0, 0.9), (1.5, 0), (0, -0.9), (-1.5, 0)]); O(F)
+    return F.render()
+
+
+def p8f():
+    F = small(); graph(F, lambda x: 0.8, -1.6, 1.6); O(F)
     return F.render()
 
 
@@ -202,6 +234,9 @@ SMALL = 4968
 FIGS = {"c2c08_e7a.png": (e7a, SMALL, "image3"), "c2c08_e7b.png": (e7b, SMALL, "image4"),
         "c2c08_e7c.png": (e7c, SMALL, "image5"), "c2c08_e7d.png": (e7d, SMALL, "image6"),
         "c2c08_e7e.png": (e7e, SMALL, "image7"),
+        "c2c08_p8a.png": (p8a, SMALL, "image8"), "c2c08_p8b.png": (p8b, SMALL, "image8b"),
+        "c2c08_p8c.png": (p8c, SMALL, "image8c"), "c2c08_p8d.png": (p8d, SMALL, "image8d"),
+        "c2c08_p8e.png": (p8e, SMALL, "image8e"), "c2c08_p8f.png": (p8f, SMALL, "image8f"),
         "c2c08_e11.png": (e11, None, "image9"), "c2c08_e12.png": (e12, None, "image10"),
         "c2c08_e14.png": (e14, None, "image11"), "c2c08_e28.png": (e28, None, "image13"),
         "c2c08_e29.png": (e29, 14400, "image14"), "c2c08_e31.png": (e31, None, "image15"),
