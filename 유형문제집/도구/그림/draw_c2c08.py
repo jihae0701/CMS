@@ -127,6 +127,54 @@ def p8f():
     return F.render()
 
 
+# ---------------------------------------------------------------- 2번 문제 선지 (원본은 한글 그리기 개체 묶음 5개, 2026-12-03 사용자 요청으로 그림 파일로)
+# 개체 좌표를 읽어 모양·위치를 그대로 옮김. ④(y=|x|)만 함수(답 ④).
+U = 60
+
+
+def opt(xr, yr):
+    F = Frame(xr, yr, U, U, (12, 12, 12, 12)); F.axes()
+    return F
+
+
+def p2a():
+    """① 점 (0, 0), (1, 1), (1, −2), (2, 2), (2, 0), (3, 1) — x=1, 2에 대응하는 y가 둘"""
+    F = opt((-0.9, 4.0), (-2.8, 2.9))
+    F.dashed((0, 2), (2, 2)); F.dashed((0, 1), (3, 1)); F.dashed((0, -2), (1, -2))
+    F.dashed((1, 1), (1, -2)); F.dashed((2, 2), (2, 0)); F.dashed((3, 1), (3, 0))
+    for p in ((0, 0), (1, 1), (1, -2), (2, 2), (2, 0), (3, 1)):
+        dot(F, p, 4.2)
+    O(F)
+    return F.render()
+
+
+def p2b():
+    """② x축에 수직인 직선"""
+    F = opt((-1.8, 3.0), (-2.6, 2.9)); F.polyline([(1.6, -2.4), (1.6, 2.4)]); O(F)
+    return F.render()
+
+
+def p2c():
+    """③ 꼭짓점이 원점이고 오른쪽으로 열린 포물선(x=ky²)"""
+    F = opt((-1.6, 3.2), (-2.6, 2.9))
+    F.polyline([(0.45 * y * y, y) for y in [-2.3 + 4.6 * i / 200 for i in range(201)]]); O(F)
+    return F.render()
+
+
+def p2d():
+    """④ y=|x|"""
+    F = opt((-2.6, 2.8), (-1.2, 2.9)); graph(F, abs, -2.1, 2.1); O(F, "ct", 0, 6)
+    return F.render()
+
+
+def p2e():
+    """⑤ 원점이 중심인 원"""
+    import math
+    F = opt((-2.3, 2.6), (-2.3, 2.6))
+    F.polyline([(1.6 * math.cos(t), 1.6 * math.sin(t)) for t in [2 * math.pi * i / 240 for i in range(241)]]); O(F)
+    return F.render()
+
+
 # ---------------------------------------------------------------- 일대일대응이 될 조건(1): 일차함수
 def e11():
     F = Frame((-1.5, 4.4), (-1.8, 11.0), 62, 22, (14, 12, 14, 12)); F.axes()
@@ -234,6 +282,9 @@ SMALL = 4968
 FIGS = {"c2c08_e7a.png": (e7a, SMALL, "image3"), "c2c08_e7b.png": (e7b, SMALL, "image4"),
         "c2c08_e7c.png": (e7c, SMALL, "image5"), "c2c08_e7d.png": (e7d, SMALL, "image6"),
         "c2c08_e7e.png": (e7e, SMALL, "image7"),
+        "c2c08_p2a.png": (p2a, None, "opt1"), "c2c08_p2b.png": (p2b, None, "opt2"),
+        "c2c08_p2c.png": (p2c, None, "opt3"), "c2c08_p2d.png": (p2d, None, "opt4"),
+        "c2c08_p2e.png": (p2e, None, "opt5"),
         "c2c08_p8a.png": (p8a, SMALL, "image8"), "c2c08_p8b.png": (p8b, SMALL, "image19"),
         "c2c08_p8c.png": (p8c, SMALL, "image20"), "c2c08_p8d.png": (p8d, SMALL, "image21"),
         "c2c08_p8e.png": (p8e, SMALL, "image22"), "c2c08_p8f.png": (p8f, SMALL, "image23"),
