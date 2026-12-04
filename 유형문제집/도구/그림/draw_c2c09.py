@@ -86,14 +86,31 @@ def s21(): return stair21(True).render()
 
 # ---------------------------------------------------------------- 2번: 두 대응 그림
 def q02():
+    """집합 이름 X, Y, Z는 원본처럼 타원 위 꼭대기에 걸쳐 쓴다(그 자리의 타원 선을 끊음, 벤 다이어그램 이름과 같은 방식)"""
     s = 46
-    F = Frame((-0.9, 8.9), (-0.9, 4.9), s, s, (12, 12, 12, 12))
+    F = Frame((-0.9, 8.9), (-0.9, 4.45), s, s, (12, 12, 12, 12))
     F.svg.append("<defs>%s</defs>" % M.MAP_ARROW)
     sets = ((0, ["-1", "0", "1", "2"]), (4, ["1", "2", "3", "4"]), (8, ["2", "4", "6", "8"]))
+    cy, rx, ry = 1.5, 0.75, 2.25
+    top = cy + ry
     for cx, items in sets:
-        X, Y = F.P(cx, 1.5)
-        F.svg.append('<ellipse cx="%.1f" cy="%.1f" rx="%.1f" ry="%.1f" fill="none" stroke="#000" stroke-width="2.0"/>'
-                     % (X, Y, 0.75 * F.sx, 2.25 * F.sy))
+        n = 720
+        LX, LY = F.P(cx, top)
+        keep, segs = [], []
+        for k in range(n + 1):
+            p = (cx + rx * math.cos(2 * math.pi * k / n), cy + ry * math.sin(2 * math.pi * k / n))
+            X, Y = F.P(*p)
+            if math.hypot(X - LX, Y - LY) < 13:
+                if keep:
+                    segs.append(keep); keep = []
+            else:
+                keep.append(p)
+        if keep:
+            segs.append(keep)
+        if len(segs) > 1:
+            segs[0] = segs[-1] + segs[0]; segs.pop()
+        for sg in segs:
+            M._path(F, sg, 2.0)
         for k, e in enumerate(items):
             F.lab((cx, 3 - k), e, "cc")
     yof = lambda items, e: 3 - items.index(e)
@@ -103,13 +120,13 @@ def q02():
         (x0, y0), (x1, y1) = F.P(*p), F.P(*q)
         F.svg.append('<line x1="%.1f" y1="%.1f" x2="%.1f" y2="%.1f" stroke="#000" stroke-width="1.5" marker-end="url(#am)"/>' % (x0, y0, x1, y1))
     for a, b in (("-1", "1"), ("0", "1"), ("1", "3"), ("2", "2")):
-        arrow((0.35, yof(X_, a)), (3.65, yof(Y_, b)))
+        arrow((0.5, yof(X_, a)), (3.65, yof(Y_, b)))         # −1 글자와 떨어지게 0.5에서 시작
     for a, b in (("1", "4"), ("2", "2"), ("3", "8"), ("4", "6")):
         arrow((4.35, yof(Y_, a)), (7.65, yof(Z_, b)))
-    yt = 4.3
-    for cx, n in ((0, "X"), (4, "Y"), (8, "Z")):
-        F.lab((cx, yt), n, "cc", 0, 0, 23)
-    arrow((0.7, yt), (3.3, yt)); arrow((4.7, yt), (7.3, yt))
+    for cx, nm in ((0, "X"), (4, "Y"), (8, "Z")):
+        F.labels.append(F.P(cx, top) + (nm, 23, "cc", "cut"))
+    yt = top + 0.1
+    arrow((0.75, yt), (3.25, yt)); arrow((4.75, yt), (7.25, yt))
     F.lab((2, yt), "f", "cb", 0, -6); F.lab((6, yt), "g", "cb", 0, -6)
     return F.render()
 
