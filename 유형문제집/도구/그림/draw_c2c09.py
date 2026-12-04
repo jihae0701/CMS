@@ -35,8 +35,9 @@ D1 = f1(E1); C1 = f1(D1); B1 = f1(C1); A1 = f1(B1)
 f1inv = lambda y: math.sqrt(6 * y)
 
 
-def stair1(ylabels):
-    F = Frame((-0.9, 7.3), (-0.9, 6.9), 62, 62, (14, 12, 50, 12)); F.axes()
+def stair1(ylabels, big=False):
+    """big: 문제 그림(글씨 1.6배, 2026-12-04) — 커진 y=x가 들어가게 오른쪽 여백을 넓히고, 붙은 d·e를 양옆으로 벌림"""
+    F = Frame((-0.9, 7.3), (-0.9, 6.9), 62, 62, (14, 12, 105 if big else 50, 12)); F.axes()
     for v in (A1, B1, C1, D1, E1):
         F.dashed((v, 0), (v, v))
     for v in (A1, B1, C1, D1):
@@ -45,16 +46,16 @@ def stair1(ylabels):
     graph(F, f1, -0.9, 6.3)
     O(F, "lt", 5, 5)                          # 3사분면은 y=x·곡선이 지나므로 4사분면에
     for v, t in ((A1, "a"), (B1, "b"), (C1, "c"), (D1, "d")):
-        F.lab((v, 0), t, "ct", 0, 5)
+        F.lab((v, 0), t, "ct", -5 if big and t == "d" else 0, 5)
         if ylabels:
             F.lab((0, v), t, "rc", -6, 0)
-    F.lab((E1, 0), "e", "ct", 0, 5)
+    F.lab((E1, 0), "e", "ct", 5 if big else 0, 5)
     F.lab((6.5, 6.5), "y=x", "lc", 6, 0)
     F.lab((6.3, f1(6.3)), "y=f(x)", "rc", -14, 0)
     return F
 
 
-def q01(): return stair1(False).render()
+def q01(): return stair1(False, True).render()
 def s01(): return stair1(True).render()
 
 
@@ -63,14 +64,19 @@ f21 = lambda x: 2.4 * math.sqrt(max(x, 0))
 A21 = 0.8; B21 = f21(A21); C21 = f21(B21); D21 = f21(C21)
 
 
-def stair21(ylabels):
-    F = Frame((-0.9, 7.0), (-0.9, 6.9), 62, 62, (14, 12, 125, 12)); F.axes()
+def stair21(ylabels, big=False):
+    """big: 문제 그림(글씨 1.6배, 2026-12-04) — 커진 y=f(x)가 들어가게 오른쪽 여백을 넓히고,
+    O가 바로 옆 a와 붙지 않게 비어 있는 2사분면에 둠"""
+    F = Frame((-0.9, 7.0), (-0.9, 6.9), 62, 62, (14, 34 if big else 12, 175 if big else 125, 12)); F.axes()
     for v in (A21, B21, C21, D21):
         F.dashed((v, 0), (v, f21(v)))
         F.dashed((0, v), (v, v))
     F.seg((-0.8, -0.8), (6.4, 6.4), LN)
     graph(F, f21, 0, 6.9)
-    O(F, "lt", 5, 5)
+    if big:
+        O(F, "rb", -5, -5)
+    else:
+        O(F, "lt", 5, 5)
     for v, t in ((A21, "a"), (B21, "b"), (C21, "c"), (D21, "d")):
         F.lab((v, 0), t, "ct", 0, 5)
         if ylabels:
@@ -80,7 +86,7 @@ def stair21(ylabels):
     return F
 
 
-def q21(): return stair21(False).render()
+def q21(): return stair21(False, True).render()
 def s21(): return stair21(True).render()
 
 
@@ -150,7 +156,7 @@ def q11():
     d = 3.9                                   # 오른쪽 좌표평면의 원점 x
     F = Frame((xr[0], d + 3.1), yr, 80, 80, (14, 12, 14, 12))
     axes_at(F, 0, xr, yr); axes_at(F, d, (-0.8, 3.1), yr)
-    graph(F, lambda x: -2 * x + 2, -0.4, 1.4)
+    graph(F, lambda x: -2 * x + 2, -0.2, 1.4)       # 글씨를 키운 뒤(2026-12-04) y 글자와 닿지 않게 왼쪽 끝을 −0.4 → −0.2
     F.pt((0, 0), "O", "rt", -5, 5); F.lab((0, 2), "2", "rc", -6, 0); F.lab((1, 0), "1", "rt", -4, 5)
     F.lab((0.75, 0.5), "y=f(x)", "lc", 10, 0)
     graph(F, lambda x: abs(x - d - 1), d - 0.6, d + 2.6)
@@ -234,13 +240,15 @@ def s22():
     return F.render()
 
 
-FIGS = {"c2c09_s01.png": (s01, None, "image2"), "c2c09_q01.png": (q01, None, "image3"),
+# 문제 그림(2번 제외)은 글씨 1.6배·선 1.4배(2026-12-04 사용자 요청, 8단원 문제 그림과 같은 bold()). 해설 그림(s*)은 그대로.
+from draw_c2c08 import bold
+FIGS = {"c2c09_s01.png": (s01, None, "image2"), "c2c09_q01.png": (bold(q01), None, "image3"),
         "c2c09_q02.png": (q02, None, "image4"), "c2c09_s11.png": (s11, None, "image5"),
-        "c2c09_q11.png": (q11, 16000, "image6"), "c2c09_s12.png": (s12, None, "image7"),
-        "c2c09_q12.png": (q12, None, "image8"), "c2c09_q20.png": (q20, None, "image9"),
-        "c2c09_s21.png": (s21, None, "image10"), "c2c09_q21.png": (q21, None, "image11"),
+        "c2c09_q11.png": (bold(q11), 16000, "image6"), "c2c09_s12.png": (s12, None, "image7"),
+        "c2c09_q12.png": (bold(q12), None, "image8"), "c2c09_q20.png": (bold(q20), None, "image9"),
+        "c2c09_s21.png": (s21, None, "image10"), "c2c09_q21.png": (bold(q21), None, "image11"),
         "c2c09_s22.png": (s22, None, "image12"),
-        "c2c09_q24.png": (q24, 16000, "image13")}
+        "c2c09_q24.png": (bold(q24), 16000, "image13")}
 
 if __name__ == "__main__":
     wf = os.path.join(HERE, "c2c09_widths.json")
