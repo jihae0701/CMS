@@ -118,7 +118,10 @@ def p8d():
 
 
 def p8e():
-    F = small(); F.polyline([(-1.5, 0), (0, 0.9), (1.5, 0), (0, -0.9), (-1.5, 0)]); O(F)
+    a, b = 1.55, 1.05                           # 글씨를 키운 뒤(2026-12-04) O가 들어갈 자리를 위해 마름모를 조금 키움(1.5, 0.9 → 1.55, 1.05)
+    F = small(); F.polyline([(-a, 0), (0, b), (a, 0), (0, -b), (-a, 0)])
+    r = (a + b - (a * a + b * b) ** 0.5) / 2
+    F.pt((-r, -r), "O", "cc", 0, 0)            # O는 3사분면 삼각형의 내심(축·변과 고르게 떨어짐)
     return F.render()
 
 
@@ -278,17 +281,52 @@ def e38():
     return F.render()
 
 
+# ---------------------------------------------------------------- 문제 그림 굵게(2026-12-04 사용자 요청)
+# 문제(2번 선지 ①~⑤, 8번 보기 ㄱ~ㅂ)의 함수 그래프만: 글씨 크기 1.6배, 선 굵기 1.4배(축·그래프·점선, 점선 무늬 간격도 같은 비율).
+# 화살촉은 선 굵기를 따라 같이 커진다. 점 그래프의 점 크기는 그대로. 해설 그림(e*)은 손대지 않음.
+PROB_FS, PROB_KW = 1.6, 1.4
+
+
+def bold(fn, fs=PROB_FS, kw=PROB_KW):
+    import re
+    def wd(m):
+        return 'stroke-width="%g"' % round(float(m.group(1)) * kw, 2)
+    def da(m):
+        return 'stroke-dasharray="%s"' % ",".join("%g" % round(float(t) * kw, 2) for t in m.group(1).split(","))
+    def g():
+        orig, oinit = Frame.render, Frame.__init__
+        def init(self, xr, yr, sx, sy, m):
+            oinit(self, xr, yr, sx, sy, (m[0], m[1] + 10, m[2], m[3]))      # 커진 y 글자가 위로 넘치지 않게 위 여백 +10px
+        def r(self):
+            self.svg = [re.sub(r'stroke-dasharray="([\d.,]+)"', da, re.sub(r'stroke-width="([\d.]+)"', wd, e)) for e in self.svg]
+            out = []
+            for l in self.labels:
+                x, y = l[0], l[1]
+                if l[2] == "y" and l[4] == "rc":     # 축 이름 y: 굵어진 화살촉만큼 왼쪽으로, 글자 윗끝 = 화살표 끝 유지
+                    x -= 3.5 * M.AX * (kw - 1); y += 3.7 * (fs - 1)
+                out.append((x, y, l[2], l[3] * fs) + tuple(l[4:]))
+            self.labels = out
+            return orig(self)
+        Frame.render, Frame.__init__ = r, init
+        try:
+            return fn()
+        finally:
+            Frame.render, Frame.__init__ = orig, oinit
+    g.__name__ = fn.__name__
+    return g
+
+
 SMALL = 4968
 FIGS = {"c2c08_e7a.png": (e7a, SMALL, "image3"), "c2c08_e7b.png": (e7b, SMALL, "image4"),
         "c2c08_e7c.png": (e7c, SMALL, "image5"), "c2c08_e7d.png": (e7d, SMALL, "image6"),
         "c2c08_e7e.png": (e7e, SMALL, "image7"),
         # 2번 선지: 다섯 그림이 같은 배율(한 칸 크기)이 되도록, 가장 큰 ①의 긴 변을 10000으로 두고 나머지는 틀 크기에 비례한 폭
-        "c2c08_p2a.png": (p2a, 8700, "image24"), "c2c08_p2b.png": (p2b, 8500, "image25"),
-        "c2c08_p2c.png": (p2c, 8500, "image26"), "c2c08_p2d.png": (p2d, 9500, "image27"),
-        "c2c08_p2e.png": (p2e, 8700, "image28"),
-        "c2c08_p8a.png": (p8a, SMALL, "image8"), "c2c08_p8b.png": (p8b, SMALL, "image19"),
-        "c2c08_p8c.png": (p8c, SMALL, "image20"), "c2c08_p8d.png": (p8d, SMALL, "image21"),
-        "c2c08_p8e.png": (p8e, SMALL, "image22"), "c2c08_p8f.png": (p8f, SMALL, "image23"),
+        "c2c08_p2a.png": (bold(p2a), 8700, "image24"), "c2c08_p2b.png": (bold(p2b), 8500, "image25"),
+        "c2c08_p2c.png": (bold(p2c), 8500, "image26"), "c2c08_p2d.png": (bold(p2d), 9500, "image27"),
+        "c2c08_p2e.png": (bold(p2e), 8700, "image28"),
+        "c2c08_p8a.png": (bold(p8a), SMALL, "image8"), "c2c08_p8b.png": (bold(p8b), SMALL, "image19"),
+        "c2c08_p8c.png": (bold(p8c), SMALL, "image20"), "c2c08_p8d.png": (bold(p8d), SMALL, "image21"),
+        "c2c08_p8e.png": (bold(p8e), SMALL, "image22"), "c2c08_p8f.png": (bold(p8f), SMALL, "image23"),
         "c2c08_e11.png": (e11, None, "image9"), "c2c08_e12.png": (e12, None, "image10"),
         "c2c08_e14.png": (e14, None, "image11"), "c2c08_e28.png": (e28, None, "image13"),
         "c2c08_e29.png": (e29, 14400, "image14"), "c2c08_e31.png": (e31, None, "image15"),
