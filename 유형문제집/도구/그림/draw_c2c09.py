@@ -169,7 +169,7 @@ def q12():
 
 
 # ---------------------------------------------------------------- 20번·24번: 점 그래프와 모눈
-DOT = 4.2          # 점 그래프의 점 반지름(px)
+DOT = 8.4          # 점 그래프의 점 반지름(px). 2026-12-04 사용자 요청으로 4.2 → 8.4(2배)
 
 
 def gridpts(F, n, pts, ox=0.0, r=None):
@@ -220,7 +220,7 @@ FIGS = {"c2c09_s01.png": (s01, None, "image2"), "c2c09_q01.png": (q01, None, "im
         "c2c09_q12.png": (q12, None, "image8"), "c2c09_q20.png": (q20, None, "image9"),
         "c2c09_s21.png": (s21, None, "image10"), "c2c09_q21.png": (q21, None, "image11"),
         "c2c09_s22.png": (s22, None, "image12"),
-        "c2c09_q20_dot2.png": (lambda: q20(2 * DOT), None, "예시: 점 반지름 2배(8.4px), 문서에는 아직 안 넣음"), "c2c09_q24.png": (q24, 16000, "image13")}
+        "c2c09_q24.png": (q24, 16000, "image13")}
 
 if __name__ == "__main__":
     wf = os.path.join(HERE, "c2c09_widths.json")
