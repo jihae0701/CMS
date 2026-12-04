@@ -86,21 +86,24 @@ def s21(): return stair21(True).render()
 
 # ---------------------------------------------------------------- 2번: 두 대응 그림
 def q02():
-    """집합 이름 X, Y, Z는 원본처럼 타원 위 꼭대기에 걸쳐 쓴다(그 자리의 타원 선을 끊음, 벤 다이어그램 이름과 같은 방식)"""
+    """집합 이름 X, Y, Z는 원본처럼 타원 꼭대기에 걸쳐 쓴다(그 자리의 타원 선을 끊음).
+    2026-12-04 사용자 요청: 이름을 더 내려 타원에 더 걸치게, 끊은 틈을 넓게, 원 안 원소 간격을 이름 아래에 고르게."""
     s = 46
-    F = Frame((-0.9, 8.9), (-0.9, 4.45), s, s, (12, 12, 12, 12))
+    F = Frame((-0.9, 8.9), (-0.95, 4.3), s, s, (12, 12, 12, 12))
     F.svg.append("<defs>%s</defs>" % M.MAP_ARROW)
     sets = ((0, ["-1", "0", "1", "2"]), (4, ["1", "2", "3", "4"]), (8, ["2", "4", "6", "8"]))
-    cy, rx, ry = 1.5, 0.75, 2.25
-    top = cy + ry
+    cy, rx, ry = 1.5, 0.78, 2.3
+    ny = cy + ry - 0.3                        # 이름 가운데 높이(타원 꼭대기보다 조금 아래)
+    ys = [2.75, 1.85, 0.95, 0.05]             # 원소 높이(이름 아래에서 고르게)
+    CUT = 20                                  # 이름 둘레에서 끊는 반지름(px)
     for cx, items in sets:
         n = 720
-        LX, LY = F.P(cx, top)
+        LX, LY = F.P(cx, ny)
         keep, segs = [], []
         for k in range(n + 1):
             p = (cx + rx * math.cos(2 * math.pi * k / n), cy + ry * math.sin(2 * math.pi * k / n))
             X, Y = F.P(*p)
-            if math.hypot(X - LX, Y - LY) < 13:
+            if math.hypot(X - LX, Y - LY) < CUT:
                 if keep:
                     segs.append(keep); keep = []
             else:
@@ -111,9 +114,9 @@ def q02():
             segs[0] = segs[-1] + segs[0]; segs.pop()
         for sg in segs:
             M._path(F, sg, 2.0)
-        for k, e in enumerate(items):
-            F.lab((cx, 3 - k), e, "cc")
-    yof = lambda items, e: 3 - items.index(e)
+        for e, y in zip(items, ys):
+            F.lab((cx, y), e, "cc")
+    yof = lambda items, e: ys[items.index(e)]
     X_, Y_, Z_ = sets[0][1], sets[1][1], sets[2][1]
 
     def arrow(p, q):
@@ -124,9 +127,9 @@ def q02():
     for a, b in (("1", "4"), ("2", "2"), ("3", "8"), ("4", "6")):
         arrow((4.35, yof(Y_, a)), (7.65, yof(Z_, b)))
     for cx, nm in ((0, "X"), (4, "Y"), (8, "Z")):
-        F.labels.append(F.P(cx, top) + (nm, 23, "cc", "cut"))
-    yt = top + 0.1
-    arrow((0.75, yt), (3.25, yt)); arrow((4.75, yt), (7.25, yt))
+        F.labels.append(F.P(cx, ny) + (nm, 23, "cc", "cut"))
+    yt = ny + 0.25
+    arrow((0.8, yt), (3.2, yt)); arrow((4.8, yt), (7.2, yt))
     F.lab((2, yt), "f", "cb", 0, -6); F.lab((6, yt), "g", "cb", 0, -6)
     return F.render()
 
