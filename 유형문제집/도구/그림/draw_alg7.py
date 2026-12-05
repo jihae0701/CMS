@@ -84,18 +84,42 @@ def ang_at(v, p, q):
 
 
 # ---------------------------------------------------------------- 그리기 도우미
-def dim_apex(p, q, c, k):
+def dim_ratio(n_px, k):
+    """길이 호의 휘는 정도(선분 길이에 대한 비). k>0: 기본(mathfig.dim_bulge)의 k/0.2배.
+    k<0: 원의 현(ck) — 호가 원과 겹치지 않을 만큼만(꼭대기·양 끝 기울기 모두 원 바깥) + 10px"""
+    if k < 0:
+        th = -k
+        sag = math.tan(th / 4) / 2                   # 원호가 현에서 떨어진 정도(비)
+        tang = math.tan(th / 2) / 4 if th < 2.6 else 9.0   # 양 끝에서도 원 바깥이려면
+        return min(max(sag + 14 / n_px, tang + 6 / n_px), sag + 0.15)    # 지름에 가까운 현은 끝이 조금 겹쳐도 멀리 돌지 않게
+    return M.dim_bulge(n_px) * (k / 0.2) / n_px
+
+
+def dim_apex(p, q, c, k, s0):
+    if isinstance(k, tuple):                         # 원을 따라 도는 호: 해당 원호 가운데에서 지름 방향으로 바깥
+        O, R = k[1], k[2]
+        a1, a2 = math.atan2(p[1] - O[1], p[0] - O[0]), math.atan2(q[1] - O[1], q[0] - O[0])
+        d = (a2 - a1) % (2 * math.pi)
+        nx, ny = -(q[1] - p[1]), q[0] - p[0]
+        am = a1 + d / 2
+        m = (O[0] + R * math.cos(am), O[1] + R * math.sin(am))
+        if (nx * (m[0] - p[0]) + ny * (m[1] - p[1])) * (nx * (c[0] - p[0]) + ny * (c[1] - p[1])) > 0:
+            am += math.pi
+        return (O[0] + (R + 48 / s0) * math.cos(am), O[1] + (R + 48 / s0) * math.sin(am))
     mx, my = (p[0] + q[0]) / 2, (p[1] + q[1]) / 2
     dx, dy = q[0] - p[0], q[1] - p[1]
     n = math.hypot(dx, dy)
     nx, ny = -dy / n, dx / n
     if nx * (mx - c[0]) + ny * (my - c[1]) < 0:
         nx, ny = -nx, -ny
-    return (mx + nx * (k + 0.06) * n, my + ny * (k + 0.06) * n)
+    r = dim_ratio(n * s0, k) + 0.06
+    return (mx + nx * r * n, my + ny * r * n)
 
 
 def frame(pts, L=470, m=(52, 52, 52, 56), pad=0.0, dl=()):
-    pts = list(pts) + [dim_apex(d[0], d[1], d[3], d[4] if len(d) > 4 else 0.2) for d in dl]
+    xs, ys = [p[0] for p in pts], [p[1] for p in pts]
+    s0 = L / max(max(xs) - min(xs), max(ys) - min(ys))          # 호 크기를 px로 어림하기 위한 배율
+    pts = list(pts) + [dim_apex(d[0], d[1], d[3], d[4] if len(d) > 4 else 0.2, s0) for d in dl]
     xs, ys = [p[0] for p in pts], [p[1] for p in pts]
     x0, x1, y0, y1 = min(xs) - pad, max(xs) + pad, min(ys) - pad, max(ys) + pad
     s = L / max(x1 - x0, y1 - y0)
@@ -137,24 +161,32 @@ def names(F, c, *L):
         name(F, p, n, c)
 
 
-def ck(p, q, R):
-    """원의 현 pq의 길이 호가 원과 겹치지 않게 휘는 정도(현 길이에 대한 비)"""
-    th = 2 * math.asin(min(1.0, dist(p, q) / (2 * R)))
-    return math.tan(th / 4) / 2 + 0.2
+def ck(O, R):
+    """원의 현의 길이 표시: 원 바깥에서 원을 따라 도는 점선 호(mathfig.dim_circ)로 그리라는 표시"""
+    return ("circ", O, R)
 
 
 def dall(F, dl):
     for d in dl:
-        dims(F, d[0], d[1], d[2], d[3], d[4] if len(d) > 4 else 0.2)
+        k = d[4] if len(d) > 4 else 0.2
+        if isinstance(k, tuple):
+            M.dim_circ(F, k[1], k[2], d[0], d[1], d[2], d[3])
+        else:
+            dims(F, d[0], d[1], d[2], d[3], k, d[5] if len(d) > 5 else 0)
 
 
-def dims(F, p, q, lab, c, k=0.2):
-    """선분 pq의 길이 표시(휜 점선 호)를 점 c의 반대쪽으로, 선분 길이의 k배만큼 휘게"""
+def dims(F, p, q, lab, c, k=0.2, extra=0):
+    """선분 pq의 길이 표시(휜 점선 호)를 점 c의 반대쪽으로. k: 기본 휨의 k/0.2배, 음수면 원의 현(ck)"""
     (x1, y1), (x2, y2), (cx, cy) = F.P(*p), F.P(*q), F.P(*c)
     dx, dy = x2 - x1, y2 - y1
     nx, ny = -dy, dx                                  # side=+1일 때의 휘는 방향
     side = 1 if nx * ((x1 + x2) / 2 - cx) + ny * ((y1 + y2) / 2 - cy) > 0 else -1
-    M.dim_arc(F, p, q, lab, side, max(16, k * math.hypot(dx, dy)))
+    n = math.hypot(dx, dy)
+    if k < 0:                                        # 원의 현: 원호의 처짐(clear) 바깥으로 글자까지
+        th = -k
+        M.dim_arc(F, p, q, lab, side, dim_ratio(n, k) * n + extra, clear=n * math.tan(th / 4) / 2)
+    else:
+        M.dim_arc(F, p, q, lab, side, dim_ratio(n, k) * n + extra)
 
 
 def ang(F, v, p, q, tex=None, r=22, n=1, far=18):
@@ -177,7 +209,7 @@ def deg(x):
 def k05():
     O_, R = (0, 0), 2 * math.sqrt(3)
     A, B, C = polar(O_, R, 80), polar(O_, R, 200), polar(O_, R, 320)
-    dl = [(B, C, "6", O_, ck(B, C, R))]
+    dl = [(B, C, "6", O_, ck(O_, R))]
     F = frame([(-R, -R), (R, R)], dl=dl)
     circle(F, O_, R); lines(F, A, B, C, A)
     names(F, O_, (A, "A"), (B, "B"), (C, "C"))
@@ -195,7 +227,7 @@ def k09():
     D = polar(O_, R, a - 2 * math.asin(5 / (2 * R)) / D2R)
     C = polar(O_, R, a - (2 * math.asin(5 / (2 * R)) + 2 * math.asin(3 / (2 * R))) / D2R)
     B = polar(O_, R, a + 2 * math.asin(7 / (2 * R)) / D2R)
-    dl = [(A, B, "7", O_, ck(A, B, R)), (B, C, "3", O_, ck(B, C, R)), (D, A, "5", O_, ck(D, A, R))]
+    dl = [(A, B, "7", D, ck(O_, R)), (B, C, "3", O_, ck(O_, R)), (D, A, "5", O_, ck(O_, R))]
     F = frame([(-R, -R), (R, R)], dl=dl)
     circle(F, O_, R); lines(F, A, B, C, D, A); lines(F, A, C)
     names(F, O_, (A, "A"), (B, "B"), (C, "C"), (D, "D"))
@@ -207,7 +239,7 @@ def k09():
 def k10():
     O_, R = (0, 0), 3 / math.sin(78 * D2R)
     B, A, D, C = polar(O_, R, 192), polar(O_, R, 124), polar(O_, R, 56), polar(O_, R, -12)
-    dl = [(B, C, "6", O_, ck(B, C, R) - 0.12)]
+    dl = [(B, C, "6", O_, ck(O_, R))]
     F = frame([(-R, -R), (R, R)], dl=dl)
     circle(F, O_, R); lines(F, A, B, C, D, A)
     names(F, O_, (A, "A"), (B, "B"), (C, "C"), (D, "D"))
@@ -225,8 +257,8 @@ def k14():
     F = frame([A, B, C], dl=dl)
     lines(F, A, B, C, A); lines(F, A, D)
     names(F, G, (A, "A"), (B, "B"), (C, "C"))
-    name(F, D, "D", A, 6)
-    ang(F, A, B, D, r=24); ang(F, A, D, C, r=30)
+    F.lab(D, r"\mathrm{D}", "lb", 8, -6)            # D는 BC 위(AD 오른쪽): BC 길이 점선과 겹치지 않게
+    ang(F, A, B, D, r=20); ang(F, A, D, C, r=34)      # 이등분된 두 각: 반지름을 뚜렷이 달리
     dall(F, dl)
     return F.render()
 
@@ -241,7 +273,7 @@ def k17():
     lines(F, A, B, C, A); lines(F, A, D)
     names(F, D, (A, "A"))
     name(F, B, "B", C); name(F, C, "C", B); name(F, D, "D", A, 6)
-    ang(F, A, B, D, r=24); ang(F, A, D, C, r=30)
+    ang(F, A, B, D, r=20); ang(F, A, D, C, r=34)      # 이등분된 두 각: 반지름을 뚜렷이 달리
     dall(F, dl)
     return F.render()
 
@@ -252,7 +284,7 @@ def k21():
     A = polar(B, 7, 60)
     O_, R = circum(A, B, C)
     D = polar(O_, R, math.atan2(A[1] - O_[1], A[0] - O_[0]) / D2R - 60)
-    dl = [(A, B, "7", O_, ck(A, B, R)), (B, C, "8", O_, ck(B, C, R))]
+    dl = [(A, B, "7", O_, ck(O_, R)), (B, C, "8", O_, ck(O_, R))]
     F = frame([(O_[0] - R, O_[1] - R), (O_[0] + R, O_[1] + R)], dl=dl)
     circle(F, O_, R); lines(F, A, B, C, D, A)
     names(F, O_, (A, "A"), (B, "B"), (C, "C"), (D, "D"))
@@ -282,7 +314,7 @@ def k25():
     A = polar(O_, R, 228 - 90)
     C = polar(O_, R, 228 + 120)
     D = polar(O_, R, 40)
-    dl = [(B, C, "3", O_, ck(B, C, R))]
+    dl = [(B, C, "3", O_, ck(O_, R))]
     F = frame([(-R, -R), (R, R)], dl=dl)
     circle(F, O_, R); lines(F, A, B, C, D, A)
     names(F, O_, (A, "A"), (B, "B"), (C, "C"), (D, "D"))
@@ -367,7 +399,7 @@ def k32():
     dD = math.acos(0.8) / D2R; dC = 180 - math.acos(0.6) / D2R; dB = 180 - dD - dC
     B = polar(O_, R, 205); C = polar(O_, R, 205 + 2 * dD); D = polar(O_, R, 205 + 2 * dD + 2 * dB)
     A = polar(O_, R, 102)
-    dl = [(B, C, "3", O_, ck(B, C, R))]
+    dl = [(B, C, "3", O_, ck(O_, R))]
     F = frame([(-R, -R), (R, R)], dl=dl)
     circle(F, O_, R); lines(F, A, B, C, D, A); lines(F, B, D)
     names(F, O_, (A, "A"), (B, "B"), (C, "C"), (D, "D"))
@@ -385,11 +417,11 @@ def _k38(sol):
     u = (math.cos(bis), math.sin(bis))
     t = 2 * ((O_[0] - B[0]) * u[0] + (O_[1] - B[1]) * u[1])
     D = (B[0] + u[0] * t, B[1] + u[1] * t)
-    dl = [(B, A, "3", O_, ck(B, A, R)), (B, C, "2", O_, ck(B, C, R))]
+    dl = [(B, A, "3", O_, ck(O_, R)), (B, C, "2", O_, ck(O_, R))]
     F = frame([(O_[0] - R, O_[1] - R), (O_[0] + R, O_[1] + R)], dl=dl)
     circle(F, O_, R); lines(F, A, B, C); lines(F, A, C); lines(F, B, D)
     names(F, O_, (A, "A"), (B, "B"), (C, "C"), (D, "D"))
-    ang(F, B, A, D, r=20); ang(F, B, D, C, r=26)
+    ang(F, B, A, D, r=18); ang(F, B, D, C, r=32)
     if sol:
         lines(F, A, D, C)
         ang(F, A, C, D, r=22); ang(F, C, D, A, r=22)
@@ -419,9 +451,12 @@ def _k39(sol):
     lines(F, A, B, C, D, A); lines(F, B, D); lines(F, P, C); lines(F, P, D)
     names(F, (1.4, 2.4), (A, "A"), (B, "B"), (C, "C"), (D, "D"))
     name(F, P, "P", (1, P[1]), 6)
-    ang(F, B, D, A, deg(30), 60 if sol else 78, far=44 if sol else 62)
-    angle_arc(F, B, C, D, 22)                       # 60°: 길이 점선(BD=5)·선분 PC와 겹치지 않게 점선 아래(BC 쪽) 빈자리
-    F.lab((1.3, 0.26) if sol else (1.42, 0.28), deg(60), "cc", 0, 0)
+    # 사용자 그림(2026-12-05): 30°·60° 호를 크게, 30°는 호 바로 위, 60°는 길이 점선 바깥(BC 쪽)
+    ra, rb = (70, 46) if sol else (95, 62)              # 30°와 60°의 호 반지름을 달리(한 호로 보이지 않게)
+    ang(F, B, D, A, deg(30), ra, far=34 if sol else 45)
+    angle_arc(F, B, C, D, rb)
+    dd = 100 if sol else 135
+    F.lab(B, deg(60), "cc", dd * math.cos(25 * D2R), -dd * math.sin(25 * D2R))
     if sol:
         lines(F, A, D2, B); lines(F, D2, P)
         F.lab(D2, r"\mathrm{D'}", "rb", -4, -4)
@@ -453,7 +488,7 @@ def k43s():
     C = (x * cA, x * sA)
     D = (c - x, 0)
     O_, R = circum(A, B, C)
-    dl = [(C, B, r"2\sqrt{5}", D, ck(C, B, R))]
+    dl = [(C, B, r"2\sqrt{5}", D, ck(O_, R))]
     F = frame([(O_[0] - R, O_[1] - R), (O_[0] + R, O_[1] + R)], dl=dl)
     circle(F, O_, R); lines(F, A, B, C, A); lines(F, C, D)
     names(F, O_, (A, "A"), (B, "B"), (C, "C"))
@@ -648,7 +683,7 @@ def on799():
     F = frame([A, B, C], dl=dl)
     lines(F, A, B, C, A); lines(F, D, E)
     names(F, G, (A, "A"), (B, "B"), (C, "C"))
-    name(F, D, "D", (4, 3), 6); name(F, E, "E", A, 6)
+    F.lab(D, r"\mathrm{D}", "cc", 24, -16); name(F, E, "E", A, 6)
     dall(F, dl)
     return F.render()
 
@@ -664,7 +699,7 @@ def on794():
         E = lerp(B, C, s)
         return ang_at(E, B, D) - al
     E = lerp(B, C, solve(g, 0.05, 0.95))
-    dl = [(A, B, "4", C), (A, C, "5", B)]
+    dl = [(A, B, "4", C), (A, C, "5", B, 0.34)]      # D 이름(오른쪽 아래)과 점선이 겹치지 않게 조금 더 휘게
     F = frame([A, B, C], dl=dl)
     lines(F, A, B, C, A); lines(F, B, D, E)
     names(F, (3, 1), (A, "A"), (B, "B"), (C, "C"))
@@ -698,7 +733,7 @@ def sn18():
     C = polar(O_, R, 165 - 2 * hab - 2 * hbc)
     if ang_at(C, A, B) > PI / 2:
         C = polar(O_, R, 165 - 2 * hab + 2 * hbc)
-    dl = [(B, C, "5", O_, ck(B, C, R) + 0.2)]      # D 이름과 겹치지 않게 더 휘게
+    dl = [(B, C, "5", O_, ck(O_, R))]
     F = frame([(-R, -R), (R, R)], dl=dl)
     circle(F, O_, R); lines(F, A, B, C, A); lines(F, B, D, E, A); lines(F, A, D); lines(F, B, E)
     names(F, O_, (A, "A"), (B, "B"), (C, "C"), (D, "D"), (E, "E"))
@@ -729,7 +764,7 @@ def s_gc21():
     if (B[0] - O_[0]) * 0 + 1 and ((C[0] - A[0]) * (B[1] - A[1]) - (C[1] - A[1]) * (B[0] - A[0])) * \
             ((C[0] - A[0]) * (D[1] - A[1]) - (C[1] - A[1]) * (D[0] - A[0])) > 0:
         B = apex(A, C, 5, 3, -1)                 # B는 직선 AC에 대하여 D의 반대쪽
-    dl = [(A, B, "5", O_, ck(A, B, R)), (D, A, "3", O_, ck(D, A, R)), (D, C, "8", A, 0.2)]
+    dl = [(A, B, "5", O_, ck(O_, R)), (D, A, "3", O_, ck(O_, R)), (D, C, "8", A, 0.2)]
     F = frame([(O_[0] - R, O_[1] - R), (O_[0] + R, O_[1] + R)], dl=dl)
     circle(F, O_, R); lines(F, A, B, C, D, A)
     names(F, O_, (A, "A"), (B, "B"), (C, "C"), (D, "D"))
@@ -744,7 +779,7 @@ def s_m2406_16():
     A = apex(B, D, 4, 5, 1)
     C = apex(B, D, 2, 5, -1)
     O_, R = circum(A, B, D)
-    dl = [(A, B, "4", O_, ck(A, B, R)), (A, D, "5", O_, ck(A, D, R)), (B, D, r"\sqrt{33}", C, 0.2)]
+    dl = [(A, B, "4", O_, ck(O_, R)), (A, D, "5", O_, ck(O_, R)), (B, D, r"\sqrt{33}", C, 0.2)]
     F = frame([(O_[0] - R, O_[1] - R), (O_[0] + R, O_[1] + R)], dl=dl)
     circle(F, O_, R); lines(F, A, B, C, D, A); lines(F, B, D)
     names(F, O_, (A, "A"), (B, "B"), (C, "C"), (D, "D"))

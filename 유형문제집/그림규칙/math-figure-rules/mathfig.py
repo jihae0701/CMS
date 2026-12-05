@@ -343,7 +343,43 @@ def right_mark(F, v, p, q, k=0.06):
                  % (F.P(*p1) + F.P(*p2) + F.P(*p3)))
 
 
-def dim_arc(F, p, q, label, side, bulge=16, size=FONT, gap=6, cut=True):
+def vis_len(tex):
+    """TeX 글자의 보이는 글자 수(√는 두 글자, 다른 TeX 명령은 한 글자)"""
+    v = re.sub(r"\\sqrt", "xx", tex)
+    v = re.sub(r"\\(pi|alpha|beta|theta|circ)", "x", v)
+    v = re.sub(r"\\(mathrm|dfrac|frac)", "", v)
+    return max(1, len(re.sub(r"\\[A-Za-z]+|[{}^_ ]", "", v)))
+
+
+def vis_w(tex, size):
+    """TeX 글자의 대략의 폭(px): 대문자 0.75, 그 밖 0.6 글자 크기"""
+    v = re.sub(r"\\sqrt", "xx", tex)
+    v = re.sub(r"\\(pi|alpha|beta|theta|circ)", "x", v)
+    v = re.sub(r"\\(mathrm|dfrac|frac)", "", v)
+    v = re.sub(r"\\[A-Za-z]+|[{}^_ ]", "", v) or "x"
+    return sum(0.75 if c.isupper() else 0.6 for c in v) * size
+
+
+def label_box(l, k=1.0):
+    """F.labels의 한 글자 (x, y, tex, size, anc, ...) → 대략의 상자 (x0, y0, x1, y1)"""
+    x, y, tex, size = l[0], l[1], l[2], l[3] * k
+    w, h = vis_w(tex, size), size * 0.85
+    if "dfrac" in tex or "frac" in tex:
+        w, h = w / 2, h * 2
+    anc = l[4] if len(l) > 4 else "cc"
+    x0 = {"l": x, "r": x - w}.get(anc[0], x - w / 2)
+    y0 = {"t": y, "b": y - h}.get(anc[1] if len(anc) > 1 else "c", y - h / 2)
+    return (x0, y0, x0 + w, y0 + h)
+
+
+def dim_bulge(n):
+    """길이 표시 호가 선분에서 떨어지는 기본 정도(px). 짧은 선분은 길이의 0.2배,
+    길수록 덜 휘어 선분에서 너무 떨어지지 않게 2.2√n으로 묶는다(n≈121px부터; 2026-12-05 사용자
+    '점선이 길어질수록 곡률이 작아야해 선과 너무 떨어지지 않게')."""
+    return max(16.0, min(0.2 * n, 2.2 * math.sqrt(n)))
+
+
+def dim_arc(F, p, q, label, side, bulge=16, size=FONT, gap=6, cut=True, clear=0, lab_scale=1.0):
     """선분 pq의 길이 표시: side 쪽(+1/-1)으로 휜 점선 호를 긋는다.
     약속: 점선의 가운데를 끊고 그 끊은 자리에 길이를 쓴다(cut=True, 기본).
     bulge는 호가 선분에서 떨어지는 정도(픽셀). 글자가 다른 점 이름·선과 붙으면 bulge를 키운다(보통 16~46).
@@ -352,8 +388,44 @@ def dim_arc(F, p, q, label, side, bulge=16, size=FONT, gap=6, cut=True):
     mx, my = (x1 + x2) / 2, (y1 + y2) / 2
     dx, dy = x2 - x1, y2 - y1
     n = math.hypot(dx, dy)
-    bulge = max(bulge, 0.2 * n)          # 선분 길이의 0.2배 이상 휘게(사용자 요청: 점선을 넉넉히 휘게)
     nx, ny = -dy / n * side, dx / n * side
+    nv = vis_len(label)
+    lw, lh = vis_w(label, size), size * 0.85
+    ext = abs(nx) * lw / 2 + abs(ny) * lh / 2           # 글자 상자가 호의 법선 방향으로 차지하는 반쪽
+    # 짧은 선분은 0.2배, 길수록 덜 휘게(dim_bulge). 다만 호 위의 글자가 선분(원의 현이면 원, clear)에 닿지 않게 띄운다
+    bulge = max(bulge, dim_bulge(n), ext + 10, clear + ext + 8 if clear else 0)
+    # 이미 놓인 점 이름 등과 글자·점선이 겹치면 겹치지 않을 때까지 조금씩 더 휘게(최대 +80px)
+    boxes = [label_box(l, lab_scale) for l in F.labels if not (len(l) > 5 and l[5] == "dim")]
+
+    def hit(bx, mg):
+        return any(bx[0] - mg < b[2] and b[0] < bx[2] + mg and bx[1] - mg < b[3] and b[1] < bx[3] + mg for b in boxes)
+    base = bulge
+    lo = max(16.0, ext + 10, clear + ext + 8 if clear else 0)   # 이보다 덜 휘면 글자가 선분(원)에 닿음
+
+    def cost(bg):                                    # 겹침 수(글자 3, 점선 점 1)
+        ccx, ccy = mx + nx * 2 * bg, my + ny * 2 * bg
+        ax, ay = mx + nx * bg, my + ny * bg
+        c = 3 if hit((ax - lw / 2, ay - lh / 2, ax + lw / 2, ay + lh / 2), 6) else 0
+        for i in range(4, 97, 2):
+            t = i / 100
+            px = (1 - t) ** 2 * x1 + 2 * t * (1 - t) * ccx + t * t * x2
+            py = (1 - t) ** 2 * y1 + 2 * t * (1 - t) * ccy + t * t * y2
+            if math.hypot(px - x1, py - y1) < 14 or math.hypot(px - x2, py - y2) < 14:
+                continue
+            if abs(px - ax) < lw / 2 + 12 and abs(py - ay) < lh / 2 + 12:   # 끊는 자리
+                continue
+            c += 1 if hit((px, py, px, py), 5) else 0
+        return c
+    # 기본 휨에서 가까운 것부터(덜 휘게 −40px ~ 더 휘게 +100px) 겹침이 없는 휨을, 없으면 겹침이 가장 적은 휨을
+    cands = [base + e for e in sorted(range(-40, 104, 4), key=lambda e: (abs(e), e)) if base + e >= lo]
+    best = None
+    for bg in cands:
+        c = cost(bg)
+        if best is None or c < best[0]:
+            best = (c, bg)
+        if c == 0:
+            break
+    bulge = best[1] if best else base
     cx, cy = mx + nx * 2 * bulge, my + ny * 2 * bulge
     dash = 'fill="none" stroke="#000" stroke-width="1.5" stroke-dasharray="5,4"'
     if not cut:
@@ -375,15 +447,80 @@ def dim_arc(F, p, q, label, side, bulge=16, size=FONT, gap=6, cut=True):
 
     M = B(0.5)
     # 끊는 길이: 호가 가로로 지나면 글자 폭, 세로로 지나면 글자 높이에 여유를 더한 만큼
-    vis = re.sub(r"\\(sqrt|pi|alpha|beta|theta|circ)", "x", label)          # 보이는 글자 수(TeX 명령은 한 글자로)
-    vis = re.sub(r"\\[A-Za-z]+|[{}^_ ]", "", vis)
-    half = (len(vis) * 0.62 * size) / 2 + 14 if abs(dx) >= abs(dy) else size * 0.75 / 2 + 18   # 점선 끝과 글자 사이를 띄움
+    half = (nv * 0.62 * size) / 2 + 14 if abs(dx) >= abs(dy) else size * 0.75 / 2 + 18   # 점선 끝과 글자 사이를 띄움
     t = 0.5
     while t > 0 and math.hypot(B(t)[0] - M[0], B(t)[1] - M[1]) < half:
         t -= 0.002
     F.svg.append(sub(0, t))
     F.svg.append(sub(1 - t, 1))
     F.labels.append((M[0], M[1], label, size, "cc", "dim"))
+
+def dim_circ(F, O, R, p, q, label, ref, size=FONT, lab_scale=1.0, near=14):
+    """원 위의 두 점 p, q 사이의 길이(현의 길이) 표시: 원 바깥에서 원을 따라 도는 점선 호.
+    직선 pq에 대하여 ref의 반대쪽 원호를 따라, 양 끝은 p, q에서 시작해 원에서 near px 남짓 떨어져 돈다.
+    가운데를 끊고 길이를 쓰며, 글자가 원에 닿지 않게 그 자리만 조금 더 바깥으로(2026-12-05 사용자 그림)."""
+    ox, oy = F.P(*O)
+    rr = abs(F.P(O[0] + R, O[1])[0] - ox)
+    (x1, y1), (x2, y2), (rx, ry) = F.P(*p), F.P(*q), F.P(*ref)
+    a1, a2 = math.atan2(y1 - oy, x1 - ox), math.atan2(y2 - oy, x2 - ox)
+    d = (a2 - a1) % (2 * math.pi)
+    nx, ny = -(y2 - y1), x2 - x1                     # 현 pq의 법선
+    side_ref = nx * (rx - x1) + ny * (ry - y1)
+    am = a1 + d / 2
+    if (nx * (ox + rr * math.cos(am) - x1) + ny * (oy + rr * math.sin(am) - y1)) * side_ref > 0:
+        d -= 2 * math.pi                             # 다른 쪽 원호로
+    nv = vis_len(label)
+    lw, lh = nv * 0.62 * size, size * 0.8
+    boxes = [label_box(l, lab_scale) for l in F.labels if not (len(l) > 5 and l[5] == "dim")]
+
+    def hit(bx, mg):
+        return any(bx[0] - mg < b[2] and b[0] < bx[2] + mg and bx[1] - mg < b[3] and b[1] < bx[3] + mg for b in boxes)
+    um = 0.5
+    am = a1 + d * um
+    ux, uy = math.cos(am), math.sin(am)
+    ext = abs(ux) * lw / 2 + abs(uy) * lh / 2        # 글자 상자의 지름 방향 반쪽
+    G = near
+    lift = max(0.0, ext + 6 - near)                  # 글자 자리만 더 바깥으로
+    for extra in range(0, 44, 4):
+        Lx, Ly = ox + (rr + G + lift + extra) * ux, oy + (rr + G + lift + extra) * uy
+        if not hit((Lx - lw / 2, Ly - lh / 2, Lx + lw / 2, Ly + lh / 2), 6):
+            lift += extra
+            break
+    Lx, Ly = ox + (rr + G + lift) * ux, oy + (rr + G + lift) * uy
+    arc_len = abs(d) * rr
+    half = abs(-uy * lw / 2) + abs(ux * lh / 2)       # 글자 상자의 원 둘레 방향 반쪽
+    half = (abs(uy) * lw / 2 + abs(ux) * lh / 2) + 12
+    ramp = min(0.18, 28 / max(arc_len, 1))           # 양 끝에서 원 → near px로 벌어지는 구간(비)
+    wide = (half + 30) / max(arc_len, 1)             # 글자 둘레에서 lift만큼 더 벌어지는 구간(비)
+
+    def r_at(u):
+        e = min(1.0, u / ramp, (1 - u) / ramp)
+        e = e * e * (3 - 2 * e)
+        w = max(0.0, 1 - abs(u - um) / wide)
+        w = w * w * (3 - 2 * w)
+        return rr + G * e + lift * w
+    pts = []
+    N = max(60, int(arc_len / 3))
+    for i in range(N + 1):
+        u = i / N
+        a = a1 + d * u
+        r = r_at(u)
+        pts.append((u, ox + r * math.cos(a), oy + r * math.sin(a)))
+    dash = 'fill="none" stroke="#000" stroke-width="1.5" stroke-dasharray="5,4"'
+    runs, cur = [], []
+    for u, x, y in pts:
+        if math.hypot(x - Lx, y - Ly) < half:
+            if cur:
+                runs.append(cur); cur = []
+        else:
+            cur.append((x, y))
+    if cur:
+        runs.append(cur)
+    for r in runs:
+        if len(r) > 1:
+            F.svg.append('<polyline points="%s" %s/>' % (" ".join("%.1f,%.1f" % t for t in r), dash))
+    F.labels.append((Lx, Ly, label, size, "cc", "dim"))
+
 
 # ---------------------------------------------------------------- 대응 그림(화살표 그림)
 MAP_ARROW = ('<marker id="am" viewBox="0 0 13 10" refX="12" refY="5" markerWidth="7.8" markerHeight="6" orient="auto">'

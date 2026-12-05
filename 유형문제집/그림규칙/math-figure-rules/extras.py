@@ -47,16 +47,22 @@ def bold(fn, fs=PROB_FS, kw=PROB_KW):
             return orig(self)
         odim = M.dim_arc
 
-        def dim(F, p, q, label, side, bulge=16, size=M.FONT, gap=6, cut=True):
-            # 글자가 fs배로 커지므로 점선을 끊는 길이도 커진 글자로 잰다(점선이 글자에 붙지 않게)
+        def dim(F, p, q, label, side, bulge=16, size=M.FONT, gap=6, cut=True, clear=0, lab_scale=1.0):
+            # 글자가 fs배로 커지므로 점선을 끊는 길이·겹침 검사도 커진 글자로 잰다(점선이 글자에 붙지 않게)
             n = len(F.labels)
-            odim(F, p, q, label, side, bulge, size * fs, gap, cut)
+            odim(F, p, q, label, side, bulge, size * fs, gap, cut, clear, lab_scale * fs)
             F.labels[n:] = [(l[0], l[1], l[2], l[3] / fs) + tuple(l[4:]) for l in F.labels[n:]]
-        Frame.render, Frame.__init__, M.dim_arc = r, init, dim
+        ocirc = M.dim_circ
+
+        def circ(F, O, R, p, q, label, ref, size=M.FONT, lab_scale=1.0, near=14):
+            n = len(F.labels)
+            ocirc(F, O, R, p, q, label, ref, size * fs, lab_scale * fs, near)
+            F.labels[n:] = [(l[0], l[1], l[2], l[3] / fs) + tuple(l[4:]) for l in F.labels[n:]]
+        Frame.render, Frame.__init__, M.dim_arc, M.dim_circ = r, init, dim, circ
         try:
             return fn()
         finally:
-            Frame.render, Frame.__init__, M.dim_arc = orig, oinit, odim
+            Frame.render, Frame.__init__, M.dim_arc, M.dim_circ = orig, oinit, odim, ocirc
     g.__name__ = fn.__name__
     return g
 
