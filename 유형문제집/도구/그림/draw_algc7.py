@@ -279,13 +279,16 @@ def i07():
     names(F, cen(A, B, C), (A, "A"), (B, "B"), (C, "C"))
     name(F, D, "D", A, 6)
     dall(F, dl)
-    angl(F, A, B, D, r=50); angl(F, A, D, C, r=50)      # 사용자: 60° 글자는 지우고 두 각이 같음만(호 안에 점, 4의 점선과 떨어지게 호를 크게)
+    RA = 50
+    angl(F, A, B, D, r=RA); angl(F, A, D, C, r=RA)      # 사용자: 60° 글자는 지우고 두 각이 같음만(각 호 위에 짧은 선, '점대신 각도표시위에 선넣기')
     X, Y = F.P(*A)
     for p in (B, C):
         (x1, y1), (x2, y2) = F.P(*p), F.P(*D)
         a1, a2 = math.atan2(y1 - Y, x1 - X), math.atan2(y2 - Y, x2 - X)
-        am = a2 + (a1 - a2) * 0.75                   # AD에서 바깥쪽으로 조금 치우치게(AD 옆 4의 점선과 떨어지게), 두 점은 AD에 대해 대칭
-        F.svg.append('<circle cx="%.1f" cy="%.1f" r="2.4" fill="#000"/>' % (X + 34 * math.cos(am), Y + 34 * math.sin(am)))
+        am = a2 + (a1 - a2) * 0.78                   # AD 옆 4의 점선과 떨어지게 조금 바깥쪽, 두 선은 AD에 대해 대칭
+        c, s_ = math.cos(am), math.sin(am)
+        F.svg.append('<line x1="%.1f" y1="%.1f" x2="%.1f" y2="%.1f" stroke="#000" stroke-width="1.6"/>'
+                     % (X + (RA - 8) * c, Y + (RA - 8) * s_, X + (RA + 8) * c, Y + (RA + 8) * s_))
     return F.render()
 
 
