@@ -75,8 +75,10 @@ def page(svg, labels, w, h):
         tex = tex.replace(r"\dfrac", r"\frac").replace(r"\frac", r"\dfrac")
         tx = {"c": "-50%", "l": "0", "r": "-100%"}[anc[0]]
         ty = {"c": "-50%", "t": "0", "b": "-100%"}[anc[1] if len(anc) > 1 else "c"]
-        divs.append('<div class="lb" style="left:%.1fpx;top:%.1fpx;font-size:%dpx;transform:translate(%s,%s)" data-tex="%s" data-i="%d"%s></div>'
-                    % (x, y, size, tx, ty, escape(tex, quote=True), i, ' data-fixed="%s"' % fixed if fixed else ""))
+        nrm = lab[6] if len(lab) > 6 else None          # 길이 글자를 옮겨도 되는 방향(호 바깥쪽)
+        divs.append('<div class="lb" style="left:%.1fpx;top:%.1fpx;font-size:%dpx;transform:translate(%s,%s)" data-tex="%s" data-i="%d"%s%s></div>'
+                    % (x, y, size, tx, ty, escape(tex, quote=True), i, ' data-fixed="%s"' % fixed if fixed else "",
+                       ' data-n="%.3f,%.3f"' % nrm if nrm else ""))
     return """<!doctype html><html><head><meta charset="utf-8">%s
 <style>body{margin:0;background:#fff}#fig{position:relative;width:%dpx;height:%dpx;background:#fff}
 .lb{position:absolute;white-space:nowrap;line-height:1}</style></head><body>
@@ -207,10 +209,10 @@ def _measure(html, w, h):
         pg.wait_for_function("document.querySelectorAll('.lb .katex').length === document.querySelectorAll('.lb').length")
         pg.wait_for_timeout(150)
         labs = pg.evaluate("""() => [...document.querySelectorAll('.lb')].map(e => {
-            const r = e.getBoundingClientRect(); return [r.left, r.top, r.right, r.bottom, e.dataset.tex, +e.dataset.i, e.dataset.fixed || '']})""")
-        pg.evaluate("() => document.querySelectorAll('svg').forEach(e => e.style.visibility='hidden')")
+            const r = e.getBoundingClientRect(); return [r.left, r.top, r.right, r.bottom, e.dataset.tex, +e.dataset.i, e.dataset.fixed || '', e.dataset.n || '']})""")
+        pg.evaluate("() => document.querySelectorAll('#fig > svg').forEach(e => e.style.visibility='hidden')")
         lab_png = pg.locator("#fig").screenshot()
-        pg.evaluate("() => { document.querySelectorAll('svg').forEach(e => e.style.visibility='visible');"
+        pg.evaluate("() => { document.querySelectorAll('#fig > svg').forEach(e => e.style.visibility='visible');"
                     " document.querySelectorAll('.lb').forEach(e => e.style.visibility='hidden') }")
         st_png = pg.locator("#fig").screenshot()
         b.close()
@@ -218,9 +220,11 @@ def _measure(html, w, h):
     st = np.array(Image.open(io.BytesIO(st_png)).convert("L")) < 150
     lb = np.array(Image.open(io.BytesIO(lab_png)).convert("L")) < 150
     out = []
-    for x0, y0, x1, y1, tex, i, fixed in labs:
+    for x0, y0, x1, y1, tex, i, fixed, nrm in labs:
         ys, xs = np.nonzero(lb[max(0, int(y0)):int(y1) + 1, max(0, int(x0)):int(x1) + 1])
         if len(xs):
+            if nrm:
+                fixed += "@" + nrm
             out.append((i, tex, fixed, (int(x0) + xs.min(), int(y0) + ys.min(), int(x0) + xs.max(), int(y0) + ys.max())))
     I = np.pad(st.astype(np.int32).cumsum(0).cumsum(1), ((1, 0), (1, 0)))
     return I, out
@@ -250,11 +254,17 @@ def check_and_nudge(name, html, w, h):
     left = [(tex, "그림 밖으로 나감: 그 쪽 여백을 늘린다") for i, tex, fixed, box in labs
             if box[0] < 2 or box[1] < 2 or box[2] > w - 3 or box[3] > h - 3]
     for i, tex, fixed, box in bad:
-        if fixed:
-            left.append((tex, "길이 점선 글자: 점선을 더 휘게 하거나 끊는 길이를 늘린다"))
-            continue
         others = [bx for j, bx in boxes.items() if j != i]
-        for dx, dy in cands:
+        if fixed:
+            if "@" not in fixed:
+                left.append((tex, "길이 점선 글자: 점선을 더 휘게 하거나 끊는 길이를 늘린다"))
+                continue
+            # 길이 글자는 호 바깥쪽(선분·원에서 멀어지는 쪽)으로만 옮긴다
+            ux, uy = map(float, fixed.split("@")[1].split(","))
+            mv = [(round(ux * t), round(uy * t)) for t in range(1, 11)]   # 점선에서 떨어져 보이지 않게 10px까지
+        else:
+            mv = cands
+        for dx, dy in mv:
             nb = (box[0] + dx, box[1] + dy, box[2] + dx, box[3] + dy)
             if nb[0] < 2 or nb[1] < 2 or nb[2] > w - 3 or nb[3] > h - 3 or _gap(I, nb) < GAP:
                 continue
@@ -353,17 +363,22 @@ def vis_len(tex):
 
 def vis_w(tex, size):
     """TeX 글자의 대략의 폭(px): 대문자 0.75, 그 밖 0.6 글자 크기"""
-    v = re.sub(r"\\sqrt", "xx", tex)
+    v = re.sub(r"\\sqrt", "q", tex)
     v = re.sub(r"\\(pi|alpha|beta|theta|circ)", "x", v)
     v = re.sub(r"\\(mathrm|dfrac|frac)", "", v)
     v = re.sub(r"\\[A-Za-z]+|[{}^_ ]", "", v) or "x"
-    return sum(0.75 if c.isupper() else 0.6 for c in v) * size
+    return sum(0.75 if c.isupper() else 0.85 if c == "q" else 0.6 for c in v) * size
+
+
+def vis_h(tex, size):
+    """TeX 글자의 대략의 높이(px): √는 윗줄까지 더 높다"""
+    return size * (1.1 if "sqrt" in tex else 0.85)
 
 
 def label_box(l, k=1.0):
     """F.labels의 한 글자 (x, y, tex, size, anc, ...) → 대략의 상자 (x0, y0, x1, y1)"""
     x, y, tex, size = l[0], l[1], l[2], l[3] * k
-    w, h = vis_w(tex, size), size * 0.85
+    w, h = vis_w(tex, size), vis_h(tex, size)
     if "dfrac" in tex or "frac" in tex:
         w, h = w / 2, h * 2
     anc = l[4] if len(l) > 4 else "cc"
@@ -390,7 +405,7 @@ def dim_arc(F, p, q, label, side, bulge=16, size=FONT, gap=6, cut=True, clear=0,
     n = math.hypot(dx, dy)
     nx, ny = -dy / n * side, dx / n * side
     nv = vis_len(label)
-    lw, lh = vis_w(label, size), size * 0.85
+    lw, lh = vis_w(label, size), vis_h(label, size)
     ext = abs(nx) * lw / 2 + abs(ny) * lh / 2           # 글자 상자가 호의 법선 방향으로 차지하는 반쪽
     # 짧은 선분은 0.2배, 길수록 덜 휘게(dim_bulge). 다만 호 위의 글자가 선분(원의 현이면 원, clear)에 닿지 않게 띄운다
     bulge = max(bulge, dim_bulge(n), ext + 10, clear + ext + 8 if clear else 0)
@@ -438,27 +453,40 @@ def dim_arc(F, p, q, label, side, bulge=16, size=FONT, gap=6, cut=True, clear=0,
     def B(t):
         return ((1 - t) ** 2 * x1 + 2 * t * (1 - t) * cx + t * t * x2, (1 - t) ** 2 * y1 + 2 * t * (1 - t) * cy + t * t * y2)
 
-    def sub(t0, t1):                    # 2차 베지에의 [t0, t1] 부분
-        a, b = B(t0), B(t1)
-        d0 = (2 * (1 - t0) * (cx - x1) + 2 * t0 * (x2 - cx), 2 * (1 - t0) * (cy - y1) + 2 * t0 * (y2 - cy))
-        h = (t1 - t0) / 2
-        c = (a[0] + d0[0] * h, a[1] + d0[1] * h)
-        return '<path d="M%.1f,%.1f Q%.1f,%.1f %.1f,%.1f" %s/>' % (a + c + b + (dash,))
-
     M = B(0.5)
-    # 끊는 길이: 호가 가로로 지나면 글자 폭, 세로로 지나면 글자 높이에 여유를 더한 만큼
-    half = (nv * 0.62 * size) / 2 + 14 if abs(dx) >= abs(dy) else size * 0.75 / 2 + 18   # 점선 끝과 글자 사이를 띄움
-    t = 0.5
-    while t > 0 and math.hypot(B(t)[0] - M[0], B(t)[1] - M[1]) < half:
-        t -= 0.002
-    F.svg.append(sub(0, t))
-    F.svg.append(sub(1 - t, 1))
-    F.labels.append((M[0], M[1], label, size, "cc", "dim"))
+    # 끊는 자리: 글자 상자(어림)에서 CUTGAP px 안에 드는 점선을 지운다(호가 비스듬해도 글자 모서리와 띄움)
+    N = max(80, int(n / 2))
+    _cut_runs(F, [B(i / N) for i in range(N + 1)], M, lw, lh, dash, boxes)
+    F.labels.append((M[0], M[1], label, size, "cc", "dim", (nx, ny)))
+
+CUTGAP = 12        # 길이 글자 상자와 끊은 점선 끝 사이(px)
+
+
+def _cut_runs(F, pts, c, lw, lh, dash, others=()):
+    """점들 pts를 이은 점선을 긋되, 가운데 c의 글자 상자(lw×lh)에서 CUTGAP 안에 드는 부분은 끊는다.
+    others(이미 놓인 점 이름 등의 상자)에 CUTGAP−4 안으로 다가가는 부분도 끊는다(점선이 글자를 지나지 않게)"""
+    def bd(x, y, b):
+        return math.hypot(max(b[0] - x, 0, x - b[2]), max(b[1] - y, 0, y - b[3]))
+    runs, cur = [], []
+    for x, y in pts:
+        ddx, ddy = max(abs(x - c[0]) - lw / 2, 0), max(abs(y - c[1]) - lh / 2, 0)
+        if math.hypot(ddx, ddy) < CUTGAP or any(bd(x, y, b) < CUTGAP - 4 for b in others):
+            if cur:
+                runs.append(cur); cur = []
+        else:
+            cur.append((x, y))
+    if cur:
+        runs.append(cur)
+    for r in runs:
+        if len(r) > 1:
+            F.svg.append('<polyline points="%s" %s/>' % (" ".join("%.1f,%.1f" % t for t in r), dash))
+
 
 def dim_circ(F, O, R, p, q, label, ref, size=FONT, lab_scale=1.0, near=14):
-    """원 위의 두 점 p, q 사이의 길이(현의 길이) 표시: 원 바깥에서 원을 따라 도는 점선 호.
-    직선 pq에 대하여 ref의 반대쪽 원호를 따라, 양 끝은 p, q에서 시작해 원에서 near px 남짓 떨어져 돈다.
-    가운데를 끊고 길이를 쓰며, 글자가 원에 닿지 않게 그 자리만 조금 더 바깥으로(2026-12-05 사용자 그림)."""
+    """원 위의 두 점 p, q 사이의 길이(현의 길이) 표시: 원 바깥의 매끈한 점선 원호 하나.
+    p, q를 지나고, 직선 pq에 대하여 ref의 반대쪽 원호보다 조금 더 휘어 그 바깥을 지난다(울퉁불퉁하지 않게).
+    꼭대기(원호 가운데에서 지름 방향 바깥)를 끊고 길이를 쓴다. 꼭대기와 원 사이는 글자가 원에 닿지 않을 만큼만
+    (2026-12-05 사용자: 원을 따라 바깥에, 점선은 한 번에 휜 호로)."""
     ox, oy = F.P(*O)
     rr = abs(F.P(O[0] + R, O[1])[0] - ox)
     (x1, y1), (x2, y2), (rx, ry) = F.P(*p), F.P(*q), F.P(*ref)
@@ -469,57 +497,39 @@ def dim_circ(F, O, R, p, q, label, ref, size=FONT, lab_scale=1.0, near=14):
     am = a1 + d / 2
     if (nx * (ox + rr * math.cos(am) - x1) + ny * (oy + rr * math.sin(am) - y1)) * side_ref > 0:
         d -= 2 * math.pi                             # 다른 쪽 원호로
-    nv = vis_len(label)
-    lw, lh = nv * 0.62 * size, size * 0.8
+    am = a1 + d / 2
+    ux, uy = math.cos(am), math.sin(am)
+    lw, lh = vis_w(label, size), vis_h(label, size)
+    ext = abs(ux) * lw / 2 + abs(uy) * lh / 2        # 글자 상자의 지름 방향 반쪽
     boxes = [label_box(l, lab_scale) for l in F.labels if not (len(l) > 5 and l[5] == "dim")]
 
     def hit(bx, mg):
         return any(bx[0] - mg < b[2] and b[0] < bx[2] + mg and bx[1] - mg < b[3] and b[1] < bx[3] + mg for b in boxes)
-    um = 0.5
-    am = a1 + d * um
-    ux, uy = math.cos(am), math.sin(am)
-    ext = abs(ux) * lw / 2 + abs(uy) * lh / 2        # 글자 상자의 지름 방향 반쪽
-    G = near
-    lift = max(0.0, ext + 6 - near)                  # 글자 자리만 더 바깥으로
+    lift = max(near, ext + GAP + 4)                  # 꼭대기가 원에서 떨어진 거리(글자 가운데)
     for extra in range(0, 44, 4):
-        Lx, Ly = ox + (rr + G + lift + extra) * ux, oy + (rr + G + lift + extra) * uy
+        Lx, Ly = ox + (rr + lift + extra) * ux, oy + (rr + lift + extra) * uy
         if not hit((Lx - lw / 2, Ly - lh / 2, Lx + lw / 2, Ly + lh / 2), 6):
             lift += extra
             break
-    Lx, Ly = ox + (rr + G + lift) * ux, oy + (rr + G + lift) * uy
-    arc_len = abs(d) * rr
-    half = abs(-uy * lw / 2) + abs(ux * lh / 2)       # 글자 상자의 원 둘레 방향 반쪽
-    half = (abs(uy) * lw / 2 + abs(ux) * lh / 2) + 12
-    ramp = min(0.18, 28 / max(arc_len, 1))           # 양 끝에서 원 → near px로 벌어지는 구간(비)
-    wide = (half + 30) / max(arc_len, 1)             # 글자 둘레에서 lift만큼 더 벌어지는 구간(비)
-
-    def r_at(u):
-        e = min(1.0, u / ramp, (1 - u) / ramp)
-        e = e * e * (3 - 2 * e)
-        w = max(0.0, 1 - abs(u - um) / wide)
-        w = w * w * (3 - 2 * w)
-        return rr + G * e + lift * w
-    pts = []
-    N = max(60, int(arc_len / 3))
-    for i in range(N + 1):
-        u = i / N
-        a = a1 + d * u
-        r = r_at(u)
-        pts.append((u, ox + r * math.cos(a), oy + r * math.sin(a)))
+    Lx, Ly = ox + (rr + lift) * ux, oy + (rr + lift) * uy
+    # 세 점 p, (Lx, Ly), q를 지나는 원
+    ax_, ay_, bx_, by_, cx_, cy_ = x1, y1, Lx, Ly, x2, y2
+    dd = 2 * (ax_ * (by_ - cy_) + bx_ * (cy_ - ay_) + cx_ * (ay_ - by_))
+    if abs(dd) < 1e-9:
+        pts = [(x1 + (x2 - x1) * i / 100, y1 + (y2 - y1) * i / 100) for i in range(101)]
+    else:
+        qx = ((ax_ ** 2 + ay_ ** 2) * (by_ - cy_) + (bx_ ** 2 + by_ ** 2) * (cy_ - ay_) + (cx_ ** 2 + cy_ ** 2) * (ay_ - by_)) / dd
+        qy = ((ax_ ** 2 + ay_ ** 2) * (cx_ - bx_) + (bx_ ** 2 + by_ ** 2) * (ax_ - cx_) + (cx_ ** 2 + cy_ ** 2) * (bx_ - ax_)) / dd
+        rq = math.hypot(x1 - qx, y1 - qy)
+        b1, bm, b2 = (math.atan2(y - qy, x - qx) for x, y in ((x1, y1), (Lx, Ly), (x2, y2)))
+        e = (b2 - b1) % (2 * math.pi)
+        if (bm - b1) % (2 * math.pi) > e:            # 꼭대기를 지나는 쪽으로
+            e -= 2 * math.pi
+        N = max(80, int(abs(e) * rq / 2))
+        pts = [(qx + rq * math.cos(b1 + e * i / N), qy + rq * math.sin(b1 + e * i / N)) for i in range(N + 1)]
     dash = 'fill="none" stroke="#000" stroke-width="1.5" stroke-dasharray="5,4"'
-    runs, cur = [], []
-    for u, x, y in pts:
-        if math.hypot(x - Lx, y - Ly) < half:
-            if cur:
-                runs.append(cur); cur = []
-        else:
-            cur.append((x, y))
-    if cur:
-        runs.append(cur)
-    for r in runs:
-        if len(r) > 1:
-            F.svg.append('<polyline points="%s" %s/>' % (" ".join("%.1f,%.1f" % t for t in r), dash))
-    F.labels.append((Lx, Ly, label, size, "cc", "dim"))
+    _cut_runs(F, pts, (Lx, Ly), lw, lh, dash, boxes)
+    F.labels.append((Lx, Ly, label, size, "cc", "dim", (ux, uy)))
 
 
 # ---------------------------------------------------------------- 대응 그림(화살표 그림)

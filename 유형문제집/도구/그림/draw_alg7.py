@@ -302,7 +302,8 @@ def k24():
     dl = [(A, B, "5", G), (B, C, "6", G), (A, D, r"3\sqrt{2}", G), (D, C, r"2\sqrt{2}", G)]
     F = frame([A, B, C, D], dl=dl)
     lines(F, A, B, C, D, A)
-    names(F, G, (A, "A"), (B, "B"), (C, "C"), (D, "D"))
+    names(F, G, (A, "A"), (B, "B"), (C, "C"))
+    F.lab(D, r"\mathrm{D}", "rt", -8, 8)               # 두 길이 호 사이가 아니라 안쪽(왼쪽 아래)에
     dall(F, dl)
     return F.render()
 
@@ -360,7 +361,7 @@ def k29():
     F = frame([A, B, C], dl=dl)
     lines(F, A, B, C, A); lines(F, P, Q)
     names(F, G, (A, "A"), (B, "B"), (C, "C"))
-    name(F, P, "P", C, 6); name(F, Q, "Q", A, 6)
+    F.lab(P, r"\mathrm{P}", "lc", 10, -6); name(F, Q, "Q", A, 6)   # P는 AB의 길이 호와 겹치지 않게 오른쪽에
     dall(F, dl)
     return F.render()
 
@@ -446,7 +447,7 @@ def _k39(sol):
     D2 = (-D[0], D[1])
     if sol:
         P = (0, D2[1] * C[0] / (C[0] - D2[0]))
-    dl = [(D, C, r"\sqrt{19}", B), (B, D, "5", A, 0.2)]
+    dl = [(D, C, r"\sqrt{19}", B, 0.26), (B, D, "5", A, 0.2)]
     F = frame([A, B, C, D] + ([D2] if sol else []), dl=dl)
     lines(F, A, B, C, D, A); lines(F, B, D); lines(F, P, C); lines(F, P, D)
     names(F, (1.4, 2.4), (A, "A"), (B, "B"), (C, "C"), (D, "D"))
@@ -541,7 +542,7 @@ def on773():
     F = frame([A, B, C], dl=dl)
     lines(F, A, B, C, A)
     names(F, (A[0], 1), (A, "A"), (B, "B"), (C, "C"))
-    ang(F, B, C, A, deg(30), 40, far=50); ang(F, C, A, B, deg(45), 40, far=40)
+    ang(F, B, C, A, deg(30), 40, far=80); ang(F, C, A, B, deg(45), 40, far=40)
     dall(F, dl)
     return F.render()
 
@@ -567,12 +568,12 @@ def on788():
     OA = dist(O_, D) * math.sin(75 * D2R) / math.sin(60 * D2R)
     A = lerp(O_, B, OA / dist(O_, B))
     G = ((A[0] + B[0] + C[0] + D[0]) / 4, (A[1] + B[1] + C[1] + D[1]) / 4)
-    dl = [(B, C, "12", G), (D, C, "6", G)]
+    dl = [(B, C, "12", G), (D, C, "6", G, 0.14)]
     F = frame([O_, B, C], dl=dl)
     F.poly([A, B, C, D], YEL)
     lines(F, O_, B, C, O_); lines(F, A, D)
     name(F, O_, "O", G); names(F, G, (B, "B"), (C, "C"))
-    name(F, A, "A", D, 6); name(F, D, "D", A, 6)
+    name(F, A, "A", D, 6); F.lab(D, r"\mathrm{D}", "lb", 12, -4)   # D는 CD의 길이 호 위쪽에
     ang(F, A, O_, D, deg(60), 18, far=30); ang(F, D, A, O_, deg(75), 18, far=30)
     ang(F, B, C, A, deg(75), 24, far=30); ang(F, C, D, B, deg(60), 24, far=30)
     dall(F, dl)
@@ -736,7 +737,8 @@ def sn18():
     dl = [(B, C, "5", O_, ck(O_, R))]
     F = frame([(-R, -R), (R, R)], dl=dl)
     circle(F, O_, R); lines(F, A, B, C, A); lines(F, B, D, E, A); lines(F, A, D); lines(F, B, E)
-    names(F, O_, (A, "A"), (B, "B"), (C, "C"), (D, "D"), (E, "E"))
+    names(F, O_, (A, "A"), (B, "B"), (C, "C"), (E, "E"))
+    name(F, D, "D", O_, 26)                             # D는 BC의 길이 호 바깥에(호는 D 글자 앞에서 끊김)
     dall(F, dl)
     return F.render()
 
@@ -868,7 +870,7 @@ def s_gp15():
     B, C = polar(O_, R, 270 - hb), polar(O_, R, 270 + hb)
     D = apex(B, C, 6, 2, -1)
     A = polar(O_, R, 112)
-    dl = [(B, C, r"4\sqrt{3}", D, 0.16)]
+    dl = [(B, C, r"4\sqrt{3}", D, 0.24)]
     F = frame([(-R, -R), (R, R)], dl=dl)
     circle(F, O_, R); lines(F, A, B, D, C, A); lines(F, B, C)
     names(F, O_, (A, "A"), (B, "B"), (C, "C"), (D, "D"))
