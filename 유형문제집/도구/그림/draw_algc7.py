@@ -10,8 +10,9 @@ import os, sys, json, math
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import draw_alg7 as _A
+import re
 from draw_alg7 import (M, Frame, dot, right_mark, DASH, bold, angle_arc, tick, PI, D2R, PINK, GREEN, SKY, PURPLE, YEL,
-                       add, lerp, dist, polar, apex, circum, foot, frame, name, names, ck, dall, dims, ang, deg)
+                       add, lerp, dist, polar, apex, circum, foot, frame, name, names, ck, dims, ang, deg)
 
 
 def _obs(F):
@@ -34,6 +35,28 @@ def circle(F, c, r, wd=None, extra=""):
     _A.circle(F, c, r, wd, extra)
     pts = [F.P(*polar(c, r, 3 * i)) for i in range(121)]
     _obs(F).extend(zip(pts, pts[1:]))
+
+
+def dall(F, dl):
+    """길이 점선 호를 긋고, 그 호도 장애물로 기록(뒤에 두는 각 글자가 호를 피하게)"""
+    n = len(F.svg)
+    for d in dl:
+        k = d[4] if len(d) > 4 else 0.2
+        if isinstance(k, (int, float)) and 0 < k < 0.2:
+            # 기본보다 덜 휘게(엇갈린 대각선이 다른 변에 붙지 않게): mathfig의 최소 휨(dim_bulge)도 k/0.2배로
+            ob = M.dim_bulge
+            M.dim_bulge = lambda m, ob=ob, k=k: ob(m) * k / 0.2
+            try:
+                _A.dall(F, [d[:4] + (0.2,) + tuple(d[5:])])
+            finally:
+                M.dim_bulge = ob
+        else:
+            _A.dall(F, [d])
+    for e in F.svg[n:]:
+        m = re.search(r'points="([^"]+)"', e)
+        if m:
+            pp = [tuple(map(float, t.split(","))) for t in m.group(1).split()]
+            _obs(F).extend(zip(pp, pp[1:]))
 
 
 def pl(F, pts, extra=""):
@@ -161,8 +184,8 @@ def i02():
     F = frame([A, B, C], dl=dl)
     lines(F, A, B, C, A)
     names(F, G, (A, "A"), (B, "B"), (C, "C"))
-    angl(F, C, A, B, deg(120), 22); angl(F, B, C, A, r=22)
     dall(F, dl)
+    angl(F, C, A, B, deg(120), 22); angl(F, B, C, A, r=22)
     return F.render()
 
 
@@ -175,8 +198,8 @@ def i35():
     circle(F, O_, R); lines(F, A, B, C, A); lines(F, B, O_); dot(F, O_)
     names(F, O_, (A, "A"), (B, "B"), (C, "C"))
     name(F, O_, "O", A, 6)
-    angl(F, B, C, A, deg(60), 22); angl(F, C, A, B, deg(45), 22)
     dall(F, dl)
+    angl(F, B, C, A, deg(60), 22); angl(F, C, A, B, deg(45), 22)
     return F.render()
 
 
@@ -189,8 +212,8 @@ def i03():
     F = frame([A, B, C], dl=dl)
     lines(F, A, B, C, A)
     names(F, G, (A, "A"), (B, "B"), (C, "C"))
-    angl(F, B, C, A, deg(60), 22)
     dall(F, dl)
+    angl(F, B, C, A, deg(60), 22)
     return F.render()
 
 
@@ -216,8 +239,8 @@ def i05():
     F = frame([A, B, C], dl=dl)
     lines(F, A, B, C, A)
     names(F, G, (A, "A"), (B, "B"), (C, "C"))
-    angl(F, A, B, C, r=22)
     dall(F, dl)
+    angl(F, A, B, C, r=22)
     return F.render()
 
 
@@ -233,8 +256,8 @@ def i06():
     F.poly([A, B, C, D], PINK)
     lines(F, A, B, C, D, A); lines(F, B, D)
     names(F, G, (A, "A"), (B, "B"), (C, "C"), (D, "D"))
-    angl(F, C, D, B, deg(120), 22)
     dall(F, dl)
+    angl(F, C, D, B, deg(120), 22)
     return F.render()
 
 
@@ -250,14 +273,13 @@ def _bis(left, right):
 # image7 (문제): A=120°, AD는 ∠A의 이등분선, AD=4, AC=12 (AB=6)
 def i07():
     A, B, C, D = _bis(6, 12)
-    dl = [(A, C, "12", B)]
+    dl = [(A, C, "12", B), (A, D, "4", B, 0.25)]
     F = frame([A, B, C], dl=dl)
     lines(F, A, B, C, A); lines(F, A, D)
     names(F, cen(A, B, C), (A, "A"), (B, "B"), (C, "C"))
     name(F, D, "D", A, 6)
-    angl(F, A, B, D, deg(60), 22); angl(F, A, D, C, deg(60), 22)
-    side_lab(F, A, D, 0.78, "4", B, span=0.06)                  # 이등분선의 길이: 원본처럼 선 옆 글자
     dall(F, dl)
+    angl(F, A, B, D, deg(60), 22); angl(F, A, D, C, deg(60), 22)
     return F.render()
 
 
@@ -272,8 +294,8 @@ def i08():
     F.poly([A, B, C, D], GREEN)
     lines(F, A, B, C, D, A); lines(F, B, D)
     names(F, G, (A, "A"), (B, "B"), (C, "C"), (D, "D"))
-    angl(F, A, B, D, deg(60), 40); angl(F, B, C, D, deg(30), 40)
     dall(F, dl)
+    angl(F, A, B, D, deg(60), 40); angl(F, B, C, D, deg(30), 40)
     return F.render()
 
 
@@ -293,8 +315,8 @@ def i09():
     F.poly([A, B, C, D], PURPLE)
     circle(F, O_, R); lines(F, A, B, C, D, A); lines(F, A, C)
     names(F, O_, (A, "A"), (B, "B"), (C, "C"), (D, "D"))
-    angl(F, B, A, C, r"\theta", 22); angl(F, D, C, A, r"180^{\circ}-\theta", 22)
     dall(F, dl)
+    angl(F, B, A, C, r"\theta", 22); angl(F, D, C, A, r"180^{\circ}-\theta", 22)
     return F.render()
 
 
@@ -334,14 +356,13 @@ def i12():
     B, C = (0, 0), (b, 0)
     A = polar(B, a, 60)
     D = add(A, (b, 0))
-    dl = [(A, B, "a", C), (B, C, "b", A)]           # 두 대각선은 서로 엇갈려 호 대신 대각선 옆에 글자만
+    dl = [(A, B, "a", C), (B, C, "b", A), (A, C, r"\sqrt{6}", B, 0.12), (B, D, r"2\sqrt{3}", A, 0.14)]
     F = frame([A, B, C, D], dl=dl)
     F.poly([A, B, C, D], PINK)
     lines(F, A, B, C, D, A); lines(F, A, C); lines(F, B, D)
     F.pt(A, "A", "cb", 0, -8); F.pt(B, "B", "rt", -4, 6); names(F, cen(A, B, C, D), (C, "C"), (D, "D"))
-    angl(F, B, C, A, deg(60), 22)
-    side_lab(F, A, C, 0.3, r"\sqrt{6}", B); side_lab(F, B, D, 0.7, r"2\sqrt{3}", A)
     dall(F, dl)
+    angl(F, B, C, A, deg(60), 22)
     return F.render()
 
 
@@ -351,14 +372,13 @@ def i13():
     O_ = (0, 0)
     B, D = polar(O_, 3.4, 195), polar(O_, 2.6, 15)
     A, C = polar(O_, 1.6, 15 - th + 180), polar(O_, 2.4, 15 - th)
-    dl = []                                          # 두 대각선은 서로 엇갈려 호 대신 대각선 옆에 글자만
+    dl = [(A, C, "4", B), (B, D, "6", A)]            # 두 대각선의 글자가 서로 다른 칸에(θ는 호·글자를 피해 둠)
     F = frame([A, B, C, D], dl=dl)
     F.poly([A, B, C, D], YEL)
     lines(F, A, B, C, D, A); lines(F, A, C); lines(F, B, D)
     names(F, O_, (A, "A"), (B, "B"), (C, "C"), (D, "D"))
-    angl(F, O_, D, C, r"\theta", 22)
-    side_lab(F, A, C, 0.25, "4", B); side_lab(F, B, D, 0.3, "6", A)
     dall(F, dl)
+    angl(F, O_, B, A, r"\theta", 22)                 # 맞꼭지각 ∠AOB(=θ)에: ∠DOC 쪽은 4의 호·글자가 차지
     return F.render()
 
 
@@ -376,10 +396,10 @@ def _cyc120(sol):
     if sol:
         lines(F, B, D)
     names(F, O_, (A, "A"), (B, "B"), (C, "C"), (D, "D"))
+    dall(F, dl)
     angl(F, A, B, D, deg(120), 22)
     if sol:
         angl(F, C, D, B, deg(60), 22)
-    dall(F, dl)
     return F.render()
 
 
@@ -404,8 +424,8 @@ def _cyc60(sol):
     if sol:
         lines(F, A, C)
     names(F, O_, (A, "A"), (B, "B"), (C, "C"), (D, "D"))
-    angl(F, B, C, A, deg(60), 22)
     dall(F, dl)
+    angl(F, B, C, A, deg(60), 22)
     return F.render()
 
 
@@ -446,10 +466,10 @@ def i19():
     names(F, O_, (A, "A"), (B, "B"))
     name(F, A2, "A'", O_); name(F, O_, "O", B, 6)
     F.pt(P, "P", "rt", -8, 6)
+    dall(F, dl)
     angl(F, O_, A, B, r"\theta", 22)
     M.dim_circ(F, O_, L, A, B, r"\pi", O_)
     dims(F, Cc, (Cc[0] + 1, Cc[1]), "1", (Cc[0], Cc[1] - 1), 0.25)
-    dall(F, dl)
     return F.render()
 
 
@@ -464,7 +484,7 @@ def i20():
     O_ = (0, Hh); A = (-r, 0); B = (r, 0); Cb = (0, 0)
     P = lerp(B, O_, 1 / 3)
     A2, P2 = (L, 0.0), polar((0, 0), 2, 60)
-    dl = [(A, O_, "3", B, 0.2)]
+    dl = [(A, O_, "3", B, 0.2), (Cb, B, "1", O_, 0.2)]
     F = frame([O_, A, B, (0, -k * r), (0, k * r)], m=(52, 60, 52, 52), dl=dl)
     F.poly([O_] + [P3(r, PI + PI * i / 60, 0) for i in range(61)], GREEN)
     pl(F, [P3(r, PI + PI * i / 120, 0) for i in range(121)])
@@ -493,7 +513,6 @@ def i20():
     dot(F, P)
     name(F, O_, "O", (0, 0)); name(F, A, "A", (0, 0)); name(F, B, "B", (0, 0))
     F.pt(P, "P", "lc", 8, 0)
-    side_lab(F, Cb, B, 0.55, "1", O_, gap=5)         # 밑면 반지름: 원본처럼 선 아래 글자
     dall(F, dl)
     return F.render()
 
@@ -607,10 +626,10 @@ def i23():
     tick(F, Oc, R2, 2); tick(F, R2, A3, 2)
     for p, q, r in ((A2, B2, None), (B2, C2, None), (C2, A3, None)):
         pass
+    dall(F, dl)
     angl(F, Oc, A2, B2, deg(40), 30); angl(F, Oc, B2, C2, deg(40), 30); angl(F, Oc, C2, A3, deg(40), 30)
     name(F, Oc, "O", B2, 6); name(F, A2, "A", Oc); name(F, B2, "B", Oc); name(F, C2, "C", Oc); name(F, A3, "A'", Oc)
     F.pt(P2, "P", "rt", -6, 8); F.pt(Q2, "Q", "lt", 6, 8); F.pt(R2, "R", "lb", 6, -6)
-    dall(F, dl)
     return F.render()
 
 
@@ -632,10 +651,10 @@ def _t75(sol):
     names(F, G, (A, "A"), (B, "B"), (C, "C"))
     if sol:
         F.pt(H, "H", "rb", -4, -4)
+    dall(F, dl)
     angl(F, A, B, C, deg(75), RA); angl(F, B, C, A, deg(45), RA)
     if sol:
         angl(F, C, A, B, deg(60), RA)
-    dall(F, dl)
     return F.render()
 
 
@@ -657,8 +676,8 @@ def i27():
     circle(F, O_, R); lines(F, B, A, D, C, B); lines(F, A, C)
     seg(F, B, D, M.LN, DASH)
     names(F, O_, (A, "A"), (B, "B"), (C, "C"), (D, "D"))
+    dall(F, [(B, D, r"8\sqrt{3}", C, 0.1)])
     angl(F, B, A, D, deg(50), 24, gap=5); angl(F, B, D, C, deg(70), 24, gap=5); angl(F, D, B, A, deg(40), 24, gap=5)
-    side_lab(F, B, D, 0.62, r"8\sqrt{3}", C)         # 점선(지름)의 길이: 점선 위에 글자만
     return F.render()
 
 
@@ -731,8 +750,8 @@ def i32():
     lines(F, A, B, C, A); lines(F, P, Q)
     names(F, cen(A, B, C), (A, "A"), (B, "B"), (C, "C"))
     name(F, P, "P", C, 6); F.pt(Q, "Q", "rt", -6, 6)
-    angl(F, A, B, C, deg(60), 22)
     dall(F, dl)
+    angl(F, A, B, C, deg(60), 22)
     return F.render()
 
 
@@ -760,14 +779,14 @@ def i34():
     lines(F, A, B, C, A); lines(F, B, P); dot(F, P)
     names(F, cen(A, B, C), (A, "A"), (B, "B"), (C, "C"))
     name(F, P, "P", B, 6)
-    angl(F, A, B, C, deg(120), 22)
     dall(F, dl)
+    angl(F, A, B, C, deg(120), 22)
     return F.render()
 
 
 PROB = ["i06", "i07", "i08", "i11", "i13", "i15", "i17", "i18", "i20", "i22", "i24", "i26", "i27", "i28", "i31", "i32", "i34"]
 SOLS = ["i02", "i35", "i03", "i04", "i05", "i09", "i10", "i12", "i14", "i16", "i19", "i21", "i23", "i25", "i29", "i30", "i33"]
-WIDE = {"i23": 17800, "i27": 12000, "i07": 11500}   # i27: 굵은 50°·70°가 B 둘레 좁은 삼각형에 들도록, i07: 납작한 삼각형 안에 60°·4가 들도록
+WIDE = {"i23": 17800, "i27": 14000, "i20": 8600, "i12": 14000, "i13": 12500, "i07": 11500}   # i27: 굵은 50°·70°가 B 둘레 좁은 삼각형에 들도록, i07: 납작한 삼각형 안에 60°·4가 들도록
 FIGS = {}
 
 
