@@ -19,7 +19,7 @@ Chromium 경로는 CHROME 환경 변수로 바꿀 수 있다(없으면 playwrigh
         return F.render()
     fit_shoot("graph.png", fig, 9000, ".")      # 문서에 넣는 폭 9000 HWPUNIT
 """
-import os, math
+import os, math, re
 from html import escape
 
 # ---------------------------------------------------------------- 약속된 값 (바꾸지 않는다)
@@ -375,7 +375,9 @@ def dim_arc(F, p, q, label, side, bulge=16, size=FONT, gap=6, cut=True):
 
     M = B(0.5)
     # 끊는 길이: 호가 가로로 지나면 글자 폭, 세로로 지나면 글자 높이에 여유를 더한 만큼
-    half = (len(label) * 0.62 * size) / 2 + 10 if abs(dx) >= abs(dy) else size * 0.75 / 2 + 14   # 점선 끝과 글자 사이를 띄움
+    vis = re.sub(r"\\(sqrt|pi|alpha|beta|theta|circ)", "x", label)          # 보이는 글자 수(TeX 명령은 한 글자로)
+    vis = re.sub(r"\\[A-Za-z]+|[{}^_ ]", "", vis)
+    half = (len(vis) * 0.62 * size) / 2 + 14 if abs(dx) >= abs(dy) else size * 0.75 / 2 + 18   # 점선 끝과 글자 사이를 띄움
     t = 0.5
     while t > 0 and math.hypot(B(t)[0] - M[0], B(t)[1] - M[1]) < half:
         t -= 0.002

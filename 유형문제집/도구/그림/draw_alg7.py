@@ -414,14 +414,14 @@ def _k39(sol):
     D2 = (-D[0], D[1])
     if sol:
         P = (0, D2[1] * C[0] / (C[0] - D2[0]))
-    dl = [(D, C, r"\sqrt{19}", B)]
+    dl = [(D, C, r"\sqrt{19}", B), (B, D, "5", A, 0.2)]
     F = frame([A, B, C, D] + ([D2] if sol else []), dl=dl)
     lines(F, A, B, C, D, A); lines(F, B, D); lines(F, P, C); lines(F, P, D)
     names(F, (1.4, 2.4), (A, "A"), (B, "B"), (C, "C"), (D, "D"))
     name(F, P, "P", (1, P[1]), 6)
-    ang(F, B, D, A, deg(30), 46 if sol else 60, far=34 if sol else 40)
-    ang(F, B, C, D, deg(60), 22, far=30)
-    F.lab(lerp(B, D, 0.62), "5", "lt", 8, 4)
+    ang(F, B, D, A, deg(30), 60 if sol else 78, far=44 if sol else 62)
+    angle_arc(F, B, C, D, 22)                       # 60°: 길이 점선(BD=5)·선분 PC와 겹치지 않게 점선 아래(BC 쪽) 빈자리
+    F.lab((1.3, 0.26) if sol else (1.42, 0.28), deg(60), "cc", 0, 0)
     if sol:
         lines(F, A, D2, B); lines(F, D2, P)
         F.lab(D2, r"\mathrm{D'}", "rb", -4, -4)
@@ -453,11 +453,12 @@ def k43s():
     C = (x * cA, x * sA)
     D = (c - x, 0)
     O_, R = circum(A, B, C)
-    F = frame([(O_[0] - R, O_[1] - R), (O_[0] + R, O_[1] + R)])
+    dl = [(C, B, r"2\sqrt{5}", D, ck(C, B, R))]
+    F = frame([(O_[0] - R, O_[1] - R), (O_[0] + R, O_[1] + R)], dl=dl)
     circle(F, O_, R); lines(F, A, B, C, A); lines(F, C, D)
     names(F, O_, (A, "A"), (B, "B"), (C, "C"))
     name(F, D, "D", C, 6)
-    F.lab(lerp(C, B, 0.5), r"2\sqrt{5}", "lb", 2, -2)
+    dall(F, dl)
     return F.render()
 
 
@@ -697,7 +698,7 @@ def sn18():
     C = polar(O_, R, 165 - 2 * hab - 2 * hbc)
     if ang_at(C, A, B) > PI / 2:
         C = polar(O_, R, 165 - 2 * hab + 2 * hbc)
-    dl = [(B, C, "5", O_, ck(B, C, R))]
+    dl = [(B, C, "5", O_, ck(B, C, R) + 0.2)]      # D 이름과 겹치지 않게 더 휘게
     F = frame([(-R, -R), (R, R)], dl=dl)
     circle(F, O_, R); lines(F, A, B, C, A); lines(F, B, D, E, A); lines(F, A, D); lines(F, B, E)
     names(F, O_, (A, "A"), (B, "B"), (C, "C"), (D, "D"), (E, "E"))
@@ -728,12 +729,11 @@ def s_gc21():
     if (B[0] - O_[0]) * 0 + 1 and ((C[0] - A[0]) * (B[1] - A[1]) - (C[1] - A[1]) * (B[0] - A[0])) * \
             ((C[0] - A[0]) * (D[1] - A[1]) - (C[1] - A[1]) * (D[0] - A[0])) > 0:
         B = apex(A, C, 5, 3, -1)                 # B는 직선 AC에 대하여 D의 반대쪽
-    dl = [(A, B, "5", O_, ck(A, B, R)), (D, A, "3", O_, ck(D, A, R))]
+    dl = [(A, B, "5", O_, ck(A, B, R)), (D, A, "3", O_, ck(D, A, R)), (D, C, "8", A, 0.2)]
     F = frame([(O_[0] - R, O_[1] - R), (O_[0] + R, O_[1] + R)], dl=dl)
     circle(F, O_, R); lines(F, A, B, C, D, A)
     names(F, O_, (A, "A"), (B, "B"), (C, "C"), (D, "D"))
     ang(F, D, C, A, deg(60), 22, far=30)
-    F.lab(lerp(D, C, 0.5), "8", "ct", 0, 8)
     dall(F, dl)
     return F.render()
 
@@ -744,11 +744,10 @@ def s_m2406_16():
     A = apex(B, D, 4, 5, 1)
     C = apex(B, D, 2, 5, -1)
     O_, R = circum(A, B, D)
-    dl = [(A, B, "4", O_, ck(A, B, R)), (A, D, "5", O_, ck(A, D, R))]
+    dl = [(A, B, "4", O_, ck(A, B, R)), (A, D, "5", O_, ck(A, D, R)), (B, D, r"\sqrt{33}", C, 0.2)]
     F = frame([(O_[0] - R, O_[1] - R), (O_[0] + R, O_[1] + R)], dl=dl)
     circle(F, O_, R); lines(F, A, B, C, D, A); lines(F, B, D)
     names(F, O_, (A, "A"), (B, "B"), (C, "C"), (D, "D"))
-    F.lab(lerp(B, D, 0.6), r"\sqrt{33}", "cb", 0, -8)
     dall(F, dl)
     return F.render()
 
@@ -817,12 +816,12 @@ def s_bh13():
 def s_m2406_29():
     D = (0, 0); C = (2 * math.sqrt(7), 0); A = (-10, 0)
     B = polar(D, 12, 180 - math.acos(math.sqrt(7) / 4) / D2R)
-    dl = [(D, C, r"2\sqrt{7}", B, 0.3)]
+    dl = [(D, C, r"2\sqrt{7}", B, 0.6)]
     F = frame([A, B, C], dl=dl)
     lines(F, A, B, C, A); lines(F, B, D)
     G = (-3, 3)
     names(F, G, (A, "A"), (B, "B"), (C, "C"))
-    name(F, D, "D", B, 6)
+    F.lab(D, r"\mathrm{D}", "rt", -4, 6)
     dall(F, dl)
     return F.render()
 
