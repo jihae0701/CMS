@@ -155,13 +155,16 @@ def bars(xml):
 
 
 DEG = re.compile(r"(<hp:script>[^<]*?)\s*(?<![A-Za-z])DEG(?![A-Za-z])")     # '500DEG'처럼 숫자에 붙은 것도
+CIRCDEG = re.compile(r"(<hp:script>[^<]*?)\s*\^\s*(?:\{\s*circ\s*\}|circ(?![A-Za-z]))", re.I)   # 60^{circ} → 60 °
 
 
 def deg(xml):
-    """수식 속 각도 DEG → °(사용자 파일처럼 '90 DEG' → '90 °')"""
+    """수식 속 각도 DEG, ^{circ} → °(사용자 파일처럼 '90 DEG' → '90 °')"""
     n = 0
     while True:
         xml, k = DEG.subn(lambda m: m.group(1) + " °", xml)
+        xml, k2 = CIRCDEG.subn(lambda m: m.group(1) + " °", xml)
+        k += k2
         if not k:
             return xml, n
         n += k
