@@ -530,7 +530,8 @@ def dim_circ(F, O, R, p, q, label, ref, size=FONT, lab_scale=1.0, near=14):
         return False
     # 꼭대기를 원에서 띄우는 거리: 글자가 원에 닿지 않을 만큼부터, 호가 원 옆의 점 이름 바깥을 돌 때까지 늘린다
     # (2026-12-05 사용자 'D를 원 옆에 하고 점선을 바깥쪽에 오게해')
-    base = max(near, ext + GAP + 4)
+    # 긴 호는 원과 가까운 구간이 길어 보이므로 원호 길이에 비례해 더 띄운다(사용자 '점선이 원과 너무 가까워', 고난도 9번 7)
+    base = max(near, ext + GAP + 4, 0.075 * abs(d) * rr)
     lift = None
     for extra in range(0, 124, 4):
         Lx, Ly = ox + (rr + base + extra) * ux, oy + (rr + base + extra) * uy
