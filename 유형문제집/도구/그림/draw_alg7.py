@@ -258,7 +258,7 @@ def k14():
     lines(F, A, B, C, A); lines(F, A, D)
     names(F, G, (A, "A"), (B, "B"), (C, "C"))
     F.lab(D, r"\mathrm{D}", "lb", 8, -6)            # D는 BC 위(AD 오른쪽): BC 길이 점선과 겹치지 않게
-    ang(F, A, B, D, r=20); ang(F, A, D, C, r=34)      # 이등분된 두 각: 반지름을 뚜렷이 달리
+    ang(F, A, B, D, r=22); ang(F, A, D, C, r=22)      # 각 표시 호는 모두 같은 크기(사용자 '각도 원호 크기 다른 거 싫어')
     dall(F, dl)
     return F.render()
 
@@ -273,7 +273,7 @@ def k17():
     lines(F, A, B, C, A); lines(F, A, D)
     names(F, D, (A, "A"))
     name(F, B, "B", C); name(F, C, "C", B); name(F, D, "D", A, 6)
-    ang(F, A, B, D, r=20); ang(F, A, D, C, r=34)      # 이등분된 두 각: 반지름을 뚜렷이 달리
+    ang(F, A, B, D, r=22); ang(F, A, D, C, r=22)      # 각 표시 호는 모두 같은 크기(사용자 '각도 원호 크기 다른 거 싫어')
     dall(F, dl)
     return F.render()
 
@@ -334,7 +334,7 @@ def _k27(sol):
     lines(F, A, B, C, A); lines(F, A, D)
     names(F, (3, 1.5), (A, "A"), (B, "B"), (C, "C"))
     name(F, D, "D", A, 6)
-    ang(F, B, C, A, r=20); ang(F, D, B, A, r=20)
+    ang(F, B, C, A, r=22); ang(F, D, B, A, r=22)
     if sol:
         lines(F, A, H); right_mark(F, H, A, D, 0.22)
         name(F, H, "H", A, 6)
@@ -422,7 +422,7 @@ def _k38(sol):
     F = frame([(O_[0] - R, O_[1] - R), (O_[0] + R, O_[1] + R)], dl=dl)
     circle(F, O_, R); lines(F, A, B, C); lines(F, A, C); lines(F, B, D)
     names(F, O_, (A, "A"), (B, "B"), (C, "C"), (D, "D"))
-    ang(F, B, A, D, r=18); ang(F, B, D, C, r=32)
+    ang(F, B, A, D, r=22); ang(F, B, D, C, r=22)      # 각 표시 호는 모두 같은 크기
     if sol:
         lines(F, A, D, C)
         ang(F, A, C, D, r=22); ang(F, C, D, A, r=22)
@@ -453,8 +453,8 @@ def _k39(sol):
     names(F, (1.4, 2.4), (A, "A"), (B, "B"), (C, "C"), (D, "D"))
     name(F, P, "P", (1, P[1]), 6)
     # 사용자 그림(2026-12-05): 30°·60° 호를 크게, 30°는 호 바로 위, 60°는 길이 점선 바깥(BC 쪽)
-    ra, rb = (70, 46) if sol else (95, 62)              # 30°와 60°의 호 반지름을 달리(한 호로 보이지 않게)
-    ang(F, B, D, A, deg(30), ra, far=34 if sol else 45)
+    ra = rb = 46 if sol else 62                         # 30°와 60°의 호는 같은 크기(사용자 '각도 원호 크기 다른 거 싫어')
+    ang(F, B, D, A, deg(30), ra, far=58 if sol else 78)
     angle_arc(F, B, C, D, rb)
     dd = 100 if sol else 135
     F.lab(B, deg(60), "cc", dd * math.cos(25 * D2R), -dd * math.sin(25 * D2R))
@@ -574,8 +574,8 @@ def on788():
     lines(F, O_, B, C, O_); lines(F, A, D)
     name(F, O_, "O", G); names(F, G, (B, "B"), (C, "C"))
     name(F, A, "A", D, 6); F.lab(D, r"\mathrm{D}", "lb", 12, -4)   # D는 CD의 길이 호 위쪽에
-    ang(F, A, O_, D, deg(60), 18, far=30); ang(F, D, A, O_, deg(75), 18, far=30)
-    ang(F, B, C, A, deg(75), 24, far=30); ang(F, C, D, B, deg(60), 24, far=30)
+    ang(F, A, O_, D, deg(60), 22, far=26); ang(F, D, A, O_, deg(75), 22, far=26)
+    ang(F, B, C, A, deg(75), 22, far=32); ang(F, C, D, B, deg(60), 22, far=32)
     dall(F, dl)
     return F.render()
 
@@ -592,7 +592,7 @@ def on780():
     disk(F, I, r, SKY); circle(F, I, r)
     lines(F, A, B, C, D, A); lines(F, B, D)
     names(F, G, (A, "A"), (B, "B"), (C, "C"), (D, "D"))
-    ang(F, A, B, D, deg(120), 20, far=34)
+    ang(F, A, B, D, deg(120), 22, far=32)
     dall(F, dl)
     return F.render()
 
@@ -669,7 +669,7 @@ def on791():
     lines(F, A, B, C, A); lines(F, P, C)
     names(F, (2, 0.4), (A, "A"), (B, "B"), (C, "C"))
     name(F, P, "P", (2, 0), 6)
-    ang(F, A, B, C, deg(120), 16, far=26)
+    ang(F, A, B, C, deg(120), 22, far=20)
     dall(F, dl)
     return F.render()
 
@@ -705,7 +705,7 @@ def on794():
     lines(F, A, B, C, A); lines(F, B, D, E)
     names(F, (3, 1), (A, "A"), (B, "B"), (C, "C"))
     F.lab(D, r"\mathrm{D}", "lt", 22, 6); name(F, E, "E", A, 6)
-    ang(F, A, B, C, r=22); ang(F, D, B, A, r=20); ang(F, E, B, D, r=20)
+    ang(F, A, B, C, r=22); ang(F, D, B, A, r=22); ang(F, E, B, D, r=22)
     dall(F, dl)
     return F.render()
 
@@ -719,7 +719,7 @@ def on784():
     F = frame([(-R, -R), (R, R)])
     circle(F, O_, R); lines(F, A, B, C, A); lines(F, B, D, C)
     names(F, O_, (A, "A"), (B, "B"), (C, "C"), (D, "D"))
-    ang(F, A, B, C, r"\dfrac{\pi}{3}", 24, far=46)
+    ang(F, A, B, C, r"\dfrac{\pi}{3}", 22, far=48)
     return F.render()
 
 
