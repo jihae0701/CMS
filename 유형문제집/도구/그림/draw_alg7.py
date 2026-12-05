@@ -410,7 +410,7 @@ def _k39(sol):
     B, C = (0, 0), (3, 0)
     D = polar(B, 5, 60)
     A = (0, 5.0)
-    P = (0, 2.2)
+    P = (0, 3.0)
     D2 = (-D[0], D[1])
     if sol:
         P = (0, D2[1] * C[0] / (C[0] - D2[0]))
@@ -419,7 +419,7 @@ def _k39(sol):
     lines(F, A, B, C, D, A); lines(F, B, D); lines(F, P, C); lines(F, P, D)
     names(F, (1.4, 2.4), (A, "A"), (B, "B"), (C, "C"), (D, "D"))
     name(F, P, "P", (1, P[1]), 6)
-    ang(F, B, D, A, deg(30), 30 if sol else 44, far=60 if sol else 96)
+    ang(F, B, D, A, deg(30), 46 if sol else 60, far=34 if sol else 40)
     ang(F, B, C, D, deg(60), 22, far=30)
     F.lab(lerp(B, D, 0.62), "5", "lt", 8, 4)
     if sol:
@@ -667,7 +667,7 @@ def on794():
     F = frame([A, B, C], dl=dl)
     lines(F, A, B, C, A); lines(F, B, D, E)
     names(F, (3, 1), (A, "A"), (B, "B"), (C, "C"))
-    name(F, D, "D", B, 6); name(F, E, "E", A, 6)
+    F.lab(D, r"\mathrm{D}", "lt", 22, 6); name(F, E, "E", A, 6)
     ang(F, A, B, C, r=22); ang(F, D, B, A, r=20); ang(F, E, B, D, r=20)
     dall(F, dl)
     return F.render()
