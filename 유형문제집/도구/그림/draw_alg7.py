@@ -453,12 +453,11 @@ def k43s():
     C = (x * cA, x * sA)
     D = (c - x, 0)
     O_, R = circum(A, B, C)
-    dl = [(C, B, r"2\sqrt{5}", O_, ck(C, B, R))]
-    F = frame([(O_[0] - R, O_[1] - R), (O_[0] + R, O_[1] + R)], dl=dl)
+    F = frame([(O_[0] - R, O_[1] - R), (O_[0] + R, O_[1] + R)])
     circle(F, O_, R); lines(F, A, B, C, A); lines(F, C, D)
     names(F, O_, (A, "A"), (B, "B"), (C, "C"))
     name(F, D, "D", C, 6)
-    dall(F, dl)
+    F.lab(lerp(C, B, 0.5), r"2\sqrt{5}", "lb", 2, -2)
     return F.render()
 
 
@@ -489,7 +488,7 @@ def k53():
         return math.cos(ang_at(A, P, Q)) - 4 / math.sqrt(19)
     t = solve(g, 0.6, 3.5, 2000)
     A = pos(t); B = (0, 0); P, Q, C = (t, 0), (2 * t, 0), (3 * t, 0)
-    dl = [(B, A, "2", C), (A, P, r"\dfrac{\sqrt{19}}{2}", C, 0.3)]
+    dl = [(B, A, "2", C, 0.3)]                   # AP=√19/2는 문제 글에 있음
     F = frame([A, B, C], dl=dl)
     lines(F, A, B, C, A); lines(F, A, P); lines(F, A, Q)
     names(F, (t, 0.6), (A, "A"))
@@ -729,11 +728,12 @@ def s_gc21():
     if (B[0] - O_[0]) * 0 + 1 and ((C[0] - A[0]) * (B[1] - A[1]) - (C[1] - A[1]) * (B[0] - A[0])) * \
             ((C[0] - A[0]) * (D[1] - A[1]) - (C[1] - A[1]) * (D[0] - A[0])) > 0:
         B = apex(A, C, 5, 3, -1)                 # B는 직선 AC에 대하여 D의 반대쪽
-    dl = [(A, B, "5", O_, ck(A, B, R)), (D, A, "3", O_, ck(D, A, R)), (D, C, "8", O_, ck(D, C, R))]
+    dl = [(A, B, "5", O_, ck(A, B, R)), (D, A, "3", O_, ck(D, A, R))]
     F = frame([(O_[0] - R, O_[1] - R), (O_[0] + R, O_[1] + R)], dl=dl)
     circle(F, O_, R); lines(F, A, B, C, D, A)
     names(F, O_, (A, "A"), (B, "B"), (C, "C"), (D, "D"))
     ang(F, D, C, A, deg(60), 22, far=30)
+    F.lab(lerp(D, C, 0.5), "8", "ct", 0, 8)
     dall(F, dl)
     return F.render()
 
@@ -802,12 +802,12 @@ def s_bh13():
     P = (2.6, 1.3)
     Q, R_ = foot(P, B, A), foot(P, B, C)
     G = (2.8, 1.6)
-    dl = [(A, B, "4", G), (A, C, r"2\sqrt{10}", G)]
+    dl = [(A, B, "4", G, 0.4), (A, C, r"2\sqrt{10}", G)]
     F = frame([A, B, C], dl=dl)
     lines(F, A, B, C, A); lines(F, Q, P, R_); lines(F, B, P); lines(F, Q, R_)
     right_mark(F, Q, A, P, 0.24); right_mark(F, R_, C, P, 0.24)
     names(F, G, (A, "A"), (B, "B"), (C, "C"))
-    name(F, Q, "Q", P, 6); name(F, R_, "R", A, 6); F.pt(P, "P", "lc", 8, -4)
+    name(F, Q, "Q", P, 4); name(F, R_, "R", A, 6); F.pt(P, "P", "lc", 8, -4)
     dot(F, P)
     dall(F, dl)
     return F.render()
