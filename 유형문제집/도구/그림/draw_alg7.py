@@ -738,7 +738,7 @@ def sn18():
     F = frame([(-R, -R), (R, R)], dl=dl)
     circle(F, O_, R); lines(F, A, B, C, A); lines(F, B, D, E, A); lines(F, A, D); lines(F, B, E)
     names(F, O_, (A, "A"), (B, "B"), (C, "C"), (E, "E"))
-    name(F, D, "D", O_, 26)                             # D는 BC의 길이 호 바깥에(호는 D 글자 앞에서 끊김)
+    name(F, D, "D", O_, 11)                              # D는 원 옆에, BC의 길이 호는 그 바깥으로(dim_circ가 띄움)
     dall(F, dl)
     return F.render()
 

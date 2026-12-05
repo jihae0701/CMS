@@ -505,19 +505,11 @@ def dim_circ(F, O, R, p, q, label, ref, size=FONT, lab_scale=1.0, near=14):
 
     def hit(bx, mg):
         return any(bx[0] - mg < b[2] and b[0] < bx[2] + mg and bx[1] - mg < b[3] and b[1] < bx[3] + mg for b in boxes)
-    lift = max(near, ext + GAP + 4)                  # 꼭대기가 원에서 떨어진 거리(글자 가운데)
-    for extra in range(0, 44, 4):
-        Lx, Ly = ox + (rr + lift + extra) * ux, oy + (rr + lift + extra) * uy
-        if not hit((Lx - lw / 2, Ly - lh / 2, Lx + lw / 2, Ly + lh / 2), 6):
-            lift += extra
-            break
-    Lx, Ly = ox + (rr + lift) * ux, oy + (rr + lift) * uy
-    # 세 점 p, (Lx, Ly), q를 지나는 원
-    ax_, ay_, bx_, by_, cx_, cy_ = x1, y1, Lx, Ly, x2, y2
-    dd = 2 * (ax_ * (by_ - cy_) + bx_ * (cy_ - ay_) + cx_ * (ay_ - by_))
-    if abs(dd) < 1e-9:
-        pts = [(x1 + (x2 - x1) * i / 100, y1 + (y2 - y1) * i / 100) for i in range(101)]
-    else:
+    def arc_pts(Lx, Ly):                             # 세 점 p, (Lx, Ly), q를 지나는 원호
+        ax_, ay_, bx_, by_, cx_, cy_ = x1, y1, Lx, Ly, x2, y2
+        dd = 2 * (ax_ * (by_ - cy_) + bx_ * (cy_ - ay_) + cx_ * (ay_ - by_))
+        if abs(dd) < 1e-9:
+            return [(x1 + (x2 - x1) * i / 100, y1 + (y2 - y1) * i / 100) for i in range(101)]
         qx = ((ax_ ** 2 + ay_ ** 2) * (by_ - cy_) + (bx_ ** 2 + by_ ** 2) * (cy_ - ay_) + (cx_ ** 2 + cy_ ** 2) * (ay_ - by_)) / dd
         qy = ((ax_ ** 2 + ay_ ** 2) * (cx_ - bx_) + (bx_ ** 2 + by_ ** 2) * (ax_ - cx_) + (cx_ ** 2 + cy_ ** 2) * (bx_ - ax_)) / dd
         rq = math.hypot(x1 - qx, y1 - qy)
@@ -526,7 +518,35 @@ def dim_circ(F, O, R, p, q, label, ref, size=FONT, lab_scale=1.0, near=14):
         if (bm - b1) % (2 * math.pi) > e:            # 꼭대기를 지나는 쪽으로
             e -= 2 * math.pi
         N = max(80, int(abs(e) * rq / 2))
-        pts = [(qx + rq * math.cos(b1 + e * i / N), qy + rq * math.sin(b1 + e * i / N)) for i in range(N + 1)]
+        return [(qx + rq * math.cos(b1 + e * i / N), qy + rq * math.sin(b1 + e * i / N)) for i in range(N + 1)]
+
+    def arc_hits(pts):                               # 호가 (양 끝 30px 밖에서) 다른 글자 상자에 CUTGAP보다 가까이 가는가
+        for x, y in pts:
+            if math.hypot(x - x1, y - y1) < 30 or math.hypot(x - x2, y - y2) < 30:
+                continue
+            for b in boxes:
+                if math.hypot(max(b[0] - x, 0, x - b[2]), max(b[1] - y, 0, y - b[3])) < CUTGAP:
+                    return True
+        return False
+    # 꼭대기를 원에서 띄우는 거리: 글자가 원에 닿지 않을 만큼부터, 호가 원 옆의 점 이름 바깥을 돌 때까지 늘린다
+    # (2026-12-05 사용자 'D를 원 옆에 하고 점선을 바깥쪽에 오게해')
+    base = max(near, ext + GAP + 4)
+    lift = None
+    for extra in range(0, 124, 4):
+        Lx, Ly = ox + (rr + base + extra) * ux, oy + (rr + base + extra) * uy
+        if hit((Lx - lw / 2, Ly - lh / 2, Lx + lw / 2, Ly + lh / 2), 6) or arc_hits(arc_pts(Lx, Ly)):
+            continue
+        lift = base + extra
+        break
+    if lift is None:                                 # 다 걸리면 글자만 피하고 걸리는 점선은 끊는다
+        lift = base
+        for extra in range(0, 44, 4):
+            Lx, Ly = ox + (rr + base + extra) * ux, oy + (rr + base + extra) * uy
+            if not hit((Lx - lw / 2, Ly - lh / 2, Lx + lw / 2, Ly + lh / 2), 6):
+                lift = base + extra
+                break
+    Lx, Ly = ox + (rr + lift) * ux, oy + (rr + lift) * uy
+    pts = arc_pts(Lx, Ly)
     dash = 'fill="none" stroke="#000" stroke-width="1.5" stroke-dasharray="5,4"'
     _cut_runs(F, pts, (Lx, Ly), lw, lh, dash, boxes)
     F.labels.append((Lx, Ly, label, size, "cc", "dim", (ux, uy)))
