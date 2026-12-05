@@ -288,7 +288,7 @@ def k21():
     F = frame([(O_[0] - R, O_[1] - R), (O_[0] + R, O_[1] + R)], dl=dl)
     circle(F, O_, R); lines(F, A, B, C, D, A)
     names(F, O_, (A, "A"), (B, "B"), (C, "C"), (D, "D"))
-    ang(F, B, C, A, r"\dfrac{\pi}{3}", 22, far=40)
+    ang(F, B, C, A, r"\dfrac{\pi}{3}", 44, far=34)   # 호를 크게, 글자는 호 바로 바깥(사용자 '각 크기 숫자와 너무 떨어졌어')
     dall(F, dl)
     return F.render()
 
@@ -719,7 +719,7 @@ def on784():
     F = frame([(-R, -R), (R, R)])
     circle(F, O_, R); lines(F, A, B, C, A); lines(F, B, D, C)
     names(F, O_, (A, "A"), (B, "B"), (C, "C"), (D, "D"))
-    ang(F, A, B, C, r"\dfrac{\pi}{3}", 22, far=48)
+    ang(F, A, B, C, r"\dfrac{\pi}{3}", 44, far=40)   # 호를 크게, 글자는 호 바로 바깥
     return F.render()
 
 
