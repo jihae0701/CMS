@@ -279,7 +279,13 @@ def i07():
     names(F, cen(A, B, C), (A, "A"), (B, "B"), (C, "C"))
     name(F, D, "D", A, 6)
     dall(F, dl)
-    angl(F, A, B, D, deg(60), 22); angl(F, A, D, C, deg(60), 22)
+    angl(F, A, B, D, r=50); angl(F, A, D, C, r=50)      # 사용자: 60° 글자는 지우고 두 각이 같음만(호 안에 점, 4의 점선과 떨어지게 호를 크게)
+    X, Y = F.P(*A)
+    for p in (B, C):
+        (x1, y1), (x2, y2) = F.P(*p), F.P(*D)
+        a1, a2 = math.atan2(y1 - Y, x1 - X), math.atan2(y2 - Y, x2 - X)
+        am = a2 + (a1 - a2) * 0.75                   # AD에서 바깥쪽으로 조금 치우치게(AD 옆 4의 점선과 떨어지게), 두 점은 AD에 대해 대칭
+        F.svg.append('<circle cx="%.1f" cy="%.1f" r="2.4" fill="#000"/>' % (X + 34 * math.cos(am), Y + 34 * math.sin(am)))
     return F.render()
 
 
