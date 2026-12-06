@@ -24,14 +24,16 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 DIR = os.path.join(ROOT, "CLIMATH_c", "공통수학1")
 ARGS = sys.argv[1:]
-BOOK = ARGS.pop(0) if ARGS and ARGS[0] in ("c1c", "c1w", "m1w", "c2c") else "c1c"
+BOOK = ARGS.pop(0) if ARGS and ARGS[0] in ("c1c", "c1w", "m1w", "c2c", "c2w") else "c1c"
 OUT = ARGS[0]
 START = int(ARGS[1]) if len(ARGS) > 1 else None
 WB = os.path.join(ROOT, "CLIMATH_c", "공통수학1_워크북", "CLIMATH(c)_공통수학1_워크북.hwpx")
 UNITS = ["다항식의 연산", "항등식", "나머지정리", "인수분해", "복소수", "이차함수와 이차방정식의 관계", "이차함수의 최대·최소",
          "고차방정식", "연립방정식", "연립부등식과 이차부등식", "연립이차부등식", "순열", "조합", "행렬"]
-if BOOK == "c2c":
+if BOOK in ("c2c", "c2w"):
     DIR = os.path.join(ROOT, "CLIMATH_c", "공통수학2")
+    # 2026-12-06 c2w: CLIMATH(c) 공통수학2 워크북(사용자가 올린 '워크북공통수학2.hwpx'): 11단원·미주 1~330 이어짐, 정답 표시 없이 미주 첫 문단이 정답
+    WB = os.path.join(ROOT, "CLIMATH_c", "공통수학2_워크북", "CLIMATH(c)_공통수학2_워크북.hwpx")
     UNITS = ["점과 직선", "원의 방정식", "도형의 이동", "집합", "집합의 연산", "명제", "명제의 증명", "여러 가지 함수",
              "합성함수와 역함수", "유리함수", "무리함수"]
 C_UNIT1 = UNITS[0]                                         # 본책 1단원 파일 이름(단원 띠·본책 틀)
@@ -153,11 +155,19 @@ def answer(en, where):
     # 미주 안 문단은 겹치지 않음(글상자 등 안 문단은 없다고 봄) — 첫 문단에서 표시 찾기
     t0 = tokens(ps[0])
     k = next((i for i, (kk, v) in enumerate(t0) if kk == "t" and MARKS.search(html.unescape(v))), None)
-    if k is None:                                           # 표시 없이 첫 문단이 '해설참조' 같은 글(워크북 5단원 131번) → 그 글을 정답 자리에
+    if k is None and BOOK == "c2w":                         # 공통수학2 워크북: 표시 없이 미주 첫 문단(번호 뒤 빈칸 다음)이 정답 → 앞 빈칸 떼고 표시를 붙임
+        while t0 and t0[0][0] in ("t", "x") and not html.unescape(t0[0][1]).strip():
+            t0.pop(0)
+        if t0 and t0[0][0] == "t":
+            t0[0] = ("t", t0[0][1].lstrip(" 　"))
+        t0 = [("t", "")] + t0
+        k, v, mm = 0, "", re.match(r"", "")
+    elif k is None:                                         # 표시 없이 첫 문단이 '해설참조' 같은 글(워크북 5단원 131번) → 그 글을 정답 자리에
         k = next((i for i, (kk, v) in enumerate(t0) if kk == "t" and html.unescape(v).strip()), None)
         if k is None:
             raise SystemExit("정답 표시 없음: %s" % where)
-        print("정답 표시 없음 → 첫 문단 글 그대로:", where, html.unescape(t0[k][1]).strip()[:20])
+        if BOOK != "c2w":                                  # c2w는 원래 표시 없이 첫 문단이 정답
+            print("정답 표시 없음 → 첫 문단 글 그대로:", where, html.unescape(t0[k][1]).strip()[:20])
         t0 = t0[:k] + [("t", " " + t0[k][1].lstrip())] + t0[k + 1:]
         if html.unescape(t0[k][1]).strip() == "해설참조" and len(ps) > 1:
             # 2026-11-19 사용자 '해설참조도 정답 만들어 줄 수 있어?' — 워크북 131번: 풀이 첫 문단이 정답 줄('x=2, y=1 또는 x=−2, y=−1') → 그것을 정답으로
@@ -186,14 +196,16 @@ def answer(en, where):
                     if lb <= last:
                         stop = True
                         break
-                elif not re.match(r"^([ \t　]|=|또는)", txt) and txt.strip():
+                elif not re.match(r"^([ \t　]|=|또는)" if BOOK != "c2w" else r"^[ \t　]*(\(|=|또는)", txt) and txt.strip():
+                    # c2w: 정답 줄 뒤 줄바꿈하고 바로 풀이가 이어지는 미주(33~37·50·78~83번 — 둘째 줄이 빈칸으로 시작)는 첫 줄만.
+                    #      '(라) …'(197·198번)·앞 줄이 ','로 끝남(212·214·215번 '공역 : …')은 이어짐
                     stop = True
                     break
             for m in re.finditer(r"\((\d+)\)|([⑴-⒇])|([①-⑳])", txt):
                 n = int(m.group(1)) if m.group(1) else (ord(m.group(2)) - 0x2473 if m.group(2) else ord(m.group(3)) - 0x245F)
                 if n == last + 1:
                     last = n
-            cont = txt.rstrip().endswith("또는")         # '… 또는'으로 끝나면 다음 줄·문단에 정답이 이어짐(9단원 4번)
+            cont = txt.rstrip().endswith(("또는", ",") if BOOK == "c2w" else "또는")         # '… 또는'으로 끝나면 다음 줄·문단에 정답이 이어짐(9단원 4번)
             s = strip_line(ln)
             if (pi, li) != (0, 0):
                 while s and s[0][0] in ("tab", "x") or (s and s[0][0] == "t" and not html.unescape(s[0][1]).strip()):
@@ -204,7 +216,7 @@ def answer(en, where):
                 out_lines.append(s)
         if stop:
             break
-    if len(out_lines) == 1 and plain(out_lines[0]).replace(MARK, "").strip() in ("풀이참조", "해설참조"):
+    if len(out_lines) == 1 and plain(out_lines[0]).replace(MARK, "").strip().replace(" ", "") in ("풀이참조", "해설참조"):
         # 2026-12-06 공통수학2(c) 5단원 4번: 정답 자리가 '풀이참조' → 풀이에서 (1)부터 이어지는 번호 문단들을 정답으로(워크북 131번 '해설참조'와 같은 뜻)
         got, want = [], 1
         for p in ps[1:]:
@@ -228,6 +240,11 @@ def answer(en, where):
     return out_lines
 
 
+# 정답 자리에 풀이까지 한 문장으로 쓴 미주 → 정답만 줄여 씀(글자 그대로, 수식 없음)
+OVERRIDE = {}
+if BOOK == "c2w":
+    OVERRIDE[222] = "일대일함수 : ㄱ, ㄴ, ㄹ  일대일대응 : ㄴ, ㄹ  항등함수 : ㄴ  상수함수 : ㄷ"
+
 data = []
 for u, name in enumerate(UNITS, 1):
     if BOOK in ("c1c", "c2c"):
@@ -239,9 +256,10 @@ for u, name in enumerate(UNITS, 1):
         nums = list(range(1, len(ens) + 1))
     else:                                                   # 워크북: 미주 번호(단원을 넘어 이어짐)
         nums = [int(re.search(r'<hp:autoNum num="(\d+)" numType="ENDNOTE"', en).group(1)) for en in ens]
-    data.append((u, name, [(n, answer(en, "%d단원 %d번" % (u, n))) for n, en in zip(nums, ens)]))
+    data.append((u, name, [(n, [[("t", html.escape(MARK + " " + OVERRIDE[n], quote=False))]] if n in OVERRIDE else answer(en, "%d단원 %d번" % (u, n)))
+                           for n, en in zip(nums, ens)]))
 allnums = [n for _, _, a in data for n, _ in a]
-assert allnums == (list(range(1, len(allnums) + 1)) if BOOK in ("c1w", "m1w") else allnums), "미주 번호가 이어지지 않음"
+assert allnums == (list(range(1, len(allnums) + 1)) if BOOK in ("c1w", "m1w", "c2w") else allnums), "미주 번호가 이어지지 않음"
 
 # ---------------------------------------------------------------- 틀
 MAIN1 = os.path.join(DIR, "1. %s.hwpx" % C_UNIT1)
@@ -249,7 +267,7 @@ TPL = MAIN1 if BOOK in ("c1c", "c2c") else WB
 z = zipfile.ZipFile(TPL)
 files = {n: z.read(n) for n in z.namelist()}
 NAMES = list(z.namelist())
-if BOOK in ("c1w", "m1w"):                                           # 첫 구역(1단원)과 그 바탕쪽(0·1)만 남김
+if BOOK in ("c1w", "m1w", "c2w"):                                           # 첫 구역(1단원)과 그 바탕쪽(0·1)만 남김
     drop = [n for n in NAMES if (re.match(r"Contents/section(\d+)\.xml$", n) and n != "Contents/section0.xml")
             or (re.match(r"Contents/masterpage(\d+)\.xml$", n) and int(re.search(r"\d+", n).group(0)) > 1)]
     for n in drop:
@@ -262,7 +280,7 @@ if BOOK in ("c1w", "m1w"):                                           # 첫 구�
         hpf = re.sub(r'<opf:itemref idref="%s" [^>]*/>' % iid, "", hpf)
     files["Contents/content.hpf"] = hpf.encode("utf-8")
 head = files["Contents/header.xml"].decode("utf-8")
-if BOOK in ("c1w", "m1w"):
+if BOOK in ("c1w", "m1w", "c2w"):
     head = re.sub(r'secCnt="\d+"', 'secCnt="1"', head, count=1)
 sec = files["Contents/section0.xml"].decode("utf-8")
 msec = zipfile.ZipFile(MAIN1).read("Contents/section0.xml").decode("utf-8")       # 단원 띠는 본책 1단원 파일에서
@@ -354,7 +372,9 @@ for n in list(files):
     if re.match(r"Contents/masterpage\d+\.xml", n):
         mx = files[n].decode("utf-8")
         mx = mx.replace("<hp:t>%s</hp:t>" % UNITS[0], "<hp:t>빠른 정답</hp:t>").replace("<hp:t>1.</hp:t>", "<hp:t></hp:t>")
-        mx = mx.replace("<hp:t>1. %s</hp:t>" % UNITS[0], "<hp:t>빠른 정답</hp:t>")          # 워크북 바탕쪽은 '1. 다항식의 연산' 한 덩어리
+        mx = mx.replace("<hp:t>1. %s</hp:t>" % UNITS[0], "<hp:t>빠른 정답</hp:t>")
+        if BOOK == "c2w":   # 공통수학2 워크북 홀수 쪽 바탕쪽이 'CLIMATH ⓒ … 공통수학 1'로 잘못돼 있음(원본 11곳 모두) → 빠른 정답에선 2로
+            mx = re.sub(r"(<hp:t>공통수학</hp:t>(?:(?!<hp:t>).)*<hp:t> </hp:t>(?:(?!<hp:t>).)*<hp:t>)1(</hp:t>)", r"\g<1>2\2", mx, flags=re.S)          # 워크북 바탕쪽은 '1. 다항식의 연산' 한 덩어리
         # 워크북 짝수 쪽 바탕쪽 제목은 문단 번호 매기기('1.' 자동) → '1. 빠른 정답'으로 나왔음(사용자 PDF 2026-11-19) → 번호 없는 문단 모양으로
         for mm_ in list(re.finditer(r'<hp:p [^>]*paraPrIDRef="(\d+)"[^>]*>(?:(?!<hp:p ).)*?<hp:t>빠른 정답</hp:t>', mx, re.S)):
             ppx = re.search(r'<hh:paraPr id="%s".*?</hh:paraPr>' % mm_.group(1), head, re.S).group(0)
@@ -413,6 +433,7 @@ def eqfix(e):
     # 2026-11-19 사용자 '수식에 bold가 남아 있는 경우가 있어' — 미주 정답 수식의 bold/BOLD를 뺌(빠른 정답은 보통 굵기)
     def _clean(sc):
         sc = re.sub(r"(?i)\bbold(?![a-z])\s*", "", sc)
+        sc = re.sub(r"(?i)\bbold(?=(?:ge|le|geq|leq|ne)\b)", "", sc)   # 'boldge'(공통수학2 워크북 184번)처럼 붙어 쓴 것
         d = sc.count("{") - sc.count("}")              # 미주 수식에 'bold{37'처럼 닫는 괄호가 없던 것 → 짝 맞춤
         return sc + "}" * d if d > 0 else sc
     e = re.sub(r"(<hp:script[^>]*>)(.*?)(</hp:script>)", lambda m: m.group(1) + _clean(m.group(2)) + m.group(3), e, count=1, flags=re.S)
@@ -464,8 +485,8 @@ for k, (u, name, ans) in enumerate(data):
     total += len(ans)
 files["Contents/section0.xml"] = ("".join(body) + "</hs:sec>").encode("utf-8")
 if "Preview/PrvText.txt" in files:
-    files["Preview/PrvText.txt"] = ("CLIMATH(%s) 공통수학%s %s빠른 정답" % ("m" if BOOK == "m1w" else "c", "2" if BOOK == "c2c" else "1",
-                                                                     "워크북 " if BOOK in ("c1w", "m1w") else "")).encode("utf-8")
+    files["Preview/PrvText.txt"] = ("CLIMATH(%s) 공통수학%s %s빠른 정답" % ("m" if BOOK == "m1w" else "c", "2" if BOOK in ("c2c", "c2w") else "1",
+                                                                     "워크북 " if BOOK in ("c1w", "m1w", "c2w") else "")).encode("utf-8")
 with zipfile.ZipFile(OUT, "w") as w:
     for n in NAMES:
         info = zipfile.ZipInfo(n, date_time=(1980, 1, 1, 0, 0, 0))
