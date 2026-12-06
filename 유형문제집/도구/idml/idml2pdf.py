@@ -10,6 +10,9 @@ python idml2pdf.py <책.idml> <출력.pdf> <Pretendard 폴더> [--marks] <링크
   1쪽 '이 책의 차례'와 차례 글상자(탭 오른쪽 맞춤 + 가운뎃점 채움), 쪽 번호 글상자(자동 쪽 번호 → 그 쪽 번호).
 - 글꼴: 인디자인 글꼴(a파도소리·아는체·HY울릉도M)이 여기 없어 Pretendard로 바꿔 씀 — 제목 ExtraBold(흰 글자 + 검은 테두리), 차례 Bold, 쪽 번호 SemiBold.
   크기·자리는 IDML 값 그대로.
+- 마스터 페이지(2026-12-06 사용자 '마스터 페이지 적용하기'): 쪽마다 적용된 마스터(AppliedMaster)의 왼쪽/오른쪽 마스터 쪽에 있는
+  쪽 번호 글상자를 그 쪽 위에 그림([없음] 마스터 쪽은 안 그림). 첫 기준선 '고정 높이'면 글상자 위 + 그 값이 기준선, 가운데 정렬, 자간 반영.
+  --pnfont=<글꼴 파일>: 쪽 번호 글꼴(예: 워크북 PDF에서 뽑은 HY울릉도B 숫자 글꼴). 없으면 Pretendard SemiBold.
 """
 import sys, os, re, zipfile
 from urllib.parse import unquote
@@ -18,10 +21,12 @@ import pymupdf
 idml, out, pdir = sys.argv[1:4]
 ARGS = sys.argv[4:]
 MARKS = "--marks" in ARGS
-LINK = dict(a.split("=", 1) for a in ARGS if a != "--marks")
+PNFONT = next((a.split("=", 1)[1] for a in ARGS if a.startswith("--pnfont=")), None)
+LINK = dict(a.split("=", 1) for a in ARGS if not a.startswith("--"))
 F_TITLE = os.path.join(pdir, "Pretendard-ExtraBold.otf")
 F_TOC = os.path.join(pdir, "Pretendard-Bold.otf")
 F_PN = os.path.join(pdir, "Pretendard-SemiBold.otf")
+F_MPN = PNFONT or F_PN
 
 z = zipfile.ZipFile(idml)
 T = lambda n: z.read(n).decode("utf-8")
@@ -68,10 +73,35 @@ def text_white_stroke(page, rect, text, size, fill, stroke, sw, font, fontname, 
                      render_mode=2, border_width=sw / size)
 
 
+def page_box(p):
+    gb = list(map(float, re.search(r'GeometricBounds="([^"]+)"', p).group(1).split()))
+    tr = list(map(float, re.search(r'ItemTransform="([^"]+)"', p).group(1).split()))
+    return tr[4] + gb[1], tr[5] + gb[0], tr[4] + gb[3], tr[5] + gb[2], ("L" if tr[4] < -1 else "R")
+
+
+# 마스터: {마스터 id: {"L"/"R": [(쪽 왼쪽 위 기준 상자, 스토리, 고정 첫 기준선 또는 None), ...]}}
+MASTERS = {}
+for f in re.findall(r'<idPkg:MasterSpread src="([^"]+)"', dm):
+    s = T(f)
+    mid = re.search(r'<MasterSpread Self="([^"]+)"', s).group(1)
+    mps = [page_box(p) for p in re.findall(r"<Page .*?</Page>", s, re.S)]
+    body = re.sub(r"<Page .*?</Page>", "", s, flags=re.S)
+    items = {}
+    for m in re.finditer(r'<TextFrame Self="[^"]+" ParentStory="([^"]+)"[^>]*>.*?</TextFrame>', body, re.S):
+        el, st = m.group(0), story(m.group(1))
+        if "<?ACE 18?>" not in st: continue
+        bx = box(el)
+        cx = (bx[0] + bx[2]) / 2
+        mp = next((q for q in mps if q[0] - 1 <= cx <= q[2] + 1), mps[0])
+        fb = re.search(r'FirstBaselineOffset="FixedHeight"[^>]*MinimumFirstBaselineOffset="([\d.]+)"', el)
+        items.setdefault(mp[4], []).append(((bx[0] - mp[0], bx[1] - mp[1], bx[2] - mp[0], bx[3] - mp[1]), st, float(fb.group(1)) if fb else None))
+    MASTERS[mid] = items
+
+
 doc = pymupdf.open()
 src = {}
 fonts = {}
-for key, path in (("T", F_TITLE), ("C", F_TOC), ("P", F_PN)):
+for key, path in (("T", F_TITLE), ("C", F_TOC), ("P", F_PN), ("M", F_MPN)):
     fonts[key] = pymupdf.Font(fontfile=path)
 PH = None
 for f in re.findall(r'<idPkg:Spread src="([^"]+)"', dm):
@@ -82,8 +112,10 @@ for f in re.findall(r'<idPkg:Spread src="([^"]+)"', dm):
         gb = list(map(float, re.search(r'GeometricBounds="([^"]+)"', p).group(1).split()))
         tr = list(map(float, re.search(r'ItemTransform="([^"]+)"', p).group(1).split()))
         name = re.search(r' Name="([^"]+)"', p).group(1)
+        am = re.search(r' AppliedMaster="([^"]*)"', p)
         x0, y0 = tr[4] + gb[1], tr[5] + gb[0]
-        plist.append(dict(name=name, x0=x0, y0=y0, x1=tr[4] + gb[3], y1=tr[5] + gb[2], items=[]))
+        plist.append(dict(name=name, x0=x0, y0=y0, x1=tr[4] + gb[3], y1=tr[5] + gb[2], items=[],
+                          master=am.group(1) if am else "n", side=page_box(p)[4]))
     body = re.sub(r"<Page .*?</Page>", "", s, flags=re.S)
 
     def page_of(bx):
@@ -108,7 +140,7 @@ for f in re.findall(r'<idPkg:Spread src="([^"]+)"', dm):
     for pg in plist:
         W, H = pg["x1"] - pg["x0"], pg["y1"] - pg["y0"]
         page = doc.new_page(width=W + 2 * MG, height=H + 2 * MG)
-        for key, path in (("T", F_TITLE), ("C", F_TOC), ("P", F_PN)):
+        for key, path in (("T", F_TITLE), ("C", F_TOC), ("P", F_PN), ("M", F_MPN)):
             page.insert_font(fontname="f" + key, fontfile=path)
         loc = lambda bx: pymupdf.Rect(bx[0] - pg["x0"] + MG, bx[1] - pg["y0"] + MG, bx[2] - pg["x0"] + MG, bx[3] - pg["y0"] + MG)
         # 그리는 차례: PDF → 채운 글상자 → 글
@@ -169,6 +201,19 @@ for f in re.findall(r'<idPkg:Spread src="([^"]+)"', dm):
             else:
                 tw = fonts["T"].text_length(t, size)
                 page.insert_text(((R.x0 + R.x1) / 2 - tw / 2, R.y0 + size), t, fontsize=size, fontname="fT", color=fill)
+        # 마스터 쪽 번호(맨 위 레이어라 쪽 내용 위에)
+        for rb, st, fb in MASTERS.get(pg["master"], {}).get(pg["side"], []):
+            R = pymupdf.Rect(rb[0] + MG, rb[1] + MG, rb[2] + MG, rb[3] + MG)
+            size = float(re.search(r'PointSize="([\d.]+)"', st).group(1)) if 'PointSize="' in st else 12
+            trk = float(re.search(r'Tracking="(-?[\d.]+)"', st).group(1)) / 1000 * size if 'Tracking="' in st else 0
+            t = pg["name"]
+            adv = [fonts["M"].text_length(c, size) for c in t]
+            tw = sum(adv) + trk * len(t)
+            x = (R.x0 + R.x1) / 2 - tw / 2
+            y = R.y0 + fb if fb is not None else (R.y0 + R.y1) / 2 + size * 0.36
+            for c, a in zip(t, adv):
+                page.insert_text((x, y), c, fontsize=size, fontname="fM", color=(0, 0, 0))
+                x += a + trk
 if MARKS:
     REG = (0, 0, 0)
     for i, page in enumerate(doc):
