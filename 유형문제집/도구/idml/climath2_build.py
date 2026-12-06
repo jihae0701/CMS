@@ -28,6 +28,9 @@ UNITS = {"2": ["평면좌표", "직선의 방정식", "원의 방정식", "도�
 if BOOK in ("c1c", "c1w"):   # 2026-11-19 CLIMATH ⓒ 공통수학1 (14단원, 사용자 단원 PDF 머리말·파일 이름)
     UNITS = ["다항식의 연산", "항등식", "나머지정리", "인수분해", "복소수", "이차함수와 이차방정식의 관계", "이차함수의 최대·최소",
              "고차방정식", "연립방정식", "연립부등식과 이차부등식", "연립이차부등식", "순열", "조합", "행렬"]
+if BOOK == "c2c":   # 2026-12-06 CLIMATH ⓒ 공통수학2 (11단원, 사용자 단원 PDF 머리말·파일 이름 'N. 단원명.pdf', 단원마다 앞 6쪽 노트)
+    UNITS = ["점과 직선", "원의 방정식", "도형의 이동", "집합", "집합의 연산", "명제", "명제의 증명", "여러 가지 함수",
+             "합성함수와 역함수", "유리함수", "무리함수"]
 NU = len(UNITS)
 # 링크 파일 이름 = 사용자 PDF 이름(기본서 '1. 평면좌표.pdf', 유형서 '01 평면좌표.pdf'), 단원명은 PDF 머리말과 같게
 FILES = [("%02d %s.pdf" if YU else "%d. %s.pdf") % (i + 1, u) for i, u in enumerate(UNITS)]
@@ -171,6 +174,8 @@ link_dir = link_dir.replace(quote("공통수학2_기본서_유형서"), quote("�
 if BOOK in ("c1c", "c1w"):                                # 사용자 자료 폴더(탐색기 화면): E:\…\2027 예비고1 교재\CLIMATH 공통수학1 (C) 2027년\
     link_dir = link_dir.replace(quote("공통수학1_기본서_유형서/기본서/"), quote("CLIMATH 공통수학1 (C) 2027년/")).replace("file:H:/", "file:E:/")
     # 2026-11-19 고침: 135행에서 이미 공통수학1로 바뀐 뒤라 '공통수학2_…'로 찾으면 폴더가 안 바뀌었음(링크가 공통수학1 기본서 폴더를 가리켰음)
+if BOOK == "c2c":                                         # 같은 자료 드라이브의 'CLIMATH 공통수학2 (C) 2027년' 폴더(사용자 확인 전 가정)
+    link_dir = link_dir.replace(quote("공통수학2_기본서_유형서/기본서/"), quote("CLIMATH 공통수학2 (C) 2027년/")).replace("file:H:/", "file:E:/")
 PAGE_TY = -403.93700787401576
 
 def page_xml(num, left):
@@ -284,7 +289,7 @@ files["Resources/Fonts.xml"] = fx.encode("utf-8")
 # ---- designmap
 dm = re.sub(r'(<idPkg:Spread src="[^"]+" />\s*)+',
             lambda m: "".join('<idPkg:Spread src="%s" />\n\t' % x for x in [f1] + new_spreads), dm, count=1)
-if YU or BOOK in ("c1c", "c1w", "m1w"):                           # 문서 이름(틀은 'CLIMATH(m) 공통수학2.indd')
+if YU or BOOK in ("c1c", "c1w", "m1w", "c2c"):                           # 문서 이름(틀은 'CLIMATH(m) 공통수학2.indd')
     dm = re.sub(r'(<Document [^>]*?) Name="[^"]*"', lambda m: m.group(1) + ' Name="%s"' % (os.path.splitext(os.path.basename(out))[0] + ".indd"), dm, count=1)
 dm = re.sub(r'(<Section Self="[^"]+" )Length="\d+" AlternateLayoutLength="\d+"', r'\1Length="%d" AlternateLayoutLength="%d"' % (TOTAL, TOTAL), dm, count=1)
 sl = re.search(r'StoryList="([^"]*)"', dm).group(1).split() + new_stories

@@ -1,6 +1,10 @@
 # -*- coding: utf-8 -*-
 """우리가 만든 인디자인(IDML) 책을 PDF로 (인디자인 없이) (2026-11-19).
-python idml2pdf.py <책.idml> <출력.pdf> <Pretendard 폴더> <링크파일이름=PDF경로> ...
+python idml2pdf.py <책.idml> <출력.pdf> <Pretendard 폴더> [--marks] <링크파일이름=PDF경로> ...
+- --marks(2026-12-06 사용자 'PDF 내보내기 파일 만들기(도련표기)'): IDML 문서 도련(위·아래·안쪽·바깥쪽)만큼 쪽 밖까지 그리고
+  (도련 밖은 흰색으로 가림), 그 둘레에 자르기 표시(재단선)·도련 표시를 그림 — 인디자인 PDF 내보내기 '표시 및 도련'에서
+  자르기 표시·도련 표시 + 문서 도련 설정 사용과 같은 꼴. 선 0.25pt 맞춰찍기(CMYK 100%)색, 자르기 표시는 재단선에서 오프셋 6pt(도련보다 작으면 도련 밖)부터 길이 18pt.
+  PDF의 TrimBox·BleedBox도 정함(MediaBox = 표시까지).
 - 사용자: '위에 만든 인디자인 파일들 PDF로 만들어 줄 수 있어?'(링크가 끊겨 있어서).
 - IDML에서 쪽마다 읽어 그대로 그림: 놓인 PDF 쪽(링크 이름 → 받은 단원 PDF, 쪽 번호·크기·자리 그대로), 단원 표지(채운 글상자 색 + 'N 단원명'),
   1쪽 '이 책의 차례'와 차례 글상자(탭 오른쪽 맞춤 + 가운뎃점 채움), 쪽 번호 글상자(자동 쪽 번호 → 그 쪽 번호).
@@ -12,7 +16,9 @@ from urllib.parse import unquote
 import pymupdf
 
 idml, out, pdir = sys.argv[1:4]
-LINK = dict(a.split("=", 1) for a in sys.argv[4:])
+ARGS = sys.argv[4:]
+MARKS = "--marks" in ARGS
+LINK = dict(a.split("=", 1) for a in ARGS if a != "--marks")
 F_TITLE = os.path.join(pdir, "Pretendard-ExtraBold.otf")
 F_TOC = os.path.join(pdir, "Pretendard-Bold.otf")
 F_PN = os.path.join(pdir, "Pretendard-SemiBold.otf")
@@ -21,6 +27,10 @@ z = zipfile.ZipFile(idml)
 T = lambda n: z.read(n).decode("utf-8")
 dm = T("designmap.xml")
 gr = T("Resources/Graphic.xml")
+PREF = T("Resources/Preferences.xml")
+BLEED = {k: float(re.search(r'DocumentBleed%sOffset="([^"]+)"' % k, PREF).group(1)) for k in ("Top", "Bottom", "InsideOrLeft", "OutsideOrRight")} if MARKS else {}
+MOFF, MLEN, MW = 6.0, 18.0, 0.25                     # 자르기 표시: 재단선에서 떨어진 거리·길이·굵기(pt)
+MG = (max(MOFF, max(BLEED.values())) + MLEN + 6.0) if MARKS else 0.0    # 쪽 둘레 여백(표시까지)
 COLORS = {m.group(1): m for m in re.finditer(r'<Color Self="(Color/[^"]+)"[^>]*>', gr)}
 
 
@@ -97,10 +107,10 @@ for f in re.findall(r'<idPkg:Spread src="([^"]+)"', dm):
         page_of(bx)["items"].append(("text", bx, st, fill.group(1) if fill else None))
     for pg in plist:
         W, H = pg["x1"] - pg["x0"], pg["y1"] - pg["y0"]
-        page = doc.new_page(width=W, height=H)
+        page = doc.new_page(width=W + 2 * MG, height=H + 2 * MG)
         for key, path in (("T", F_TITLE), ("C", F_TOC), ("P", F_PN)):
             page.insert_font(fontname="f" + key, fontfile=path)
-        loc = lambda bx: pymupdf.Rect(bx[0] - pg["x0"], bx[1] - pg["y0"], bx[2] - pg["x0"], bx[3] - pg["y0"])
+        loc = lambda bx: pymupdf.Rect(bx[0] - pg["x0"] + MG, bx[1] - pg["y0"] + MG, bx[2] - pg["x0"] + MG, bx[3] - pg["y0"] + MG)
         # 그리는 차례: PDF → 채운 글상자 → 글
         for it in pg["items"]:
             if it[0] == "pdf":
@@ -159,5 +169,33 @@ for f in re.findall(r'<idPkg:Spread src="([^"]+)"', dm):
             else:
                 tw = fonts["T"].text_length(t, size)
                 page.insert_text(((R.x0 + R.x1) / 2 - tw / 2, R.y0 + size), t, fontsize=size, fontname="fT", color=fill)
+if MARKS:
+    REG = (0, 0, 0)
+    for i, page in enumerate(doc):
+        W, H = page.rect.width - 2 * MG, page.rect.height - 2 * MG
+        left = (i + 1) % 2 == 0                         # 짝수 쪽 = 왼쪽 쪽(1쪽은 오른쪽)
+        bt, bb = BLEED["Top"], BLEED["Bottom"]
+        bi, bo = BLEED["InsideOrLeft"], BLEED["OutsideOrRight"]
+        bl, br = (bo, bi) if left else (bi, bo)         # 왼쪽 쪽은 바깥이 왼쪽
+        trim = pymupdf.Rect(MG, MG, MG + W, MG + H)
+        bleed = pymupdf.Rect(trim.x0 - bl, trim.y0 - bt, trim.x1 + br, trim.y1 + bb)
+        full = page.rect
+        for r in (pymupdf.Rect(0, 0, full.x1, bleed.y0), pymupdf.Rect(0, bleed.y1, full.x1, full.y1),
+                  pymupdf.Rect(0, bleed.y0, bleed.x0, bleed.y1), pymupdf.Rect(bleed.x1, bleed.y0, full.x1, bleed.y1)):
+            page.draw_rect(r, color=None, fill=(1, 1, 1), overlay=True)     # 도련 밖(표시 자리)은 흰색
+        sh = page.new_shape()
+        for (x, sx), (y, sy) in ((p, q) for p in ((trim.x0, -1), (trim.x1, 1)) for q in ((trim.y0, -1), (trim.y1, 1))):
+            dx = max(MOFF, bl if sx < 0 else br)
+            dy = max(MOFF, bt if sy < 0 else bb)
+            sh.draw_line((x + sx * dx, y), (x + sx * (dx + MLEN), y))       # 자르기 표시(가로)
+            sh.draw_line((x, y + sy * dy), (x, y + sy * (dy + MLEN)))       # 자르기 표시(세로)
+        for (x, sx), (y, sy) in ((p, q) for p in ((bleed.x0, -1), (bleed.x1, 1)) for q in ((bleed.y0, -1), (bleed.y1, 1))):
+            # 도련 표시: 도련선을 따라 자르기 표시 바깥으로 짧은 선
+            sh.draw_line((x + sx * (max(MOFF, bl if sx < 0 else br) + 2), y), (x + sx * (max(MOFF, bl if sx < 0 else br) + 2 + MLEN * 0.5), y))
+            sh.draw_line((x, y + sy * (max(MOFF, bt if sy < 0 else bb) + 2)), (x, y + sy * (max(MOFF, bt if sy < 0 else bb) + 2 + MLEN * 0.5)))
+        sh.finish(color=REG, width=MW)
+        sh.commit(overlay=True)
+        page.set_bleedbox(bleed)
+        page.set_trimbox(trim)
 doc.save(out, garbage=3, deflate=True)
 print("쪽", doc.page_count, "->", out)
