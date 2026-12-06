@@ -233,6 +233,30 @@ def answer(en, where):
             got[0] = [("t", MARK + " ")] + got[0]
             out_lines = got
             print("풀이참조 → 풀이의 (1)~(%d)을 정답으로: %s" % (want - 1, where))
+    if BOOK == "c2w" and len(out_lines) == 1 and plain(out_lines[0]).replace(MARK, "").replace(" ", "").strip() in ("풀이참조", "해설참조"):
+        # 2026-12-06 사용자 '그래프를 그리는 문항(273~276·303~306번)은 풀이참조 말고 그림을 넣어줘' →
+        # 풀이의 그래프 그림(떠 있는 그림)을 글자처럼 취급해 정답 첫 줄에, 문제가 묻는 정의역·치역·점근선 줄을 그 아래에
+        pics = [m.group(0) for p in ps[1:] for m in re.finditer(r"<hp:pic\b.*?</hp:pic>", p, re.S)]
+        if pics:
+            pic = re.sub(r'textWrap="\w+"', 'textWrap="TOP_AND_BOTTOM"', pics[0], count=1)
+            pic = re.sub(r"<hp:pos [^>]*/>", '<hp:pos treatAsChar="1" affectLSpacing="0" flowWithText="1" allowOverlap="0" holdAnchorAndSO="0" '
+                         'vertRelTo="PARA" horzRelTo="PARA" vertAlign="TOP" horzAlign="LEFT" vertOffset="0" horzOffset="0"/>', pic, count=1)
+            got, prev = [[("t", MARK + " "), ("other", pic)]], ""
+            for p in ps[1:]:
+                for ln in lines(tokens(p)):
+                    s_ = strip_line(ln)
+                    while s_ and (s_[0][0] in ("tab", "x") or (s_[0][0] == "t" and not html.unescape(s_[0][1]).strip())
+                                  or (s_[0][0] == "eq" and re.search(r"<hp:script[^>]*>\s*THEREFORE\s*~?\s*</hp:script>", s_[0][1], re.I))):
+                        s_.pop(0)
+                    s_ = [(k_, re.sub(r"\s*,\s*(</hp:script>)", r"\1", v_) if k_ == "eq" else v_) for k_, v_ in s_]   # 273·274번 '…} ,' 끝 쉼표
+                    if s_ and s_[0][0] == "t" and re.match(r"\s*(정의역|치\s*역)", s_[0][1]):
+                        s_[0] = ("t", re.sub(r"^\s*(정의역|치\s*역)\s*(?:은|:)?\s*", lambda m: m.group(1).replace(" ", "") + " : ", s_[0][1]))
+                        got.append(s_)
+                    elif prev.rstrip().endswith("점근선의 방정식은") and s_:
+                        got.append([("t", "점근선 : ")] + s_)
+                    prev = plain(ln)
+            out_lines = got
+            print("풀이참조 → 풀이 그래프 그림 + 정의역·치역·점근선 %d줄: %s" % (len(got) - 1, where))
     out_lines = [num2eq(ln) for ln in out_lines]
     others = [x for ln in out_lines for x in ln if x[0] == "other"]
     if others:
@@ -241,9 +265,7 @@ def answer(en, where):
 
 
 # 정답 자리에 풀이까지 한 문장으로 쓴 미주 → 정답만 줄여 씀(글자 그대로, 수식 없음)
-OVERRIDE = {}
-if BOOK == "c2w":
-    OVERRIDE[222] = "일대일함수 : ㄱ, ㄴ, ㄹ  일대일대응 : ㄴ, ㄹ  항등함수 : ㄴ  상수함수 : ㄷ"
+OVERRIDE = {}       # c2w 222번은 워크북을 고쳐서(fix_c2w_workbook.py) 이제 필요 없음
 
 data = []
 for u, name in enumerate(UNITS, 1):
