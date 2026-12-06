@@ -456,7 +456,8 @@ def eqfix(e):
     def _clean(sc):
         sc = re.sub(r"(?i)\bbold(?![a-z])\s*", "", sc)
         sc = re.sub(r"(?i)\bbold(?=(?:ge|le|geq|leq|ne)\b)", "", sc)   # 'boldge'(공통수학2 워크북 184번)처럼 붙어 쓴 것
-        d = sc.count("{") - sc.count("}")              # 미주 수식에 'bold{37'처럼 닫는 괄호가 없던 것 → 짝 맞춤
+        bare = re.sub(r"\b(?:LEFT|RIGHT|left|right)\s*[{}]", " ", sc)   # 나뉜 조건제시법 'LEFT { x left| x' 의 큰 괄호는 세지 않음
+        d = bare.count("{") - bare.count("}")          # 미주 수식에 'bold{37'처럼 닫는 괄호가 없던 것 → 짝 맞춤
         return sc + "}" * d if d > 0 else sc
     e = re.sub(r"(<hp:script[^>]*>)(.*?)(</hp:script>)", lambda m: m.group(1) + _clean(m.group(2)) + m.group(3), e, count=1, flags=re.S)
     EQID[0] += 1
