@@ -1,6 +1,7 @@
 # -*- coding: utf-8 -*-
 """빠른 정답 — 목록 형태(CLIMATH(c) 공통수학1) (2026-11-19).
-python quickans_list.py [c1c|c1w] <출력.hwpx> [시작 쪽 번호]   (책을 빼면 c1c)
+python quickans_list.py [c1c|c1w|m1w|c2c] <출력.hwpx> [시작 쪽 번호]   (책을 빼면 c1c)
+- c2c(2026-12-06 사용자 '공수2(c)빠른정답 파일 올려줘'): CLIMATH(c) 공통수학2 11단원(CLIMATH_c/공통수학2/N. 단원명.hwpx), c1c와 같은 틀·형태.
 - c1w(2026-11-19 워크북): 사용자 'CLIMATH(c) 워크북도 만들어 줘. 연보라 페이지 필요 없음. 목차와 빠른 정답만 있으면 됨' + 워크북 한 파일
   (CLIMATH_c/공통수학1_워크북/CLIMATH(c)_공통수학1_워크북.hwpx: 구역 14개 = 단원, 미주 번호 1~364가 단원을 넘어 이어짐, 정답 표시 '정답'/'[정답]').
   틀은 워크북 파일(쪽 번호가 인쇄되는 바탕쪽)의 첫 구역만 남김. 단원 띠는 본책 1단원 파일의 초록 띠를 복사(띠 안 글자 모양은 글꼴째 옮김).
@@ -23,12 +24,16 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 DIR = os.path.join(ROOT, "CLIMATH_c", "공통수학1")
 ARGS = sys.argv[1:]
-BOOK = ARGS.pop(0) if ARGS and ARGS[0] in ("c1c", "c1w", "m1w") else "c1c"
+BOOK = ARGS.pop(0) if ARGS and ARGS[0] in ("c1c", "c1w", "m1w", "c2c") else "c1c"
 OUT = ARGS[0]
 START = int(ARGS[1]) if len(ARGS) > 1 else None
 WB = os.path.join(ROOT, "CLIMATH_c", "공통수학1_워크북", "CLIMATH(c)_공통수학1_워크북.hwpx")
 UNITS = ["다항식의 연산", "항등식", "나머지정리", "인수분해", "복소수", "이차함수와 이차방정식의 관계", "이차함수의 최대·최소",
          "고차방정식", "연립방정식", "연립부등식과 이차부등식", "연립이차부등식", "순열", "조합", "행렬"]
+if BOOK == "c2c":
+    DIR = os.path.join(ROOT, "CLIMATH_c", "공통수학2")
+    UNITS = ["점과 직선", "원의 방정식", "도형의 이동", "집합", "집합의 연산", "명제", "명제의 증명", "여러 가지 함수",
+             "합성함수와 역함수", "유리함수", "무리함수"]
 C_UNIT1 = UNITS[0]                                         # 본책 1단원 파일 이름(단원 띠·본책 틀)
 if BOOK == "m1w":   # 2026-11-20 CLIMATH(m) 공통수학1 워크북(사용자 '빠른 정답 만들어 줘'): 12단원, 미주 번호 1~158 이어짐, 정답 표시 '정답'
     WB = os.path.join(ROOT, "CLIMATH_m", "공통수학1_워크북", "CLIMATH(m)_공통수학1_워크북.hwpx")
@@ -199,6 +204,23 @@ def answer(en, where):
                 out_lines.append(s)
         if stop:
             break
+    if len(out_lines) == 1 and plain(out_lines[0]).replace(MARK, "").strip() in ("풀이참조", "해설참조"):
+        # 2026-12-06 공통수학2(c) 5단원 4번: 정답 자리가 '풀이참조' → 풀이에서 (1)부터 이어지는 번호 문단들을 정답으로(워크북 131번 '해설참조'와 같은 뜻)
+        got, want = [], 1
+        for p in ps[1:]:
+            ls = lines(tokens(p))
+            if label(plain(ls[0])) == want:
+                for ln in ls:
+                    s_ = strip_line(ln)
+                    if s_:
+                        got.append(s_)
+                want += 1
+            elif got:
+                break
+        if got:
+            got[0] = [("t", MARK + " ")] + got[0]
+            out_lines = got
+            print("풀이참조 → 풀이의 (1)~(%d)을 정답으로: %s" % (want - 1, where))
     out_lines = [num2eq(ln) for ln in out_lines]
     others = [x for ln in out_lines for x in ln if x[0] == "other"]
     if others:
@@ -208,12 +230,12 @@ def answer(en, where):
 
 data = []
 for u, name in enumerate(UNITS, 1):
-    if BOOK == "c1c":
+    if BOOK in ("c1c", "c2c"):
         x = zipfile.ZipFile(os.path.join(DIR, "%d. %s.hwpx" % (u, name))).read("Contents/section0.xml").decode("utf-8")
     else:
         x = zipfile.ZipFile(WB).read("Contents/section%d.xml" % (u - 1)).decode("utf-8")
     ens = re.findall(r"<hp:endNote .*?</hp:endNote>", x, re.S)
-    if BOOK == "c1c":
+    if BOOK in ("c1c", "c2c"):
         nums = list(range(1, len(ens) + 1))
     else:                                                   # 워크북: 미주 번호(단원을 넘어 이어짐)
         nums = [int(re.search(r'<hp:autoNum num="(\d+)" numType="ENDNOTE"', en).group(1)) for en in ens]
@@ -223,7 +245,7 @@ assert allnums == (list(range(1, len(allnums) + 1)) if BOOK in ("c1w", "m1w") el
 
 # ---------------------------------------------------------------- 틀
 MAIN1 = os.path.join(DIR, "1. %s.hwpx" % C_UNIT1)
-TPL = MAIN1 if BOOK == "c1c" else WB
+TPL = MAIN1 if BOOK in ("c1c", "c2c") else WB
 z = zipfile.ZipFile(TPL)
 files = {n: z.read(n) for n in z.namelist()}
 NAMES = list(z.namelist())
@@ -277,7 +299,7 @@ src_cp = re.search(r'<hp:endNote .*?<hp:run charPrIDRef="(\d+)"><hp:ctrl><hp:aut
 head, CP_A = add_item(head, "charPr", "charProperties", src_cp,
                       lambda x: re.sub(r'height="\d+"', 'height="1000"', x, count=1).replace("<hh:bold/>", "").replace("<hh:italic/>", ""))
 # 'N.' 뒤 탭(19pt 자리) → '󰂼 '(15pt) 뒤 34pt에서 정답 시작, 내어쓰기 34pt로 둘째 줄(따름 문제 (2)…)도 (1)과 같은 자리
-TABPOS, HANG = (1900, 3400) if BOOK == "c1c" else (2400, 3900)   # 2026-11-19 사용자 '100번 이후 칸 띄기가 넓고' — 워크북은 세 자리 번호('100.' 20pt)가 들어가게
+TABPOS, HANG = (1900, 3400) if BOOK in ("c1c", "c2c") else (2400, 3900)   # 2026-11-19 사용자 '100번 이후 칸 띄기가 넓고' — 워크북은 세 자리 번호('100.' 20pt)가 들어가게
 TAB_ITEM = ('<hp:switch><hp:case hp:required-namespace="http://www.hancom.co.kr/hwpml/2016/HwpUnitChar"><hh:tabItem pos="%d" type="LEFT" leader="NONE" unit="HWPUNIT"/></hp:case>'
             '<hp:default><hh:tabItem pos="%d" type="LEFT" leader="NONE"/></hp:default></hp:switch>' % (TABPOS, TABPOS * 2))
 TP_A = max(int(x) for x in re.findall(r'<hh:tabPr id="(\d+)"', head)) + 1          # 탭 모양(빈 꼴 <hh:tabPr …/>가 있어 add_item 대신 직접)
@@ -290,7 +312,7 @@ head, PP_A = add_item(head, "paraPr", "paraProperties", src_pp,
                                        margins(re.sub(r'horizontal="[A-Z_]+"', 'horizontal="LEFT"', x), -HANG, 0, 250), count=1))
 # 단원 띠
 band_rect = re.search(r"<hp:rect\b(?:(?!<hp:rect\b).)*?faceColor=\"#008000\".*?</hp:rect>", msec, re.S).group(0)
-if BOOK == "c1c":
+if BOOK in ("c1c", "c2c"):
     band_run_cp = re.search(r'<hp:run charPrIDRef="(\d+)">(?:(?!<hp:run ).)*?faceColor="#008000"', sec, re.S).group(1)
     inner_pp = re.search(r'<hp:drawText\b.*?<hp:p [^>]*paraPrIDRef="(\d+)"', band_rect, re.S).group(1)
     head, PP_BT = add_item(head, "paraPr", "paraProperties", inner_pp,
@@ -442,7 +464,8 @@ for k, (u, name, ans) in enumerate(data):
     total += len(ans)
 files["Contents/section0.xml"] = ("".join(body) + "</hs:sec>").encode("utf-8")
 if "Preview/PrvText.txt" in files:
-    files["Preview/PrvText.txt"] = ("CLIMATH(%s) 공통수학1 %s빠른 정답" % ("m" if BOOK == "m1w" else "c", "워크북 " if BOOK in ("c1w", "m1w") else "")).encode("utf-8")
+    files["Preview/PrvText.txt"] = ("CLIMATH(%s) 공통수학%s %s빠른 정답" % ("m" if BOOK == "m1w" else "c", "2" if BOOK == "c2c" else "1",
+                                                                     "워크북 " if BOOK in ("c1w", "m1w") else "")).encode("utf-8")
 with zipfile.ZipFile(OUT, "w") as w:
     for n in NAMES:
         info = zipfile.ZipInfo(n, date_time=(1980, 1, 1, 0, 0, 0))
