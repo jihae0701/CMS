@@ -154,8 +154,8 @@ def bars(xml):
     return xml, n[0], bad
 
 
-DEG = re.compile(r"(<hp:script>[^<]*?)\s*(?<![A-Za-z])DEG(?![A-Za-z])")     # '500DEG'처럼 숫자에 붙은 것도
-CIRCDEG = re.compile(r"(<hp:script>[^<]*?)\s*\^\s*(?:\{\s*circ\s*\}|circ(?![A-Za-z]))", re.I)   # 60^{circ} → 60 °
+DEG = re.compile(r"(<hp:script[^>]*>[^<]*?)\s*(?<![A-Za-z])DEG(?![A-Za-z])", re.I)     # '500DEG'처럼 숫자에 붙은 것도, 'Deg'·xml:space 속성 붙은 수식도(2026-12-06 5단원 37수식이 빠졌었음)
+CIRCDEG = re.compile(r"(<hp:script[^>]*>[^<]*?)\s*\^\s*(?:\{\s*circ\s*\}|circ(?![A-Za-z]))", re.I)   # 60^{circ} → 60 °
 
 
 def deg(xml):
