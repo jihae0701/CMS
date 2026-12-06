@@ -93,7 +93,11 @@ if WB:
         plan[p] = ("qcover",); p += 1
         plan[p] = ("blank",); p += 1
     elif p % 2 == 0:
-        plan[p] = ("blank",); p += 1
+        if BOOK == "c2w":   # 2026-12-06 사용자 '70쪽: 빈 쪽 보라색 빠른정답' → 빈 쪽 자리(짝수 쪽)에 '빠른 정답' 표지(본책 단원 표지와 같은 보라 글상자 + 글)
+            QCOVER = p
+            plan[p] = ("qcover",); p += 1
+        else:
+            plan[p] = ("blank",); p += 1
     QSTART = p
     for k in range(counts[1]):
         plan[p] = ("pdf", 1, k + 1); p += 1
@@ -252,7 +256,7 @@ st_title, fid_title, st_toc, fid_toc = nid(), nid(), nid(), nid()
 add_story(clone_story("u128", st_title), st_title)
 lines = "<Br />".join("<Content>%d. %s\t%d</Content>" % (i + 1, esc(UNITS[i]), starts[i]) for i in range(NU))
 if WB:
-    lines += "<Br /><Content>빠른 정답\t%d</Content>" % (QCOVER if BOOK == "m1w" else QSTART)   # m1w: 기본서처럼 차례는 빠른 정답 표지 쪽
+    lines += "<Br /><Content>빠른 정답\t%d</Content>" % (QCOVER if BOOK in ("m1w", "c2w") else QSTART)   # m1w: 기본서처럼 차례는 빠른 정답 표지 쪽
 add_story(clone_story("u13e", st_toc, lines), st_toc)
 s1 = s1.replace("</Spread>", clone_frame(fr_title, fid_title, st_title) + clone_frame(fr_toc, fid_toc, st_toc) + "</Spread>", 1)
 files[f1] = s1.encode("utf-8")
@@ -308,4 +312,4 @@ with zipfile.ZipFile(out, "w") as w:
         info.compress_type = zipfile.ZIP_STORED if n == "mimetype" else zipfile.ZIP_DEFLATED
         w.writestr(info, files[n])
 print("펼침면", 1 + len(new_spreads), "새 스토리", len(new_stories), "->", out)
-print("차례:", [(i + 1, UNITS[i], starts[i]) for i in range(NU)] + ([("빠른 정답", QCOVER if BOOK == "m1w" else QSTART)] if WB else []))
+print("차례:", [(i + 1, UNITS[i], starts[i]) for i in range(NU)] + ([("빠른 정답", QCOVER if BOOK in ("m1w", "c2w") else QSTART)] if WB else []))
