@@ -18,7 +18,7 @@ from urllib.parse import quote
 tpl, c1, pdfdir, out = sys.argv[1:5]
 BOOK = sys.argv[5] if len(sys.argv) > 5 else "c2b"
 YU = BOOK.endswith("y")                                   # 유형서: 쪽 번호 없음
-WB = BOOK in ("c1w", "m1w")   # m1w(2026-11-26): CLIMATH(m) 공통수학1 워크북 — 사용자 '이 책의 차례를 넣어서 인디자인 파일, PDF 내보내기 (빠른 정답 앞에 한 장 넣기)'.
+WB = BOOK in ("c1w", "m1w", "c2w")   # c2w(2026-12-06): CLIMATH(c) 공통수학2 워크북 — c1w와 같음(표지 없음, 쪽 번호 인쇄됨)   # m1w(2026-11-26): CLIMATH(m) 공통수학1 워크북 — 사용자 '이 책의 차례를 넣어서 인디자인 파일, PDF 내보내기 (빠른 정답 앞에 한 장 넣기)'.
 # 2026-11-19 CLIMATH(c) 공통수학1 워크북: '연보라 페이지 필요 없음. 목차와 빠른 정답만' — 단원 표지 없음, 쪽 번호는 PDF에 인쇄됨
 NOPN = YU or WB
 UNITS = {"2": ["평면좌표", "직선의 방정식", "원의 방정식", "도형의 이동", "집합의 뜻과 표현", "집합의 연산",
@@ -28,7 +28,7 @@ UNITS = {"2": ["평면좌표", "직선의 방정식", "원의 방정식", "도�
 if BOOK in ("c1c", "c1w"):   # 2026-11-19 CLIMATH ⓒ 공통수학1 (14단원, 사용자 단원 PDF 머리말·파일 이름)
     UNITS = ["다항식의 연산", "항등식", "나머지정리", "인수분해", "복소수", "이차함수와 이차방정식의 관계", "이차함수의 최대·최소",
              "고차방정식", "연립방정식", "연립부등식과 이차부등식", "연립이차부등식", "순열", "조합", "행렬"]
-if BOOK == "c2c":   # 2026-12-06 CLIMATH ⓒ 공통수학2 (11단원, 사용자 단원 PDF 머리말·파일 이름 'N. 단원명.pdf', 단원마다 앞 6쪽 노트)
+if BOOK in ("c2c", "c2w"):   # 2026-12-06 CLIMATH ⓒ 공통수학2 (11단원, 사용자 단원 PDF 머리말·파일 이름 'N. 단원명.pdf', 단원마다 앞 6쪽 노트)
     UNITS = ["점과 직선", "원의 방정식", "도형의 이동", "집합", "집합의 연산", "명제", "명제의 증명", "여러 가지 함수",
              "합성함수와 역함수", "유리함수", "무리함수"]
 NU = len(UNITS)
@@ -39,7 +39,7 @@ FILES = [("%02d %s.pdf" if YU else "%d. %s.pdf") % (i + 1, u) for i, u in enumer
 if YU:   # 사용자 실제 파일 이름(탐색기 화면, 2026-11-19): 공통수학1은 모두 밑줄, 공통수학2는 번호 뒤만 밑줄('02_직선의 방정식.pdf')
     FILES = [(re.sub(r"[ ·]", "_", f[:-4]) if BOOK == "c1y" else re.sub(r"^(\d\d) ", r"\1_", f[:-4])) + ".pdf" for f in FILES]
 if WB:   # <PDF 폴더>에 wb.pdf(워크북 전체, 인쇄 쪽 2~)와 quick.pdf(워크북 빠른 정답, 인쇄 쪽 81~ / m1w 77~)
-    FILES = ["CLIMATH(%s)_공통수학1_워크북.pdf" % BOOK[0], "CLIMATH(%s)_공통수학1_워크북_빠른정답.pdf" % BOOK[0]]
+    FILES = ["CLIMATH(%s)_공통수학%s_워크북.pdf" % (BOOK[0], BOOK[1]), "CLIMATH(%s)_공통수학%s_워크북_빠른정답.pdf" % (BOOK[0], BOOK[1])]
 COVER_RGB = {"c1y": "243 134 35", "c2y": "32 123 77"}.get(BOOK, "145 102 165")   # 2026-11-19: 유형서는 그 책 메인색(표지와 같게) — 공통수학1 주황, 공통수학2 초록 #207B4D
 OFF = 10.0
 PW, PH = 595.2755905509999, 807.8740157480315
@@ -174,7 +174,7 @@ link_dir = link_dir.replace(quote("공통수학2_기본서_유형서"), quote("�
 if BOOK in ("c1c", "c1w"):                                # 사용자 자료 폴더(탐색기 화면): E:\…\2027 예비고1 교재\CLIMATH 공통수학1 (C) 2027년\
     link_dir = link_dir.replace(quote("공통수학1_기본서_유형서/기본서/"), quote("CLIMATH 공통수학1 (C) 2027년/")).replace("file:H:/", "file:E:/")
     # 2026-11-19 고침: 135행에서 이미 공통수학1로 바뀐 뒤라 '공통수학2_…'로 찾으면 폴더가 안 바뀌었음(링크가 공통수학1 기본서 폴더를 가리켰음)
-if BOOK == "c2c":                                         # 같은 자료 드라이브의 'CLIMATH 공통수학2 (C) 2027년' 폴더(사용자 확인 전 가정)
+if BOOK in ("c2c", "c2w"):                                # 같은 자료 드라이브의 'CLIMATH 공통수학2 (C) 2027년' 폴더(사용자 확인 전 가정)
     link_dir = link_dir.replace(quote("공통수학2_기본서_유형서/기본서/"), quote("CLIMATH 공통수학2 (C) 2027년/")).replace("file:H:/", "file:E:/")
 PAGE_TY = -403.93700787401576
 
@@ -289,7 +289,7 @@ files["Resources/Fonts.xml"] = fx.encode("utf-8")
 # ---- designmap
 dm = re.sub(r'(<idPkg:Spread src="[^"]+" />\s*)+',
             lambda m: "".join('<idPkg:Spread src="%s" />\n\t' % x for x in [f1] + new_spreads), dm, count=1)
-if YU or BOOK in ("c1c", "c1w", "m1w", "c2c"):                           # 문서 이름(틀은 'CLIMATH(m) 공통수학2.indd')
+if YU or BOOK in ("c1c", "c1w", "m1w", "c2c", "c2w"):                           # 문서 이름(틀은 'CLIMATH(m) 공통수학2.indd')
     dm = re.sub(r'(<Document [^>]*?) Name="[^"]*"', lambda m: m.group(1) + ' Name="%s"' % (os.path.splitext(os.path.basename(out))[0] + ".indd"), dm, count=1)
 dm = re.sub(r'(<Section Self="[^"]+" )Length="\d+" AlternateLayoutLength="\d+"', r'\1Length="%d" AlternateLayoutLength="%d"' % (TOTAL, TOTAL), dm, count=1)
 sl = re.search(r'StoryList="([^"]*)"', dm).group(1).split() + new_stories
