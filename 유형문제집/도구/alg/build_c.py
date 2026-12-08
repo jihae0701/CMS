@@ -6,7 +6,7 @@ python build_c.py <단원 번호> <출력.hwpx>
 - 문항 자료: CLIMATH_m/대수/문항/cNN.py — STEP1[개념별 목록], STEP2[유형별 목록(+NEW_TYPES 추가 유형)], STEP3[목록].
   · no=N  : 올림포스 고난도 대수(자료/고난도/0K_*.hwpx, 단원 kd_unit) N번 — 문제·수식·그림·해설을 옮김(객관식은 mc=True만 남기고 단답형으로).
   · on/src + q·choices·ans·sol : 글로 쓴 문항(유형ON·내신 변형·모의고사) — 수식은 $…$.
-- 미주: 틀과 같이 ' [정답] 답' + 풀이 문단(문단 1·글자 25).
+- 미주: 틀과 같이 ' [정답] 답' + 풀이 문단(틀의 미주에서 가장 많이 쓴 문단·글자 모양).
 """
 import sys, os, re, zipfile, html, importlib.util
 
@@ -67,6 +67,64 @@ def _pp(p):
     return re.match(r'<hp:p [^>]*paraPrIDRef="(\d+)"', p).group(1)
 
 
+def _fix_roles(R, hd):
+    """2026-12-08 사용자(대수 m 5단원): '문단번호 이상하게 넣어져 있고, 글씨체가 하는체가 아님, 미주도 굵은 글씨(굴림 10pt여야)'.
+    (c) 5~7단원 틀은 문제 글이 번호(미주) 문단 안에 있고 다음 문단이 그림·빈 줄이라, 위 방식으로는
+    문제 글자 모양(qcp)을 나눔스퀘어·굴림으로, 이어지는 문단·빈 줄(q)·선택지(ch) 모양을 '문단 번호' 문단으로 잘못 읽었음
+    → 빈 줄마다 번호가 붙음. 미주 풀이 문단도 1단원 번호(문단 1·글자 25)로 박혀 있어 5단원은 나눔스퀘어 굵게, 6·7단원은 6pt가 됐음.
+    고침: 번호 문단 안의 문제 글 글자 모양을 먼저 쓰고, q·ch·dan은 '문단 번호' 아닌 모양만, 번호 문단은 양쪽 정렬을 앞세우고,
+    미주 풀이 문단·글자 모양은 틀의 미주에서 가장 많이 쓴 것으로."""
+    def ppx(i):
+        m = re.search(r'<hh:paraPr id="%s" .*?</hh:paraPr>' % i, hd, re.S)
+        return re.sub(r'<hp:case.*?</hp:case>', '', m.group(0), flags=re.S) if m else ""
+    numbered = lambda i: i is not None and 'heading type="NUMBER"' in ppx(i)
+    plainpp = lambda i: (not numbered(i) and 'horizontal="JUSTIFY"' in ppx(i) and '<hc:intent value="0"' in ppx(i)
+                         and '<hc:left value="0"' in ppx(i))
+    for name, (lo, hi) in (("1", (I_STEP1, I_STEP2)), ("2", (I_STEP2, len(TP)))):
+        e = [i for i in EN_IDX if lo < i < hi]
+        # 번호 문단 안에 문제 글이 있으면 그 글자 모양
+        incp = _C()
+        for i in e:
+            body = re.sub(r"<hp:endNote .*?</hp:endNote>", "", TP[i], flags=re.S)
+            incp.update(re.findall(r'<hp:run charPrIDRef="(\d+)"><hp:t>[^<]', body))
+        if incp:
+            R["qcp" + name] = incp.most_common(1)[0][0]
+        # 번호 문단: 양쪽 정렬 우선
+        ens = _C(_pp(TP[i]) for i in e)
+        just = [p for p, _ in ens.most_common() if 'horizontal="JUSTIFY"' in ppx(p)]
+        if just:
+            R["en" + name] = just[0]
+        # 이어지는 문단·빈 줄: 번호 없는 양쪽 정렬·들여쓰기 0
+        if not plainpp(R["q" + name]):
+            cand = _C()
+            for i in e:
+                for k in range(i + 1, min(i + 40, len(TP))):
+                    if "<hp:endNote " in TP[k] or is_box(TP[k]):
+                        break
+                    cand[_pp(TP[k])] += 1
+            good = [p for p, _ in cand.most_common() if plainpp(p)]
+            if good:
+                R["q" + name] = good[0]
+    for name in ("1", "2"):
+        if numbered(R["q" + name]):
+            R["q" + name] = R["q2" if name == "1" else "q1"]
+        if numbered(R["ch" + name]):
+            o = R["ch2" if name == "1" else "ch1"]
+            R["ch" + name] = o if not numbered(o) else R["q" + name]
+        if numbered(R["dan" + name]):
+            R["dan" + name] = None
+    R["qcp"] = R["qcp1"]
+    # 미주 풀이 문단·글자
+    pp, cc = _C(), _C()
+    for i in EN_IDX:
+        for en in re.findall(r"<hp:endNote .*?</hp:endNote>", TP[i], re.S):
+            for p in re.findall(r"<hp:p [^>]*>.*?</hp:p>", en, re.S):
+                pp[_pp(p)] += 1
+                cc.update(re.findall(r'<hp:run charPrIDRef="(\d+)"><hp:t>[^<]', p))
+    R["enp"] = pp.most_common(1)[0][0]
+    R["entx"] = cc.most_common(1)[0][0]
+
+
 def _roles():
     R = {}
     for name, (lo, hi) in (("1", (I_STEP1, I_STEP2)), ("2", (I_STEP2, len(TP)))):
@@ -95,6 +153,7 @@ def _roles():
     R["encp"] = _C(m for i in EN_IDX for m in re.findall(r'<hp:run charPrIDRef="(\d+)"><hp:ctrl><hp:endNote', TP[i])).most_common(1)[0][0]
     R["qcp"] = R["qcp1"]
     hd = files["Contents/header.xml"].decode("utf-8")
+    _fix_roles(R, hd)
     R["center"] = next(m.group(1) for m in re.finditer(r'<hh:paraPr id="(\d+)" .*?</hh:paraPr>', hd, re.S)
                        if 'horizontal="CENTER"' in m.group(0) and 'heading type="NONE"' in m.group(0)
                        and re.search(r'<hc:left value="0"', m.group(0)) and re.search(r'<hc:intent value="0"', m.group(0)))
@@ -168,8 +227,8 @@ def endnote(ans_xml, sol_xml):
     head = re.sub(r'number="\d+"', 'number="%d"' % CNT["en"], EN_HEAD, count=1)
     head = re.sub(r'instId="\d+"', 'instId="%d"' % (2500000000 + CNT["en"]), head, count=1)
     an = re.sub(r'num="\d+"', 'num="%d"' % CNT["en"], AUTONUM, count=1)
-    first = ('<hp:p id="2147483648" paraPrIDRef="1" styleIDRef="0" pageBreak="0" columnBreak="0" merged="0"><hp:run charPrIDRef="25">%s<hp:t> [정답] </hp:t>%s</hp:run></hp:p>' % (an, ans_xml))
-    sols = "".join('<hp:p id="2147483648" paraPrIDRef="1" styleIDRef="0" pageBreak="0" columnBreak="0" merged="0"><hp:run charPrIDRef="25">%s</hp:run></hp:p>' % (s or "<hp:t/>") for s in sol_xml)
+    first = ('<hp:p id="2147483648" paraPrIDRef="%s" styleIDRef="0" pageBreak="0" columnBreak="0" merged="0"><hp:run charPrIDRef="%s">%s<hp:t> [정답] </hp:t>%s</hp:run></hp:p>' % (R["enp"], R["entx"], an, ans_xml))
+    sols = "".join('<hp:p id="2147483648" paraPrIDRef="%s" styleIDRef="0" pageBreak="0" columnBreak="0" merged="0"><hp:run charPrIDRef="%s">%s</hp:run></hp:p>' % (R["enp"], R["entx"], s or "<hp:t/>") for s in sol_xml)
     return head + SUBLIST + first + sols + "</hp:subList></hp:endNote>"
 
 

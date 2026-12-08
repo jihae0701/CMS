@@ -47,10 +47,10 @@ def pts(F, L):
 def k07():
     O_ = (0, 0); r = 3; t = 2 * PI / 3
     A, B = apt(O_, r, 0), apt(O_, r, t)
-    F = Frame((-1.9, 3.3), (-0.9, 3.2), 70, 70, (16, 14, 16, 14))
+    F = Frame((-1.9, 3.5), (-1.0, 3.2), 70, 70, (16, 14, 16, 14))
     arc(F, O_, r, 0, t); F.seg(O_, A, M.STROKE); F.seg(O_, B, M.STROKE)
-    F.pt(O_, "O", "rt", -4, 6); F.pt(A, "A", "lt", 4, 4); F.pt(B, "B", "rb", -4, -2)
-    M.dim_arc(F, O_, A, "3", -1)
+    F.pt(O_, "O", "rc", -8, 0); F.pt(A, "A", "lc", 8, 0); F.pt(B, "B", "rb", -4, -2)
+    M.dim_arc(F, O_, A, "3", 1)     # 2026-12-08 사용자: 선분 OA 길이 점선은 아래로
     return F.render()
 
 
@@ -201,10 +201,10 @@ def on535():
 def on543():
     O_ = (0, 0); r = 4; t = PI / 4
     A, B = apt(O_, r, 0), apt(O_, r, t); P = apt(O_, 2.2, t)
-    F = Frame((-0.7, 5.0), (-1.0, 3.3), 60, 60, (16, 14, 16, 14))
+    F = Frame((-0.7, 5.0), (-1.1, 3.3), 60, 60, (16, 14, 16, 14))
     arc(F, O_, r, 0, t); F.seg(O_, A, M.STROKE); F.seg(O_, B, M.STROKE); F.seg(P, A)
     F.pt(O_, "O", "rc", -6, 0); F.pt(A, "A", "lc", 6, 2); F.pt(B, "B", "cb", 0, -6); F.pt(P, "P", "rb", -4, -2)
-    M.dim_arc(F, O_, A, "4", -1)
+    M.dim_arc(F, O_, A, "4", 1)     # 2026-12-08 사용자: 선분 OA 길이 점선은 아래로
     m = apt(O_, r, t / 2)
     F.svg.append('<path d="M%.1f,%.1f Q%.1f,%.1f %.1f,%.1f" fill="none" stroke="#000" stroke-width="1.5" stroke-dasharray="5,4"/>'
                  % (F.P(*apt(O_, r + 0.05, 0.03)) + F.P(*apt(O_, r + 0.75, t / 2)) + F.P(*apt(O_, r + 0.05, t - 0.03))))
@@ -259,12 +259,12 @@ def sn11v():
 def pc20v():
     O_ = (0, 0); R = 9; t = PI / 3; r = 3
     A, B = apt(O_, R, 0), apt(O_, R, t); P = apt(O_, 2 * r, t / 2)
-    F = Frame((-1.2, 10.2), (-1.4, 8.6), 32, 32, (16, 14, 16, 14))
+    F = Frame((-1.2, 10.4), (-1.9, 8.6), 32, 32, (16, 14, 16, 14))
     arc(F, O_, R, 0, t); F.seg(O_, A, M.STROKE); F.seg(O_, B, M.STROKE)
     circle(F, P, r); dot(F, P)
-    F.pt(O_, "O", "rc", -6, 0); F.pt(A, "A", "lt", 4, 4); F.pt(B, "B", "rb", -2, -4)
+    F.pt(O_, "O", "rc", -6, 0); F.pt(A, "A", "lc", 8, 0); F.pt(B, "B", "rb", -2, -4)
     F.lab(apt(P, r, 1.2), "C", "lb", 4, -2)
-    M.dim_arc(F, O_, A, "9", -1)
+    M.dim_arc(F, O_, A, "9", 1)     # 2026-12-08 사용자: 선분 OA 길이 점선은 아래로
     return F.render()
 
 
