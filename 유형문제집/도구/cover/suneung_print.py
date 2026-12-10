@@ -1,24 +1,35 @@
 # -*- coding: utf-8 -*-
-"""수능특작 앞표지 — 인쇄소에 넘길 벡터 PDF(인쇄 판 + 홀로그램 박 판)와 같은 벡터에서 그린 PNG.
+"""수능특작 표지(확률과 통계·대수·미적분Ⅰ) — 인쇄소에 넘길 벡터 PDF(인쇄 판 + 홀로그램 박 판), 같은 벡터에서 그린 앞표지·책등 PNG.
 
-python3 suneung_print.py <시안> <Pretendard 폴더(Pretendard-*.otf)> <출력 폴더> <책 이름 꼬리, 예: 확률과통계>
+python3 suneung_print.py <확통 시안(2000×1680)> <대수 실전 시안(4배, 7998×6720)> <Pretendard 폴더> <출력 폴더> <책: 확률과통계|대수|미적분1>
 
-만드는 것(<출력 폴더>):
-- 수능특작_<꼬리>_앞표지_인쇄.pdf : 인쇄 판. 210×285mm + 사방 도련 3mm(216×291mm), TrimBox·BleedBox 지정, CMYK(FOGRA39 기준 값).
-    박이 들어갈 것(CLIMATH 로고·과목명·두 번째 원)은 빼 둠 — 그 자리는 바탕 보라 그대로(박이 덮음).
-- 수능특작_<꼬리>_앞표지_박.pdf  : 홀로그램 박 판. 같은 판 크기·자리, 박 부분만 K100(먹 100%), 나머지 흰색.
-- 수능특작_<꼬리>_앞표지.png      : 같은 벡터를 화면 색으로 그린 앞표지(1474×2000, 박 부분은 시안 색).
-- 수능특작_<꼬리>_앞표지_박위치.png : 인쇄 판 위에 박 부분을 은색으로 칠해 본 확인용.
+만드는 것(<출력 폴더>, 꼬리 = 책):
+- 수능특작_<꼬리>_앞표지_인쇄.pdf : 인쇄 판 210×285mm + 사방 도련 3mm(216×291mm), TrimBox·BleedBox, CMYK만(글꼴·그림 없음, 글자는 윤곽선).
+    박 자리(CLIMATH 로고·과목명·두 번째 도형)는 빼 둠 — 그 자리는 바탕색 그대로(박이 덮음).
+- 수능특작_<꼬리>_앞표지_박.pdf  : 홀로그램 박 판. 같은 판·자리, 박 부분만 K100.
+- 수능특작_<꼬리>_앞표지.png      : 같은 벡터를 화면 색으로(1474×2000, 박 부분은 시안 색).
+- 수능특작_<꼬리>_앞표지_박위치.png : 박 부분을 은색으로 칠해 본 확인용.
+- 수능특작_<꼬리>_책등.png        : 책등 14mm(98×2000), CLIMATH(m) 책등과 같은 자리(suneung_spine.py에서 옮김).
 
-자리·크기는 suneung_cover.py와 같은 식(시안 좌표 × 1.3, 테두리 선 세로 12.5mm·가로 14mm, 원 1.14배 …).
-벡터로 바꾼 방법:
-- 바탕·테두리 선·원·상자 테두리: 도형 그대로.
-- 과목명 '확률과 통계': Pretendard SemiBold 글자 윤곽을 글자마다 시안 글자 자리(잉크 상자)에 맞춰 놓음(가로·세로 배율 따로).
-  시안 글자는 Pretendard와 거의 같은 꼴이지만 조금 넓어(어떤 글꼴과도 딱 맞지 않음) 글자마다 맞춤.
-- 평촌·고등부: G마켓 산스 Medium 윤곽(suneung_cover.py와 같은 자리).
-- cms 로고: `표지/원본/cms_master_charcoal.png`(잉크 폭 792px)를 반지름 6px 원판으로 깎은 뒤 윤곽을 땀(potrace).
-- CLIMATH 로고·'수능특작'·'2027'·세로 C L I M A T H: 시안 그림을 8배로 키워 윤곽을 땀(potrace; 세로 글자는 4배에서 2px 불린 것).
-색(FOGRA39 Coated, 상대 색역): 보라 #544288 → C80 M84 Y0 K15, 연분홍 #FBCECD → C2 M26 Y15 K0, 흰 글자 = 종이색(빼냄).
+틀(세 권 같음; 2026-12-10 사용자와 정한 것):
+- 테두리 선: 세로선 판 끝에서 12.5mm, 윗선·아랫선 14mm, 윗선은 왼쪽 판 끝까지·아랫선은 오른쪽 판 끝까지(도련까지), 굵기 3.4px.
+- 글자·로고: 시안 좌표 × 1.3을 세로선·가로선 기준으로(위 무리는 왼쪽 세로선·윗선, 2027은 오른쪽 세로선·아랫선, 세로 글자는 왼쪽 세로선·아랫선).
+- 상자: 오른쪽 끝 = 오른쪽 세로선, 위 = 윗선 + 4px, 테두리 2.8px, 평촌·고등부 G마켓 산스 Medium, 가운데 cms 로고(원판 6px 깎음).
+- 도형 5개: 시안 자리 × 1.14, 가로는 두 세로선 가운데 기준(시안의 세로선 가운데 917.75 기준 자리 그대로), 세로는 과목 아래 ~ 2027 위 사이
+  (확통 원 무리 위·아래 688·1351을 틈 비율 188:145로 놓는 식을 세 권 모두에 씀 → 시안끼리의 자리 차이는 그대로). 선 굵기 4 × 1.14px.
+책마다(시안에서 잼):
+- 확률과 통계: 바탕 #544288, 주색 #FBCECD(제목·2027·선·상자·세로 글자·원), 원 5개(반지름 195.3, 간격 68.6).
+- 대수: 바탕 #B83252, 주색 #FAD3C4, 삼각형 5개(시안 '대수 실전': 노랑 #FBF8CC·주색 번갈아; 꼭짓점은 4배 시안에서 잰 바깥 끝을 선 굵기 반만큼 안으로).
+- 미적분Ⅰ: 바탕 #2E6061, 주색 #FBF8CC, 정사각형 5개(시안 '대수 모의고사': 주색·민트 #D1F9D4 번갈아).
+글자 벡터:
+- '수능특작'·'2027': 확통 시안(1배)을 8배로 키워 흐림(0.7px) 후 윤곽 땀(potrace).
+- CLIMATH 로고·세로 C L I M A T H: '대수 실전' 4배 시안에서(2배 더 키워) 윤곽 땀 — 세 권 같은 모양.
+- 과목명: Pretendard SemiBold. 확통은 글자마다 시안 글자 잉크 상자에 맞춤, 대수·미적분Ⅰ은 확통 맞춤에서 얻은 크기·가로 배율·글자 사이를 그대로 씀
+  (같은 기준선, 왼쪽 끝 = 시안 과목명 왼쪽 끝).
+색(FOGRA39 Coated, 상대 색역; colord-data FOGRA39L_coated.icc로 계산):
+- 보라 C80 M84 Y0 K15, 연분홍 C2 M26 Y15 K0 / 빨강 C4 M93 Y43 K25, 대수 주색 C4 M22 Y22 K0, 노랑 C4 M2 Y25 K0 /
+  초록 C84 M39 Y51 K38, 크림 C4 M2 Y25 K0, 민트 C18 M0 Y20 K0 / 흰 글자 = 종이(박이라 인쇄 판에서 빠짐). (실행할 때 계산해 찍어 줌)
+- 과목명 '미적분 Ⅰ'은 CLIMATH(m)·CMStory 표지처럼 Ⅰ 앞을 띄움.
 """
 import os, sys, math
 import numpy as np
@@ -29,49 +40,66 @@ from fontTools.pens.basePen import BasePen
 from fontTools.pens.boundsPen import BoundsPen
 from reportlab.pdfgen import canvas
 from reportlab.lib.colors import CMYKColor, Color
+import pymupdf
 
-SRC, PDIR, OUTD, TAIL = sys.argv[1:5]
-SUBJECT = {"확률과통계": "확률과 통계"}.get(TAIL, TAIL)
+Image.MAX_IMAGE_PIXELS = None
+SRC1, SRC4, PDIR, OUTD, BOOK = sys.argv[1:6]
 HERE = os.path.dirname(os.path.abspath(__file__))
 FONT_BOX = os.path.join(HERE, "fonts", "gmarketsansmedium-normal.woff")
 LOGO = os.path.join(HERE, "..", "..", "표지", "원본", "cms_master_charcoal.png")
-BLUR = float(os.environ.get('SN_BLUR', '0.7'))
-OPT = float(os.environ.get('SN_OPT', '0.2'))
 PF = lambda w: os.path.join(PDIR, "Pretendard-%s.otf" % w)
+BLUR = 0.7
 
-# ---------------- 자리(suneung_cover.py와 같음) ----------------
+BOOKS = {
+    "확률과통계": dict(subject="확률과 통계", bg=(84, 66, 136), main=(251, 206, 205), motif="circle", alt=None),
+    "대수": dict(subject="대수", bg=(184, 50, 82), main=(250, 211, 196), motif="tri", alt=(251, 248, 204)),
+    "미적분1": dict(subject="미적분 Ⅰ", bg=(46, 96, 97), main=(251, 248, 204), motif="square", alt=(209, 249, 212)),
+}
+B = BOOKS[BOOK]
+COLS = {"bg": B["bg"], "main": B["main"], "alt": B["alt"] or B["main"], "white": (255, 255, 255)}
+
+# 화면 색 → CMYK (FOGRA39)
+from PIL import ImageCms
+ICC = os.environ.get("SN_ICC", "/tmp/claude-0/s/143653487657/scratchpad/icc/x/usr/share/color/icc/colord/FOGRA39L_coated.icc")
+_tr = ImageCms.buildTransform(ImageCms.createProfile("sRGB"), ImageCms.getOpenProfile(ICC), "RGB", "CMYK",
+                              renderingIntent=ImageCms.Intent.RELATIVE_COLORIMETRIC)
+def cmyk(rgb):
+    if rgb == (255, 255, 255): return (0, 0, 0, 0)
+    v = ImageCms.applyTransform(Image.new("RGB", (1, 1), rgb), _tr).getpixel((0, 0))
+    return tuple(round(c / 2.55) / 100 for c in v)
+CMYK = {k_: cmyk(v) for k_, v in COLS.items()}
+
+# ---------------- 자리 ----------------
 W = 1474
 MM = W / 210.0
-H = 285 * MM                 # 2000.5px — PDF 판을 정확히 210×285mm로(PNG는 1474×2000으로 자름)
+H = 285 * MM
 M, MT = 12.5 * MM, 14 * MM
 k, kc = 1.3, 1.14
 LINE_W, BOX_W = 3.4, 2.8
 BLEED = 3 * MM
 sLX, sRX, sTY, sBY = 405.5, 1430, 88, 1598
 LX, RX, TY, BY = M, W - M, MT, H - MT
-COL = {  # 화면 색, CMYK(0~1)
-    "purple": ((84, 66, 136), (0.80, 0.84, 0.0, 0.15)),
-    "peach": ((251, 206, 205), (0.02, 0.26, 0.15, 0.0)),
-    "white": ((255, 255, 255), (0, 0, 0, 0)),
-}
-src = Image.open(SRC).convert("RGB")
-assert src.size == (2000, 1680), src.size
-srcf = np.asarray(src).astype(float)
-BGV = np.array(COL["purple"][0], float)
 
-def alpha(box, fg, pad=4):
-    x0, y0, x1, y1 = box
-    c = srcf[y0 - pad:y1 + pad, x0 - pad:x1 + pad]
-    f = np.array(COL[fg][0], float)
-    return np.clip(((c - BGV) @ (f - BGV)) / ((f - BGV) @ (f - BGV)), 0, 1)
+src1 = np.asarray(Image.open(SRC1).convert("RGB")).astype(float)
+assert src1.shape[:2] == (1680, 2000)
+src4 = np.asarray(Image.open(SRC4).convert("RGB")).astype(float)
+S4 = src4.shape[1] / 2000.0
 
-# 모양 하나 = dict(paths=[[op…]…], color, fill/stroke, width, foil)
+def alpha(src, sc, box, bg, fg, pad=4):
+    x0, y0, x1, y1 = [round(v * sc) for v in (box[0] - pad, box[1] - pad, box[2] + pad, box[3] + pad)]
+    c = src[y0:y1, x0:x1]
+    b, f = np.array(bg, float), np.array(fg, float)
+    return np.clip(((c - b) @ (f - b)) / ((f - b) @ (f - b)), 0, 1), (x0 / sc, y0 / sc)
+
 ITEMS = []
-def add(paths, color, foil=False, stroke=None):
-    ITEMS.append(dict(paths=paths, color=color, foil=foil, stroke=stroke))
+def add(paths, color, foil=False, stroke=None, tag=None):
+    ITEMS.append(dict(paths=paths, color=color, foil=foil, stroke=stroke, tag=tag))
 
 def rect(x0, y0, x1, y1):
     return [[("M", x0, y0), ("L", x1, y0), ("L", x1, y1), ("L", x0, y1), ("Z",)]]
+
+def poly(pts):
+    return [[("M",) + tuple(pts[0])] + [("L",) + tuple(p) for p in pts[1:]] + [("Z",)]]
 
 def circle(cx, cy, r):
     q = 0.5522847498 * r
@@ -79,9 +107,8 @@ def circle(cx, cy, r):
              ("C", cx - r, cy - q, cx - q, cy - r, cx, cy - r), ("C", cx + q, cy - r, cx + r, cy - q, cx + r, cy), ("Z",)]]
 
 def trace(mask, tf, turd=4):
-    """bool 그림(True = 칠함)의 윤곽을 따서 page 좌표 경로로. tf(x, y) = 그림 좌표 → page 좌표."""
     pl = potrace.Bitmap(~mask).trace(turdsize=turd, turnpolicy=potrace.POTRACE_TURNPOLICY_MINORITY,
-                                      alphamax=1.0, opticurve=True, opttolerance=OPT)
+                                      alphamax=1.0, opticurve=True, opttolerance=0.2)
     out = []
     for cv in pl:
         sp = [("M",) + tf(cv.start_point.x, cv.start_point.y)]
@@ -94,17 +121,17 @@ def trace(mask, tf, turd=4):
         out.append(sp)
     return out
 
-def trace_src(box, fg, X0, Y0, up=8, grow=0):
-    """시안 box의 글자 몫을 up배로 키워(grow px 불림) 윤곽을 땀. 시안 box 왼쪽 위 → page (X0, Y0), 배율 k."""
-    pad = 4
-    a = Image.fromarray((alpha(box, fg, pad) * 255).astype("uint8"))
-    a = a.resize((a.width * up, a.height * up), Image.BICUBIC)
+def trace_src(src, sc, box, bg, fg, X0, Y0, up, grow=0):
+    """시안 box(시안 좌표)의 글자 몫을 up배로 키워 윤곽을 땀. 시안 box 왼쪽 위 → page (X0, Y0), 배율 k."""
+    a, (ox, oy) = alpha(src, sc, box, bg, fg)
+    im = Image.fromarray((a * 255).astype("uint8"))
+    im = im.resize((im.width * up, im.height * up), Image.BICUBIC)
     if grow:
-        a = a.filter(ImageFilter.MaxFilter(2 * grow + 1))
-    a = a.filter(ImageFilter.GaussianBlur(BLUR * up))      # 키운 계단 무늬를 고르게(시안 1px의 BLUR배)
-    m = np.asarray(a) > 127
-    s = k / up
-    return trace(m, lambda x, y: (X0 + (x / up - pad) * k, Y0 + (y / up - pad) * k))
+        im = im.filter(ImageFilter.MaxFilter(2 * grow + 1))
+    im = im.filter(ImageFilter.GaussianBlur(BLUR * up))
+    m = np.asarray(im) > 127
+    f = 1.0 / (up * sc)                       # 키운 그림 1px = 시안 f px
+    return trace(m, lambda x, y: (X0 + (ox + x * f - box[0]) * k, Y0 + (oy + y * f - box[1]) * k))
 
 class PathPen(BasePen):
     def __init__(self, gs, tf):
@@ -120,28 +147,23 @@ def font(fp):
     if fp not in _fonts:
         f = TTFont(fp); _fonts[fp] = (f.getGlyphSet(), f.getBestCmap(), f["hmtx"], f["head"].unitsPerEm)
     return _fonts[fp]
-
 def glyph(fp, ch, tf):
     gs, cmap, hm, upm = font(fp)
-    pen = PathPen(gs, tf); gs[cmap[ord(ch)]].draw(pen)
-    return pen.paths
-
+    pen = PathPen(gs, tf); gs[cmap[ord(ch)]].draw(pen); return pen.paths
 def gbounds(fp, ch):
     gs, cmap, hm, upm = font(fp)
     bp = BoundsPen(gs); gs[cmap[ord(ch)]].draw(bp); return bp.bounds
 
-def fit_glyphs(text, fp, box, fg, X0, Y0):
-    """시안 box 글자들을 글자마다 잉크 상자에 맞춰 fp 글꼴 윤곽으로. 글자 나눔은 글자 수에 맞게 세로 빈 줄로(가까운 것끼리 합침)."""
+def fit_glyphs(text, fp, box, bg, fg, X0, Y0):
+    """확통 시안 과목명을 글자마다 잉크 상자에 맞춤. 돌려줌: 경로, 맞춤 값(세로 배율·가로 배율·기준선·글자 사이)."""
     pad = 4
-    a = alpha(box, fg, pad) > 0.5
+    a = alpha(src1, 1, box, bg, fg, pad)[0] > 0.5
     chars = [c for c in text if c != " "]
-    col = a.any(0)
-    runs, st = [], None
+    col = a.any(0); runs, st = [], None
     for i, b in enumerate(col):
         if b and st is None: st = i
         if not b and st is not None: runs.append([st, i - 1]); st = None
     if st is not None: runs.append([st, len(col) - 1])
-    # 글꼴의 글자 폭 비율로 기대 자리를 잡고, 각 조각을 가장 가까운 글자에 붙임
     gs, cmap, hm, upm = font(fp)
     adv = [hm[cmap[ord(c)]][0] for c in text]
     tot = sum(adv); x = 0; centers = []
@@ -151,48 +173,76 @@ def fit_glyphs(text, fp, box, fg, X0, Y0):
         x += w_
     groups = [[] for _ in chars]
     for r in runs:
-        mid = (r[0] + r[1]) / 2
-        groups[int(np.argmin([abs(mid - c) for c in centers]))].append(r)
-    paths = []
+        groups[int(np.argmin([abs((r[0] + r[1]) / 2 - c) for c in centers]))].append(r)
+    paths, fits = [], []
     for ch, g in zip(chars, groups):
         c0, c1 = min(r[0] for r in g), max(r[1] for r in g)
-        sub = a[:, c0:c1 + 1]; ys = np.where(sub.any(1))[0]
+        ys = np.where(a[:, c0:c1 + 1].any(1))[0]
         gx0, gx1, gy0, gy1 = c0, c1 + 1, ys[0], ys[-1] + 1
         b = gbounds(fp, ch)
         sx, sy = (gx1 - gx0) / (b[2] - b[0]), (gy1 - gy0) / (b[3] - b[1])
         tf = lambda x, y, gx0=gx0, gy1=gy1, b=b, sx=sx, sy=sy: (X0 + (gx0 + (x - b[0]) * sx - pad) * k, Y0 + (gy1 - (y - b[1]) * sy - pad) * k)
         paths += glyph(fp, ch, tf)
-    return paths
+        fits.append(dict(ch=ch, sx=sx, sy=sy, base=gy1 + b[1] * sy - pad, left=gx0 - pad, right=gx1 - pad, b=b))
+    sy = np.mean([f["sy"] for f in fits]); st_ = np.mean([f["sx"] / f["sy"] for f in fits])
+    base = np.median([f["base"] for f in fits])
+    # 글자 사이: 다음 글자 잉크 왼쪽 − (이 글자 펜 + 전진폭) 을 평균(공백 쪽은 빼고)
+    gaps = []
+    pen = fits[0]["left"] - fits[0]["b"][0] * sy * st_
+    for i in range(len(fits) - 1):
+        f0, f1 = fits[i], fits[i + 1]
+        pen0 = f0["left"] - f0["b"][0] * sy * st_
+        pred = pen0 + hm[cmap[ord(f0["ch"])]][0] * sy * st_ + f1["b"][0] * sy * st_
+        if text.find(f0["ch"] + f1["ch"]) >= 0:
+            gaps.append(f1["left"] - pred)
+    return paths, dict(sy=sy, stretch=st_, base=base, gap=float(np.mean(gaps)), left=fits[0]["left"])
 
-# ---------------- 모양들 ----------------
-add(rect(-BLEED, -BLEED, W + BLEED, H + BLEED), "purple")
+def set_text(text, fp, P, X0, Y0):
+    """확통 맞춤 값 P로 text를 놓음(P.left·P.base는 과목명 box 왼쪽 위 기준 시안 px) → page((X0, Y0) = box 왼쪽 위)."""
+    gs, cmap, hm, upm = font(fp)
+    sy, sx = P["sy"], P["sy"] * P["stretch"]
+    out = []; pen = None
+    for ch in text:
+        if ch == " ":
+            pen += hm[cmap[32]][0] * sx + P["gap"]; continue
+        b = gbounds(fp, ch)
+        if pen is None: pen = P["left"] - b[0] * sx
+        out += glyph(fp, ch, lambda x, y, pen=pen: (X0 + (pen + x * sx) * k, Y0 + (P["base"] - y * sy) * k))
+        pen += hm[cmap[ord(ch)]][0] * sx + P["gap"]
+    return out
 
-P0 = lambda b: (LX + (b[0] - sLX) * k, TY + (b[1] - sTY) * k)     # 위 무리 자리
-# CLIMATH 로고(박)
-b = (486, 167, 673, 218); add(trace_src(b, "white", *P0(b)), "white", foil=True)
+# ---------------- 앞표지 ----------------
+add(rect(-BLEED, -BLEED, W + BLEED, H + BLEED), "bg", tag="bg")
+P0 = lambda b: (LX + (b[0] - sLX) * k, TY + (b[1] - sTY) * k)
+PURPLE, PEACH = (84, 66, 136), (251, 206, 205)
+RED, RPEACH = (184, 50, 82), (250, 211, 196)
+# CLIMATH 로고(박) — 4배 시안
+b = (486, 167, 673, 218); add(trace_src(src4, S4, b, RED, (255, 255, 255), *P0(b), up=2), "white", foil=True, tag="logo")
 # 수능특작
-b = (486, 288, 863, 376); add(trace_src(b, "peach", *P0(b)), "peach")
+b = (486, 288, 863, 376); add(trace_src(src1, 1, b, PURPLE, PEACH, *P0(b), up=8), "main", tag="title")
 # 과목명(박)
 b = (486, 449, 766, 500); X0, Y0 = P0(b)
-add(fit_glyphs(SUBJECT, PF("SemiBold"), b, "white", X0, Y0), "white", foil=True)
+sub_paths, FIT = fit_glyphs("확률과 통계", PF("SemiBold"), b, PURPLE, (255, 255, 255), X0, Y0)
+if BOOK != "확률과통계":
+    sub_paths = set_text(B["subject"], PF("SemiBold"), FIT, X0, Y0)
+add(sub_paths, "white", foil=True, tag="sub")
 sub_bot = Y0 + (b[3] - b[1]) * k
 # 2027
 b = (1214, 1496, 1383, 1550); X0, Y0 = RX + (b[0] - sRX) * k, BY + (b[1] - sBY) * k
-add(trace_src(b, "peach", X0, Y0), "peach"); n27_top = Y0
-# 세로 C L I M A T H (4배에서 2px 불림 = 8배에서 4px)
+add(trace_src(src1, 1, b, PURPLE, PEACH, X0, Y0, up=8), "main", tag="2027"); n27_top = Y0
+# 세로 C L I M A T H — 4배 시안, 4배에서 2px 불림(= 8배에서 4px)
 b = (399, 1291, 418, 1570); X0, Y0 = LX + (b[0] - sLX) * k, BY + (b[1] - sBY) * k
-add(trace_src(b, "peach", X0, Y0, up=8, grow=4), "peach"); vt_top = Y0
+add(trace_src(src4, S4, b, RED, RPEACH, X0, Y0, up=2, grow=4), "main", tag="vt"); vt_top = Y0
 
-# 상자: 테두리 + 평촌·고등부 + cms 로고
+# 상자
 bx = (1292, 96, 1418, 241)
 BX0, BY0 = RX + 1 - (bx[2] - bx[0]) * k, TY + 4
 bw, bh = (bx[2] - bx[0]) * k, (bx[3] - bx[1]) * k
 add([[("M", BX0 + BOX_W / 2, BY0 + BOX_W / 2), ("L", BX0 + bw - BOX_W / 2, BY0 + BOX_W / 2),
-      ("L", BX0 + bw - BOX_W / 2, BY0 + bh - BOX_W / 2), ("L", BX0 + BOX_W / 2, BY0 + bh - BOX_W / 2), ("Z",)]], "peach", stroke=BOX_W)
+      ("L", BX0 + bw - BOX_W / 2, BY0 + bh - BOX_W / 2), ("L", BX0 + BOX_W / 2, BY0 + bh - BOX_W / 2), ("Z",)]], "main", stroke=BOX_W, tag="box")
 TB = lambda sx, sy: (BX0 + (sx - bx[0]) * k, BY0 + (sy - bx[1]) * k)
 def word(chars, sy0, sy1, sx0=1315, sx1=1393):
-    gs, cmap, hm, upm = font(FONT_BOX)
-    hb = gbounds(FONT_BOX, "평"); sc = (sy1 - sy0) * k / (hb[3] - hb[1])     # px / 글꼴 단위
+    hb = gbounds(FONT_BOX, "평"); sc = (sy1 - sy0) * k / (hb[3] - hb[1])
     bs = [gbounds(FONT_BOX, c) for c in chars]
     L, R_ = TB(sx0, 0)[0], TB(sx1, 0)[0]
     ws = [(bb[2] - bb[0]) * sc for bb in bs]
@@ -203,60 +253,83 @@ def word(chars, sy0, sy1, sx0=1315, sx1=1393):
         out += glyph(FONT_BOX, c, lambda x, y, cx=cx, bb=bb: (cx + (x - bb[0]) * sc, ytop + (top - y) * sc))
         cx += w_ + free
     return out
-add(word("평촌", 124, 145) + word("고등부", 195, 215), "peach")
+add(word("평촌", 124, 145) + word("고등부", 195, 215), "main", tag="boxtext")
 lg = Image.open(LOGO).convert("RGBA").split()[3]
 lg = lg.crop(lg.getbbox())
-la = np.asarray(lg).astype(np.int16); r6 = 6; pad = np.pad(la, r6); er = la.copy()
+LOGO_FULL = np.asarray(lg) > 127
+la = np.asarray(lg).astype(np.int16); r6 = 6; padl = np.pad(la, r6); er = la.copy()
 for dy in range(-r6, r6 + 1):
     for dx in range(-r6, r6 + 1):
         if dx * dx + dy * dy <= r6 * r6 + r6 * 0.5:
-            er = np.minimum(er, pad[r6 + dy:r6 + dy + la.shape[0], r6 + dx:r6 + dx + la.shape[1]])
+            er = np.minimum(er, padl[r6 + dy:r6 + dy + la.shape[0], r6 + dx:r6 + dx + la.shape[1]])
 lx0, lx1 = TB(1315, 0)[0], TB(1393, 0)[0]
 ls = (lx1 - lx0) / la.shape[1]
-lcy = TB(0, (160 + 179) / 2)[1]
-ly0 = lcy - la.shape[0] * ls / 2
-add(trace(er > 127, lambda x, y: (lx0 + x * ls, ly0 + y * ls), turd=20), "peach")
+ly0 = TB(0, (160 + 179) / 2)[1] - la.shape[0] * ls / 2
+add(trace(er > 127, lambda x, y: (lx0 + x * ls, ly0 + y * ls), turd=20), "main", tag="cms")
 
-# 원
+# 도형 5개
 c_top0, c_bot0 = 688, 1351
 gap = (n27_top - sub_bot) - (c_bot0 - c_top0) * kc
 c_top = sub_bot + gap * 188 / (188 + 145)
-cx_mid0 = (586 + 1251) / 2
-XC = lambda x: (LX + RX) / 2 + (x - cx_mid0) * kc
+XC = lambda x: (LX + RX) / 2 + (x - (sLX + sRX) / 2) * kc
 YC = lambda y: c_top + (y - c_top0) * kc
-r, step, cw = 195.3, 68.6, 4.0 * kc
-for i in range(5):
-    add(circle(XC(586 + r + i * step), YC(688 + r + i * step), r * kc), "peach", foil=(i == 1), stroke=cw)
+cw = 4.0 * kc
 
-# 테두리 선(판 끝까지 가는 것은 도련 끝까지)
-add(rect(-BLEED, TY - LINE_W / 2, LX + (882 - sLX) * k, TY + LINE_W / 2), "peach")            # 윗선
-add(rect(LX - LINE_W / 2, -BLEED, LX + LINE_W / 2, vt_top - 48 * k), "peach")                  # 왼쪽 세로선
-add(rect(RX - LINE_W / 2, YC(749), RX + LINE_W / 2, H + BLEED), "peach")                       # 오른쪽 세로선
-add(rect(RX - (sRX - 969) * k, BY - LINE_W / 2, W + BLEED, BY + LINE_W / 2), "peach")          # 아랫선
+def inset(pts, d):
+    """바깥 끝 꼭짓점(뾰족 이음) → 선 가운데 꼭짓점: 각 변을 안쪽으로 d만큼 평행 이동해 만나는 점."""
+    n = len(pts); P_ = np.array(pts, float)
+    area = sum(P_[i][0] * P_[(i + 1) % n][1] - P_[(i + 1) % n][0] * P_[i][1] for i in range(n))
+    sgn = 1 if area > 0 else -1
+    lines = []
+    for i in range(n):
+        a_, b_ = P_[i], P_[(i + 1) % n]
+        t = (b_ - a_) / np.linalg.norm(b_ - a_); nrm = np.array([-t[1], t[0]]) * sgn
+        lines.append((a_ + nrm * d, t))
+    out = []
+    for i in range(n):
+        (p1, t1), (p2, t2) = lines[i - 1], lines[i]
+        A = np.array([t1, -t2]).T; s = np.linalg.solve(A, p2 - p1)
+        out.append(tuple(p1 + t1 * s[0]))
+    return out
+
+if B["motif"] == "circle":
+    r, step = 195.3, 68.6
+    for i in range(5):
+        add(circle(XC(586 + r + i * step), YC(688 + r + i * step), r * kc), "main", foil=(i == 1), stroke=cw, tag="motif%d" % i)
+elif B["motif"] == "tri":
+    # 4배 '대수 실전' 시안에서 잰 바깥 끝(위 꼭짓점·왼쪽 꼭짓점·오른쪽 아래 꼭짓점), 2번 삼각형 모양을 기준으로 옮김
+    ap = [(856.12, 696.88), (911.38, 761.38), (966.62, 828.62), (1019.62, 891.12), (1075.88, 957.12)]
+    shape = [(911.38, 761.38), (627.62, 1016.12), (995.62, 1133.12)]
+    cen = inset(shape, 2.0)
+    for i, a_ in enumerate(ap):
+        dx, dy = a_[0] - shape[0][0], a_[1] - shape[0][1]
+        pts = [(XC(x + dx), YC(y + dy)) for x, y in cen]
+        add(poly(pts), "alt" if i % 2 == 0 else "main", foil=(i == 1), stroke=cw, tag="motif%d" % i)
+elif B["motif"] == "square":
+    tl = [(631.38, 750.12), (701.38, 813.88), (762.62, 880.62), (831.88, 945.38), (898.62, 1013.38)]
+    side = 306.0 - 4.0                         # 바깥 306 − 선 굵기
+    for i, (x, y) in enumerate(tl):
+        x0, y0 = x + 2, y + 2
+        pts = [(XC(x0), YC(y0)), (XC(x0 + side), YC(y0)), (XC(x0 + side), YC(y0 + side)), (XC(x0), YC(y0 + side))]
+        add(poly(pts), "main" if i % 2 == 0 else "alt", foil=(i == 1), stroke=cw, tag="motif%d" % i)
+
+# 테두리 선
+add(rect(-BLEED, TY - LINE_W / 2, LX + (882 - sLX) * k, TY + LINE_W / 2), "main", tag="line")
+add(rect(LX - LINE_W / 2, -BLEED, LX + LINE_W / 2, vt_top - 48 * k), "main", tag="line")
+add(rect(RX - LINE_W / 2, YC(749), RX + LINE_W / 2, H + BLEED), "main", tag="line")
+add(rect(RX - (sRX - 969) * k, BY - LINE_W / 2, W + BLEED, BY + LINE_W / 2), "main", tag="line")
 
 # ---------------- PDF ----------------
-PT = 72 / 25.4 / MM          # pt / px
-def write(path, mode):
-    """mode: 'print'(CMYK, 박 빼고) / 'foil'(K100 박만) / 'look'(화면 색, 다) / 'check'(화면 색, 박은 은색)."""
-    pw, ph = (W + 2 * BLEED) * PT, (H + 2 * BLEED) * PT
-    c = canvas.Canvas(path, pagesize=(pw, ph))
-    c.setTitle("수능특작 %s 앞표지 (%s)" % (SUBJECT, {"print": "인쇄 판", "foil": "홀로그램 박 판", "look": "화면", "check": "박 위치"}[mode]))
-    c.setTrimBox((BLEED * PT, BLEED * PT, (W + BLEED) * PT, (H + BLEED) * PT))
-    c.setBleedBox((0, 0, pw, ph))
-    c.translate(BLEED * PT, (H + BLEED) * PT); c.scale(PT, -PT)
-    for it in ITEMS:
+PT = 72 / 25.4 / MM
+def draw_items(c, items, mode):
+    for it in items:
         if mode == "print" and it["foil"]: continue
         if mode == "foil" and not it["foil"]: continue
-        if mode == "foil":
-            col = CMYKColor(0, 0, 0, 1)
-        elif mode == "print":
-            col = CMYKColor(*COL[it["color"]][1])
-        elif mode == "check" and it["foil"]:
-            col = Color(0.78, 0.80, 0.86)
-        else:
-            col = Color(*[v / 255 for v in COL[it["color"]][0]])
-        if mode == "print" and it["color"] == "white":
-            continue                                        # 흰 글자 = 종이(여기선 박이라 이미 빠짐)
+        if mode == "foil": col = CMYKColor(0, 0, 0, 1)
+        elif mode == "print": col = CMYKColor(*CMYK[it["color"]])
+        elif mode == "check" and it["foil"]: col = Color(0.78, 0.80, 0.86)
+        else: col = Color(*[v / 255 for v in COLS[it["color"]]])
+        if mode == "print" and it["color"] == "white": continue
         p = c.beginPath()
         for sp in it["paths"]:
             for op in sp:
@@ -265,23 +338,68 @@ def write(path, mode):
                 elif op[0] == "C": p.curveTo(*op[1:])
                 elif op[0] == "Z": p.close()
         if it["stroke"]:
-            c.setStrokeColor(col); c.setLineWidth(it["stroke"]); c.drawPath(p, stroke=1, fill=0)
+            c.setStrokeColor(col); c.setLineWidth(it["stroke"]); c.setLineJoin(0); c.setMiterLimit(10)
+            c.drawPath(p, stroke=1, fill=0)
         else:
-            c.setFillColor(col); c.drawPath(p, stroke=0, fill=1, fillMode=1)    # 1 = even-odd(글자 속 구멍)
+            c.setFillColor(col); c.drawPath(p, stroke=0, fill=1, fillMode=1)
+
+def write(path, mode, items, w, h, bleed=BLEED, title=""):
+    pw, ph = (w + 2 * bleed) * PT, (h + 2 * bleed) * PT
+    c = canvas.Canvas(path, pagesize=(pw, ph))
+    c.setTitle(title)
+    c.setTrimBox((bleed * PT, bleed * PT, (w + bleed) * PT, (h + bleed) * PT)); c.setBleedBox((0, 0, pw, ph))
+    c.translate(bleed * PT, (h + bleed) * PT); c.scale(PT, -PT)
+    draw_items(c, items, mode)
     c.showPage(); c.save()
-    import pymupdf                                      # reportlab이 넣는 빈 글자 묶음·안 쓰는 Helvetica를 지움(인쇄소 검사에서 '글꼴 안 넣음' 경고 방지)
-    d = pymupdf.open(path); d[0].clean_contents(); d.save(path + '.tmp', garbage=4, deflate=True); d.close(); os.replace(path + '.tmp', path)
+    d = pymupdf.open(path); d[0].clean_contents(); d.save(path + ".tmp", garbage=4, deflate=True); d.close(); os.replace(path + ".tmp", path)
+
+def to_png(items, w, h, out, mode, size):
+    import tempfile
+    tmp = tempfile.mktemp(suffix=".pdf"); write(tmp, mode, items, w, h, bleed=0)
+    doc = pymupdf.open(tmp); pix = doc[0].get_pixmap(matrix=pymupdf.Matrix(1 / PT, 1 / PT), alpha=False)
+    pix.save(out); doc.close(); os.remove(tmp)
+    Image.open(out).convert("RGB").crop((0, 0) + size).save(out, dpi=(178.3, 178.3))
 
 os.makedirs(OUTD, exist_ok=True)
-base = os.path.join(OUTD, "수능특작_%s_앞표지" % TAIL)
-write(base + "_인쇄.pdf", "print")
-write(base + "_박.pdf", "foil")
-import tempfile, pymupdf
-for mode, out in [("look", base + ".png"), ("check", base + "_박위치.png")]:
-    tmp = tempfile.mktemp(suffix=".pdf"); write(tmp, mode)
-    doc = pymupdf.open(tmp); pg = doc[0]
-    zoom = 1 / PT                       # 1px = 1 판 px
-    pix = pg.get_pixmap(matrix=pymupdf.Matrix(zoom, zoom), clip=pymupdf.Rect(BLEED * PT, BLEED * PT, (W + BLEED) * PT, (H + BLEED) * PT), alpha=False)
-    pix.save(out); doc.close(); os.remove(tmp)
-    im = Image.open(out).convert("RGB").crop((0, 0, W, 2000)); im.save(out, dpi=(178.3, 178.3)); print(out, im.size)
-print(base + "_인쇄.pdf / _박.pdf — 판 %.0f×%.0fmm + 도련 3mm" % (W / MM, H / MM))
+base = os.path.join(OUTD, "수능특작_%s_앞표지" % BOOK)
+ttl = "수능특작 %s 앞표지" % B["subject"]
+write(base + "_인쇄.pdf", "print", ITEMS, W, H, title=ttl + " (인쇄 판)")
+write(base + "_박.pdf", "foil", ITEMS, W, H, title=ttl + " (홀로그램 박 판)")
+to_png(ITEMS, W, H, base + ".png", "look", (W, 2000))
+to_png(ITEMS, W, H, base + "_박위치.png", "check", (W, 2000))
+
+# ---------------- 책등(14mm, CLIMATH(m) 책등과 같은 자리) ----------------
+SW = round(14 * MM)
+def bbox_of(paths):
+    xs = [v for sp in paths for op in sp for v in op[1::2] if op[0] != "Z"]
+    ys = [v for sp in paths for op in sp for v in op[2::2] if op[0] != "Z"]
+    return min(xs), min(ys), max(xs), max(ys)
+def rot_place(paths, y0, length=None, thick=None, scale=None):
+    """시계 방향 90°((x, y) → (−y, x)) 돌려 책등 가운데, 위 끝 y0에. 길이(세로)·폭(가로)·배율 중 하나로 크기."""
+    x0, y0_, x1, y1 = bbox_of(paths)
+    s = scale if scale else (length / (x1 - x0) if length else thick / (y1 - y0_))
+    cx = SW / 2
+    def tf(x, y):  # 돌린 뒤: 가로 = −y, 세로 = x
+        return (cx + (-(y - (y0_ + y1) / 2)) * s, y0 + (x - x0) * s)
+    out = []
+    for sp in paths:
+        q = []
+        for op in sp:
+            if op[0] == "Z": q.append(op); continue
+            v = []
+            for i in range(1, len(op), 2): v += list(tf(op[i], op[i + 1]))
+            q.append((op[0],) + tuple(v))
+        out.append(q)
+    return out, y0 + (x1 - x0) * s
+SP = [dict(paths=rect(-1, -1, SW + 1, H + 1), color="bg", foil=False, stroke=None)]
+get = lambda tag: next(it["paths"] for it in ITEMS if it["tag"] == tag)
+pp, _ = rot_place(get("logo"), 90, length=126); SP.append(dict(paths=pp, color="white", foil=False, stroke=None))
+tp = get("title"); tx0, ty0, tx1, ty1 = bbox_of(tp); s_t = 30 / (ty1 - ty0)
+pp, ye = rot_place(tp, 530, scale=s_t); SP.append(dict(paths=pp, color="main", foil=False, stroke=None))
+# 과목명: 확통 '확률과 통계' 잉크 높이를 24px로 하는 배율을 세 권 모두에(글자 크기 같게)
+_hx = bbox_of(fit_glyphs("확률과 통계", PF("SemiBold"), (486, 449, 766, 500), PURPLE, (255, 255, 255), 0, 0)[0]); s_sub = 24 / (_hx[3] - _hx[1])
+pp, _ = rot_place(get("sub"), ye + 24, scale=s_sub); SP.append(dict(paths=pp, color="white", foil=False, stroke=None))
+cms = trace(LOGO_FULL, lambda x, y: (x, y), turd=20)
+pp, _ = rot_place(cms, 1782, length=70); SP.append(dict(paths=pp, color="main", foil=False, stroke=None))
+to_png(SP, SW, H, os.path.join(OUTD, "수능특작_%s_책등.png" % BOOK), "look", (SW, 2000))
+print(BOOK, "→", base + "_인쇄.pdf / _박.pdf / .png / _박위치.png, 책등.png", "CMYK", {k_: tuple(round(v * 100) for v in c) for k_, c in CMYK.items()})
