@@ -451,7 +451,10 @@ def new_pic(png, W):
 def text_problem(pr, qp, blanks):
     out = [en_para(endnote(runs_of(pr["ans"]), [runs_of(l) for l in pr["sol"]]), pr.get("mock") if isinstance(pr.get("mock"), str) else None)]
     for l in pr["q"]:
-        out.append(q_para(qp, runs_of(l)))
+        if l.startswith("<c>"):                     # 가운데 줄(수 배열 등)
+            out.append(para(R["center"], R["qcp"], runs_of(l[3:])))
+        else:
+            out.append(q_para(qp, runs_of(l)))
     if pr.get("pic"):
         out.append(new_pic(*pr["pic"]))
     for l in pr.get("choices") or []:
