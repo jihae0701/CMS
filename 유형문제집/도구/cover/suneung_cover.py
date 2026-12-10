@@ -11,7 +11,8 @@ python3 suneung_cover.py <시안> <출력 png>
   G마켓 산스 Medium(로고처럼 획 굵기가 고른 기하학 고딕; `도구/cover/fonts/gmarketsansmedium-normal.woff`, npm @noonnu/gmarket-sans-medium 0.1.0).
   줄 높이·글자 폭은 시안 글자 자리(평촌 124~145, CMS 160~179, 고등부 195~215, 글자 x 1315~1393)에 맞춤.
 - 굵기(2026-12-10 사용자 '로고만 두꺼워서 조화롭지 않네. 로고는 조금 얇게, 다른 직각 선들과 세로 C L I M A T H 두께는 조금 더 두껍게'):
-  · cms 로고: 4배 그림에서 테두리를 LOGO_THIN px씩 깎음(획 약 6.1 → 4.6px).
+  · cms 로고: 원본 크기에서 반지름 LOGO_THIN_SRC 원판으로 고르게 깎음(획 약 50 → 38px, 표지에서 6.3 → 4.8px).
+    (처음엔 4배 그림에서 네모 MinFilter로 깎았는데 대각선 쪽이 더 깎여 모양이 달라 보인다고 하여 바꿈.)
   · 직각 선(테두리 선 4개·상자 테두리): 2.6 → LINE_W px, 상자 2.1 → BOX_W px.
   · 세로 C L I M A T H: 시안 화소에서 글자 몫(alpha)을 뽑아 4배로 키워 VT_GROW px씩 불린 뒤 선 색으로 칠함(획 약 2 → 3px).
   (인쇄본 사진을 펴서 잰 값: 왼쪽 85·오른쪽 93·위 81·아래 89px, 평균 87px ≈ 12.4mm)
@@ -39,7 +40,19 @@ kc = 1.14                           # 원 배율
 BG = (84, 66, 136)                  # #544288
 PEACH = (251, 206, 205)             # 원·선 색(시안 진한 화소 가운데값)
 LINE_W, BOX_W = 3.4, 2.8            # 테두리 선·상자 테두리 굵기(px)
-LOGO_THIN, VT_GROW = 3, 2           # 4배 그림에서 로고를 깎는 px, 세로 글자를 불리는 px
+LOGO_THIN_SRC, VT_GROW = 6, 2       # 로고 원본(잉크 폭 792px, 획 약 50px)에서 깎는 반지름, 세로 글자를 4배에서 불리는 px
+
+def erode_disk(img, r):
+    """L 그림을 반지름 r 원판으로 깎음(회색조 침식). 네모 MinFilter는 대각선 쪽을 √2배 더 깎아 둥근 획 모양이 바뀌므로 원판을 씀."""
+    import numpy as np
+    a = np.asarray(img).astype(np.int16)
+    pad = np.pad(a, r)
+    out = a.copy()
+    for dy in range(-r, r + 1):
+        for dx in range(-r, r + 1):
+            if dx * dx + dy * dy <= r * r + r * 0.5:
+                out = np.minimum(out, pad[r + dy:r + dy + a.shape[0], r + dx:r + dx + a.shape[1]])
+    return Image.fromarray(out.astype(np.uint8))
 
 src = Image.open(SRC).convert("RGB")
 assert src.size == (2000, 1680), src.size
@@ -94,13 +107,11 @@ def draw_box(box, x, y):
     word("평촌", 124, 145)
     word("고등부", 195, 215)
     lg = Image.open(LOGO).convert("RGBA").split()[3]
-    lg = lg.crop(lg.getbbox())
+    lg = erode_disk(lg.crop(lg.getbbox()), LOGO_THIN_SRC)   # 원 모양으로 고르게 깎음(원본 크기에서)
     lw_, lh_ = T(1393, 0)[0] - T(1315, 0)[0], None
     lh_ = lw_ * lg.height / lg.width
     lg = lg.resize((round(lw_), round(lh_)), Image.LANCZOS)
     cy = T(0, (160 + 179) / 2)[1]
-    from PIL import ImageFilter
-    lg = lg.filter(ImageFilter.MinFilter(2 * LOGO_THIN + 1))
     mk.paste(lg, (round(T(1315, 0)[0]), round(cy - lh_ / 2)), lg)
     mk = mk.resize((round(mk.width / S4), round(mk.height / S4)), Image.LANCZOS)
     page.paste(Image.new("RGB", mk.size, PEACH), (round(x), round(y)), mk)
