@@ -73,7 +73,7 @@ CMYK = {k_: cmyk(v) for k_, v in COLS.items()}
 W = 1474
 MM = W / 210.0
 H = 285 * MM
-M, MT = 12.5 * MM, 14 * MM
+M, MT = 18 * MM, 20 * MM                       # 세로선 18mm·가로선 20mm (2026-12-10 다시 지정; 전 12.5·14)
 k, kc = 1.3, 1.14
 LINE_W, BOX_W = 3.4, 2.8
 BLEED = 3 * MM
@@ -273,7 +273,7 @@ gap = (n27_top - sub_bot) - (c_bot0 - c_top0) * kc
 c_top = sub_bot + gap * 188 / (188 + 145)
 XC = lambda x: (LX + RX) / 2 + (x - (sLX + sRX) / 2) * kc
 YC = lambda y: c_top + (y - c_top0) * kc
-MOTIF_UP = 3.0 * MM                            # 사용자 요청(2026-12-10): 가운데 도형만 3mm 위로 (오른쪽 세로선 시작점은 그대로)
+MOTIF_UP = {"tri": 3.0, "square": 2.0}.get(B["motif"], 3.0) * MM   # 사용자 요청(2026-12-10): 가운데 도형만 위로 — 세모 3mm·네모 2mm·원 3mm (오른쪽 세로선 시작점은 그대로)
 YM = lambda y: YC(y) - MOTIF_UP
 cw = 4.0 * kc
 
