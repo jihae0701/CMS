@@ -92,8 +92,8 @@ def alpha(src, sc, box, bg, fg, pad=4):
     return np.clip(((c - b) @ (f - b)) / ((f - b) @ (f - b)), 0, 1), (x0 / sc, y0 / sc)
 
 ITEMS = []
-def add(paths, color, foil=False, stroke=None, tag=None):
-    ITEMS.append(dict(paths=paths, color=color, foil=foil, stroke=stroke, tag=tag))
+def add(paths, color, foil=False, stroke=None, tag=None, grow=None):
+    ITEMS.append(dict(paths=paths, color=color, foil=foil, stroke=stroke, tag=tag, grow=grow))
 
 def rect(x0, y0, x1, y1):
     return [[("M", x0, y0), ("L", x1, y0), ("L", x1, y1), ("L", x0, y1), ("Z",)]]
@@ -253,7 +253,10 @@ def word(chars, sy0, sy1, sx0=1315, sx1=1393):
         out += glyph(FONT_BOX, c, lambda x, y, cx=cx, bb=bb: (cx + (x - bb[0]) * sc, ytop + (top - y) * sc))
         cx += w_ + free
     return out
-add(word("평촌", 124, 145) + word("고등부", 195, 215), "main", tag="boxtext")
+# 평촌·고등부: Gmarket Medium 획(≈0.37mm)이 cms 로고 획(≈0.67mm)보다 가늘어, 같은 색 윤곽선(둥근 이음)으로 획을 양쪽 1px씩 키움
+# (2026-12-10 사용자 '로고랑 굵기 비슷해지게 좀더 굵게') — 1474px 판에서 획 +2.0px ≈ +0.28mm
+BOXTEXT_GROW = 2.0
+add(word("평촌", 124, 145) + word("고등부", 195, 215), "main", tag="boxtext", grow=BOXTEXT_GROW)
 lg = Image.open(LOGO).convert("RGBA").split()[3]
 lg = lg.crop(lg.getbbox())
 LOGO_FULL = np.asarray(lg) > 127
@@ -342,6 +345,9 @@ def draw_items(c, items, mode):
         if it["stroke"]:
             c.setStrokeColor(col); c.setLineWidth(it["stroke"]); c.setLineJoin(0); c.setMiterLimit(10)
             c.drawPath(p, stroke=1, fill=0)
+        elif it.get("grow"):
+            c.setFillColor(col); c.setStrokeColor(col); c.setLineWidth(it["grow"]); c.setLineJoin(1); c.setLineCap(1)
+            c.drawPath(p, stroke=1, fill=1, fillMode=1)
         else:
             c.setFillColor(col); c.drawPath(p, stroke=0, fill=1, fillMode=1)
 
