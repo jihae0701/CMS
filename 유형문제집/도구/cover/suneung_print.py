@@ -273,6 +273,8 @@ gap = (n27_top - sub_bot) - (c_bot0 - c_top0) * kc
 c_top = sub_bot + gap * 188 / (188 + 145)
 XC = lambda x: (LX + RX) / 2 + (x - (sLX + sRX) / 2) * kc
 YC = lambda y: c_top + (y - c_top0) * kc
+MOTIF_UP = 3.0 * MM                            # 사용자 요청(2026-12-10): 가운데 도형만 3mm 위로 (오른쪽 세로선 시작점은 그대로)
+YM = lambda y: YC(y) - MOTIF_UP
 cw = 4.0 * kc
 
 def inset(pts, d):
@@ -295,7 +297,7 @@ def inset(pts, d):
 if B["motif"] == "circle":
     r, step = 195.3, 68.6
     for i in range(5):
-        add(circle(XC(586 + r + i * step), YC(688 + r + i * step), r * kc), "main", foil=(i == 1), stroke=cw, tag="motif%d" % i)
+        add(circle(XC(586 + r + i * step), YM(688 + r + i * step), r * kc), "main", foil=(i == 1), stroke=cw, tag="motif%d" % i)
 elif B["motif"] == "tri":
     # 4배 '대수 실전' 시안에서 잰 바깥 끝(위 꼭짓점·왼쪽 꼭짓점·오른쪽 아래 꼭짓점), 2번 삼각형 모양을 기준으로 옮김
     ap = [(856.12, 696.88), (911.38, 761.38), (966.62, 828.62), (1019.62, 891.12), (1075.88, 957.12)]
@@ -303,14 +305,14 @@ elif B["motif"] == "tri":
     cen = inset(shape, 2.0)
     for i, a_ in enumerate(ap):
         dx, dy = a_[0] - shape[0][0], a_[1] - shape[0][1]
-        pts = [(XC(x + dx), YC(y + dy)) for x, y in cen]
+        pts = [(XC(x + dx), YM(y + dy)) for x, y in cen]
         add(poly(pts), "alt" if i % 2 == 0 else "main", foil=(i == 1), stroke=cw, tag="motif%d" % i)
 elif B["motif"] == "square":
     tl = [(631.38, 750.12), (701.38, 813.88), (762.62, 880.62), (831.88, 945.38), (898.62, 1013.38)]
     side = 306.0 - 4.0                         # 바깥 306 − 선 굵기
     for i, (x, y) in enumerate(tl):
         x0, y0 = x + 2, y + 2
-        pts = [(XC(x0), YC(y0)), (XC(x0 + side), YC(y0)), (XC(x0 + side), YC(y0 + side)), (XC(x0), YC(y0 + side))]
+        pts = [(XC(x0), YM(y0)), (XC(x0 + side), YM(y0)), (XC(x0 + side), YM(y0 + side)), (XC(x0), YM(y0 + side))]
         add(poly(pts), "main" if i % 2 == 0 else "alt", foil=(i == 1), stroke=cw, tag="motif%d" % i)
 
 # 테두리 선
