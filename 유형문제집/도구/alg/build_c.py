@@ -512,7 +512,12 @@ for _n in list(files):
         # 2026-11-26 사용자(1단원 수정본) '바탕쪽 각 페이지 아래 흰 사각형 모두 지웠어' → 흰 네모(4473×1866) 지움
         from drop_mp_whitebox import drop as _drop_wb
         files[_n] = _drop_wb(files[_n].decode("utf-8"))[0].encode("utf-8")
-files["Contents/section0.xml"] = (HEAD + "".join(body) + TAIL_XML).encode("utf-8")
+_sec = HEAD + "".join(body) + TAIL_XML
+# 2026-12-10 틀 글자 고침(cNN.py의 TEXT_FIX = [(옛 글자, 새 글자, 개수)]) — 예: (c) 8단원 유형 03 제목 '등차수열의 이루는' 오타
+for _old, _new, _k in getattr(U, "TEXT_FIX", []):
+    assert _sec.count(_old) == _k, (_old, _sec.count(_old))
+    _sec = _sec.replace(_old, _new)
+files["Contents/section0.xml"] = _sec.encode("utf-8")
 if BIN:
     hpf = files["Contents/content.hpf"].decode("utf-8")
     hpf = hpf.replace("</opf:manifest>", "".join('<opf:item id="%s" href="%s" media-type="%s" isEmbeded="1"/>' % (i, p, mt) for i, p, d, mt in BIN) + "</opf:manifest>", 1)
