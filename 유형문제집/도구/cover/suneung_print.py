@@ -255,7 +255,7 @@ def word(chars, sy0, sy1, sx0=1315, sx1=1393):
     return out
 # 평촌·고등부: Gmarket Medium 획(≈0.37mm)이 cms 로고 획(≈0.67mm)보다 가늘어, 같은 색 윤곽선(둥근 이음)으로 획을 양쪽 1px씩 키움
 # (2026-12-10 사용자 '로고랑 굵기 비슷해지게 좀더 굵게') — 1474px 판에서 획 +2.0px ≈ +0.28mm
-BOXTEXT_GROW = 1.0                              # 2.0(로고와 같은 굵기)은 너무 굵다고 해 절반으로
+BOXTEXT_GROW = 0.1 * MM                         # 획 0.37mm + 0.10mm = 0.47mm (사용자 지정; 전 2.0px≈0.66mm·1.0px≈0.51mm)
 add(word("평촌", 124, 145) + word("고등부", 195, 215), "main", tag="boxtext", grow=BOXTEXT_GROW)
 lg = Image.open(LOGO).convert("RGBA").split()[3]
 lg = lg.crop(lg.getbbox())
