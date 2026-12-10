@@ -10,6 +10,10 @@ python3 suneung_cover.py <시안> <출력 png>
   테두리(시안 126×145 × 1.3), 가운데 줄 = cms 로고(`표지/원본/cms_master_charcoal.png` 모양을 선 색으로), 위·아래 줄 '평 촌'·'고등부' =
   G마켓 산스 Medium(로고처럼 획 굵기가 고른 기하학 고딕; `도구/cover/fonts/gmarketsansmedium-normal.woff`, npm @noonnu/gmarket-sans-medium 0.1.0).
   줄 높이·글자 폭은 시안 글자 자리(평촌 124~145, CMS 160~179, 고등부 195~215, 글자 x 1315~1393)에 맞춤.
+- 굵기(2026-12-10 사용자 '로고만 두꺼워서 조화롭지 않네. 로고는 조금 얇게, 다른 직각 선들과 세로 C L I M A T H 두께는 조금 더 두껍게'):
+  · cms 로고: 4배 그림에서 테두리를 LOGO_THIN px씩 깎음(획 약 6.1 → 4.6px).
+  · 직각 선(테두리 선 4개·상자 테두리): 2.6 → LINE_W px, 상자 2.1 → BOX_W px.
+  · 세로 C L I M A T H: 시안 화소에서 글자 몫(alpha)을 뽑아 4배로 키워 VT_GROW px씩 불린 뒤 선 색으로 칠함(획 약 2 → 3px).
   (인쇄본 사진을 펴서 잰 값: 왼쪽 85·오른쪽 93·위 81·아래 89px, 평균 87px ≈ 12.4mm)
   · 윗선은 왼쪽 판 끝까지, 아랫선은 오른쪽 판 끝까지 이어짐(인쇄본 모서리 사진 그대로).
   · 왼쪽 세로선: 위 끝 ~ 세로 글자 위, 오른쪽 세로선: 원 위 ~ 아래 끝 (시안·인쇄본과 같음).
@@ -34,6 +38,8 @@ k = 1.3                             # 글자 배율(시안 → 판)
 kc = 1.14                           # 원 배율
 BG = (84, 66, 136)                  # #544288
 PEACH = (251, 206, 205)             # 원·선 색(시안 진한 화소 가운데값)
+LINE_W, BOX_W = 3.4, 2.8            # 테두리 선·상자 테두리 굵기(px)
+LOGO_THIN, VT_GROW = 3, 2           # 4배 그림에서 로고를 깎는 px, 세로 글자를 불리는 px
 
 src = Image.open(SRC).convert("RGB")
 assert src.size == (2000, 1680), src.size
@@ -67,7 +73,7 @@ def draw_box(box, x, y):
     mk = Image.new("L", (round(bw * S4) + 8, round(bh * S4) + 8), 0)
     dd = ImageDraw.Draw(mk)
     T = lambda sx, sy: ((sx - x0) * k * S4, (sy - y0) * k * S4)
-    st = 1.6 * k * S4
+    st = BOX_W * S4
     dd.rectangle([st / 2, st / 2, bw * S4 - st / 2, bh * S4 - st / 2], outline=255, width=round(st))
     def word(chars, sy0, sy1, sx0=1315, sx1=1393):
         """글자들을 잉크 높이 (sy1−sy0)로, 첫 글자 왼쪽 = sx0, 끝 글자 오른쪽 = sx1, 가운데 글자는 고르게."""
@@ -93,6 +99,8 @@ def draw_box(box, x, y):
     lh_ = lw_ * lg.height / lg.width
     lg = lg.resize((round(lw_), round(lh_)), Image.LANCZOS)
     cy = T(0, (160 + 179) / 2)[1]
+    from PIL import ImageFilter
+    lg = lg.filter(ImageFilter.MinFilter(2 * LOGO_THIN + 1))
     mk.paste(lg, (round(T(1315, 0)[0]), round(cy - lh_ / 2)), lg)
     mk = mk.resize((round(mk.width / S4), round(mk.height / S4)), Image.LANCZOS)
     page.paste(Image.new("RGB", mk.size, PEACH), (round(x), round(y)), mk)
@@ -106,7 +114,22 @@ R["box"] = draw_box(bx, RX + 1 - (bx[2] - bx[0]) * k, TY + 4)
 n27 = (1214, 1496, 1383, 1550)
 R["2027"] = paste(n27, RX + (n27[0] - sRX) * k, BY + (n27[1] - sBY) * k)
 vt = (399, 1291, 418, 1570)
-R["vt"] = paste(vt, LX + (vt[0] - sLX) * k, BY + (vt[1] - sBY) * k)
+def paste_grow(box, x, y, grow):
+    """시안 box의 글자 몫을 뽑아 4배에서 grow px씩 불려 선 색으로 칠함."""
+    import numpy as np
+    from PIL import ImageFilter
+    x0, y0, x1, y1 = box
+    c = np.asarray(src.crop((x0 - P, y0 - P, x1 + P, y1 + P))).astype(float)
+    bgv, pv = np.array(BG, float), np.array(PEACH, float)
+    al = np.clip(((c - bgv) @ (pv - bgv)) / ((pv - bgv) @ (pv - bgv)), 0, 1)
+    a = Image.fromarray((al * 255).astype("uint8"))
+    w4, h4 = round(a.width * k * 4), round(a.height * k * 4)
+    a = a.resize((w4, h4), Image.LANCZOS).filter(ImageFilter.MaxFilter(2 * grow + 1))
+    a = a.resize((round(a.width / 4), round(a.height / 4)), Image.LANCZOS)
+    page.paste(Image.new("RGB", a.size, PEACH), (round(x - P * k), round(y - P * k)), a)
+    return (x, y, x + (x1 - x0) * k, y + (y1 - y0) * k)
+
+R["vt"] = paste_grow(vt, LX + (vt[0] - sLX) * k, BY + (vt[1] - sBY) * k, VT_GROW)
 
 # 원 무리 자리
 c_top0, c_bot0 = 688, 1351
@@ -121,7 +144,7 @@ YC = lambda y: c_top + (y - c_top0) * kc
 K = 4
 m = Image.new("L", (W * K, H * K), 0)
 d = ImageDraw.Draw(m)
-lw = 2.0 * k * K
+lw = LINE_W * K
 def hline(x0, x1, y):
     d.rectangle([x0 * K, y * K - lw / 2, x1 * K, y * K + lw / 2], fill=255)
 def vline(x, y0, y1):
