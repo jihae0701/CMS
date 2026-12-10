@@ -9,7 +9,8 @@ python3 suneung_print.py <확통 시안(2000×1680)> <대수 실전 시안(4배,
 - 수능특작_<꼬리>_앞표지_박.pdf  : 홀로그램 박 판. 같은 판·자리, 박 부분만 K100.
 - 수능특작_<꼬리>_앞표지.png      : 같은 벡터를 화면 색으로(1474×2000, 박 부분은 시안 색).
 - 수능특작_<꼬리>_앞표지_박위치.png : 박 부분을 은색으로 칠해 본 확인용.
-- 수능특작_<꼬리>_책등.png        : 책등 14mm(98×2000), CLIMATH(m) 책등과 같은 자리(suneung_spine.py에서 옮김).
+- 수능특작_<꼬리>_책등.png        : 책등 14mm(98×2000), CLIMATH(m) 책등과 같은 자리(suneung_spine.py에서 옮김). CLIMATH 로고·과목명·cms 로고 흰색, 제목 주색.
+- 수능특작_<꼬리>_책등_인쇄.pdf   : 책등 따로 인쇄 판 14×285mm + 사방 도련 3mm(20×291mm), CMYK, 흰 글자는 잉크 없음(바탕을 뺌).
 
 틀(세 권 같음; 2026-12-10 사용자와 정한 것):
 - 테두리 선: 세로선 판 끝에서 12.5mm, 윗선·아랫선 14mm, 윗선은 왼쪽 판 끝까지·아랫선은 오른쪽 판 끝까지(도련까지), 굵기 3.4px.
@@ -336,7 +337,7 @@ def draw_items(c, items, mode):
         elif mode == "print": col = CMYKColor(*CMYK[it["color"]])
         elif mode == "check" and it["foil"]: col = Color(0.78, 0.80, 0.86)
         else: col = Color(*[v / 255 for v in COLS[it["color"]]])
-        if mode == "print" and it["color"] == "white": continue
+        if mode == "print" and it["color"] == "white": col = CMYKColor(0, 0, 0, 0)   # 흰색 = 잉크 없음(바탕을 빼냄; 박 아닌 흰 글자는 책등에만 있음)
         p = c.beginPath()
         for sp in it["paths"]:
             for op in sp:
@@ -379,7 +380,7 @@ to_png(ITEMS, W, H, base + ".png", "look", (W, 2000))
 to_png(ITEMS, W, H, base + "_박위치.png", "check", (W, 2000))
 
 # ---------------- 책등(14mm, CLIMATH(m) 책등과 같은 자리) ----------------
-SW = round(14 * MM)
+SW = 14 * MM                                   # 책등 14mm(PNG는 98px로 자름)
 def bbox_of(paths):
     xs = [v for sp in paths for op in sp for v in op[1::2] if op[0] != "Z"]
     ys = [v for sp in paths for op in sp for v in op[2::2] if op[0] != "Z"]
@@ -401,7 +402,7 @@ def rot_place(paths, y0, length=None, thick=None, scale=None):
             q.append((op[0],) + tuple(v))
         out.append(q)
     return out, y0 + (x1 - x0) * s
-SP = [dict(paths=rect(-1, -1, SW + 1, H + 1), color="bg", foil=False, stroke=None)]
+SP = [dict(paths=rect(-BLEED, -BLEED, SW + BLEED, H + BLEED), color="bg", foil=False, stroke=None)]
 get = lambda tag: next(it["paths"] for it in ITEMS if it["tag"] == tag)
 pp, _ = rot_place(get("logo"), 90, length=126); SP.append(dict(paths=pp, color="white", foil=False, stroke=None))
 tp = get("title"); tx0, ty0, tx1, ty1 = bbox_of(tp); s_t = 30 / (ty1 - ty0)
@@ -410,6 +411,7 @@ pp, ye = rot_place(tp, 530, scale=s_t); SP.append(dict(paths=pp, color="main", f
 _hx = bbox_of(fit_glyphs("확률과 통계", PF("SemiBold"), (486, 449, 766, 500), PURPLE, (255, 255, 255), 0, 0)[0]); s_sub = 24 / (_hx[3] - _hx[1])
 pp, _ = rot_place(get("sub"), ye + 24, scale=s_sub); SP.append(dict(paths=pp, color="white", foil=False, stroke=None))
 cms = trace(LOGO_FULL, lambda x, y: (x, y), turd=20)
-pp, _ = rot_place(cms, 1782, length=70); SP.append(dict(paths=pp, color="main", foil=False, stroke=None))
-to_png(SP, SW, H, os.path.join(OUTD, "수능특작_%s_책등.png" % BOOK), "look", (SW, 2000))
-print(BOOK, "→", base + "_인쇄.pdf / _박.pdf / .png / _박위치.png, 책등.png", "CMYK", {k_: tuple(round(v * 100) for v in c) for k_, c in CMYK.items()})
+pp, _ = rot_place(cms, 1782, length=70); SP.append(dict(paths=pp, color="white", foil=False, stroke=None))   # 책등 cms 로고는 흰색(2026-12-10 사용자)
+to_png(SP, SW, H, os.path.join(OUTD, "수능특작_%s_책등.png" % BOOK), "look", (round(SW), 2000))
+write(os.path.join(OUTD, "수능특작_%s_책등_인쇄.pdf" % BOOK), "print", SP, SW, H, title="수능특작 %s 책등 (인쇄 판)" % B["subject"])
+print(BOOK, "→", base + "_인쇄.pdf / _박.pdf / .png / _박위치.png, 책등.png / 책등_인쇄.pdf", "CMYK", {k_: tuple(round(v * 100) for v in c) for k_, c in CMYK.items()})
