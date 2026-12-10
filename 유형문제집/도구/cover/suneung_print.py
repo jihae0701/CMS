@@ -225,6 +225,8 @@ b = (486, 449, 766, 500); X0, Y0 = P0(b)
 sub_paths, FIT = fit_glyphs("확률과 통계", PF("SemiBold"), b, PURPLE, (255, 255, 255), X0, Y0)
 if BOOK != "확률과통계":
     sub_paths = set_text(B["subject"], PF("SemiBold"), FIT, X0, Y0)
+SUB_DX = 2.0 * MM                              # 과목명만 오른쪽으로 2mm (2026-12-10 사용자)
+sub_paths = [[op if op[0] == "Z" else (op[0],) + tuple(v + (SUB_DX if j % 2 == 0 else 0) for j, v in enumerate(op[1:])) for op in sp] for sp in sub_paths]
 add(sub_paths, "white", foil=True, tag="sub")
 sub_bot = Y0 + (b[3] - b[1]) * k
 # 2027
