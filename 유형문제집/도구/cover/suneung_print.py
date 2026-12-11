@@ -24,7 +24,7 @@ python3 suneung_print.py <확통 시안(2000×1680)> <대수 실전 시안(4배,
 - 미적분Ⅰ: 바탕 #2E6061, 주색 #FBF8CC, 정사각형 5개(시안 '대수 모의고사': 주색·민트 #D1F9D4 번갈아).
 글자 벡터:
 - '수능특작'·'2027': 확통 시안(1배)을 8배로 키워 흐림(0.7px) 후 윤곽 땀(potrace).
-- CLIMATH 로고: 사용자가 보낸 로고 파일(표지/원본/CLIMATH_로고.png)에서 윤곽 땀, 시안 로고 자리에 맞춤(2026-12-11).
+- CLIMATH 로고: 사용자가 보낸 BI 원본(표지/원본/클라이매쓰_BI.ai)의 벡터 그대로, 시안 로고 자리에 맞춤(2026-12-11).
 - 세로 C L I M A T H: '대수 실전' 4배 시안에서(2배 더 키워) 윤곽 땀 — 세 권 같은 모양.
 - 과목명: Pretendard SemiBold. 확통은 글자마다 시안 글자 잉크 상자에 맞춤, 대수·미적분Ⅰ은 확통 맞춤에서 얻은 크기·가로 배율·글자 사이를 그대로 씀
   (같은 기준선, 왼쪽 끝 = 시안 과목명 왼쪽 끝).
@@ -49,7 +49,7 @@ SRC1, SRC4, PDIR, OUTD, BOOK = sys.argv[1:6]
 HERE = os.path.dirname(os.path.abspath(__file__))
 FONT_BOX = os.path.join(HERE, "fonts", "gmarketsansmedium-normal.woff")
 LOGO = os.path.join(HERE, "..", "..", "표지", "원본", "cms_master_charcoal.png")
-LOGO_CL = os.path.join(HERE, "..", "..", "표지", "원본", "CLIMATH_로고.png")   # 사용자가 보낸 CLIMATH 로고(309×100, 투명 바탕)
+LOGO_CL_AI = os.path.join(HERE, "..", "..", "표지", "원본", "클라이매쓰_BI.ai")   # 사용자가 보낸 CLIMATH BI 원본(일러스트레이터, PDF 호환)
 PF = lambda w: os.path.join(PDIR, "Pretendard-%s.otf" % w)
 BLUR = 0.7
 
@@ -221,16 +221,28 @@ PURPLE, PEACH = (84, 66, 136), (251, 206, 205)
 RED, RPEACH = (184, 50, 82), (250, 211, 196)
 # CLIMATH 로고(박) — 4배 시안
 b = (486, 167, 673, 218); _old = trace_src(src4, S4, b, RED, (255, 255, 255), *P0(b), up=2)
-# 2026-12-11: 사용자가 보낸 CLIMATH 로고 파일로 바꿈 — 투명도(알파)를 8배로 키워 흐림 후 윤곽을 땀,
-# 자리는 시안에서 땄던 로고의 잉크 상자에 맞춤(왼쪽 끝·폭 같게, 세로 가운데 같게; 가로세로 비율 3.69 vs 3.72로 거의 같음).
+# 2026-12-11: 사용자가 보낸 CLIMATH BI 원본(.ai)의 벡터를 그대로 씀 — 1쪽 왼쪽(흰 바탕) 로고의 채움 9개(위·아래 막대, C L I M A T H).
+# 자리는 시안에서 땄던 로고의 잉크 상자에 맞춤(왼쪽 끝·폭 같게, 세로 가운데 같게).
 def _bb(ps):
     xs = [v for sp in ps for op in sp for v in op[1::2] if op[0] != "Z"]; ys = [v for sp in ps for op in sp for v in op[2::2] if op[0] != "Z"]
     return min(xs), min(ys), max(xs), max(ys)
-_a0 = Image.open(LOGO_CL).convert("RGBA").split()[3]; _a0 = _a0.crop(_a0.getbbox())
-_la = Image.new("L", (_a0.width + 8, _a0.height + 8), 0); _la.paste(_a0, (4, 4))   # 둘레 4px 여백
-# 원본 크기 그대로(키우지·흐리지 않음) 땀 — 309px 원본은 키워 흐리면 계단이 물결로 남거나 모서리가 뭉개짐;
-# 1배에서는 potrace가 픽셀 계단을 곧은 선으로 펴 줌(비스듬한 획 곧게, 모서리 뾰족).
-_new = trace(np.asarray(_la) > 127, lambda x, y: (x, y), turd=4)
+def ai_logo(path):
+    pg = pymupdf.open(path)[0]; out = []
+    for dr in pg.get_drawings():
+        if dr.get("type") != "f" or dr["rect"].x1 > pg.rect.width / 2 or dr["rect"].width > pg.rect.width / 3: continue   # 왼쪽(흰 바탕) 로고만
+        sp, last = None, None
+        for it in dr["items"]:
+            p0 = it[1]
+            if last is None or abs(p0.x - last.x) > 1e-3 or abs(p0.y - last.y) > 1e-3:   # 끊기면 새 윤곽(A 속 구멍 등)
+                if sp: out.append(sp + [("Z",)])
+                sp = [("M", p0.x, p0.y)]
+            if it[0] == "l": sp.append(("L", it[2].x, it[2].y)); last = it[2]
+            elif it[0] == "c": sp.append(("C", it[2].x, it[2].y, it[3].x, it[3].y, it[4].x, it[4].y)); last = it[4]
+            elif it[0] == "re":
+                r = it[1]; sp = [("M", r.x0, r.y0), ("L", r.x1, r.y0), ("L", r.x1, r.y1), ("L", r.x0, r.y1)]; last = None
+        if sp: out.append(sp + [("Z",)])
+    return out
+_new = ai_logo(LOGO_CL_AI)
 ox0, oy0, ox1, oy1 = _bb(_old); nx0, ny0, nx1, ny1 = _bb(_new); _s = (ox1 - ox0) / (nx1 - nx0)
 _tf = lambda x, y: (ox0 + (x - nx0) * _s, (oy0 + oy1) / 2 + (y - (ny0 + ny1) / 2) * _s)
 logo_paths = [[op if op[0] == "Z" else (op[0],) + tuple(v for i in range(1, len(op), 2) for v in _tf(op[i], op[i + 1])) for op in sp] for sp in _new]
