@@ -105,20 +105,27 @@ if SUBJ == 'm' and U == 5:
 
 
 # ── 3. 스크립트 규칙
+CPB = re.compile(r'(\bP\s*(?:LEFT\s*)?\(\s*(?!\||vert\b|left\b|LEFT\b)[^()|]*?)\s*(?:\||\bvert\b)\s*(?=[^()|]*\))')
+ODD = []
+
+
 def vert(t):
     t = re.sub(r'\bleft\s*vert(?![A-Za-z])\s*', 'left| ', t)
     t = re.sub(r'\s*\bright\s*vert(?![A-Za-z])', ' right|', t)
-    vs = list(re.finditer(r'[`~\s]*\bvert(?![A-Za-z])[`~\s]*', t))
-    if not vs:
-        return t
-    setb = bool(re.search(r'LEFT \{|lbrace', t))
-    if setb and len(vs) % 2 == 1:
-        v = vs[0]
-        return t[:v.start()] + ' left| ' + t[v.end():]
-    assert len(vs) % 2 == 0, t
-    for i, v in reversed(list(enumerate(vs))):
-        t = t[:v.start()] + (' left| ' if i % 2 == 0 else ' right| ') + t[v.end():]
-    return t
+    t = CPB.sub(lambda m: m.group(1) + ' \u27eaV\u27eb ', t)      # 조건부확률 P(B|A) → P(B vert A)
+    vs = [v for v in re.finditer(r'[`~\s]*(?:(?<![A-Za-z])vert(?![A-Za-z])|\|)[`~\s]*', t)
+          if not re.search(r'\b(left|right|LEFT|RIGHT)\s*$', t[:v.start()] + re.match(r'[`~\s]*', t[v.start():]).group(0))]
+    if vs:
+        setb = bool(re.search(r'LEFT \{|lbrace', t))
+        if setb and len(vs) % 2 == 1:
+            v = vs[0]
+            t = t[:v.start()] + ' left| ' + t[v.end():]
+        elif len(vs) % 2:
+            ODD.append(t)
+        else:
+            for i, v in reversed(list(enumerate(vs))):
+                t = t[:v.start()] + (' left| ' if i % 2 == 0 else ' right| ') + t[v.end():]
+    return t.replace('\u27eaV\u27eb', 'vert')
 
 
 EXACT = {
@@ -173,4 +180,5 @@ clean(); print('㉠ 나눔', nk)
 
 f.x = eqstyle.flush(f.x)
 f.save(out)
+for o in ODD: print('막대 홀수:', o)
 print(out, f.log)
