@@ -405,11 +405,21 @@ def rot_place(paths, y0, length=None, thick=None, scale=None):
 SP = [dict(paths=rect(-BLEED, -BLEED, SW + BLEED, H + BLEED), color="bg", foil=False, stroke=None)]
 get = lambda tag: next(it["paths"] for it in ITEMS if it["tag"] == tag)
 pp, _ = rot_place(get("logo"), 90, length=126); SP.append(dict(paths=pp, color="white", foil=False, stroke=None))
-tp = get("title"); tx0, ty0, tx1, ty1 = bbox_of(tp); s_t = 30 / (ty1 - ty0)
+# '수능특작': 폭(잉크 높이) 30px였던 것을 글자 크기 1pt 키움(2026-12-11 사용자). 잉크 높이 ≈ 글자 크기 × 0.9로 보고
+# 30px ≈ 4.27mm ≈ 13.5pt → 14.5pt, 곧 잉크 높이 × (pt + 1) / pt.
+PT_MM = 25.4 / 72
+_t_pt = 30 / MM / 0.9 / PT_MM
+T_THICK = 30 * (_t_pt + 1) / _t_pt
+tp = get("title"); tx0, ty0, tx1, ty1 = bbox_of(tp); s_t = T_THICK / (ty1 - ty0)
 pp, ye = rot_place(tp, 530, scale=s_t); SP.append(dict(paths=pp, color="main", foil=False, stroke=None))
 # 과목명: 확통 '확률과 통계' 잉크 높이를 24px로 하는 배율을 세 권 모두에(글자 크기 같게)
 _hx = bbox_of(fit_glyphs("확률과 통계", PF("SemiBold"), (486, 449, 766, 500), PURPLE, (255, 255, 255), 0, 0)[0]); s_sub = 24 / (_hx[3] - _hx[1])
-pp, _ = rot_place(get("sub"), ye + 24, scale=s_sub); SP.append(dict(paths=pp, color="white", foil=False, stroke=None))
+# 제목과 과목명 사이: 전엔 24px(과목명 한 글자 칸 ≈ 한 칸) → 두 칸 = 과목명 한글 한 글자 너비(advance) × 2 (2026-12-11 사용자 '두칸 띄우기')
+_gs, _cm, _hm, _upm = font(PF("SemiBold"))
+SUB_CELL = _hm[_cm[ord("가")]][0] * FIT["sy"] * FIT["stretch"] * k * s_sub
+T_SUB_GAP = 2 * SUB_CELL
+print("책등: 제목 폭 %.1fpx(%.2fmm, ≈%.1fpt→%.1fpt), 과목명 한 칸 %.1fpx, 사이 %.1fpx(%.2fmm)" % (T_THICK, T_THICK / MM, _t_pt, _t_pt + 1, SUB_CELL, T_SUB_GAP, T_SUB_GAP / MM))
+pp, _ = rot_place(get("sub"), ye + T_SUB_GAP, scale=s_sub); SP.append(dict(paths=pp, color="white", foil=False, stroke=None))
 cms = trace(LOGO_FULL, lambda x, y: (x, y), turd=20)
 pp, _ = rot_place(cms, 1782, length=70); SP.append(dict(paths=pp, color="white", foil=False, stroke=None))   # 책등 cms 로고는 흰색(2026-12-10 사용자)
 to_png(SP, SW, H, os.path.join(OUTD, "수능특작_%s_책등.png" % BOOK), "look", (round(SW), 2000))
