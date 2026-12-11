@@ -11,6 +11,7 @@ python3 suneung_print.py <확통 시안(2000×1680)> <대수 실전 시안(4배,
 - 수능특작_<꼬리>_앞표지_박위치.png : 박 부분을 은색으로 칠해 본 확인용.
 - 수능특작_<꼬리>_책등.png        : 책등 14mm(98×2000), CLIMATH(m) 책등과 같은 자리(suneung_spine.py에서 옮김). CLIMATH 로고·과목명·cms 로고 흰색, 제목 주색.
 - 수능특작_<꼬리>_책등_인쇄.pdf   : 책등 따로 인쇄 판 14×285mm + 사방 도련 3mm(20×291mm), CMYK, 흰 글자는 잉크 없음(바탕을 뺌).
+- 수능특작_<꼬리>_뒤표지_인쇄.pdf / _뒤표지.png : 바탕색에 CLIMATH 로고만 흰색(앞표지 로고 폭 × 2, 판 가운데), 인쇄 판은 앞표지와 같은 판·도련.
 
 틀(세 권 같음; 2026-12-10 사용자와 정한 것):
 - 테두리 선: 세로선 판 끝에서 12.5mm, 윗선·아랫선 14mm, 윗선은 왼쪽 판 끝까지·아랫선은 오른쪽 판 끝까지(도련까지), 굵기 3.4px.
@@ -452,4 +453,18 @@ cms = trace(LOGO_FULL, lambda x, y: (x, y), turd=20)
 pp, _ = rot_place(cms, 1782, length=70); SP.append(dict(paths=pp, color="white", foil=False, stroke=None))   # 책등 cms 로고는 흰색(2026-12-10 사용자)
 to_png(SP, SW, H, os.path.join(OUTD, "수능특작_%s_책등.png" % BOOK), "look", (round(SW), 2000))
 write(os.path.join(OUTD, "수능특작_%s_책등_인쇄.pdf" % BOOK), "print", SP, SW, H, title="수능특작 %s 책등 (인쇄 판)" % B["subject"])
+# ---------------- 뒤표지(2026-12-11 사용자 '뒷페이지는 가운데 climath 로고만 흰색으로, 크기는 앞표지의 2배') ----------------
+# 바탕색 위에 CLIMATH 로고(앞표지와 같은 BI 벡터)만 흰색으로, 폭 = 앞표지 로고 폭 × 2, 로고 잉크 상자 가운데 = 판(210×285mm) 가운데.
+# 흰색은 인쇄 판에서 잉크 없음(바탕을 빼냄, 박 아님).
+BACK_SCALE = 2.0
+lp = get("logo"); bx0, by0, bx1, by1 = bbox_of(lp); bcx, bcy = (bx0 + bx1) / 2, (by0 + by1) / 2
+_btf = lambda x, y: (W / 2 + (x - bcx) * BACK_SCALE, H / 2 + (y - bcy) * BACK_SCALE)
+back_logo = [[op if op[0] == "Z" else (op[0],) + tuple(v for i in range(1, len(op), 2) for v in _btf(op[i], op[i + 1])) for op in sp] for sp in lp]
+BK = [dict(paths=rect(-BLEED, -BLEED, W + BLEED, H + BLEED), color="bg", foil=False, stroke=None),
+      dict(paths=back_logo, color="white", foil=False, stroke=None)]
+bb = bbox_of(back_logo)
+print("뒤표지: 로고 %.1f×%.1fmm (앞표지 %.1f×%.1fmm), 가운데 (%.1f, %.1f)mm" % ((bb[2] - bb[0]) / MM, (bb[3] - bb[1]) / MM, (bx1 - bx0) / MM, (by1 - by0) / MM,
+      (bb[0] + bb[2]) / 2 / MM, (bb[1] + bb[3]) / 2 / MM))
+to_png(BK, W, H, os.path.join(OUTD, "수능특작_%s_뒤표지.png" % BOOK), "look", (W, 2000))
+write(os.path.join(OUTD, "수능특작_%s_뒤표지_인쇄.pdf" % BOOK), "print", BK, W, H, title="수능특작 %s 뒤표지 (인쇄 판)" % B["subject"])
 print(BOOK, "→", base + "_인쇄.pdf / _박.pdf / .png / _박위치.png, 책등.png / 책등_인쇄.pdf", "CMYK", {k_: tuple(round(v * 100) for v in c) for k_, c in CMYK.items()})
