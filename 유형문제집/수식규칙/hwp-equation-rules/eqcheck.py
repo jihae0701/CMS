@@ -1,6 +1,7 @@
 # -*- coding: utf-8 -*-
 """한글(hwpx) 문서의 수식을 수식 약속(SKILL.md)에 비추어 검사한다. 고치지 않고 알리기만 한다.
     python eqcheck.py 파일.hwpx [...] [--all]      (--all: 같은 종류를 모두 보여 줌, 기본은 종류마다 5개)
+2026-12-11: 각도 °·BULLET·ldots·left left·bold·탭·여집합 ^{c}·조건제시법 괄호·삼각함수 뒤 `·절댓값 left| 검사를 더함.
 고칠 때: 1·2·4·5·6번 규칙은 eqstyle.py(명제는 --prop), '<-'는 eqfix.py가 그 자리에서 고친다.
 나머지(괄호 짝, 붙여 쓴 명령, 음수 it-, 계승 등호 …)는 사람이 보고 고친다.
 """
@@ -64,6 +65,27 @@ def check_script(sc):
         bare = re.sub(r"\{[^{}]*\}", "", sc)
         if re.search(r"[가-힣]", bare):
             out.append(("수식 속 한글", "한글은 수식 밖 글자로(조건제시법은 '…left| x' + 글자 + 'it right')"))
+    # 2026-12-11 더한 약속
+    if re.search(r"\bDEG\b|\^\s*\{?\s*circ\s*\}?", sc) and not re.search(r"\(\s*f\s*circ|\bcirc\s*[a-z]\b", sc):
+        out.append(("각도", "'90 DEG'·'90^{circ}' → '90 °'(U+00B0, Ctrl+F10 문자표)"))
+    if re.search(r"\bBULLET\b", sc):
+        out.append(("곱셈 점", "'BULLET' → 'CDOT'"))
+    if re.search(r"\bldots\b|\bLDOTS\b", sc):
+        out.append(("줄임표", "'ldots' → 'cdots'(합은 '+ it cdots it +')"))
+    if re.search(r"\b(left|right)\s+(left|right)\b", sc, re.I):
+        out.append(("left·right 겹침", "'left left|' → 'left|'"))
+    if re.search(r"\bbold\b", sc):
+        out.append(("bold", "수식에 bold를 남기지 않음"))
+    if "\t" in sc:
+        out.append(("탭 문자", "수식 안의 탭 문자를 뺌"))
+    if re.search(r"\^\s*(\{\s*(rm\s*)?[cC]\s*\}|c\b)", sc) and not re.search(r"\^\s*\{\s*C\s*\}", sc):
+        out.append(("여집합", "'^{c}'·'^c'·'^{rm C}' → '^{∁}'"))
+    if re.search(r'"\{"|\bleft\s*\{', sc):
+        out.append(("조건제시법 괄호", "'\"{\"'·'left{' → 'LEFT {'(닫는 것은 'RIGHT }')"))
+    if re.search(r"\b(sin|cos|tan)\s*(?!`)(?=[A-Za-z0-9(])", sc) and not re.search(r"\b(sin|cos|tan)\s*(\^|_)", sc):
+        out.append(("삼각함수 뒤 `(권장)", "'sin theta' → 'sin` theta'"))
+    if re.search(r"(?<![A-Za-z])\|", sc) and not re.search(r"\b(left|right|LEFT|RIGHT)\s*\|", sc):
+        out.append(("절댓값·세로줄", "'|x|' → 'left| x right|', 집합 조건 막대 '|' → 'left|'"))
     if re.search(r"\b(over)\{|\}over\b", sc):
         out.append(("분수 띄어쓰기", "'{a}over{b}' → '{a} over {b}'"))
     return out
