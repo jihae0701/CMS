@@ -14,6 +14,7 @@ sys.path.insert(0, '/tmp/claude-0/s/369925512117/scratchpad/w')
 from make_unit import HeaderImport, write_header, top_paras
 
 BASE, TGT, OUT, NAME, START, ANS = sys.argv[1:7]
+SUBJ = sys.argv[7] if len(sys.argv) > 7 else '대수'
 bz, tz = zipfile.ZipFile(BASE), zipfile.ZipFile(TGT)
 bx = bz.read('Contents/section0.xml').decode()
 tx = tz.read('Contents/section0.xml').decode()
@@ -63,7 +64,7 @@ kids = children(brun)
 hdr = [c for t, c in kids if t == 'ctrl' and '<hp:header' in c]
 notes = [c for t, c in kids if t == 'tbl' and 'rowCnt="28"' in c]
 assert len(hdr) == 2 and len(notes) == 12, (len(hdr), len(notes))
-hdr = [h.replace('<hp:t>여러 가지 순열</hp:t>', '<hp:t>%s</hp:t>' % NAME).replace('<hp:t>확률과 통계</hp:t>', '<hp:t>대수</hp:t>') for h in hdr]
+hdr = [h.replace('<hp:t>여러 가지 순열</hp:t>', '<hp:t>%s</hp:t>' % NAME).replace('<hp:t>확률과 통계</hp:t>', '<hp:t>%s</hp:t>' % SUBJ) for h in hdr]
 # 짝수 쪽 머리말의 로고 그림: 대상에 새 그림 파일로
 bhpf = bz.read('Contents/content.hpf').decode(); thpf = tz.read('Contents/content.hpf').decode()
 logo_id = re.search(r'binaryItemIDRef="(\w+)"', hdr[1]).group(1)
