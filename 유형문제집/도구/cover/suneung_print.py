@@ -313,7 +313,7 @@ YM = lambda y: YC(y) - MOTIF_UP
 cw = 4.0 * kc
 # 박으로 찍는 도형(0부터 셈; 2026-12-11 사용자 '박 원은 2번째꺼, 세모는 첫번째꺼, 네모는 2번째 4번째') — 박 도형은 선 굵기 × FOIL_W
 FOIL_IDX = {"circle": (1,), "tri": (0,), "square": (1, 3)}[B["motif"]]
-FOIL_W = float(os.environ.get("SN_FOIL_W", "1.3"))
+FOIL_W = float(os.environ.get("SN_FOIL_W", "1.4"))          # 1.3배 시안 → 사용자 '1.4배로 변경'
 fw = lambda i: cw * (FOIL_W if i in FOIL_IDX else 1.0)
 
 def inset(pts, d):
