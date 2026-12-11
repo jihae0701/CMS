@@ -311,6 +311,10 @@ YC = lambda y: c_top + (y - c_top0) * kc
 MOTIF_UP = {"tri": 3.0, "square": 2.0}.get(B["motif"], 3.0) * MM   # 사용자 요청(2026-12-10): 가운데 도형만 위로 — 세모 3mm·네모 2mm·원 3mm (오른쪽 세로선 시작점은 그대로)
 YM = lambda y: YC(y) - MOTIF_UP
 cw = 4.0 * kc
+# 박으로 찍는 도형(0부터 셈; 2026-12-11 사용자 '박 원은 2번째꺼, 세모는 첫번째꺼, 네모는 2번째 4번째') — 박 도형은 선 굵기 × FOIL_W
+FOIL_IDX = {"circle": (1,), "tri": (0,), "square": (1, 3)}[B["motif"]]
+FOIL_W = float(os.environ.get("SN_FOIL_W", "1.3"))
+fw = lambda i: cw * (FOIL_W if i in FOIL_IDX else 1.0)
 
 def inset(pts, d):
     """바깥 끝 꼭짓점(뾰족 이음) → 선 가운데 꼭짓점: 각 변을 안쪽으로 d만큼 평행 이동해 만나는 점."""
@@ -332,7 +336,7 @@ def inset(pts, d):
 if B["motif"] == "circle":
     r, step = 195.3, 68.6
     for i in range(5):
-        add(circle(XC(586 + r + i * step), YM(688 + r + i * step), r * kc), "main", foil=(i == 1), stroke=cw, tag="motif%d" % i)
+        add(circle(XC(586 + r + i * step), YM(688 + r + i * step), r * kc), "main", foil=(i in FOIL_IDX), stroke=fw(i), tag="motif%d" % i)
 elif B["motif"] == "tri":
     # 4배 '대수 실전' 시안에서 잰 바깥 끝(위 꼭짓점·왼쪽 꼭짓점·오른쪽 아래 꼭짓점), 2번 삼각형 모양을 기준으로 옮김
     ap = [(856.12, 696.88), (911.38, 761.38), (966.62, 828.62), (1019.62, 891.12), (1075.88, 957.12)]
@@ -341,14 +345,14 @@ elif B["motif"] == "tri":
     for i, a_ in enumerate(ap):
         dx, dy = a_[0] - shape[0][0], a_[1] - shape[0][1]
         pts = [(XC(x + dx), YM(y + dy)) for x, y in cen]
-        add(poly(pts), "alt" if i % 2 == 0 else "main", foil=(i == 1), stroke=cw, tag="motif%d" % i)
+        add(poly(pts), "alt" if i % 2 == 0 else "main", foil=(i in FOIL_IDX), stroke=fw(i), tag="motif%d" % i)
 elif B["motif"] == "square":
     tl = [(631.38, 750.12), (701.38, 813.88), (762.62, 880.62), (831.88, 945.38), (898.62, 1013.38)]
     side = 306.0 - 4.0                         # 바깥 306 − 선 굵기
     for i, (x, y) in enumerate(tl):
         x0, y0 = x + 2, y + 2
         pts = [(XC(x0), YM(y0)), (XC(x0 + side), YM(y0)), (XC(x0 + side), YM(y0 + side)), (XC(x0), YM(y0 + side))]
-        add(poly(pts), "main" if i % 2 == 0 else "alt", foil=(i == 1), stroke=cw, tag="motif%d" % i)
+        add(poly(pts), "main" if i % 2 == 0 else "alt", foil=(i in FOIL_IDX), stroke=fw(i), tag="motif%d" % i)
 
 # 테두리 선
 add(rect(-BLEED, TY - LINE_W / 2, LX + (882 - sLX) * k, TY + LINE_W / 2), "main", tag="line")
