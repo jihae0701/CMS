@@ -6,7 +6,7 @@ python alg_wb_build.py <출력.hwpx> [단원 번호 …]   (빼면 문항 파일
 - 문항: CLIMATH_m/대수/워크북/문항/wNN.py — PROBS(개념·유형 순, 예전 판은 STEP1, STEP2) (각각 dict(src, q=[줄…], choices=[줄…], ans, sol=[줄…], pic=(PNG, 폭))). 글 속 $…$는 한글 수식.
 - 틀: CLIMATH(c) 공통수학1 워크북 HWPX(쪽·2단·바탕쪽·글자/문단 모양, STEP 1·STEP 2 상자). 구역 = 단원, 바탕쪽은 1단원 것을 복사해 ⓒ→ⓜ, 과목 '대수', 단원 이름.
   STEP 상자 없음(2026-11-25 사용자), 문제 문단(35, 번호 = 미주 번호, 단원을 넘어 이어짐), 둘째 줄부터(조건·보기) 34, 선택지 68, 그림 34, 풀이 공간 빈 줄(34) 14줄.
-  미주: ' 정답 답'(글자 44) + 풀이(문단 5·글자 45, '$='로 시작하는 줄은 54).
+  미주: ' 정답 답'(글자 44) + 풀이(문단 5·글자 45, '$='로 시작하는 줄은 54). 풀이 줄에 ("pic", PNG, 폭)을 넣으면 풀이 그림(2026-12-13).
 """
 import sys, os, re, zipfile, html, importlib.util
 
@@ -110,6 +110,10 @@ PIC_TPL = ('<hp:pic id="%d" zOrder="0" numberingType="PICTURE" textWrap="TOP_AND
 
 def pic_para(png, W):
     """새로 그린 그림(PNG) — 그림 규칙: 문서 폭 W(HWPUNIT), 높이는 PNG 비율(1픽셀 = 6.4 HWPUNIT 약속은 W를 정할 때 지킴)"""
+    return para("34", pic_xml(png, W) + "<hp:t/>")
+
+
+def pic_xml(png, W):
     from PIL import Image
     path = os.path.join(ROOT, png)
     pw, ph = Image.open(path).size
@@ -117,8 +121,7 @@ def pic_para(png, W):
     k = len(NEWBIN) + 1
     iid = "algwb%d" % k
     NEWBIN.append(("BinData/%s.png" % iid, open(path, "rb").read(), iid, "image/png"))
-    pic = PIC_TPL % (3900000000 + k, 3910000000 + k, W, H, W, H, W // 2, H // 2, iid, W, W, H, H, pw * 75, ph * 75, pw * 75, ph * 75, W, H)
-    return para("34", pic + "<hp:t/>")
+    return PIC_TPL % (3900000000 + k, 3910000000 + k, W, H, W, H, W // 2, H // 2, iid, W, W, H, H, pw * 75, ph * 75, pw * 75, ph * 75, W, H)
 
 
 ENO = [0]
@@ -129,6 +132,9 @@ def endnote(ans, sol):
     ps = ['<hp:p id="2147483648" paraPrIDRef="5" styleIDRef="0" pageBreak="0" columnBreak="0" merged="0"><hp:run charPrIDRef="44">%s<hp:t> 정답 </hp:t>%s</hp:run></hp:p>'
           % (re.sub(r'num="\d+"', 'num="%d"' % ENO[0], autonum, count=1), runs_of(ans))]
     for line in sol:
+        if isinstance(line, tuple):          # 2026-12-13 풀이 그림 ("pic", PNG, 폭) — 미주 문단(5) 안에 글자처럼
+            ps.append('<hp:p id="2147483648" paraPrIDRef="5" styleIDRef="0" pageBreak="0" columnBreak="0" merged="0"><hp:run charPrIDRef="45">%s<hp:t/></hp:run></hp:p>' % pic_xml(line[1], line[2]))
+            continue
         pp = "54" if line.lstrip().startswith("$=") else "5"
         ps.append('<hp:p id="2147483648" paraPrIDRef="%s" styleIDRef="0" pageBreak="0" columnBreak="0" merged="0"><hp:run charPrIDRef="45">%s</hp:run></hp:p>' % (pp, runs_of(line)))
     o = re.sub(r'number="\d+"', 'number="%d"' % ENO[0], en_open, count=1)
