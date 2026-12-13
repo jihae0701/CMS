@@ -31,7 +31,10 @@ def rule(s):
     five = FIVE in t.replace('rm { ', '')
     t = re.sub(r'^rm \{ (.*) \}$', r'\1', t) if re.search(r'_\{[^{}]*\}\s*(?:rm\s*)?[CPH]', t) and t.startswith('rm {') else t
     t = re.sub(r'\bsum _\{it n=1\}', 'sum _{n=1}', t)
+    t = re.sub(r'\{(?:it|rm)\}\s*(?=_\{)', '', t)
     t = comb(t)
+    t = re.sub(r'(\{\}_\{[^{}]*\} [CPH] _\{)\s*it\s+', r'\1', t)
+    t = re.sub(r'`\s*\{\}_', ' {}_', t)
     t = re.sub(r'\{\}_\{([^{}]*)\}\s*rm\s*([CPH])\s*it\s*_\{', r'{}_{\1} \2 _{', t)
     t = re.sub(r'  +', ' ', t)
     t = re.sub(r'\bsum _\{n=11\} \^\{6\}', 'sum _{n=1} ^{6}', t)
