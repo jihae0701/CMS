@@ -11,6 +11,8 @@ python rebook.py <틀.idml> <PDF 폴더> <출력.idml> <링크 폴더(file:… �
   짝수 쪽 '빠른 정답' 표지 + 홀수 쪽부터 빠른 정답 PDF, 총 쪽수가 짝수면 끝에 빈 쪽.
   단원 PDF·빈 쪽은 A-마스터(쪽 번호), 차례·표지는 [없음].
 - 차례: 'N. 단원명<탭>표지 쪽' + '빠른 정답<탭>표지 쪽'.
+- --body=<워크북 PDF 이름>(2026-12-13 대수(m) 워크북, 사용자 '대수(m) 워크북 인디자인은 만들어'): 단원 PDF 대신 워크북 한 권 PDF를 2쪽부터(단원 표지 없음),
+  차례 쪽 = 쪽 머리 'N. 단원명'이 바뀌는 쪽. 워크북 PDF에 쪽 번호가 인쇄돼 있지 않아 본책처럼 A-마스터 쪽 번호.
 """
 import sys, os, re, zipfile, subprocess
 from urllib.parse import quote
@@ -20,7 +22,8 @@ opts = dict(a[2:].split("=", 1) for a in sys.argv[1:] if a.startswith("--"))
 tpl, pdfdir, out, link_dir = args[:4]
 UNITS = args[4:]
 QUICK = opts["quick"]
-FILES = ["%d. %s.pdf" % (i + 1, u) for i, u in enumerate(UNITS)] + [QUICK]
+BODY = opts.get("body")
+FILES = ([BODY] if BODY else ["%d. %s.pdf" % (i + 1, u) for i, u in enumerate(UNITS)]) + [QUICK]
 
 z = zipfile.ZipFile(tpl)
 files = {n: z.read(n) for n in z.namelist()}
@@ -119,7 +122,16 @@ def rect_xml(side, f, k):
 
 # ---- 쪽 배치
 plan, starts, p = {1: ("toc",)}, [], 2
-for u, n in enumerate(counts[:-1]):
+if BODY:                                                   # 워크북: 2쪽부터 한 권 PDF, 단원 시작 = 쪽 머리 단원 번호가 바뀌는 쪽
+    import pymupdf
+    hd = []
+    for pg in pymupdf.open(SRC[0]):
+        hd.append(int(next(re.match(r"\s*(\d+)\.\s*\S", x).group(1) for x in pg.get_text().split("\n")[:8] if re.match(r"\s*(\d+)\.\s*\S", x))))
+    starts = [i + 2 for i, h in enumerate(hd) if i == 0 or h != hd[i - 1]]
+    assert len(starts) == len(UNITS) and sorted(set(hd)) == list(range(1, len(UNITS) + 1)), (starts, hd)
+    for k in range(counts[0]):
+        plan[p] = ("pdf", 0, k + 1); p += 1
+for u, n in enumerate([] if BODY else counts[:-1]):
     if p % 2 == 1:
         plan[p] = ("blank",); p += 1
     starts.append(p)
@@ -131,7 +143,7 @@ if p % 2 == 1:
 QCOVER = p
 plan[p] = ("qcover",); p += 1
 for k in range(counts[-1]):
-    plan[p] = ("pdf", len(UNITS), k + 1); p += 1
+    plan[p] = ("pdf", len(FILES) - 1, k + 1); p += 1
 TOTAL = p - 1
 if TOTAL % 2 == 0:
     TOTAL += 1
