@@ -18,7 +18,7 @@ def comb(t):
     out = []; i = 0
     for m in PAT.finditer(t):
         pre = t[:m.start()].rstrip()
-        if pre.endswith('{}') or (pre.endswith('rm') and False):
+        if pre.endswith(('{}', '{it}', '{rm}')):  # {it}_{3}rm H _{ it n} 꼴은 사용자 표기 그대로
             continue
         out.append(t[i:m.start()]); out.append(' {}_{%s} %s _{' % (m.group(1), m.group(2))); i = m.end()
     out.append(t[i:])
@@ -31,9 +31,7 @@ def rule(s):
     five = FIVE in t.replace('rm { ', '')
     t = re.sub(r'^rm \{ (.*) \}$', r'\1', t) if re.search(r'_\{[^{}]*\}\s*(?:rm\s*)?[CPH]', t) and t.startswith('rm {') else t
     t = re.sub(r'\bsum _\{it n=1\}', 'sum _{n=1}', t)
-    t = re.sub(r'\{(?:it|rm)\}\s*(?=_\{)', '', t)
     t = comb(t)
-    t = re.sub(r'(\{\}_\{[^{}]*\} [CPH] _\{)\s*it\s+', r'\1', t)
     t = re.sub(r'`\s*\{\}_', ' {}_', t)
     t = re.sub(r'\{\}_\{([^{}]*)\}\s*rm\s*([CPH])\s*it\s*_\{', r'{}_{\1} \2 _{', t)
     t = re.sub(r'  +', ' ', t)
