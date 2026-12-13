@@ -7,6 +7,7 @@ python renumber_pdf.py <책.idml> <PDF 폴더> <출력 폴더> <쪽 번호 글�
   그 글만 지우고(redaction — 글만, 선·그림은 그대로, 흰 상자 없음) 같은 기준선·같은 크기(9.78pt)·같은 글꼴로 책 쪽 번호를 씀.
   자리: 원래 번호 글의 가운데 x에 가운데 맞춤(한글 꼬리말 가운데 정렬과 같게).
 - --drop-red: 빨간 글(RGB 빨강 ≥150, 초록·파랑 <100) 중 'NNNN 대비'(한 줄)만 지움(같은 방식, 그 줄 글만).
+  수능특작 확통(2026-12-13): 빨간 줄이 'NNNN 대비-NNNN년 수능특강' 꼴 → 이것도 지움. 쪽 번호 글꼴 이름 HYwulB 도 받음.
 - 쪽 번호 글꼴 파일: HY울릉도B 숫자 글꼴(전에 공통수학2 도련표기 PDF에서 뽑은 부분 글꼴; 저장소에 넣지 않음).
 """
 import sys, os, re, zipfile
@@ -15,7 +16,7 @@ import pymupdf
 
 idml, pdir, odir, fontfile = sys.argv[1:5]
 DROP_RED = "--drop-red" in sys.argv
-PN_FONT = "TT720548A4tCID"
+PN_FONT = ("TT720548A4tCID", "HYwulB")                    # 수능특작 확통 PDF는 글꼴 이름이 HYwulB
 
 z = zipfile.ZipFile(idml)
 dm = z.read("designmap.xml").decode("utf-8")
@@ -54,7 +55,7 @@ for name in sorted({n for n, _ in book}):
                 for l in b.get("lines", []):
                     t = "".join(x["text"] for x in l["spans"]).strip()
                     rs = [x for x in l["spans"] if x["text"].strip() and (x["color"] >> 16) >= 150 and ((x["color"] >> 8) & 255) < 100 and (x["color"] & 255) < 100]
-                    if rs and re.fullmatch(r"\d{4}\s*대비", t):
+                    if rs and re.fullmatch(r"\d{4}\s*대비(\s*-\s*\d{4}\s*년\s*수능특강)?", t):
                         assert len(rs) == len([x for x in l["spans"] if x["text"].strip()]), (name, i + 1, t)   # 줄 전체가 빨강
                         bb = pymupdf.Rect(l["bbox"])
                         pg.add_redact_annot(pymupdf.Rect(bb.x0, bb.y0 + 1, bb.x1, bb.y1 - 1), fill=False)
