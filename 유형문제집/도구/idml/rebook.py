@@ -13,6 +13,7 @@ python rebook.py <틀.idml> <PDF 폴더> <출력.idml> <링크 폴더(file:… �
 - 차례: 'N. 단원명<탭>표지 쪽' + '빠른 정답<탭>표지 쪽'.
 - --body=<워크북 PDF 이름>(2026-12-13 대수(m) 워크북, 사용자 '대수(m) 워크북 인디자인은 만들어'): 단원 PDF 대신 워크북 한 권 PDF를 2쪽부터(단원 표지 없음),
   차례 쪽 = 쪽 머리 'N. 단원명'이 바뀌는 쪽. 워크북 PDF에 쪽 번호가 인쇄돼 있지 않아 본책처럼 A-마스터 쪽 번호.
+  --bodystart=3: 워크북 PDF 1쪽이 홀수(오른쪽) 쪽 모양일 때 2쪽을 빈 쪽으로 두고 3쪽부터(기본 2).
 - (2026-12-13 수능특작 대수, 사용자 '수능특작 대수도 만들기', 'PDF에 인쇄된 번호를 그대로')
   --prefix=<앞말>: 단원 링크 이름 '<앞말>N. 단원명.pdf'.
   --nopn: 모든 쪽 [없음] 마스터(PDF에 쪽 번호가 인쇄돼 있음 → 마스터 쪽 번호를 넣지 않음).
@@ -28,6 +29,7 @@ tpl, pdfdir, out, link_dir = args[:4]
 UNITS = args[4:]
 QUICK = opts["quick"]
 BODY = opts.get("body")
+BSTART = int(opts.get("bodystart", "2"))                     # --bodystart=3: 워크북 PDF를 3쪽(홀수)부터(2026-12-13 대수(m) 223문항 PDF는 1쪽이 홀수 쪽 모양)
 PREFIX = opts.get("prefix", "")
 NOPN = "nopn" in [a[2:] for a in sys.argv[1:] if a.startswith("--")]
 SOL = [x for x in opts.get("sol", "").split("|") if x]
@@ -146,7 +148,9 @@ if BODY:                                                   # 워크북: 2쪽부�
     hd = []
     for pg in pymupdf.open(SRC[0]):
         hd.append(int(next(re.match(r"\s*(\d+)\.\s*\S", x).group(1) for x in pg.get_text().split("\n")[:8] if re.match(r"\s*(\d+)\.\s*\S", x))))
-    starts = [i + 2 for i, h in enumerate(hd) if i == 0 or h != hd[i - 1]]
+    if BSTART == 3:                                        # 워크북 PDF 1쪽이 홀수 쪽 모양 → 2쪽 빈 쪽, 3쪽부터
+        plan[2] = ("blank",); p = 3
+    starts = [i + p for i, h in enumerate(hd) if i == 0 or h != hd[i - 1]]
     assert len(starts) == len(UNITS) and sorted(set(hd)) == list(range(1, len(UNITS) + 1)), (starts, hd)
     for k in range(counts[0]):
         plan[p] = ("pdf", 0, k + 1); p += 1
