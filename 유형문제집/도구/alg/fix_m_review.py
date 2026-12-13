@@ -19,12 +19,21 @@ def esc(s):
 
 
 # ---------------------------------------------------------------- 모든 수식에 거는 고침
+_CD = r"\s*`*\s*(?:(?:it|IT)\s*)?(?i:cdots)(?:\s*(?:it|IT))?\s*`*\s*"
+CDOTS_PLUS = re.compile(r"([+-])" + _CD + r"(?:([+-])|$)")
+
+
+def cdots_plus(s):
+    """합의 줄임표 → '+ it CDOTS it +'(부호는 그대로, 식 끝이면 '+ it CDOTS')"""
+    return CDOTS_PLUS.sub(lambda m: m.group(1) + " it CDOTS" + (" it " + m.group(2) if m.group(2) else ""), s)
+
+
 def generic(sc):
     s = sc
     s = re.sub(r"<\s*-(?!>)", "< it-", s)                 # '<-'는 ←로 보임
     s = re.sub(r"\s*\bDEG\b", " °", s)                     # 각도
     s = re.sub(r"\bldots\b", "cdots", s)                   # 줄임표
-    s = re.sub(r"\+\s*CDOTS\s*\+", "+ it CDOTS it +", s)   # 합의 줄임표
+    s = cdots_plus(s)   # 합의 줄임표: +cdots+, + cdots +, +` CDOTS `+, + it cdotsit + 등 → + it CDOTS it +
     s = re.sub(r"\bbold\s*", "", s)                        # bold 벗김(뒤 {}는 보이지 않는 묶음)
     s = re.sub(r"\bleft\s*\{", "LEFT {", s)                # 보이는 중괄호
     s = re.sub(r"\bright\s*\}", "RIGHT }", s)
