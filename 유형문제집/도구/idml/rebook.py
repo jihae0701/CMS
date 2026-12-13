@@ -13,17 +13,27 @@ python rebook.py <틀.idml> <PDF 폴더> <출력.idml> <링크 폴더(file:… �
 - 차례: 'N. 단원명<탭>표지 쪽' + '빠른 정답<탭>표지 쪽'.
 - --body=<워크북 PDF 이름>(2026-12-13 대수(m) 워크북, 사용자 '대수(m) 워크북 인디자인은 만들어'): 단원 PDF 대신 워크북 한 권 PDF를 2쪽부터(단원 표지 없음),
   차례 쪽 = 쪽 머리 'N. 단원명'이 바뀌는 쪽. 워크북 PDF에 쪽 번호가 인쇄돼 있지 않아 본책처럼 A-마스터 쪽 번호.
+- (2026-12-13 수능특작 대수, 사용자 '수능특작 대수도 만들기', 'PDF에 인쇄된 번호를 그대로')
+  --prefix=<앞말>: 단원 링크 이름 '<앞말>N. 단원명.pdf'.
+  --nopn: 모든 쪽 [없음] 마스터(PDF에 쪽 번호가 인쇄돼 있음 → 마스터 쪽 번호를 넣지 않음).
+  --cover-rgb=R,G,B: 단원·빠른 정답·풀이 표지 색(틀의 보라 대신).
+  --sol=<파일1>|<파일2>|…, --sollabel=<표지 글>: 빠른 정답 뒤 짝수 쪽에 표지(빠른 정답 표지와 같은 꼴, 글만 바꿈) + 다음 홀수 쪽부터 풀이 PDF들을 빈 쪽 없이 이어서. 차례 끝에 '<표지 글><탭>표지 쪽'.
 """
 import sys, os, re, zipfile, subprocess
 from urllib.parse import quote
 
 args = [a for a in sys.argv[1:] if not a.startswith("--")]
-opts = dict(a[2:].split("=", 1) for a in sys.argv[1:] if a.startswith("--"))
+opts = dict(a[2:].split("=", 1) for a in sys.argv[1:] if a.startswith("--") and "=" in a)
 tpl, pdfdir, out, link_dir = args[:4]
 UNITS = args[4:]
 QUICK = opts["quick"]
 BODY = opts.get("body")
-FILES = ([BODY] if BODY else ["%d. %s.pdf" % (i + 1, u) for i, u in enumerate(UNITS)]) + [QUICK]
+PREFIX = opts.get("prefix", "")
+NOPN = "nopn" in [a[2:] for a in sys.argv[1:] if a.startswith("--")]
+SOL = [x for x in opts.get("sol", "").split("|") if x]
+SOLLABEL = opts.get("sollabel", "정답과 풀이")
+FILES = ([BODY] if BODY else ["%s%d. %s.pdf" % (PREFIX, i + 1, u) for i, u in enumerate(UNITS)]) + [QUICK] + SOL
+NQ = len(FILES) - 1 - len(SOL)                                # 빠른 정답 PDF 번호
 
 z = zipfile.ZipFile(tpl)
 files = {n: z.read(n) for n in z.namelist()}
@@ -60,6 +70,7 @@ s1, s2 = T(spreads[1]), T(spreads[2])                     # 2쪽 표지 + 3쪽 P
 pages1 = re.findall(r"<Page .*?</Page>", s1, re.S)
 pages2 = re.findall(r"<Page .*?</Page>", s2, re.S)
 PAGE = {("L", "n"): pages1[0], ("L", "A"): pages2[0], ("R", "A"): pages2[1]}
+PAGE[("R", "n")] = re.sub(r'AppliedMaster="[^"]+"', 'AppliedMaster="n"', pages2[1], count=1)
 assert 'AppliedMaster="n"' in PAGE[("L", "n")] and all('AppliedMaster="n"' not in PAGE[k] for k in (("L", "A"), ("R", "A")))
 rects2 = re.findall(r"<Rectangle .*?</Rectangle>", s2, re.S)
 RECT = {"L": rects2[0], "R": rects2[1]}
@@ -70,6 +81,14 @@ qsp = [s for s in spreads if re.search(r"ParentStory=", T(s)) and any(
 assert len(qsp) == 1, qsp
 qcover_frames = re.findall(r"<TextFrame .*?</TextFrame>", T(qsp[0]), re.S)
 assert len(cover_frames) == 2 and len(qcover_frames) == 2
+if "cover-rgb" in opts:                                    # 표지 채움 색(단원·빠른 정답·풀이 표지 글상자가 쓰는 색 견본)을 바꿈
+    rgb = " ".join(opts["cover-rgb"].split(","))
+    g = T("Resources/Graphic.xml")
+    for cid in set(re.findall(r'FillColor="Color/([^"]+)"', cover_frames[0] + qcover_frames[0])):
+        g, k = re.subn(r'(<Color Self="Color/%s" [^>]*?ColorValue=")[^"]*"' % re.escape(cid), lambda m: m.group(1) + rgb + '"', g)
+        assert k == 1 and 'Space="RGB"' in re.search(r'<Color Self="Color/%s" [^>]*>' % re.escape(cid), g).group(0), cid
+        print("표지 색", cid, "->", rgb)
+    files["Resources/Graphic.xml"] = g.encode("utf-8")
 
 # 1쪽(차례)·마스터 글상자 말고는 지움
 keep_stories = set(re.findall(r'ParentStory="([^"]+)"', T(spreads[0])))
@@ -131,7 +150,7 @@ if BODY:                                                   # 워크북: 2쪽부�
     assert len(starts) == len(UNITS) and sorted(set(hd)) == list(range(1, len(UNITS) + 1)), (starts, hd)
     for k in range(counts[0]):
         plan[p] = ("pdf", 0, k + 1); p += 1
-for u, n in enumerate([] if BODY else counts[:-1]):
+for u, n in enumerate([] if BODY else counts[:NQ]):
     if p % 2 == 1:
         plan[p] = ("blank",); p += 1
     starts.append(p)
@@ -142,8 +161,17 @@ if p % 2 == 1:
     plan[p] = ("blank",); p += 1
 QCOVER = p
 plan[p] = ("qcover",); p += 1
-for k in range(counts[-1]):
-    plan[p] = ("pdf", len(FILES) - 1, k + 1); p += 1
+for k in range(counts[NQ]):
+    plan[p] = ("pdf", NQ, k + 1); p += 1
+SCOVER = None
+if SOL:
+    if p % 2 == 1:
+        plan[p] = ("blank",); p += 1
+    SCOVER = p
+    plan[p] = ("scover",); p += 1
+    for f in range(NQ + 1, len(FILES)):
+        for k in range(counts[f]):
+            plan[p] = ("pdf", f, k + 1); p += 1
 TOTAL = p - 1
 if TOTAL % 2 == 0:
     TOTAL += 1
@@ -156,13 +184,16 @@ for i, left in enumerate(range(2, TOTAL + 1, 2)):
     pg, items = [], []
     for side, num in (("L", left), ("R", left + 1)):
         kind = plan[num]
-        pg.append(page_xml(side, "n" if kind[0] in ("cover", "qcover") else "A", num))
+        pg.append(page_xml(side, "n" if kind[0] in ("cover", "qcover", "scover") or NOPN else "A", num))
         if kind[0] == "cover":
             assert side == "L"
             items += [frame_clone(cover_frames[0], None), frame_clone(cover_frames[1], "%d %s" % (kind[1] + 1, UNITS[kind[1]]))]
         elif kind[0] == "qcover":
             assert side == "L"
             items += [frame_clone(qcover_frames[0], None), frame_clone(qcover_frames[1], None)]
+        elif kind[0] == "scover":
+            assert side == "L"
+            items += [frame_clone(qcover_frames[0], None), frame_clone(qcover_frames[1], SOLLABEL)]
         elif kind[0] == "pdf":
             items.append(rect_xml(side, kind[1], kind[2]))
     h = re.sub(r'<Spread Self="[^"]+"', '<Spread Self="%s"' % sid, head, count=1)
@@ -174,6 +205,8 @@ for i, left in enumerate(range(2, TOTAL + 1, 2)):
 ts = toc_story[0]
 lines = "<Br />".join("<Content>%d. %s\t%d</Content>" % (i + 1, u, starts[i]) for i, u in enumerate(UNITS))
 lines += "<Br /><Content>빠른 정답\t%d</Content>" % QCOVER
+if SOL:
+    lines += "<Br /><Content>%s\t%d</Content>" % (SOLLABEL, SCOVER)
 tx = story_xml[ts]
 a, b = tx.index("<Content>"), tx.rindex("</Content>") + len("</Content>")
 tx = tx[:a] + lines + tx[b:]
@@ -202,6 +235,6 @@ with zipfile.ZipFile(out, "w") as w:
         info = zipfile.ZipInfo(n, date_time=(2026, 12, 13, 0, 0, 0))
         info.compress_type = zipfile.ZIP_STORED if n == "mimetype" else zipfile.ZIP_DEFLATED
         w.writestr(info, files[n])
-print("총 쪽수", TOTAL, "펼침면", 1 + len(new_spreads), "단원 쪽수", counts[:-1], "빠른 정답", counts[-1])
-print("차례:", [("%d. %s" % (i + 1, u), starts[i]) for i, u in enumerate(UNITS)] + [("빠른 정답", QCOVER)])
+print("총 쪽수", TOTAL, "펼침면", 1 + len(new_spreads), "단원 쪽수", counts[:NQ], "빠른 정답", counts[NQ], "풀이", counts[NQ + 1:])
+print("차례:", [("%d. %s" % (i + 1, u), starts[i]) for i, u in enumerate(UNITS)] + [("빠른 정답", QCOVER)] + ([(SOLLABEL, SCOVER)] if SOL else []))
 print("빈 쪽", [k for k, v in plan.items() if v[0] == "blank"], "->", out)
