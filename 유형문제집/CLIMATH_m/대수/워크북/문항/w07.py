@@ -6,12 +6,9 @@
 # 그림이 있던 문항(과천중앙고 기말 7, 군포고(2025) 기말 19, 군포중앙고 기말 15·20, 부흥고(2025) 기말 14)은 조건만으로 풀리므로 그림을 빼고 글을 고침.
 # 풀이는 새로 씀(정답은 학교 정답과 대조, python 수치 검산). 모의고사 변형 답도 python 검산.
 # 2026-12-13 사용자 '이거(안쓰고_남겨둔_문제들) 넣어서 워크북 10단원까지 만들기' → 본책에서 빠진 이 단원 문항 4개를 본책 꼭지 자리(꼭지 끝)에 넣음. 글·풀이는 사용자 파일 그대로. 문제 그림은 본책 그림(도구/그림) 그대로.
+# 2026-12-13 사용자 '워크북 모두 25문제 이하로' → 28 → 25: 2026 과천여고 기말 1(개념01, 기본)·2026 용호고 기말 3(개념03, 기본)·2025 군포고 기말 19(유형04)를 뺌.
 PROBS = [
   # 개념01 사인법칙
-  dict(src="2026 과천여고 기말 1 (개념01)",
-       q=["삼각형 $rm ABC$에서 $A=30 °$, $a=2$일 때, 삼각형 $rm ABC$의 외접원의 반지름의 길이를 구하시오."],
-       ans="$2$", sol=["외접원의 반지름의 길이를 $R$라 하면 사인법칙에 의하여 ${a} over {sin A} =2R$",
-                       "${2} over {sin 30 °} =4=2R$이므로 $R=2$"]),
   dict(src="2026 군포중앙고 기말 6 (개념01)",
        q=["삼각형 $rm ABC$에서 $A=45 °$, $B=75 °$, $overline {rm AB} =4 sqrt 3$일 때, 선분 $rm BC$의 길이를 구하시오."],
        ans="$4 sqrt 2$", sol=["$C=180 ° -(45 ° +75 ° )=60 °$",
@@ -46,9 +43,6 @@ PROBS = [
                            "코사인법칙에 의하여 $cos A= {25k^2 +9k^2 -49k^2} over {2 times 5k times 3k} = it- {1} over {2}$",
                            "따라서 $A=120 °$"]),
   # 개념03 삼각형의 넓이
-  dict(src="2026 용호고 기말 3 (개념03)",
-       q=["$overline {rm AB} =3$, $overline {rm AC} =2 sqrt 2$, $A=45 °$일 때, 삼각형 $rm ABC$의 넓이를 구하시오."],
-       ans="$3$", sol=["삼각형 $rm ABC$의 넓이는 ${1} over {2} times 3 times 2 sqrt 2 times sin 45 ° = {1} over {2} times 3 times 2 sqrt 2 times {sqrt 2} over {2} =3$"]),
   dict(src="2026 과천중앙고 기말 4 (개념03)",
        q=["$overline {rm AB} =6$, $overline {rm AC} =8$인 삼각형 $rm ABC$에서 $sin (B+C)= {1} over {3}$일 때, 삼각형 $rm ABC$의 넓이를 구하시오."],
        ans="$8$", sol=["$A+B+C= pi$이므로 $sin (B+C)= sin ( pi -A)= sin A= {1} over {3}$",
@@ -129,14 +123,6 @@ PROBS = [
                            "$angle {rm BOC} =2A= {2} over {3} pi$이므로 삼각형 $rm OBC$의 외접원의 반지름의 길이를 $r$라 하면",
                            "$r= {overline {rm BC}} over {2 sin {2} over {3} pi} = {2 sqrt {21}} over {sqrt 3} =2 sqrt 7$",
                            "따라서 구하는 넓이는 $pi times (2 sqrt 7 )^2 =28 pi$"]),
-  dict(src="2025 군포고 기말 19 (유형04)",
-       q=["반지름의 길이가 $sqrt 7$인 원에 내접하고 $angle {rm BAC} = {2} over {3} pi$인 삼각형 $rm ABC$가 있다. $angle {rm BAC}$를 이등분하는 직선과 점 $rm A$를 포함하지 않는 호 $rm BC$가 만나는 점을 $rm D$, 선분 $rm AD$와 선분 $rm BC$가 만나는 점을 $rm E$라 하자. $sin ( angle {rm BDA} )= {sqrt {21}} over {7}$일 때, ${overline {rm BE}} ^{2} + {overline {rm CE}} ^{2}$의 값을 구하시오."],
-       ans="${35} over {3}$", sol=["사인법칙에 의하여 $overline {rm BC} =2 sqrt 7 sin {2} over {3} pi =2 sqrt 7 times {sqrt 3} over {2} = sqrt {21}$",
-                                   "호 $rm AB$에 대한 원주각이므로 $angle {rm BCA} = angle {rm BDA}$이고 $overline {rm AB} =2 sqrt 7 times {sqrt {21}} over {7} =2 sqrt 3$",
-                                   "코사인법칙에 의하여 $21=12+ {overline {rm AC}} ^{2} -2 times 2 sqrt 3 times overline {rm AC} times cos {2} over {3} pi$",
-                                   "${overline {rm AC}} ^{2} +2 sqrt 3 overline {rm AC} -9=0$에서 $overline {rm AC} = sqrt 3$",
-                                   "선분 $rm AE$가 $angle {rm BAC}$의 이등분선이므로 $overline {rm BE} `:` overline {rm CE} = overline {rm AB} `:` overline {rm AC} =2`:`1$",
-                                   "$overline {rm BE} = {2 sqrt {21}} over {3}$, $overline {rm CE} = {sqrt {21}} over {3}$이므로 ${overline {rm BE}} ^{2} + {overline {rm CE}} ^{2} = {84} over {9} + {21} over {9} = {35} over {3}$"]),
   dict(src="2026 군포중앙고 기말 15 (유형04)",
        q=["$overline {rm AB} =4 sqrt 5$인 삼각형 $rm ABC$에서 두 선분 $rm AB$, $rm AC$의 중점을 각각 $rm M$, $rm N$이라 하자. 삼각형 $rm ABC$의 외접원 위의 점 $rm D$는 반직선 $rm MN$ 위에 있고 $overline {rm MN} = overline {rm ND}$, $overline {rm AD} =5$이다. 삼각형 $rm ABC$의 외접원의 반지름의 길이를 구하시오."],
        ans="${5 sqrt {13}} over {4}$", sol=["좌표평면에서 $rm A it (0,~0)$, $rm B it (4 sqrt 5 ,~0)$, $rm C it (u,~v)$ $(v>0)$라 하면 $rm M it (2 sqrt 5 ,~0)$, $rm N it LEFT ( {u} over {2} ,~ {v} over {2} RIGHT )$",
