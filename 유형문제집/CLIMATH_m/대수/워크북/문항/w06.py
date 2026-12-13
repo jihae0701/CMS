@@ -3,6 +3,8 @@
 # 본책 STEP3에 숫자 변형으로 들어간 내신 문항(군포중앙고 기말 8, 백영고 16, 인덕원고 기말 18 등)은 넣지 않음.
 # 개념·유형 순(CLIMATH(c) 6. 삼각함수의 그래프), 같은 꼭지 안에서는 쉬운 것 → 어려운 것.
 # 2025 백영고 중간 23은 원문 식이 깨져(f(n)의 진수) 학교 정답과 맞출 수 없어 뺌. 풀이는 새로 씀(정답은 학교 정답과 대조, 수치 검산).
+# 2026-12-13 본책 6단원 완성본에 맞춤: 본책과 같은 꼴인 2026 과천중앙고 기말 8(본책 개념05 부등식과 같음) → 2026 관양고 기말 11,
+# 2026 관양고 기말 18(본책 유형06 tan 그래프와 직선) → 2025 과천중앙고 기말 9로 바꿈. 23문항.
 PROBS = [
   # 개념01 사인함수
   dict(src="2026 과천중앙고 기말 3 (개념01)",
@@ -74,13 +76,12 @@ PROBS = [
        ans="${4} over {3} pi$", sol=["$- {sqrt 3} over {3} < tan x< {sqrt 3} over {3}$이므로 $0 le x< {pi} over {6}$ 또는 ${5} over {6} pi <x< {7} over {6} pi$ 또는 ${11} over {6} pi <x<2 pi$",
                                      "$alpha = {pi} over {6}$, $beta = {5} over {6} pi$, $gamma = {7} over {6} pi$, $delta = {11} over {6} pi$",
                                      "따라서 $( beta - alpha )+( delta - gamma )= {2} over {3} pi + {2} over {3} pi = {4} over {3} pi$"]),
-  dict(src="2026 과천중앙고 기말 8 (개념05)",
-       q=["$0 le x<2 pi$일 때, 부등식 $6 cos^2 ( pi -x)+ cos LEFT ( x+ {pi} over {2} RIGHT ) -5 le 0$의 해가 $alpha le x le beta$ 또는 $gamma le x le delta$이다. $alpha + beta + gamma + delta$의 값을 구하시오."],
-       ans="$4 pi$", sol=["$cos ( pi -x)=- cos x$, $cos LEFT ( x+ {pi} over {2} RIGHT ) =- sin x$이므로 $6 cos^2 x- sin x-5 le 0$",
-                          "$6(1- sin^2 x)- sin x-5 le 0$에서 $6 sin^2 x+ sin x-1 ge 0$, $(3 sin x-1)(2 sin x+1) ge 0$",
-                          "$sin x ge {1} over {3}$ 또는 $sin x le - {1} over {2}$",
-                          "$sin theta = {1} over {3}$ $LEFT ( 0< theta < {pi} over {2} RIGHT )$이라 하면 $theta le x le pi - theta$ 또는 ${7} over {6} pi le x le {11} over {6} pi$",
-                          "따라서 $alpha + beta + gamma + delta = pi +3 pi =4 pi$"]),
+  dict(src="2026 관양고 기말 11 (개념05)",
+       q=["$0 le x le 10$일 때, 부등식 $cos {pi} over {5} x le sin {pi} over {5} x$를 만족시키는 정수 $x$의 개수를 구하시오."],
+       ans="$5$", sol=["${pi} over {5} x= theta$라 하면 $0 le x le 10$에서 $0 le theta le 2 pi$이고 부등식은 $cos theta le sin theta$",
+                       "$0 le theta le 2 pi$에서 두 함수 $y= sin theta$, $y= cos theta$의 그래프를 비교하면 $cos theta le sin theta$의 해는 ${pi} over {4} le theta le {5} over {4} pi$",
+                       "${pi} over {4} le {pi} over {5} x le {5} over {4} pi$에서 ${5} over {4} le x le {25} over {4}$",
+                       "따라서 정수 $x$는 $2$, $3$, $4$, $5$, $6$의 $5$개"]),
   dict(src="2026 신성고 기말 8 (개념05)",
        q=["이차함수 $y=x^2 -x sin theta + cos^2 theta +5 sin theta$의 그래프와 직선 $y=x sin theta +3$이 서로 다른 두 점에서 만나도록 하는 $theta$의 값의 범위는? (단, $0 le theta <2 pi$)"],
        choices=["① ${pi} over {6} < theta < {5} over {6} pi$", "② $0 le theta < {pi} over {6}$ 또는 ${pi} over {6} < theta < {5} over {6} pi$",
@@ -130,11 +131,12 @@ PROBS = [
                        "$n=3$일 때 $0<x<4$에서는 만나지 않고, $4<x<6$에서 $y=-2 sin {pi} over {4} x$는 $0$에서 $2$까지 증가하므로 직선과 한 번 만나며 $x=6$에서도 만난다.",
                        "대칭에 의하여 $x<0$에서도 $2$개이고 원점까지 더하면 $f(3)=5$",
                        "따라서 $f(2)+f(3)=6$"]),
-  dict(src="2026 관양고 기말 18 (유형06)",
-       q=["$- {3} over {2} <x< {5} over {2}$에서 직선 $y=k(2x-1)$과 함수 $y= tan LEFT ( {pi} over {2} x+ {pi} over {4} RIGHT )$의 그래프는 $y$축 위의 점 A와 제$4$사분면 위의 점 $rm B it (a,~b)$에서 만난다. $kab$의 값을 구하시오. (단, $k$는 음의 상수이다.)"],
-       ans="$1$", sol=["점 A는 $rm A it (0,~ tan {pi} over {4} )=(0,~1)$이고 직선 위에 있으므로 $-k=1$, $k=-1$",
-                       "$y= tan LEFT ( {pi} over {2} x+ {pi} over {4} RIGHT )$의 그래프는 점근선 $x= {1} over {2}$ 위의 점 $LEFT ( {1} over {2} ,~0 RIGHT )$에 대하여 대칭이고, 직선 $y=-(2x-1)$도 이 점을 지나므로 점 B는 점 A와 이 점에 대하여 대칭이다.",
-                       "$rm B it (1,~-1)$이므로 $a=1$, $b=-1$이고 $kab=(-1) times 1 times (-1)=1$"]),
+  dict(src="2025 과천중앙고 기말 9 (유형06)",
+       q=["직선 $y= {sqrt 2} over {2}$가 함수 $f(x)=k times 2^x$의 그래프와 만나는 점을 $rm A$라 하고, $0<x<2$에서 함수 $g(x)= sin {pi} over {2} x$의 그래프와 만나는 두 점을 $x$좌표가 작은 것부터 차례대로 $rm B$, $rm C$라 하자. 세 점 $rm A$, $rm B$, $rm C$의 $x$좌표가 이 순서대로 등비수열을 이룰 때, 양수 $k$의 값을 구하시오."],
+       ans="$2^{- {2} over {3}}$", sol=["$sin {pi} over {2} x= {sqrt 2} over {2}$에서 $0<x<2$이면 $0< {pi} over {2} x< pi$이므로 ${pi} over {2} x= {pi} over {4}$ 또는 ${3} over {4} pi$",
+                                         "점 $rm B$, $rm C$의 $x$좌표는 각각 ${1} over {2}$, ${3} over {2}$",
+                                         "점 $rm A$의 $x$좌표를 $t$라 하면 $t$, ${1} over {2}$, ${3} over {2}$가 이 순서대로 등비수열을 이루므로 공비는 $3$이고 $t= {1} over {6}$",
+                                         "$k times 2^{{1} over {6}} = {sqrt 2} over {2} =2^{- {1} over {2}}$이므로 $k=2^{- {1} over {2} - {1} over {6}} =2^{- {2} over {3}}$"]),
   dict(src="2026 부흥고 중간 16 (유형06)",
        q=["자연수 $a$에 대하여 두 함수 $f(x)= tan {pi x} over {6}$, $g(x)= log _{{1} over {2}} {x} over {a} +1$이 있다. 제$1$사분면에서 두 함수 $y=f(x)$와 $y=g(x)$의 그래프가 만나는 점의 개수가 $3$이 되도록 하는 모든 $a$의 값의 합을 구하시오."],
        ans="$24$", sol=["제$1$사분면의 교점에서 $g(x)>0$이므로 $log _{{1} over {2}} {x} over {a} >-1$, ${x} over {a} <2$, $x<2a$",
