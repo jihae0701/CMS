@@ -56,7 +56,7 @@ def check_script(sc):
     if re.search(r"\+\s*CDOTS\s*\+", sc):
         out.append(("합의 줄임표", "'+ CDOTS +' → '+ it CDOTS it +'"))
     if re.search(r"[^`\s]\s?\b(rarrow|RARROW)\b|\b(rarrow|RARROW)\s?[^`\s]", sc) and not re.search(r"`\s*:\s*`", sc):
-        out.append(("명제 화살표 빈칸", "명제라면 'p`` rarrow ``q'(함수 f:X→Y는 'f`:`X`` rarrow ``Y')"))
+        out.append(("화살표 빈칸", "명제 'p`` rarrow ``q', 극한 'lim _{n ``rarrow ``inf}'(함수 f:X→Y는 'f`:`X`` rarrow ``Y')"))
     if re.search(r"(=|<|>|\bleq\b|\bgeq\b|\bLEQ\b|\bGEQ\b)\s*-\s*[0-9A-Za-z]", sc):
         out.append(("음수 it-(권장)", "관계 기호 바로 뒤 음수는 '= it-2'처럼(빼기 기호 앞뒤가 벌어지지 않게)"))
     if re.search(r",(?=[0-9A-Za-z(])", sc) and not multi:
