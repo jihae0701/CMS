@@ -43,16 +43,10 @@ function createForm() {
 
   form.addTextItem().setTitle('학생 이름을 작성해주세요.').setRequired(true);
   form.addTextItem().setTitle('현재 다니고 있는 학교를 작성해주세요.').setRequired(true);
-  form.addTextItem().setTitle('1지망으로 지원한 고등학교를 작성해주세요.').setRequired(true);
 
   form.addMultipleChoiceItem()
     .setTitle('현재 수학 진도를 선택해주세요.')
     .setChoiceValues(['공통수학1 시작 전', '공통수학1 진행 중', '공통수학1 완료', '공통수학2 진행 중 이상'])
-    .setRequired(true);
-
-  form.addMultipleChoiceItem()
-    .setTitle('희망하시는 상담 방법을 선택해주세요.')
-    .setChoiceValues(['전화 상담', '방문 상담'])
     .setRequired(true);
 
   const phoneRule = FormApp.createTextValidation()
