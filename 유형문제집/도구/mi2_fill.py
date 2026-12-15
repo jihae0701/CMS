@@ -1150,6 +1150,21 @@ def build_problem(ref):
                 sol += so[1:]
     # (단, …) 따로
     pr = dict(stem=stem, bogi=bogi, ans=ans, sol=sol, cat=cat, id=it["id"], kind=kind, pics=pics, boxes=boxes)
+    if opts.get("part"):  # (1)(2)… 작은 물음이 서로 이어지지 않는 문항을 나눔: 풀이에서 '(k)' 부분만(물음 글은 'stem', 답은 'ans'로 줌)
+        k = opts["part"]
+        st = [(i, int(m.group(1))) for i, q in enumerate(pr["sol"]) for m in [re.match(r"\s*\((\d)\)", plain(q["segs"]))] if m]
+        i0 = next((i for i, n in st if n == k), None)
+        if i0 is None:
+            LOG.append("나눌 풀이 없음 %s (%d)" % (it["id"], k))
+        else:
+            i1 = next((i for i, n in st if i > i0), len(pr["sol"]))
+            part = [{"segs": [list(g) for g in q["segs"]]} for q in pr["sol"][i0:i1]]
+            for g in part[0]["segs"]:
+                if g[0] == "t" and g[1].strip():
+                    g[1] = re.sub(r"^\s*\(\d\)\s*", "", g[1])
+                    break
+            pr["sol"] = part
+            pr["id"] = "%s(%d)" % (it["id"], k)
     def deep(segs):              # 표·상자 안 글까지
         for s in segs:
             yield s
