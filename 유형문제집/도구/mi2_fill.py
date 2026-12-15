@@ -1152,7 +1152,8 @@ def build_problem(ref):
     pr = dict(stem=stem, bogi=bogi, ans=ans, sol=sol, cat=cat, id=it["id"], kind=kind, pics=pics, boxes=boxes)
     if opts.get("part"):  # (1)(2)… 작은 물음이 서로 이어지지 않는 문항을 나눔: 풀이에서 '(k)' 부분만(물음 글은 'stem', 답은 'ans'로 줌)
         k = opts["part"]
-        st = [(i, int(m.group(1))) for i, q in enumerate(pr["sol"]) for m in [re.match(r"\s*\((\d)\)", plain(q["segs"]))] if m]
+        st = [(i, int(m.group(1)) if m.group(1) else ord(m.group(2)) - 0x2473) for i, q in enumerate(pr["sol"])
+              for m in [re.match(r"\s*(?:\((\d)\)|([⑴-⑼]))", plain(q["segs"]))] if m]
         i0 = next((i for i, n in st if n == k), None)
         if i0 is None:
             LOG.append("나눌 풀이 없음 %s (%d)" % (it["id"], k))
@@ -1161,7 +1162,7 @@ def build_problem(ref):
             part = [{"segs": [list(g) for g in q["segs"]]} for q in pr["sol"][i0:i1]]
             for g in part[0]["segs"]:
                 if g[0] == "t" and g[1].strip():
-                    g[1] = re.sub(r"^\s*\(\d\)\s*", "", g[1])
+                    g[1] = re.sub(r"^\s*(?:\(\d\)|[⑴-⑼])\s*", "", g[1])
                     break
             pr["sol"] = part
             pr["id"] = "%s(%d)" % (it["id"], k)
@@ -1188,6 +1189,9 @@ def build_problem(ref):
                 break
         if not done:
             LOG.append("바꿀 글 없음 %s: %s" % (it["id"], a))
+    for k in sorted(opts.get("sol_drop", []), reverse=True):  # 풀이에서 빼낼 문단(번호, 0부터)
+        if k < len(pr["sol"]):
+            del pr["sol"][k]
     for a, b in opts.get("srep", []):  # 풀이 글 고치기: 통째로 같은 조각을 먼저, 없으면 일부
         segs = [g for q in pr["sol"] for g in q["segs"]] + [g for g in pr["ans"]]
         hit = [g for g in segs if g[0] in ("t", "e") and g[1].strip() == a.strip()] or \
