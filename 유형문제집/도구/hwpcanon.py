@@ -22,7 +22,8 @@ KW_ANY = sorted(set(KW_ANY), key=len, reverse=True)
 # 덩어리 가운데에서도 떼는 긴 명령어(짧은 것은 덩어리 첫머리에서만 뗀다)
 KW_MID = {"over", "times", "TIMES", "cdots", "CDOTS", "root", "sqrt", "alpha", "beta", "gamma", "theta", "omega", "prime",
           "rarrow", "LEFT", "RIGHT", "left", "right", "cdot", "inf", "INF", "delta", "lambda", "sigma",
-          "CDOT", "TRIANGLE", "triangle", "because", "therefore", "THEREFORE", "BECAUSE", "vdots", "angle", "div", "DIV"}
+          "CDOT", "TRIANGLE", "triangle", "because", "therefore", "THEREFORE", "BECAUSE", "vdots", "angle", "div", "DIV",
+          "ln", "sin", "cos", "tan", "sec", "csc", "cot", "log", "pi", "lim"}   # 'kln2' 'xlnx' 'sinpix' (한글 수식은 붙여도 알아봄)
 NOT_SPLIT_WHOLE = set()
 SCRIPTY = {"_", "^"}
 DELIM = {" ", "`", "~", "#", "&"}
@@ -39,7 +40,7 @@ def split_letters(run, at_start):
                     hit = k
                     break
         # 'in' 'it' 'ne' 'le' 'ge' 'pi' 같은 짧은 것은 덩어리 전체가 그것이거나 첫머리일 때만
-        if hit and len(hit) <= 2 and i > 0:
+        if hit and len(hit) <= 2 and i > 0 and not (hit in ("ln", "pi") and run[i - 1].islower() and run[i - 1] not in "ae"):
             hit = None
         if hit and len(hit) <= 2 and i == 0 and hit not in ("rm", "it", "pi", "le", "ge", "ln") and run != hit:
             hit = None

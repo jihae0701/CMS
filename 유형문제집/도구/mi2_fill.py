@@ -146,6 +146,8 @@ def fix_eq(sc):
     s = re.sub(r"\bINF\b", "inf", s)
     s = re.sub(r"(?<=[A-Za-z0-9}])\s*[`~]*\s*(?:->|\brarrow\b)\s*[`~]*\s*(?=[-+0-9A-Za-z{])", " `rarrow `", s)
     s = re.sub(r"\bBULLET\b", "CDOT", s)
+    s = re.sub(r"\^\s*\{([^{}]*)\}\s*\^\s*\{([^{}]*)\}", r"^{\1 ^{\2}}", s)   # e^x^2 → e^{x^{2}}
+    s = s.replace("＞", ">").replace("＜", "<")
     s = re.sub(r"\^\s*\{\s*C\s*\}", "^{{C}}", s)    # 적분상수 e^C (미적분Ⅱ에는 여집합이 없음)
     s = re.sub(r"\s*\bDEG\b", " \u00b0", s)
     s = re.sub(r"\^\s*\{\s*circ\s*\}", " \u00b0", s)
@@ -445,7 +447,13 @@ def split_ans(segs):
     lines = [l for l in lines if any((g[0] == "t" and g[1].strip()) or g[0] != "t" for g in l)]
     if not lines:
         return [], []
-    ans = lines[0]
+    ans = [list(g) for g in lines[0]]
+    for g in ans:  # 원본 '답.' 표지는 뺌(' 정답 '이 앞에 붙음)
+        if g[0] == "t":
+            if re.match(r"^\s*답\s*\.\s*", g[1]):
+                g[1] = re.sub(r"^\s*답\s*\.\s*", "", g[1])
+            if g[1].strip():
+                break
     k = 1
     while k < len(lines) and re.match(r"^\s*\(\d+\)", plain(lines[k])) and len(plain(lines[k])) < 80 and re.match(r"^\s*\(\d+\)", plain(ans)):
         ans = ans + [["t", "  "]] + lines[k]
@@ -454,17 +462,25 @@ def split_ans(segs):
 
 
 PILE_OPEN = re.compile(r"^\s*(LEFT|left)\s*\(\s*pile\s*\{[^{}]*#[^{}]*\}\s*((RIGHT|right)\s*\.)?\s*$")
+PILE_OPEN2 = re.compile(r"^\s*(LEFT|left)\s*\(\s*pile\s*\{[^{}]*\}\s*((RIGHT|right)\s*\.)?\s*$")
 PILE_CLOSE = re.compile(r"^\s*((LEFT|left)\s*\.)?\s*pile\s*\{[^{}]*#[^{}]*\}\s*(RIGHT|right)\s*\)\s*$")
 
 
 def unpile(segs):
     """'(단, …)'의 큰 괄호를 pile로 만든 수식 → 글자 괄호"""
-    out = []
+    out, opened = [], False
     for g in segs:
-        if g[0] == "e" and PILE_OPEN.match(H.unescape(g[1])):
-            out.append(["t", "("])
-        elif g[0] == "e" and PILE_CLOSE.match(H.unescape(g[1])):
-            out.append(["t", ")"])
+        u = H.unescape(g[1]) if g[0] == "e" else ""
+        if g[0] == "e" and (PILE_OPEN.match(u) or PILE_OPEN2.match(u)):
+            out.append(["t", "("]); opened = True
+        elif g[0] == "e" and PILE_CLOSE.match(u):
+            out.append(["t", ")"]); opened = False
+        elif g[0] == "e" and opened and re.search(r"(RIGHT|right)\s*\)\s*$", u) and not re.search(r"(LEFT|left)\s*\(", u):
+            body = re.sub(r"^\s*(LEFT|left)\s*\.\s*", "", u)
+            body = re.sub(r"\s*(RIGHT|right)\s*\)\s*$", "", body)
+            if body.strip():
+                out.append(["e", body.strip()])
+            out.append(["t", ")"]); opened = False
         else:
             out.append(g)
     return out
@@ -721,6 +737,30 @@ def table_subs(it):
     return [(c, a, so) for c, (a, so) in zip(cells, ens)]
 
 
+def deep_text(x):
+    if isinstance(x, str):
+        return x
+    if isinstance(x, list):
+        if x and x[0] in ("t", "e") and len(x) == 2 and isinstance(x[1], str):
+            return x[1]
+        return " ".join(deep_text(y) for y in x)
+    if isinstance(x, dict):
+        return deep_text(x.get("segs", []))
+    return ""
+
+
+TAG_RE = re.compile(r"^(대표문제|서술형|B\s*\$?[-+0]?\$?|B0|B\+|B-|수능기출|평가원기출|교육청\s*기출|도전|\s)*$")
+
+
+def is_tag_para(q):
+    """원본의 난이도·대표문제 표지만 담은 표 문단"""
+    sg = [g for g in q["segs"] if not (g[0] == "t" and not g[1].strip())]
+    if not sg or not all(g[0] in ("tbl", "box") for g in sg):
+        return False
+    txt = deep_text(sg).replace("rect", "").replace("container", "")
+    return bool(TAG_RE.match(txt.strip())) and txt.strip() != ""
+
+
 def build_problem(ref):
     """ref → dict(stem=[문단 조각열...], bogi=[항목] or None, cond=None, pics=[...], ans=조각열, sol=[문단], cat)"""
     opts = {}
@@ -771,6 +811,7 @@ def build_problem(ref):
                 sol += so[1:]
         return dict(stem=stem, bogi=None, ans=ans, sol=sol, cat=cat, id=it["id"] + "표", kind="표묶음", pics=[], boxes=[])
     stem = [{"segs": [list(s) for s in q["segs"]]} for q in trim_paras(it["stem"])]
+    stem = [q for q in stem if not is_tag_para(q)]
     # 묶음 머리 없이 쓰는 A단계 낱문항: 머리글을 앞에 붙임
     if it.get("group") and not opts.get("no_group_head"):
         head = [list(s) for s in it["group"]["segs"]]
@@ -784,6 +825,7 @@ def build_problem(ref):
         stem = [{"segs": head_segs(opts["head"])}] + stem
     # 표·그림·보기 꺼내기
     bogi, pics, boxes = None, [], []
+    had_pic = any(g[0] == "pic" for q in stem for g in q["segs"])
     for q in stem:
         keep = []
         for s in q["segs"]:
@@ -797,6 +839,14 @@ def build_problem(ref):
                 keep.append(s)
         q["segs"] = keep
     for q in stem:
+        sg0 = q["segs"]
+        for i, g in enumerate(sg0):           # 그림 옆에 맞춘 줄바꿈('넓이⏎가') → 이어 쓰기
+            if g[0] == "br" and i + 1 < len(sg0):
+                nx = sg0[i + 1]
+                if nx[0] == "t" and re.match(r"^(가|이|를|을|의|에|와|과|로|으로|는|은|도|라|이다|일|인|에서)(\s|$|[,.])", nx[1]):
+                    sg0[i] = ["t", ""]
+                elif had_pic:
+                    sg0[i] = ["t", " "]
         merged = []
         for sg in q["segs"]:
             if sg[0] == "t" and merged and merged[-1][0] == "t":
@@ -873,6 +923,11 @@ def build_problem(ref):
             stem[qi]["segs"] = segs
             if items:
                 bogi = items
+    if not mc:     # 객관식 아닌 '…의 값은?' → '…의 값을 구하시오.'
+        for q in stem:
+            for g in q["segs"]:
+                if g[0] == "t" and re.search(r"값은\s*\?", g[1]):
+                    g[1] = re.sub(r"값은\s*\?", "값을 구하시오.", g[1])
     sol = clean_sol(trim_paras(it["sol"]), mc)
     if it.get("more_en") and not mc:
         # 문단 안에 (1)(2)… 작은 물음마다 미주가 따로 달린 꼴
@@ -904,6 +959,8 @@ def build_problem(ref):
                 break
         if not done:
             LOG.append("바꿀 글 없음 %s: %s" % (it["id"], a))
+    if opts.get("ans_to_sol"):  # 원본 정답 줄이 풀이 첫 줄인 꼴 → 풀이 앞으로
+        pr["sol"] = [{"segs": [g for g in pr["ans"] if g[0] != "pic"]}] + list(pr["sol"])
     if "ans" in opts:
         pr["ans"] = opts["ans"] if isinstance(opts["ans"], list) else [["t", opts["ans"]]]
     if opts.get("drop_pics"):

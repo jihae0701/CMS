@@ -9,6 +9,7 @@
   CONCEPTS = [("개념 제목", ["줄", ...]), ...]   # 제목·줄에 $수식$ (한글 수식 스크립트)
   TYPES = ["유형 제목", ...]
 줄 앞 표지: "[tip] "(1등급 tip), "[예] ", "[참고] " → 1단원의 표지 그림. 줄 안 "\t" → 탭.
+그림 줄: "[그림] a.png b.png" → 도구/그림/의 PNG를 가운데 문단에 나란히(폭은 도구/그림/<접두>_widths.json, HWPUNIT).
 """
 import sys, os, re, json, zipfile, importlib.util
 from xml.sax.saxutils import escape
@@ -73,6 +74,37 @@ MARK = {}
 for b, k in (("image2", "tip"), ("image5", "예"), ("image6", "참고")):
     m = re.search(r'<hp:pic\b(?:(?!</hp:pic>).)*?binaryItemIDRef="%s".*?</hp:pic>' % b, X, re.S)
     MARK[k] = m.group(0)
+
+# 그림 틀(1단원 문제 그림 image8)
+PIC_T = re.search(r'<hp:pic\b(?:(?!</hp:pic>).)*?binaryItemIDRef="image8".*?</hp:pic>', X, re.S).group(0)
+FIGDIR = os.path.join(HERE, "그림")
+NEWBIN = []          # (이름, png 바이트)
+
+
+def fig_xml(fname):
+    from PIL import Image
+    import io
+    data = open(os.path.join(FIGDIR, fname), "rb").read()
+    wj = os.path.join(FIGDIR, fname.split("_")[0] + "_widths.json")
+    W = json.load(open(wj)).get(fname, 10000) if os.path.exists(wj) else 10000
+    pw, ph = Image.open(io.BytesIO(data)).size
+    w, h = W, int(W * ph / pw)
+    name = "mi2fig%d" % (len(NEWBIN) + 1)
+    NEWBIN.append((name, data))
+    ow, oh = pw * 75, ph * 75
+    t = PIC_T.replace('binaryItemIDRef="image8"', 'binaryItemIDRef="%s"' % name)
+    t = re.sub(r'<hp:orgSz width="\d+" height="\d+"/>', '<hp:orgSz width="%d" height="%d"/>' % (ow, oh), t)
+    t = re.sub(r'<hp:curSz width="\d+" height="\d+"/>', '<hp:curSz width="%d" height="%d"/>' % (w, h), t)
+    t = re.sub(r'centerX="\d+" centerY="\d+"', 'centerX="%d" centerY="%d"' % (w // 2, h // 2), t)
+    t = re.sub(r'<hc:scaMatrix e1="[\d.]+" e2="0" e3="0" e4="0" e5="[\d.]+" e6="0"/>',
+               '<hc:scaMatrix e1="%.6f" e2="0" e3="0" e4="0" e5="%.6f" e6="0"/>' % (w / ow, h / oh), t)
+    t = re.sub(r'<hp:imgRect>.*?</hp:imgRect>', '<hp:imgRect><hc:pt0 x="0" y="0"/><hc:pt1 x="%d" y="0"/><hc:pt2 x="%d" y="%d"/><hc:pt3 x="0" y="%d"/></hp:imgRect>' % (ow, ow, oh, oh), t, flags=re.S)
+    t = re.sub(r'<hp:imgClip [^>]*/>', '<hp:imgClip left="0" right="%d" top="0" bottom="%d"/>' % (ow, oh), t)
+    t = re.sub(r'<hp:imgDim [^>]*/>', '<hp:imgDim dimwidth="%d" dimheight="%d"/>' % (ow, oh), t)
+    t = re.sub(r'<hp:sz width="\d+" widthRelTo="ABSOLUTE" height="\d+"', '<hp:sz width="%d" widthRelTo="ABSOLUTE" height="%d"' % (w, h), t)
+    t = re.sub(r"<hp:shapeComment>.*?</hp:shapeComment>", "<hp:shapeComment>그림입니다.</hp:shapeComment>", t, flags=re.S)
+    return t, h
+
 
 # ---------------------------------------------------------------- id
 _nid = [max(int(v) for v in re.findall(r'\b(?:id|instid)="(\d+)"', X)) + 5000]
@@ -204,6 +236,17 @@ assert "<hp:t" not in FIRST_P
 P34 = '<hp:p id="2147483648" paraPrIDRef="34" styleIDRef="0" pageBreak="0" columnBreak="0" merged="0"><hp:run charPrIDRef="16">%s</hp:run></hp:p>'
 
 
+P12 = '<hp:p id="2147483648" paraPrIDRef="12" styleIDRef="0" pageBreak="0" columnBreak="0" merged="0"><hp:run charPrIDRef="16">%s</hp:run></hp:p>'
+
+
+def fig_para(line):
+    xs, hs = [], []
+    for fn in line.split()[1:]:
+        x, h = fig_xml(fn)
+        xs.append(renum(x)); hs.append(h)
+    return P12 % ("<hp:t>    </hp:t>".join(xs) + "<hp:t/>"), max(hs)
+
+
 def con_para(line):
     m = re.match(r"\[(tip|예|참고)\] ?", line)
     body = line[m.end():] if m else line
@@ -214,6 +257,11 @@ def con_para(line):
 def concept_block(no, title, lines, page_break):
     paras, hs = [FIRST_P], []
     for ln in lines:
+        if ln.startswith("[그림] "):
+            p, fh = fig_para(ln)
+            paras.append(p)
+            hs.append(fh + 400)
+            continue
         p, m = con_para(ln)
         paras.append(p)
         lead = (4281 + 475) if m else 0
@@ -286,11 +334,19 @@ for n in drop:
     bid = n.split("/")[1].split(".")[0]
     hpf = re.sub(r'<opf:item id="%s" [^>]*/>' % bid, "", hpf)
     del FILES[n]
+for name, data in NEWBIN:
+    FILES["BinData/%s.png" % name] = data
+    hpf = hpf.replace("</opf:manifest>", '<opf:item id="%s" href="BinData/%s.png" media-type="image/png" isEmbeded="1"/></opf:manifest>' % (name, name))
 FILES["Contents/content.hpf"] = hpf.encode()
 
 zo = zipfile.ZipFile(OUT, "w", zipfile.ZIP_DEFLATED)
 for it in INFOS:
     if it.filename in FILES:
         zo.writestr(it, FILES[it.filename], compress_type=zipfile.ZIP_STORED if it.filename == "mimetype" else zipfile.ZIP_DEFLATED)
+names = {i.filename for i in INFOS}
+for name, _ in NEWBIN:
+    fn = "BinData/%s.png" % name
+    if fn not in names:
+        zo.writestr(fn, FILES[fn], compress_type=zipfile.ZIP_STORED)
 zo.close()
 print("%s: 개념 %d · 유형 %d, 수식 %d, 그림 뺌 %d" % (OUT, len(U.CONCEPTS), len(U.TYPES), sec.count("<hp:equation "), len(drop)))
