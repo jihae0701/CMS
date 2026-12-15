@@ -2,7 +2,7 @@
 """CLIMATH(m) 미적분Ⅱ 문제 그림 (2026-12-15).
 내신고쟁이(G..)·수능특강(SN)·기출의 미래(GM) 문제 그림을 그림 약속(그림규칙/math-figure-rules)대로 다시 그림. 해설 그림은 그대로 둠.
 KATEX_DIR=도구/npmk/node_modules/katex/dist python3 도구/그림/draw_mi2m.py [파일 …] → 도구/그림/mi2p_<목록>_<번호>.png, 폭 mi2p_widths.json
-문제 그림이라 글씨 1.6배·선 1.4배(extras.bold). 그림 긴 변은 약속(LONG_SIDE)의 1.2배, 글씨 크기는 그대로. mi2_fill.py가 문항 그림 자리에 이 PNG를 넣는다.
+문제 그림이라 글씨 1.6배·선 1.4배(extras.bold). 그림 긴 변은 약속(LONG_SIDE)의 1.2배, 글씨 크기는 그대로. x축 왼쪽·y축 아래쪽 끝은 약속보다 AX_MORE(30px) 더 길게. mi2_fill.py가 문항 그림 자리에 이 PNG를 넣는다.
 값(문자로만 주어진 것은 보기 좋은 값으로):
 - G11_126  a=9 (P(2, 9), k=2) — y축은 0.2배로 줄여 그림
 - GM_107   n=1 (T: y=(√3/2)x², P(2, 2√3), 원 반지름 2√3, R(−1, √3)) — 원본 hwp에 문제 그림이 없어 문제 글로 그림
@@ -578,6 +578,23 @@ PROB = {
     "mi2p_G21_392.png": G21_392, "mi2p_G21_393.png": G21_393, "mi2p_G21_394.png": G21_394, "mi2p_G21_395.png": G21_395,
     "mi2p_SN_76.png": SN_76, "mi2p_GM_131.png": GM_131, "mi2p_GM_132.png": GM_132, "mi2p_GM_133.png": GM_133,
 }
+# m 교재(사용자 요청): x축 왼쪽 끝·y축 아래쪽 끝을 AX_MORE px 더 길게 — 보이는 범위로 정해진 끝도, O 글자로 정해진 끝도
+AX_MORE = 30
+_orig_ext = M.Frame._extend_axes
+
+
+def _ext_more(self):
+    ix, iy = getattr(self, "_axes", (None, None))
+    if ix is not None:
+        import re as _re
+        self.svg[ix] = _re.sub(r'x1="([-\d.]+)"', lambda m: 'x1="%.1f"' % (float(m.group(1)) - AX_MORE), self.svg[ix], count=1)
+        self.svg[iy] = _re.sub(r'y1="([-\d.]+)"', lambda m: 'y1="%.1f"' % (float(m.group(1)) + AX_MORE), self.svg[iy], count=1)
+    _orig_ext(self)
+
+
+M.Frame._extend_axes = _ext_more
+# 그림 하나만 더 크게(사용자 요청): 2단원 50번(고쟁이 265)은 가로로 길어 글씨와 선이 너무 가까움 → 1.5배
+BIG = {"mi2p_G12_265.png": 1.5}
 FIGS = {k: bold(v) for k, v in PROB.items()}
 # 글자 자리를 손으로 정한 그림(자동 옮기기 끔)
 HAND = {"mi2p_G21_315.png", "mi2p_G21_364.png", "mi2p_G21_389.png", "mi2p_G21_390.png", "mi2p_G21_392.png", "mi2p_G21_393.png",
@@ -585,9 +602,12 @@ HAND = {"mi2p_G21_315.png", "mi2p_G21_364.png", "mi2p_G21_389.png", "mi2p_G21_39
 
 if __name__ == "__main__":
     M.LONG_SIDE = int(M.LONG_SIDE * 1.2)       # m 교재: 그림만 1.2배(글씨 크기는 그대로) — 사용자 요청
+    M.AX_PAST = 22 + AX_MORE                    # m 교재: O 글자에 맞춰 늘인 끝도 AX_MORE만큼 더
     wf = os.path.join(HERE, "mi2p_widths.json")
     W = json.load(open(wf)) if os.path.exists(wf) else {}
+    BASE = M.LONG_SIDE
     for name_ in sys.argv[1:] or FIGS:
+        M.LONG_SIDE = int(BASE * BIG.get(name_, 1))
         W[name_] = M.fit_shoot(name_, FIGS[name_], None, HERE, fix=name_ not in HAND)
         print(name_, W[name_])
     json.dump(W, open(wf, "w"), indent=1, sort_keys=True)
