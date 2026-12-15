@@ -52,7 +52,7 @@ def fix(s0):
         CNT["손으로 고침"] += 1
         return HAND[s0]
     s = s0
-    s = re.sub(r"\broot\s*\{(?![^}]*\bof\b)", "sqrt {", s)
+    s = re.sub(r"\broot\s*\{(?![^{}]*\}\s*of\b)", "sqrt {", s)   # 'root {3} of {x}'(거듭제곱근)는 그대로
     # 극한 아래 화살표: lim _{n `rarrow `inf}
     s = re.sub(r"lim\s*(?:_|from)\s*\{\s*n\s*`*\s*(?:->|rarrow)\s*`*\s*(?:INF|inf|n)?\s*\}", "lim _{n `rarrow `inf}", s)
     s = re.sub(r"\bn\s*`+\s*->\s*`+\s*INF\b", "n `rarrow `inf", s)              # 'n` -> ` INF'

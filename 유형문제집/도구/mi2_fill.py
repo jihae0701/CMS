@@ -144,6 +144,8 @@ def fix_eq(sc):
     s = re.sub(r"\ue04d([^\ue04d]*)\ue04d", r" left| \1 right| ", s).replace("\ue04d", "|")
     s = re.sub(r"(?<![A-Za-z])(?:rm\s*)?bar\s*([A-Z]{2,3})(?![A-Za-z])", r"overline {rm \1}", s)   # 선분 bar AB → overline {rm AB}
     s = re.sub(r"\b(GEQ|LEQ|GE|LE)(?=[a-z0-9(])", r"\1 ", s)
+    if s.count("{") > s.count("}"):                  # 원본에서 끝 '}'가 빠진 식: 끝에 닫아 줌
+        s += " }" * (s.count("{") - s.count("}"))
     s = HC.canon(s)
     s = FX.fix(s)
     s = re.sub(r"\blim\s*_\s*\{((?:[^{}]|\{[^{}]*\})*)\}", _lim_sub, s)
@@ -167,7 +169,7 @@ def fix_eq(sc):
     s = re.sub(r"\b(sin|cos|tan|sec|csc|cot)\s*(?!`)(?=[A-Za-z0-9({])", lambda m: m.group(1) + " `", s)
     s = re.sub(r"\{\s*\}\s*(?=\{)", "", s)            # lim _{…} {} {…} 의 빈 묶음
     s = re.sub(r"(lim _\{[^{}]*\})\s*\{\s*\}", r"\1", s)   # lim _{…} {} sqrt …
-    s = re.sub(r"\broot\s*\{", "sqrt {", s)
+    s = re.sub(r"\broot\s*\{(?![^{}]*\}\s*of\b)", "sqrt {", s)   # 'root {3} of {x}'(거듭제곱근)는 그대로
     s = re.sub(r"\broot\s+([0-9A-Za-z]+)\b(?!\s*of)", r"sqrt {\1}", s)
     s = re.sub(r"\bsqrt\s+([0-9A-Za-z]+)\b", r"sqrt {\1}", s)
     s = re.sub(r" {2,}", " ", s)
@@ -514,7 +516,8 @@ def split_ans(segs):
             if g[1].strip():
                 break
     k = 1
-    while k < len(lines) and re.match(r"^\s*\(\d+\)", plain(lines[k])) and len(plain(lines[k])) < 80 and re.match(r"^\s*\(\d+\)", plain(ans)):
+    while k < len(lines) and re.match(r"^\s*\(\d+\)", plain(lines[k])) and len(plain(lines[k])) < 80 and re.match(r"^\s*\(\d+\)", plain(ans)) \
+            and re.match(r"^\s*(\(\d+\))", plain(lines[k])).group(1) not in plain(ans):
         ans = ans + [["t", "  "]] + lines[k]
         k += 1
     return ans, [{"segs": l} for l in lines[k:]]
@@ -645,6 +648,31 @@ def get(ref):
                 st = st[1:]
         it["stem"] = st
     inline_choices(it)
+    if cat.get("kind") == "gj":                       # 고쟁이: '⑴'·'$(1)$' 작은 물음 머리 → 글자 '(1)', 물음 글에서는 앞에서 줄을 바꿈
+        def subhead(segs, brk):
+            out = []
+            for g in segs:
+                if g[0] == "e" and re.fullmatch(r"\s*(?:LEFT\s*)?\(\s*\d\s*(?:RIGHT\s*)?\)\s*", g[1]):
+                    g = ["t", "(%s)" % re.search(r"\d", g[1]).group(0)]
+                    if brk and out and any(x[0] != "t" or x[1].strip() for x in out) and out[-1][0] != "br":
+                        out.append(["br"])
+                    out.append(g)
+                    continue
+                if g[0] == "t" and re.search("[⑴-⑼]", g[1]):
+                    for k, piece in enumerate(re.split(r"(?=[⑴-⑼])", g[1])):
+                        if not piece:
+                            continue
+                        if re.match("[⑴-⑼]", piece):
+                            piece = "(%d) " % (ord(piece[0]) - 0x2473) + piece[1:].lstrip()
+                            if brk and out and any(x[0] != "t" or x[1].strip() for x in out) and out[-1][0] != "br":
+                                out.append(["br"])
+                        out.append(["t", piece])
+                    continue
+                out.append(g)
+            return out
+        it["stem"] = [dict(q, segs=subhead(q["segs"], True)) for q in it["stem"]]
+        it["sol"] = [dict(q, segs=subhead(q["segs"], False)) for q in it["sol"]]
+        it["ans"] = subhead(it["ans"], False)
     if cat.get("kind") == "gm":                       # 기출의 미래: 글 속 숫자·좌표를 수식으로
         it["stem"] = [dict(q, segs=gm_math(q["segs"])) for q in it["stem"]]
         it["sol"] = [dict(q, segs=gm_math(q["segs"])) for q in it["sol"]]
@@ -1153,17 +1181,24 @@ def build_problem(ref):
     if opts.get("part"):  # (1)(2)… 작은 물음이 서로 이어지지 않는 문항을 나눔: 풀이에서 '(k)' 부분만(물음 글은 'stem', 답은 'ans'로 줌)
         k = opts["part"]
         st = [(i, int(m.group(1)) if m.group(1) else ord(m.group(2)) - 0x2473) for i, q in enumerate(pr["sol"])
-              for m in [re.match(r"\s*(?:\((\d)\)|([⑴-⑼]))", plain(q["segs"]))] if m]
+              for m in [re.match(r"\s*(?:\(\$?(\d)\$?\)|([⑴-⑼]))", plain(q["segs"]))] if m]
         i0 = next((i for i, n in st if n == k), None)
         if i0 is None:
             LOG.append("나눌 풀이 없음 %s (%d)" % (it["id"], k))
         else:
             i1 = next((i for i, n in st if i > i0), len(pr["sol"]))
             part = [{"segs": [list(g) for g in q["segs"]]} for q in pr["sol"][i0:i1]]
-            for g in part[0]["segs"]:
-                if g[0] == "t" and g[1].strip():
-                    g[1] = re.sub(r"^\s*(?:\(\d\)|[⑴-⑼])\s*", "", g[1])
-                    break
+            sg = part[0]["segs"]
+            j = next((i for i, g in enumerate(sg) if not (g[0] == "t" and not g[1].strip())), None)
+            if j is not None and j + 2 < len(sg) and sg[j][0] == "t" and sg[j][1].strip() == "(" and sg[j + 1][0] == "e" \
+                    and re.fullmatch(r"\s*\d\s*", sg[j + 1][1]) and sg[j + 2][0] == "t" and sg[j + 2][1].startswith(")"):
+                sg[j + 2][1] = sg[j + 2][1][1:].lstrip()          # '($1$)' 꼴 머리
+                del sg[j:j + 2]
+            else:
+                for g in sg:
+                    if g[0] == "t" and g[1].strip():
+                        g[1] = re.sub(r"^\s*(?:\(\d\)|[⑴-⑼])\s*", "", g[1])
+                        break
             pr["sol"] = part
             pr["id"] = "%s(%d)" % (it["id"], k)
     def deep(segs):              # 표·상자 안 글까지
@@ -1192,6 +1227,21 @@ def build_problem(ref):
     for k in sorted(opts.get("sol_drop", []), reverse=True):  # 풀이에서 빼낼 문단(번호, 0부터)
         if k < len(pr["sol"]):
             del pr["sol"][k]
+    if opts.get("pic_map"):  # 원본 그림 파일이 한 문항씩 밀린 경우: 그림 이름 바꿔 끼우기
+        for q in pr["sol"]:
+            for g in q["segs"]:
+                if g[0] == "pic" and g[1] in opts["pic_map"]:
+                    m = opts["pic_map"][g[1]]  # 이름, 또는 (이름, 너비, 높이)
+                    if isinstance(m, str):
+                        g[1] = m
+                    else:
+                        g[1], g[2], g[3] = m
+    for k, h in opts.get("sol_set", []):  # 풀이 문단 하나를 통째로 새로 씀('…$수식$…')
+        if k < len(pr["sol"]):
+            pr["sol"][k] = {"segs": head_segs(h)}
+    if opts.get("sol_nopic"):  # 풀이 글 속 작은 표지 그림 빼기
+        for q in pr["sol"]:
+            q["segs"] = [g for g in q["segs"] if g[0] != "pic"]
     for a, b in opts.get("srep", []):  # 풀이 글 고치기: 통째로 같은 조각을 먼저, 없으면 일부
         segs = [g for q in pr["sol"] for g in q["segs"]] + [g for g in pr["ans"]]
         hit = [g for g in segs if g[0] in ("t", "e") and g[1].strip() == a.strip()] or \
