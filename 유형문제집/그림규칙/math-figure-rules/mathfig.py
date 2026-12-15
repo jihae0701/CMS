@@ -27,6 +27,7 @@ FONT = 22          # 그림 안 글씨 크기(px). 모두 같게. 면을 채우�
 STROKE = 3.2       # 곡선·도형 테두리 굵기
 LN = 2.0           # 직선·선분 굵기
 AX = 2.0           # 좌표축 굵기
+AX_PAST = 22       # x축 왼쪽·y축 아래쪽 끝이 원점 글자 O보다 더 나가는 길이(px)
 K_HWP = 6.4        # 문서에 넣을 때 PNG 1픽셀당 HWPUNIT (모든 그림 같게)
 ZOOM = 1.0         # fit_shoot가 조정한다(그림 크기만 바뀌고 글자·화살표 크기는 그대로)
 LONG_SIDE = 10000  # 그림의 긴 변(문서 HWPUNIT). 도형·그래프 그림은 모두 이 크기로 맞춰 도형과 글씨의 비율을 같게 한다
@@ -128,6 +129,7 @@ class Frame:
         x는 x축 아래(글자 오른쪽 끝 = 화살표 끝 바로 왼쪽). 가로축이 t이면 axes("t")"""
         self.xaxis(self.xr[0], self.xr[1], xname)
         (ox, yb), (_, yt) = self.P(0, self.yr[0]), self.P(0, self.yr[1])
+        self._axes = (len(self.svg) - 1, len(self.svg))        # render에서 원점 쪽 끝을 O 글자 바깥까지 늘림
         self.svg.append('<line x1="%.1f" y1="%.1f" x2="%.1f" y2="%.1f" stroke="#000" stroke-width="%s" marker-end="url(#ar)"/>'
                         % (ox, yb, ox, yt, AX))
         self.labels.append((ox - 10, yt + 3.7, yname, 22, "rc"))
@@ -177,7 +179,40 @@ class Frame:
         """점 이름은 로만체(\\mathrm)"""
         self.lab(p, r"\mathrm{%s}" % name, anc, dx, dy)
 
+    def _extend_axes(self):
+        """약속: x축 왼쪽 끝·y축 아래쪽 끝은 원점 글자 O보다 더 나가게(AX_PAST px). 그림 밖으로 나가면 그림을 넓힌다."""
+        ix, iy = getattr(self, "_axes", (None, None))
+        if ix is None:
+            return
+        ox, oy = self.P(0, 0)
+        ob = None
+        for l in self.labels:
+            if l[2] in ("O", r"\mathrm{O}") and abs(l[0] - ox) < 60 and abs(l[1] - oy) < 60:
+                size = l[3] if l[3] > FONT + 4 else FONT
+                w, h = 0.85 * size, 1.0 * size                    # KaTeX O 글자 상자(어림)
+                fx = {"l": 0, "c": 0.5, "r": 1}[l[4][0]]
+                fy = {"t": 0, "c": 0.5, "b": 1}[l[4][1] if len(l[4]) > 1 else "c"]
+                ob = (l[0] - fx * w, l[1] - fy * h, l[0] - fx * w + w, l[1] - fy * h + h)
+                break
+        if ob is None:
+            return
+        rx = re.compile(r'x1="([-\d.]+)"')
+        ry = re.compile(r'y1="([-\d.]+)"')
+        xl = min(float(rx.search(self.svg[ix]).group(1)), ob[0] - AX_PAST, ox - AX_PAST)
+        yb = max(float(ry.search(self.svg[iy]).group(1)), ob[3] + AX_PAST, oy + AX_PAST)
+        self.svg[ix] = rx.sub('x1="%.1f"' % xl, self.svg[ix], 1)
+        self.svg[iy] = ry.sub('y1="%.1f"' % yb, self.svg[iy], 1)
+        dx = max(0.0, 4 - xl)
+        if yb > self.h - 4:
+            self.h = int(yb + 4)
+        if dx:
+            self.w = int(self.w + dx)
+            self.svg = [self.svg[0], '<g transform="translate(%.1f,0)">' % dx] + self.svg[1:] + ["</g>"]
+            self.labels = [(l[0] + dx,) + tuple(l[1:]) for l in self.labels]
+        self._axes = (None, None)
+
     def render(self):
+        self._extend_axes()
         svg = '<svg width="%d" height="%d" style="position:absolute;left:0;top:0">%s</svg>' % (self.w, self.h, "".join(self.svg))
         return page(svg, self.labels, self.w, self.h), self.w, self.h
 
