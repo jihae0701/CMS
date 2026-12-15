@@ -3,7 +3,6 @@
 python 도구/fix_mi2_eqrules.py 입력.hwpx 출력.hwpx
 """
 import sys, re, html, zipfile, collections
-src, dst = sys.argv[1:3]
 CNT = collections.Counter()
 
 def bal(s):
@@ -102,34 +101,36 @@ def fix(s0):
     s = bal(s)
     return s
 
-z = zipfile.ZipFile(src)
-x = z.read("Contents/section0.xml").decode("utf-8")
-def rep(m):
-    a = html.unescape(m.group(2)); b = fix(a)
-    if a != b: CNT["고친 수식"] += 1
-    return m.group(1) + html.escape(b, quote=False) + m.group(3)
-x = re.sub(r"(<hp:script\b[^>]*>)(.*?)(</hp:script>)", rep, x, flags=re.S)
+if __name__ == "__main__":
+    src, dst = sys.argv[1:3]
+    z = zipfile.ZipFile(src)
+    x = z.read("Contents/section0.xml").decode("utf-8")
+    def rep(m):
+        a = html.unescape(m.group(2)); b = fix(a)
+        if a != b: CNT["고친 수식"] += 1
+        return m.group(1) + html.escape(b, quote=False) + m.group(3)
+    x = re.sub(r"(<hp:script\b[^>]*>)(.*?)(</hp:script>)", rep, x, flags=re.S)
 
-# 미주 첫 줄(정답 줄): ' 정답 ', 굴림 11pt 보통(charPr 61), 문단 모양 0 — 대부분의 미주와 같게
-def en(m):
-    s = m.group(0)
-    i = s.find("<hp:p ", s.find("<hp:subList")); j = s.find("</hp:p>", i)
-    a = s[i:j]
-    b = re.sub(r'charPrIDRef="(64|24)"', 'charPrIDRef="61"', a)
-    b = re.sub(r'^(<hp:p [^>]*paraPrIDRef=")(65|75)"', r'\g<1>0"', b)
-    b = re.sub(r"<hp:t>\s*답\.\s*", "<hp:t> 정답 ", b, count=1)
-    b = re.sub(r"<hp:t> 정답\s+", "<hp:t> 정답 ", b, count=1)
-    if a != b: CNT["정답 줄"] += 1
-    return s[:i] + b + s[j:]
-x = re.sub(r"<hp:endNote\b.*?</hp:endNote>", en, x, flags=re.S)
-CNT["구하여라"] = x.count("구하여라"); x = x.replace("구하여라", "구하시오")
-# 수식 바로 뒤 '또는' 등 앞 빈칸
-x, n = re.subn(r"(</hp:equation>(?:</hp:run><hp:run\b[^>]*>)?<hp:t>)(이하|이상|미만|초과|또는|그리고)", r"\1 \2", x)
-CNT["수식 뒤 빈칸"] = n
+    # 미주 첫 줄(정답 줄): ' 정답 ', 굴림 11pt 보통(charPr 61), 문단 모양 0 — 대부분의 미주와 같게
+    def en(m):
+        s = m.group(0)
+        i = s.find("<hp:p ", s.find("<hp:subList")); j = s.find("</hp:p>", i)
+        a = s[i:j]
+        b = re.sub(r'charPrIDRef="(64|24)"', 'charPrIDRef="61"', a)
+        b = re.sub(r'^(<hp:p [^>]*paraPrIDRef=")(65|75)"', r'\g<1>0"', b)
+        b = re.sub(r"<hp:t>\s*답\.\s*", "<hp:t> 정답 ", b, count=1)
+        b = re.sub(r"<hp:t> 정답\s+", "<hp:t> 정답 ", b, count=1)
+        if a != b: CNT["정답 줄"] += 1
+        return s[:i] + b + s[j:]
+    x = re.sub(r"<hp:endNote\b.*?</hp:endNote>", en, x, flags=re.S)
+    CNT["구하여라"] = x.count("구하여라"); x = x.replace("구하여라", "구하시오")
+    # 수식 바로 뒤 '또는' 등 앞 빈칸
+    x, n = re.subn(r"(</hp:equation>(?:</hp:run><hp:run\b[^>]*>)?<hp:t>)(이하|이상|미만|초과|또는|그리고)", r"\1 \2", x)
+    CNT["수식 뒤 빈칸"] = n
 
-zo = zipfile.ZipFile(dst, "w")
-for it in z.infolist():
-    d = x.encode("utf-8") if it.filename == "Contents/section0.xml" else z.read(it.filename)
-    zo.writestr(it, d, compress_type=it.compress_type)
-zo.close()
-print(dict(CNT))
+    zo = zipfile.ZipFile(dst, "w")
+    for it in z.infolist():
+        d = x.encode("utf-8") if it.filename == "Contents/section0.xml" else z.read(it.filename)
+        zo.writestr(it, d, compress_type=it.compress_type)
+    zo.close()
+    print(dict(CNT))
