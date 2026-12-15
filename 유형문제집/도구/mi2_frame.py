@@ -320,6 +320,7 @@ sec = SEC_HEAD + "".join(body) + SEC_TAIL
 
 # 바탕쪽 단원명
 mp0 = FILES["Contents/masterpage0.xml"].decode().replace("<hp:t>수열의 극한</hp:t>", "<hp:t>%s</hp:t>" % escape(UNAME))
+mp0 = mp0.replace("<hp:t>ⓒ</hp:t>", "<hp:t>%s</hp:t>" % getattr(U, "BRAND", "ⓒ"))
 mp1 = FILES["Contents/masterpage1.xml"].decode().replace("<hp:t>1. 수열의 극한</hp:t>", "<hp:t>%d. %s</hp:t>" % (UNO, escape(UNAME)))
 assert UNAME in mp0 and UNAME in mp1
 FILES["Contents/masterpage0.xml"] = mp0.encode()
