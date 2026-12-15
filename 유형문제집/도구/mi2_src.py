@@ -99,13 +99,17 @@ CIRC = "①②③④⑤"
 TAG_RE = re.compile(r"^(대표문제|서술형|B\s*\$?-\$?|B0|B\+|B\s*-|도전|평가원\s*기출|교육청\s*기출|수능\s*기출|기출|[ABC]\s*\$?[-+0]\$?)(\s+(서술형|도전))?$")
 
 
+TITLES = {}
+
+
 def parse(path, kind):
     z = zipfile.ZipFile(path)
     secs = sorted(n for n in z.namelist() if re.match(r"Contents/section\d+\.xml", n))
-    tops = []
-    for n in secs:
+    tops, top_sec = [], []
+    for si, n in enumerate(secs):
         root = etree.fromstring(z.read(n))
-        tops += root.findall(L("p"))
+        ps = root.findall(L("p"))
+        tops += ps; top_sec += [si] * len(ps)
     bins = {n.split("/")[1].split(".")[0]: n for n in z.namelist() if n.startswith("BinData/")}
 
     # 바이블: 기본다지기·실력다지기 띠 그림(가로로 긴 그림) 자리
@@ -122,16 +126,48 @@ def parse(path, kind):
                 if w > 1500 and h < 220:
                     banner[k] = "basic" if not banner else "adv"
 
-    items, cur, part, sec, tag, group = [], None, ("A" if kind == "lite" else "ex"), "", "", None
+    # 고쟁이: STEP 띠 그림(크기로 알아봄) — STEP 1 3836×338, STEP 2 2468×317, STEP 3 2609×314
+    GJ_BAN = {(3836, 338): "S1", (2468, 317): "S2", (2609, 314): "S3"}
+    gj_ban_bins = {}
+    if kind == "gj":
+        for b, path in bins.items():
+            try:
+                sz = Image.open(io.BytesIO(z.read(path))).size
+            except Exception:
+                continue
+            if sz in GJ_BAN:
+                gj_ban_bins[b] = GJ_BAN[sz]
+    items, cur, part, sec, tag, group = [], None, {"lite": "A", "gj": "S1"}.get(kind, "ex"), "", "", None
     for k, p in enumerate(tops):
         if k in banner:
             part, sec, cur = banner[k], {"basic": "기본다지기", "adv": "실력다지기"}[banner[k]], None
             continue
         ens = []
         sg = segs_of_p(p, ens)
+        if kind == "gj":
+            bb = [g[1] for g in sg if g[0] == "pic" and g[1] in gj_ban_bins]
+            if bb:
+                part = gj_ban_bins[bb[0]]; cur = None
+            sg = [g for g in sg if not (g[0] == "pic" and g[1] in gj_ban_bins)]
         ft = flat(sg)
+        if kind == "sn":
+            if not ens:
+                m = re.match(r"^Level\s*([123])\b", ft)
+                if m:
+                    part = "L" + m.group(1); cur = None; continue
+                m = re.match(r"^\W*예제\s*(\d)\s*/?\s*(.*)$", ft)
+                if m and len(ft) < 80:
+                    part = "ex"; cur = None; continue
+            sec = "%02d강" % (top_sec[k] + 1)
         if not ens:
             if not ft:
+                continue
+            m = re.match(r"^(?:\[그림\]\s*)?유형\s*(\d\d)\s+(.*)$", ft)
+            if kind == "gj" and m:
+                title = re.sub(r"\s*유형\s*\d\d\s*$", "", m.group(2)) if re.search(r"유형\s*\d\d\s*$", m.group(2)) else ""
+                sec = "유형 %s" % m.group(1); tag = ""; group = None; cur = None
+                if title:
+                    TITLES[sec] = title
                 continue
             m = re.match(r"^(\d\d-\d)\s+(\S.*?)\s+(묶음 개체입니다\.|개념 NOTE)", ft)
             if kind == "lite" and re.match(r"^\d\d-\d\b", ft) and "개념 NOTE" in ft:
@@ -170,6 +206,9 @@ def parse(path, kind):
         it["choices"] = split_choices(it.pop("choice_paras"))
         en = it.pop("en")
         first = en[0]["segs"] if en else []
+        if kind == "gj":                       # 고쟁이 미주 첫머리의 '정답' 그림 표지
+            while first and (first[0][0] == "pic" or (first[0][0] == "t" and not first[0][1].strip())):
+                first = first[1:]
         ans = []
         for g in first:
             if g[0] == "t":
@@ -233,6 +272,9 @@ if __name__ == "__main__":
     src, dst = sys.argv[1:3]
     kind = sys.argv[3] if len(sys.argv) > 3 else "lite"
     items, pics = parse(src, kind)
-    json.dump({"src": src, "kind": kind, "items": items, "pics": pics}, open(dst, "w"), ensure_ascii=False, indent=0)
+    for it in items:
+        if it["sec"] in TITLES:
+            it["title"] = TITLES[it["sec"]]
+    json.dump({"src": src, "kind": kind, "items": items, "pics": pics, "titles": TITLES}, open(dst, "w"), ensure_ascii=False, indent=0)
     from collections import Counter
     print(dst, len(items), "문항", dict(Counter(i["part"] for i in items)), "그림", len(pics))
