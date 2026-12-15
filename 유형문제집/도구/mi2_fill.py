@@ -156,6 +156,8 @@ def fix_eq(sc):
     if "left|" not in s and "LEFT|" not in s and "LEFT |" not in s and "left |" not in s:
         s = re.sub(r"\|\s*([^|{}#&]{1,20}?)\s*\|", r"left| \1 right|", s)
     s = re.sub(r"\bSIM\b", "sim", s)
+    # 기출의 미래: vert a _{n} vert → left| a _{n} right|
+    s = re.sub(r"(?<![A-Za-z])vert\s*((?:[^{}|]|\{[^{}]*\})+?)\s*vert(?![A-Za-z])", r"left| \1 right|", s)
     s = re.sub(r"\^\s*\{([^{}]*)\}\s*\^\s*\{([^{}]*)\}", r"^{\1 ^{\2}}", s)   # e^x^2 → e^{x^{2}}
     s = s.replace("＞", ">").replace("＜", "<")
     s = re.sub(r"\^\s*\{\s*C\s*\}", "^{{C}}", s)    # 적분상수 e^C (미적분Ⅱ에는 여집합이 없음)
@@ -244,13 +246,15 @@ def redrawn_bin(cat, b):
     """그림 약속대로 다시 그린 문제 그림(도구/그림/mi2p_<목록>_<번호>.png)이 있으면 그것을 씀. 해설 그림은 원본 그대로."""
     if "redraw" not in cat:
         cat["redraw"] = {}
-        for it in cat["items"]:
-            fn = "mi2p_%s_%s.png" % (cat.get("key", ""), it.get("_ref", it["no"]))
+        nos = [i["no"] for i in cat["items"]]
+        positional = len(set(nos)) < len(nos)          # 수능특강: 강마다 번호가 다시 시작 → 목록 순서(1부터)
+        for k, it in enumerate(cat["items"]):
+            fn = "mi2p_%s_%s.png" % (cat.get("key", ""), k + 1 if positional else it["no"])
             if fn not in FIGW:
                 continue
             for q in it["stem"]:
                 for g in q["segs"]:
-                    if g[0] == "pic":
+                    if g[0] == "pic" and (len(g) < 4 or g[2] > 4000):  # 글 속 작은 모양 그림(예: ◺ 모양)은 원본 그대로
                         cat["redraw"][g[1]] = fn
     fn = cat["redraw"].get(b)
     if not fn:
@@ -628,7 +632,7 @@ def get(ref):
     cat = cat_of(c)
     it = dict(cat["by"][int(n)])
     if cat.get("kind") == "sn":            # 대표 기출: '[3점][25대수능_미적분#25]' → 번호 옆 출처, 끝의 다음 강 제목 문단 빼기
-        st = [q for q in it["stem"] if plain(q["segs"]).strip()]
+        st = [q for q in it["stem"] if plain(q["segs"]).strip() or any(g and g[0] in ("pic", "tbl", "box") for g in q["segs"])]   # 그림만 있는 문단은 남김
         if st and re.fullmatch(r"\d+\s+[가-힣 ]+", plain(st[-1]["segs"]).strip()):
             st = st[:-1]
         if st:
@@ -1161,6 +1165,8 @@ def build_problem(ref):
         pr["ans"] = opts["ans"] if isinstance(opts["ans"], list) else [["t", opts["ans"]]]
     if opts.get("drop_pics"):
         pr["pics"] = []
+    if opts.get("drop_small_pics"):  # 글 속 작은 모양 그림(글 사이에 못 넣음) 빼기
+        pr["pics"] = [g for g in pr["pics"] if not (len(g) > 2 and g[2] < 4000)]
     # 출처 표지(번호 옆): 기출의 미래는 연도 출처가 없어 '[기출의 미래 문항코드]'로 두고 사용자가 손으로 고침
     if opts.get("tag"):
         pr["tag"] = opts["tag"]
