@@ -151,6 +151,11 @@ def fix_eq(sc):
     s = re.sub(r"\bINF\b", "inf", s)
     s = re.sub(r"(?<=[A-Za-z0-9}])\s*[`~]*\s*(?:->|\brarrow\b)\s*[`~]*\s*(?=[-+0-9A-Za-z{])", " `rarrow `", s)
     s = re.sub(r"\bBULLET\b", "CDOT", s)
+    # (m) 고쟁이·수능특강·기출의 미래 식: 관계 기호 뒤 음수 it-, 맨 막대 절댓값, 대문자 SIM
+    s = re.sub(r"(=|<|>|\bleq|\bgeq)[\s`~]*-\s*(?=[0-9A-Za-z{(])", r"\1 it-", s)
+    if "left|" not in s and "LEFT|" not in s and "LEFT |" not in s and "left |" not in s:
+        s = re.sub(r"\|\s*([^|{}#&]{1,20}?)\s*\|", r"left| \1 right|", s)
+    s = re.sub(r"\bSIM\b", "sim", s)
     s = re.sub(r"\^\s*\{([^{}]*)\}\s*\^\s*\{([^{}]*)\}", r"^{\1 ^{\2}}", s)   # e^x^2 → e^{x^{2}}
     s = s.replace("＞", ">").replace("＜", "<")
     s = re.sub(r"\^\s*\{\s*C\s*\}", "^{{C}}", s)    # 적분상수 e^C (미적분Ⅱ에는 여집합이 없음)
@@ -159,6 +164,7 @@ def fix_eq(sc):
     # 삼각함수 뒤 띄움(`)
     s = re.sub(r"\b(sin|cos|tan|sec|csc|cot)\s*(?!`)(?=[A-Za-z0-9({])", lambda m: m.group(1) + " `", s)
     s = re.sub(r"\{\s*\}\s*(?=\{)", "", s)            # lim _{…} {} {…} 의 빈 묶음
+    s = re.sub(r"(lim _\{[^{}]*\})\s*\{\s*\}", r"\1", s)   # lim _{…} {} sqrt …
     s = re.sub(r"\broot\s*\{", "sqrt {", s)
     s = re.sub(r"\broot\s+([0-9A-Za-z]+)\b(?!\s*of)", r"sqrt {\1}", s)
     s = re.sub(r"\bsqrt\s+([0-9A-Za-z]+)\b", r"sqrt {\1}", s)
@@ -239,7 +245,7 @@ def redrawn_bin(cat, b):
     if "redraw" not in cat:
         cat["redraw"] = {}
         for it in cat["items"]:
-            fn = "mi2p_%s_%s.png" % (cat.get("key", ""), it["no"])
+            fn = "mi2p_%s_%s.png" % (cat.get("key", ""), it.get("_ref", it["no"]))
             if fn not in FIGW:
                 continue
             for q in it["stem"]:
@@ -473,7 +479,13 @@ CATS = {}
 def cat_of(key):
     if key not in CATS:
         CATS[key] = json.load(open(os.path.join(CATDIR, key + ".json")))
-        CATS[key]["by"] = {it["no"]: it for it in CATS[key]["items"]}
+        its = CATS[key]["items"]
+        if len({it["no"] for it in its}) == len(its):
+            CATS[key]["by"] = {it["no"]: it for it in its}
+        else:                                     # 번호가 강마다 새로 시작(수능특강) → 목록 순서(1부터)
+            CATS[key]["by"] = {k + 1: it for k, it in enumerate(its)}
+            for k, it in enumerate(its):
+                it["_ref"] = k + 1
         CATS[key]["key"] = key
     return CATS[key]
 
@@ -529,11 +541,127 @@ def unpile(segs):
     return out
 
 
+def _split_choices(lines):
+    segs = []
+    for l in lines:
+        segs += l + [["tab"]]
+    out, curc = [], None
+    for g in segs:
+        if g[0] == "t" and re.search("[①②③④⑤➀➁➂➃➄]", g[1]):
+            for x in re.split("([①②③④⑤➀➁➂➃➄])", g[1]):
+                if x and x in "①②③④⑤➀➁➂➃➄":
+                    curc = []
+                    out.append(curc)
+                elif x and curc is not None and x.strip():
+                    curc.append(["t", x.strip()])
+        elif curc is not None and g[0] not in ("tab", "br"):
+            curc.append(g)
+    return out if len(out) == 5 else None
+
+
+def inline_choices(it):
+    """선지가 문제 문단 안에 줄바꿈(br)으로 붙어 있는 꼴(고쟁이) → choices로 떼어 냄"""
+    if it.get("choices") or not it.get("stem"):
+        return
+    stem, chl, started = [], [], False
+    for q in it["stem"]:
+        lines, cur = [], []
+        for g in q["segs"]:
+            if g[0] == "br":
+                lines.append(cur); cur = []
+            else:
+                cur.append(g)
+        lines.append(cur)
+        keep = []
+        for l in lines:
+            if started or re.match(r"^\s*[①➀]", plain(l)):
+                started = True
+                chl.append(l)
+            else:
+                keep.append(l)
+        if keep:
+            segs = []
+            for i, l in enumerate(keep):
+                segs += ([["br"]] if i else []) + l
+            while segs and (segs[-1][0] == "br" or (segs[-1][0] == "t" and not segs[-1][1].strip())):
+                segs.pop()
+            if segs:
+                stem.append(dict(q, segs=segs))
+    ch = _split_choices(chl) if chl else None
+    if ch:
+        it["stem"] = stem
+        it["choices"] = ch
+
+
+GM_NUM = re.compile(r"(?:[(\[]\s*)?-?(?:\d+(?:\.\d+)?|∞)(?:\s*,\s*(?:-?\d+(?:\.\d+)?|∞|…|⋯))*(?:\s*[)\]])?")
+
+
+def gm_math(segs):
+    out = []
+    for g in segs:
+        if g[0] != "t" or not re.search(r"\d|∞", g[1]):
+            out.append(g); continue
+        t, k = g[1], 0
+        for m in GM_NUM.finditer(t):
+            tok = m.group(0)
+            if not re.search(r"\d|∞", tok):
+                continue
+            a, b = m.start(), m.end()
+            if a > 0 and re.match(r"[A-Za-z]", t[a - 1]) and not tok.startswith("("):
+                continue
+            # 짝이 안 맞는 괄호는 글자로 둠
+            if tok.count("(") != tok.count(")") or tok.count("[") != tok.count("]"):
+                tok2 = tok.strip("()[] ")
+                a = a + tok.index(tok2); b = a + len(tok2); tok = tok2
+            if a > k:
+                out.append(["t", t[k:a]])
+            sc = re.sub(r"\s*,\s*", ",~", tok.strip()).replace("∞", "inf").replace("…", "CDOTS").replace("⋯", "CDOTS")
+            out.append(["e", sc])
+            k = b
+        if k < len(t):
+            out.append(["t", t[k:]])
+    return out
+
+
 def get(ref):
     c, n = ref.split(":")
     cat = cat_of(c)
     it = dict(cat["by"][int(n)])
+    if cat.get("kind") == "sn":            # 대표 기출: '[3점][25대수능_미적분#25]' → 번호 옆 출처, 끝의 다음 강 제목 문단 빼기
+        st = [q for q in it["stem"] if plain(q["segs"]).strip()]
+        if st and re.fullmatch(r"\d+\s+[가-힣 ]+", plain(st[-1]["segs"]).strip()):
+            st = st[:-1]
+        if st:
+            m = re.fullmatch(r"\s*\[(\d)점\]\[(\d\d)(대수능|\d\d평가원|\d\d교육청)_[^#\]]*#(\d+)\]\s*", plain(st[0]["segs"]))
+            if m:
+                pt, yy, kind, no = m.groups()
+                y = 2000 + int(yy)
+                what = "수능" if kind == "대수능" else "%d월 %s" % (int(kind[:2]), "모의평가" if "평가원" in kind else "학력평가")
+                it["src_tag"] = "%d학년도 %s %s번 [%s점]" % (y, what, no, pt)
+                st = st[1:]
+        it["stem"] = st
+    inline_choices(it)
+    if cat.get("kind") == "gm":                       # 기출의 미래: 글 속 숫자·좌표를 수식으로
+        it["stem"] = [dict(q, segs=gm_math(q["segs"])) for q in it["stem"]]
+        it["sol"] = [dict(q, segs=gm_math(q["segs"])) for q in it["sol"]]
+        a0 = "".join(g[1] for g in it["ans"] if g[0] == "t").strip()
+        if not it.get("choices") and all(g[0] == "t" for g in it["ans"]) and re.fullmatch(r"-?\d+(\.\d+)?", a0):
+            it["ans"] = [["e", a0]]
+    if cat.get("kind") == "gm" and it.get("choices"):   # 기출의 미래: 선지가 글자('3'), 정답이 선지 번호('4')
+        ch = []
+        for c in it["choices"]:
+            t = "".join(g[1] for g in c if g[0] == "t").strip()
+            ch.append([["e", t]] if all(g[0] == "t" for g in c) and t and not re.search("[가-힣]", t) else c)
+        it["choices"] = ch
+        a0 = "".join(g[1] for g in it["ans"] if g[0] == "t").strip()
+        if re.fullmatch(r"[1-5]", a0):
+            it["ans"] = [["t", CIRC[int(a0) - 1]]]
     a, extra = split_ans(it["ans"])
+    for g in a:
+        if g[0] == "t":
+            g[1] = g[1].translate(str.maketrans("➀➁➂➃➄", "①②③④⑤"))
+            if cat.get("kind") == "sn":            # 수능특강 정답 ' ② / 수열의 극한' → ' ②'
+                g[1] = re.sub(r"\s*/\s*[^/$]*$", "", g[1])
     it["ans"] = a
     it["sol"] = extra + list(it["sol"])
     it["stem"] = [{"segs": unpile(q["segs"])} for q in it["stem"]]
@@ -1036,6 +1164,8 @@ def build_problem(ref):
     # 출처 표지(번호 옆): 기출의 미래는 연도 출처가 없어 '[기출의 미래 문항코드]'로 두고 사용자가 손으로 고침
     if opts.get("tag"):
         pr["tag"] = opts["tag"]
+    elif it.get("src_tag"):
+        pr["tag"] = it["src_tag"]
     elif cat.get("key") == "GM":
         pr["tag"] = "[기출의 미래 %s]" % it.get("code", "")
     return pr
