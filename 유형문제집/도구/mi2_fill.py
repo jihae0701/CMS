@@ -137,12 +137,16 @@ def _lim_sub(m):
 def fix_eq(sc):
     s = H.unescape(sc).replace("\t", " ").replace("\n", " ").replace("ﾟ", " °").strip()
     s = re.sub(r"\b(?:COLOR|color)\s*\{\s*[\d,\s]+\}\s*", "", s)
+    s = re.sub(r"\bRM(?=[A-Z])", "rm ", s)
+    s = re.sub(r"\b(GEQ|LEQ|GE|LE)(?=[a-z0-9(])", r"\1 ", s)
     s = HC.canon(s)
     s = FX.fix(s)
     s = re.sub(r"\blim\s*_\s*\{((?:[^{}]|\{[^{}]*\})*)\}", _lim_sub, s)
+    s = re.sub(r"\b(int|oint)\s*_\s*\{\s*\}\s*\^\s*\{\s*\}", r"\1", s)   # 부정적분의 빈 끝
     s = re.sub(r"\bINF\b", "inf", s)
     s = re.sub(r"(?<=[A-Za-z0-9}])\s*[`~]*\s*(?:->|\brarrow\b)\s*[`~]*\s*(?=[-+0-9A-Za-z{])", " `rarrow `", s)
     s = re.sub(r"\bBULLET\b", "CDOT", s)
+    s = re.sub(r"\^\s*\{\s*C\s*\}", "^{{C}}", s)    # 적분상수 e^C (미적분Ⅱ에는 여집합이 없음)
     s = re.sub(r"\s*\bDEG\b", " \u00b0", s)
     s = re.sub(r"\^\s*\{\s*circ\s*\}", " \u00b0", s)
     # 삼각함수 뒤 띄움(`)
@@ -153,6 +157,15 @@ def fix_eq(sc):
     s = re.sub(r"\bsqrt\s+([0-9A-Za-z]+)\b", r"sqrt {\1}", s)
     s = re.sub(r" {2,}", " ", s)
     return s.strip()
+
+
+def head_segs(h):
+    """머리글 '…$수식$…' → 조각"""
+    out = []
+    for i, part in enumerate(h.split("$")):
+        if part:
+            out.append(["e" if i % 2 else "t", part])
+    return out
 
 
 def eq_issues(sc):
@@ -175,6 +188,7 @@ def fix_text(t):
     for a, b in (("골라라", "고르시오"), ("답하여라", "답하시오"), ("하여라", "하시오"), ("써라", "쓰시오"), ("보여라", "보이시오"), ("구하라", "구하시오")):
         t = t.replace(a, b)
     t = re.sub(r"(구하시오|고르시오|조사하시오|답하시오)(?=\s*$)", r"\1.", t) if not re.search(r"(구하시오|고르시오|조사하시오|답하시오)\.\s*$", t) else t
+    t = re.sub(r"\(\s+단,", "(단,", t)
     t = re.sub(r"\(단,(?=\S|$)", "(단, ", t)
     t = re.sub(r"(?<=\S) {2,}(?=\S)", " ", t)
     return t
@@ -718,7 +732,7 @@ def build_problem(ref):
         cat0, it0 = get(ref[0] if isinstance(ref[0], str) else ref[0]["id"])
         head = [list(s) for s in it0["group"]["segs"]] if it0.get("group") else [["t", ""]]
         if opts.get("head"):
-            head = [["t", opts["head"]]]
+            head = head_segs(opts["head"])
         for s in head:
             if s[0] == "t":
                 s[1] = re.sub(r"^\s*\[\s*\d{3,4}\s*[-~]\s*\d{3,4}\s*\]\s*", "", s[1])
@@ -767,7 +781,7 @@ def build_problem(ref):
         if not opts.get("in_bundle") and not opts.get("head"):
             stem = [{"segs": head}] + stem
     if opts.get("head") and not opts.get("in_bundle"):
-        stem = [{"segs": [["t", opts["head"]]]}] + stem
+        stem = [{"segs": head_segs(opts["head"])}] + stem
     # 표·그림·보기 꺼내기
     bogi, pics, boxes = None, [], []
     for q in stem:
@@ -789,6 +803,18 @@ def build_problem(ref):
                 merged[-1] = ["t", merged[-1][1] + sg[1]]
             else:
                 merged.append(list(sg))
+        m2 = []
+        for sg in merged:                    # 붙은 수식 '$0$$<x$$<pi$' → 하나로
+            if sg[0] == "e" and m2 and m2[-1][0] == "e":
+                m2[-1] = ["e", m2[-1][1].rstrip() + " " + sg[1].lstrip()]
+            elif sg[0] == "t" and m2 and m2[-1][0] == "t":
+                m2[-1] = ["t", m2[-1][1] + sg[1]]
+            else:
+                m2.append(sg)
+        merged = m2
+        for sg in merged:
+            if sg[0] == "t":
+                sg[1] = re.sub(r"(?<=\S) {2,}", " ", sg[1])
         for i in range(1, len(merged)):      # 줄바꿈 뒤 들여쓰기 빈칸 없애기
             if merged[i][0] == "t" and merged[i - 1][0] == "br":
                 merged[i][1] = merged[i][1].lstrip()
@@ -834,8 +860,17 @@ def build_problem(ref):
             ans = [["t", plain(it["choices"][k]).strip()]] if k is not None else ans
             kind = "보기형"
         else:
-            segs, ans, items, kind = mc_to_short(stem[-1]["segs"], it["choices"], ac[0] if ac else "", it)
-            stem[-1]["segs"] = segs
+            qi = max([i for i, q in enumerate(stem) if "?" in plain(q["segs"])] or [len(stem) - 1])
+            if "?" not in plain(stem[qi]["segs"]):
+                ti = [i for i, g in enumerate(stem[qi]["segs"]) if g[0] == "t"]
+                if ti:
+                    g = stem[qi]["segs"][ti[-1]]
+                    g[1] = g[1].rstrip() + "?"
+                else:
+                    stem[qi]["segs"] = stem[qi]["segs"] + [["t", "?"]]
+                LOG.append("물음표 없는 객관식 %s" % it["id"])
+            segs, ans, items, kind = mc_to_short(stem[qi]["segs"], it["choices"], ac[0] if ac else "", it)
+            stem[qi]["segs"] = segs
             if items:
                 bogi = items
     sol = clean_sol(trim_paras(it["sol"]), mc)
