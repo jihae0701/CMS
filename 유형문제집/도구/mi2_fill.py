@@ -10,6 +10,7 @@ python3 도구/mi2_fill.py <단원 틀.hwpx> <1단원.hwpx> <고르기 명세.py
   문항 = "L02:177"                (문항목록 L02.json의 미주 번호 177)
        | ("L02:144", "L02:145")   (묶음: (1), (2) … 작은 문제로 한 문항)
        | {"id": "L02:177", "rep": [(옛 글, 새 글), ...], "ans": "새 정답 글", "keep_choices": False, ...}
+         srep: 풀이 글 고치기, join: 문제 문단 합치기, ans_to_sol: 원본 정답 줄을 풀이 첫 줄로
 문항목록(JSON)은 mi2_src.py가 만든다. 그림은 문항목록의 원본 hwpx에서 꺼낸다.
 서식(1단원과 같음):
   문제 첫 문단 22(글자 44, 미주 표시 46) · 잇는 문단 1 · '(단, …)' 76(오른쪽) · 그림 12(가운데) · 보기·조건 상자는 1단원 상자 복제.
@@ -138,6 +139,10 @@ def fix_eq(sc):
     s = H.unescape(sc).replace("\t", " ").replace("\n", " ").replace("ﾟ", " °").strip()
     s = re.sub(r"\b(?:COLOR|color)\s*\{\s*[\d,\s]+\}\s*", "", s)
     s = re.sub(r"\bRM(?=[A-Z])", "rm ", s)
+    # 라이트쎈 원본의 사용자 글자(PUA): U+E050 = 프라임('), U+E04D = 절댓값 막대(|)
+    s = re.sub(r"(?<=[A-Za-z])\ue050", "`'", s).replace("\ue050", "'")
+    s = re.sub(r"\ue04d([^\ue04d]*)\ue04d", r" left| \1 right| ", s).replace("\ue04d", "|")
+    s = re.sub(r"(?<![A-Za-z])(?:rm\s*)?bar\s*([A-Z]{2,3})(?![A-Za-z])", r"overline {rm \1}", s)   # 선분 bar AB → overline {rm AB}
     s = re.sub(r"\b(GEQ|LEQ|GE|LE)(?=[a-z0-9(])", r"\1 ", s)
     s = HC.canon(s)
     s = FX.fix(s)
@@ -185,6 +190,7 @@ WORD = [("구하여라", "구하시오"), ("조사하여라", "조사하시오")
 
 def fix_text(t):
     t = t.replace("ﾟ", "°")
+    t = t.replace("\U000f0040", "∽").replace("\U000f005a", "∥")   # 원본 사용자 글자: 닮음, 평행
     for a, b in WORD:
         t = t.replace(a, b)
     for a, b in (("골라라", "고르시오"), ("답하여라", "답하시오"), ("하여라", "하시오"), ("써라", "쓰시오"), ("보여라", "보이시오"), ("구하라", "구하시오")):
@@ -209,6 +215,8 @@ def add_bin(cat, b):
         src = cat["src"] if os.path.exists(cat["src"]) else os.path.join(os.path.dirname(os.path.abspath(CATDIR)), cat["src"])
         z = zipfile.ZipFile(src)
         path = cat["pics"].get(b)
+        if not path:  # 목록에 빠졌지만 원본 BinData에 있는 그림
+            path = next((n for n in z.namelist() if n.startswith("BinData/%s." % b)), None)
         if not path:
             LOG.append("그림 없음 %s %s" % key)
             return None
@@ -218,6 +226,40 @@ def add_bin(cat, b):
         NEWBIN[name] = (z.read(path), ext)
         BINS[key] = name
     return BINS[key]
+
+
+FIGDIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "그림")
+_FIGW = os.path.join(FIGDIR, "mi2p_widths.json")
+FIGW = json.load(open(_FIGW)) if os.path.exists(_FIGW) else {}
+REDRAWN = []
+
+
+def redrawn_bin(cat, b):
+    """그림 약속대로 다시 그린 문제 그림(도구/그림/mi2p_<목록>_<번호>.png)이 있으면 그것을 씀. 해설 그림은 원본 그대로."""
+    if "redraw" not in cat:
+        cat["redraw"] = {}
+        for it in cat["items"]:
+            fn = "mi2p_%s_%s.png" % (cat.get("key", ""), it["no"])
+            if fn not in FIGW:
+                continue
+            for q in it["stem"]:
+                for g in q["segs"]:
+                    if g[0] == "pic":
+                        cat["redraw"][g[1]] = fn
+    fn = cat["redraw"].get(b)
+    if not fn:
+        return None
+    from PIL import Image
+    data = open(os.path.join(FIGDIR, fn), "rb").read()
+    key = ("redraw", fn)
+    if key not in BINS:
+        _bin_no[0] += 1
+        BINS[key] = "image%d" % _bin_no[0]
+        NEWBIN[BINS[key]] = (data, "png")
+        REDRAWN.append(fn)
+    pw, ph = Image.open(os.path.join(FIGDIR, fn)).size
+    w = int(FIGW[fn])
+    return BINS[key], w, int(w * ph / pw)
 
 
 def pic_xml(name, w, h):
@@ -432,6 +474,7 @@ def cat_of(key):
     if key not in CATS:
         CATS[key] = json.load(open(os.path.join(CATDIR, key + ".json")))
         CATS[key]["by"] = {it["no"]: it for it in CATS[key]["items"]}
+        CATS[key]["key"] = key
     return CATS[key]
 
 
@@ -823,6 +866,23 @@ def build_problem(ref):
             stem = [{"segs": head}] + stem
     if opts.get("head") and not opts.get("in_bundle"):
         stem = [{"segs": head_segs(opts["head"])}] + stem
+    if opts.get("join"):                   # 문단을 나눠 쓴 물음('극한값⏎식⏎을 구하시오.') → 한 문단
+        segs = []
+        for q in stem:
+            nxt = [list(g) for g in q["segs"]]
+            while nxt and nxt[0][0] == "tab":
+                nxt.pop(0)
+            while segs and segs[-1][0] == "tab":
+                segs.pop()
+            if segs and nxt:
+                if segs[-1][0] == "t":
+                    segs[-1][1] = segs[-1][1].rstrip()
+                if nxt[0][0] == "t":
+                    nxt[0][1] = nxt[0][1].lstrip()
+                if not (nxt[0][0] == "t" and re.match(r"(을|를|이|가|의|에|와|과|은|는)(\s|$|[,.])", nxt[0][1])):
+                    segs.append(["t", " "])
+            segs += nxt
+        stem = [{"segs": segs}]
     # 표·그림·보기 꺼내기
     bogi, pics, boxes = None, [], []
     had_pic = any(g[0] == "pic" for q in stem for g in q["segs"])
@@ -959,6 +1019,14 @@ def build_problem(ref):
                 break
         if not done:
             LOG.append("바꿀 글 없음 %s: %s" % (it["id"], a))
+    for a, b in opts.get("srep", []):  # 풀이 글 고치기: 통째로 같은 조각을 먼저, 없으면 일부
+        segs = [g for q in pr["sol"] for g in q["segs"]] + [g for g in pr["ans"]]
+        hit = [g for g in segs if g[0] in ("t", "e") and g[1].strip() == a.strip()] or \
+              [g for g in segs if g[0] in ("t", "e") and a in g[1]]
+        if hit:
+            hit[0][1] = hit[0][1].replace(a, b, 1)
+        else:
+            LOG.append("바꿀 풀이 글 없음 %s: %s" % (it["id"], a))
     if opts.get("ans_to_sol"):  # 원본 정답 줄이 풀이 첫 줄인 꼴 → 풀이 앞으로
         pr["sol"] = [{"segs": [g for g in pr["ans"] if g[0] != "pic"]}] + list(pr["sol"])
     if "ans" in opts:
@@ -1083,10 +1151,14 @@ def problem_xml(pr):
         out.append(x)
         hsum += h
     for g in pr["pics"]:
-        name = add_bin(pr["cat"], g[1])
-        if not name:
-            continue
-        w, h = g[2], g[3]
+        rd = redrawn_bin(pr["cat"], g[1])
+        if rd:
+            name, w, h = rd
+        else:
+            name = add_bin(pr["cat"], g[1])
+            if not name:
+                continue
+            w, h = g[2], g[3]
         sc = min(1.0, 14000 / max(w, 1), 12000 / max(h, 1))
         w, h = int(w * sc), int(h * sc)
         out.append(P(12, 0, 44, pic_xml(name, w, h) + "<hp:t/>"))
@@ -1260,6 +1332,7 @@ for sc in set(H.unescape(s) for s in re.findall(r"<hp:script>(.*?)</hp:script>",
     if iss:
         bad[sc] = iss
 print("%s: 미주 %d, 수식 %d, 그림 %d, 수식 약속 어긋남 %d" % (OUT, EN_NO[0], sec.count("<hp:equation "), len(NEWBIN), len(bad)))
+print("  다시 그린 문제 그림 %d: %s" % (len(REDRAWN), " ".join(REDRAWN)))
 from collections import Counter
 print("문항 종류:", dict(Counter(k for _, k in REPORT)))
 for l in LOG:

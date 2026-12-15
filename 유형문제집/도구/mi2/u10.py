@@ -1,4 +1,4 @@
-# CLIMATH(c) 미적분Ⅱ 10단원 — 개념 상자(SKY 미적분 10단원 개념 그림을 글로 옮김, 그래프 그림은 다시 그려 넣음: 도구/그림/draw_mi2u10.py)·유형
+# CLIMATH(c) 미적분Ⅱ 10단원 — 개념 상자(01 정적분과 급수는 교재에 없어 새로 씀(사용자 2026-12-15), 나머지는 SKY 미적분 10단원 개념 그림을 글로 옮김, 그래프 그림은 다시 그려 넣음: 도구/그림/draw_mi2u10.py)·유형
 UNIT = (10, "정적분의 활용")
 
 I = lambda a, b: "int _{%s} ^{%s} " % (a, b)
@@ -7,6 +7,16 @@ SP = "sqrt {" + DT("x") + " + " + DT("y") + "}"
 SF = "sqrt {LEFT { f prime (t) RIGHT } ^{2} + LEFT { g prime (t) RIGHT } ^{2}}"
 
 CONCEPTS = [
+    ("정적분과 급수", [
+        "⑴ 정적분과 급수의 합 사이의 관계",
+        "   함수 $f(x)$가 닫힌구간 $[a,~b]$에서 연속일 때",
+        "\t$lim _{n `rarrow `inf} sum _{k=1} ^{n} f(x_{k} ) DELTA x= " + I("a", "b") + "f(x) `dx$",
+        "\t(단, $DELTA x= {b-a} over {n}$, $x_{k} =a+k DELTA x$)",
+        "⑵ 급수의 합을 정적분으로 나타내기",
+        "   ① $lim _{n `rarrow `inf} sum _{k=1} ^{n} f LEFT ( a+ {p} over {n} k RIGHT ) {p} over {n} = " + I("a", "a+p") + "f(x) `dx= " + I("0", "p") + "f(a+x) `dx$",
+        "   ② $lim _{n `rarrow `inf} sum _{k=1} ^{n} f LEFT ( {k} over {n} RIGHT ) {1} over {n} = " + I("0", "1") + "f(x) `dx$",
+        "[tip] 급수를 정적분으로 나타낼 때는 $a+ {p} over {n} k$를 $x$로, ${p} over {n}$을 $dx$로, $lim _{n `rarrow `inf} sum _{k=1} ^{n}$을 $int$로 바꾸고, $k=0$일 때의 $x$의 값 $a$와 $k=n$일 때의 $x$의 값 $a+p$를 적분 구간의 아래끝, 위끝으로 정한다.",
+    ]),
     ("곡선과 좌표축 사이의 넓이", [
         "⑴ 곡선과 $x$축 사이의 넓이",
         "   함수 $f(x)$가 닫힌구간 $[a,~b]$에서 연속일 때, 곡선 $y=f(x)$와 $x$축 및 두 직선 $x=a$, $x=b$로 둘러싸인 도형의 넓이 $S$는",
