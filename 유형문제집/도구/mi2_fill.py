@@ -1033,6 +1033,11 @@ def build_problem(ref):
         pr["ans"] = opts["ans"] if isinstance(opts["ans"], list) else [["t", opts["ans"]]]
     if opts.get("drop_pics"):
         pr["pics"] = []
+    # 출처 표지(번호 옆): 기출의 미래는 연도 출처가 없어 '[기출의 미래 문항코드]'로 두고 사용자가 손으로 고침
+    if opts.get("tag"):
+        pr["tag"] = opts["tag"]
+    elif cat.get("key") == "GM":
+        pr["tag"] = "[기출의 미래 %s]" % it.get("code", "")
     return pr
 
 
@@ -1133,8 +1138,9 @@ def problem_xml(pr):
     out, hsum = [], 0
     for k, (parts, sub) in enumerate(stem_parts):
         if k == 0:
-            xml = '<hp:p id="2147483648" paraPrIDRef="22" styleIDRef="0" pageBreak="0" columnBreak="0" merged="0">%s<hp:run charPrIDRef="44">%s</hp:run></hp:p>' % (en, render_inline(parts))
-            hsum += para_h(parts, COLW, True) + (1200 if len(stem_parts) == 1 and not tail else 0)
+            tg = ("<hp:t>%s </hp:t>" % escape(pr["tag"])) if pr.get("tag") else ""
+            xml = '<hp:p id="2147483648" paraPrIDRef="22" styleIDRef="0" pageBreak="0" columnBreak="0" merged="0">%s<hp:run charPrIDRef="44">%s%s</hp:run></hp:p>' % (en, tg, render_inline(parts))
+            hsum += para_h(([tg] if tg else []) + parts, COLW, True) + (1200 if len(stem_parts) == 1 and not tail else 0)
         else:
             xml = P(1, 0, 44, render_inline(parts))
             hsum += para_h(parts)
