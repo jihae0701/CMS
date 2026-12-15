@@ -782,6 +782,9 @@ def numeric_choice(c):
 JOSA = {"은": "을", "는": "를"}
 
 
+FORCE_BOGI = set()   # 식 선지가 수처럼 보여도 보기 ㄱ~ㅁ으로 바꿀 문항
+
+
 def mc_to_short(stem_segs, choices, ans_c, it):
     """객관식 → 단답형/보기형. stem_segs: 마지막 문단 조각열(바꿈). 돌려줌: (새 조각열, 정답 조각열, 보기 항목 or None)"""
     k = CIRC.index(ans_c) if ans_c in CIRC else None
@@ -816,7 +819,7 @@ def _mc_core(segs, li, t, choices, k, ans, it):
         return segs, ans, None, "보기형"
     # (b) 다음 (X) 중 … 것은? (식 선지) → 보기 ㄱ~ㅁ
     m = re.search(r"다음\s*(\S*?)\s*중\s*(.*?)\s*것은\s*\?$", t) or re.search(r"()(.*?)\s*것은\s*\?$", t)
-    if m and not all(numeric_choice(c) for c in choices):
+    if m and (it["id"] in FORCE_BOGI or not all(numeric_choice(c) for c in choices)):
         pre = t[:m.start()]
         x, mid = m.group(1), m.group(2).strip()
         if pre and not pre.endswith(" "):
@@ -1061,6 +1064,8 @@ def build_problem(ref):
             if merged[i][0] == "t" and merged[i - 1][0] == "br":
                 merged[i][1] = merged[i][1].lstrip()
         merged = [sg for sg in merged if not (sg[0] == "t" and sg[1] == "")]
+        merged = [["t", "(%s)" % re.fullmatch(r"\s*LEFT\s*\(\s*(\d)\s*RIGHT\s*\)\s*", sg[1]).group(1)]
+                  if sg[0] == "e" and re.fullmatch(r"\s*LEFT\s*\(\s*(\d)\s*RIGHT\s*\)\s*", sg[1]) else sg for sg in merged]
         q["segs"] = merged
     stem = [q for q in stem if any((s[0] == "t" and s[1].strip()) or s[0] == "e" for s in q["segs"])]
     stem = [q for q in stem if plain(q["segs"]).strip() not in ("정답 및 해설", "정답 및 풀이")]
@@ -1084,6 +1089,12 @@ def build_problem(ref):
                     a, b = re.split(r"[<\[]?\s*보\s*기\s*[>\]]?(?=\s*에서)", s[1], maxsplit=1)
                     q["segs"][i:i + 1] = [["t", a.rstrip() + " "], ["label"], ["t", b.lstrip()]]
                     break
+    if opts.get("to_bogi"):
+        FORCE_BOGI.add(it["id"])
+    if opts.get("stem"):  # 물음 글 통째로 바꾸기(문단은 줄바꿈 '\n', 수식은 $…$)
+        stem = [{"segs": head_segs(p)} for p in opts["stem"].split("\n")]
+    if opts.get("add"):  # 물음 끝에 글 붙이기(식만 있는 물음 → '…의 값은?')
+        stem[-1]["segs"].append(["t", opts["add"]])
     ans = [list(s) for s in it["ans"]]
     kind = "주관식"
     mc = bool(it["choices"])
@@ -1139,10 +1150,21 @@ def build_problem(ref):
                 sol += so[1:]
     # (단, …) 따로
     pr = dict(stem=stem, bogi=bogi, ans=ans, sol=sol, cat=cat, id=it["id"], kind=kind, pics=pics, boxes=boxes)
+    def deep(segs):              # 표·상자 안 글까지
+        for s in segs:
+            yield s
+            if s[0] == "tbl":
+                for r in s[1]:
+                    for c in r:
+                        for q in c:
+                            yield from deep(q["segs"])
+            elif s[0] == "box":
+                for q in s[1]:
+                    yield from deep(q["segs"])
     for a, b in opts.get("rep", []):
         done = False
-        for q in pr["stem"] + ([{"segs": x} for x in (pr["bogi"] or [])]):
-            for s in q["segs"]:
+        for q in pr["stem"] + ([{"segs": x} for x in (pr["bogi"] or [])]) + [{"segs": [g]} for g in pr["boxes"]]:
+            for s in deep(q["segs"]):
                 if s[0] == "t" and a in s[1]:
                     s[1] = s[1].replace(a, b, 1); done = True; break
                 if s[0] == "e" and a in s[1]:

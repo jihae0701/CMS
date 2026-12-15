@@ -2,7 +2,7 @@
 """CLIMATH(m) 미적분Ⅱ 문제 그림 (2026-12-15).
 내신고쟁이(G..)·수능특강(SN)·기출의 미래(GM) 문제 그림을 그림 약속(그림규칙/math-figure-rules)대로 다시 그림. 해설 그림은 그대로 둠.
 KATEX_DIR=도구/npmk/node_modules/katex/dist python3 도구/그림/draw_mi2m.py [파일 …] → 도구/그림/mi2p_<목록>_<번호>.png, 폭 mi2p_widths.json
-문제 그림이라 글씨 1.6배·선 1.4배(extras.bold). mi2_fill.py가 문항 그림 자리에 이 PNG를 넣는다.
+문제 그림이라 글씨 1.6배·선 1.4배(extras.bold). 그림 긴 변은 약속(LONG_SIDE)의 1.2배, 글씨 크기는 그대로. mi2_fill.py가 문항 그림 자리에 이 PNG를 넣는다.
 값(문자로만 주어진 것은 보기 좋은 값으로):
 - G11_126  a=9 (P(2, 9), k=2) — y축은 0.2배로 줄여 그림
 - GM_107   n=1 (T: y=(√3/2)x², P(2, 2√3), 원 반지름 2√3, R(−1, √3)) — 원본 hwp에 문제 그림이 없어 문제 글로 그림
@@ -353,18 +353,241 @@ def GM_74():                        # y=3x(x-1)과 직선 y=(1/2)^{n-1}(x-1), n=
     F.lab((1.27, f(1.27)), "y=3x(x-1)", "rc", -10, 6)
     return F.render()
 
+
+# ================================================================ 3단원 지수함수와 로그함수의 미분
+def odot(F, p, r=4.2):
+    X, Y = F.P(*p)
+    F.svg.append('<circle cx="%.1f" cy="%.1f" r="%s" fill="#fff" stroke="#000" stroke-width="1.6"/>' % (X, Y, r))
+
+
+def G21_315():                      # y=3^x, y=6^x, 직선 x=a 위 P(a, 0), Q, R
+    a = 0.7
+    F = Frame((-1.6, 2.8), (-0.5, 7.3), 140, 46, (20, 50, 60, 12)); F.axes()
+    graph(F, lambda x: 3 ** x, -1.55, math.log(7.1, 3))
+    graph(F, lambda x: 6 ** x, -1.55, math.log(7.1, 6))
+    F.seg((a, -0.4), (a, 7.1))
+    dot(F, (a, 3 ** a)); F.pt((a, 3 ** a), "Q", "lt", 6, 4)
+    dot(F, (a, 6 ** a)); F.pt((a, 6 ** a), "R", "rb", -6, -4)
+    F.pt((a, 0), r"P(\mathit{a},~0)", "lt", 6, 6)
+    F.pt((0, 0), "O", "rt", -6, 6)
+    F.lab((math.log(7.1, 6), 7.1), "y=6^{x}", "rb", -2, -4)
+    F.lab((math.log(7.1, 3), 7.1), "y=3^{x}", "lb", 2, -4)
+    return F.render()
+
+
+def G21_364():                      # y=g(x) 그래프
+    F = Frame((-1.6, 3.6), (-1.3, 3.2), 95, 95, (20, 16, 20, 12)); F.axes()
+    graph(F, lambda x: -math.sqrt(-x) * 0.85, -1.5, -0.0005)
+    F.seg((0, 2), (2, 0), STROKE)
+    graph(F, lambda x: 2 + math.sqrt(x - 2) * 0.85, 2.0005, 3.4)
+    F.dashed((0, 2), (2, 2)); F.dashed((2, 2), (2, 0))
+    odot(F, (0, 2)); odot(F, (2, 0)); dot(F, (0, 0), 4.2); dot(F, (2, 2), 4.2)
+    F.lab((0, 2), "2", "rc", -8, 0); F.lab((2, 0), "2", "ct", 0, 8)
+    F.pt((0, 0), "O", "lt", 6, 6)
+    F.lab((3.4, 2 + math.sqrt(1.4) * 0.85), "y=g(x)", "rc", -4, -16)
+    return F.render()
+
+
+def G21_389():                      # f=log2(x+1), g=2^{-x}-1, 직선 x=t, A, B, H
+    t = 1.3
+    f = lambda x: math.log2(x + 1); g = lambda x: 2 ** (-x) - 1
+    F = Frame((-0.9, 4.3), (-1.9, 2.5), 125, 125, (20, 60, 20, 12)); F.axes()
+    graph(F, f, -0.6, 4.2); graph(F, g, -0.85, 4.2)
+    F.seg((t, -1.5), (t, 2.4))
+    A, B, H = (t, f(t)), (t, g(t)), (0, f(t))
+    F.seg(H, A); right_mark(F, H, A, (0, 0), 0.1)
+    for p in (A, B): dot(F, p)
+    F.pt(A, "A", "rb", -6, -4); F.pt(B, "B", "rt", -6, 4); F.pt(H, "H", "rc", -8, 0)
+    F.pt((0, 0), "O", "rt", -14, 4)
+    F.lab((t, -1.5), "x=t", "rt", -4, 2)
+    F.lab((4.2, 2.45), r"f(x)=\log_{2}(x+1)", "rb", 0, 0)
+    F.lab((4.2, -1.05), r"g(x)=2^{-x}-1", "rt", 0, 0)
+    return F.render()
+
+
+def G21_390():                      # y=e^x 위 P, A(0, e), B(0, 1), C(2, 1), 삼각형 PAB·PBC
+    t = 1.05
+    P, A, B, C = (t, math.exp(t)), (0, math.e), (0, 1), (2, 1)
+    F = Frame((-1.3, 2.6), (-0.4, 3.3), 130, 130, (20, 16, 20, 12))
+    F.poly([P, A, B], SKY); F.poly([P, B, C], YELLOW)
+    F.axes()
+    graph(F, math.exp, -1.25, math.log(3.2))
+    tri(F, P, A, B); tri(F, P, B, C)
+    for p in (P, A, B, C): dot(F, p)
+    F.pt(P, "P", "lc", 8, 0); F.pt(A, "A", "rc", -8, 0); F.pt(B, "B", "rc", -8, -4); F.pt(C, "C", "lc", 8, 0)
+    F.lab(cen(P, A, B), "S_{1}", "cc", -4, 2); F.lab(cen(P, B, C), "S_{2}", "cc", 6, 4)
+    F.pt((0, 0), "O", "rt", -6, 6)
+    F.lab((math.log(3.2), 3.2), "y=e^{x}", "lc", 8, 6)
+    return F.render()
+
+
+def G21_392():                      # f=e^{2x}-1, g=-ln(x+1), 직선 y=t, P, Q, R
+    t = 1.2
+    f = lambda x: math.exp(2 * x) - 1; g = lambda x: -math.log(x + 1)
+    F = Frame((-0.95, 2.6), (-1.25, 2.3), 150, 120, (20, 26, 110, 60)); F.axes()
+    graph(F, f, -0.9, math.log(3.2) / 2); graph(F, g, -0.88, 2.5)
+    F.seg((-0.9, t), (2.4, t))
+    P, Q, R = (math.log(1 + t) / 2, t), (math.exp(-t) - 1, t), (0, t)
+    for p in (P, Q, R): dot(F, p)
+    F.pt(P, "P", "lt", 6, 4); F.pt(Q, "Q", "rt", -6, 4); F.pt(R, "R", "lb", 6, -4)
+    F.pt((0, 0), "O", "lt", 3, 22)
+    F.lab((2.4, t), "y=t", "lc", 6, 0)
+    F.lab((0.62, 1.85), "f(x)=e^{2x}-1", "lc", 0, 0)
+    F.lab((0.25, -1.3), r"g(x)=-\ln(x+1)", "lt", 0, 4)
+    return F.render()
+
+
+def ticks(F, p, q, n=1, h=0.07):     # 선분 pq 가운데 길이 같음 표시(짧은 금 n개)
+    m = mid(p, q); dx, dy = q[0] - p[0], q[1] - p[1]; d = math.hypot(dx, dy)
+    ux, uy = dx / d, dy / d
+    for i in range(n):
+        o = (i - (n - 1) / 2) * 0.05
+        c = (m[0] + ux * o, m[1] + uy * o)
+        F.seg((c[0] - uy * h, c[1] + ux * h), (c[0] + uy * h, c[1] - ux * h), 1.5)
+
+
+def G21_393():                      # y=ln(x+1) 위 P, Q, OR=OP인 R
+    a = 1.5
+    P = (a, math.log(a + 1)); Q = (a, 0); r = math.hypot(*P); R = (0, r)
+    F = Frame((-0.6, 3.4), (-0.9, 2.45), 130, 130, (20, 16, 20, 12)); F.axes()
+    graph(F, lambda x: math.log(x + 1), -0.55, 3.3)
+    F.seg((0, 0), P); F.seg(P, R); F.seg(P, Q)
+    right_mark(F, Q, P, (0, 0), 0.1)
+    ticks(F, (0, 0), P, 2); ticks(F, (0, 0), R, 2)
+    for p in (P, Q, R): dot(F, p)
+    F.pt(P, "P", "lb", 4, -6); F.pt(Q, "Q", "ct", 0, 8); F.pt(R, "R", "rc", -8, 0)
+    F.pt((0, 0), "O", "lt", 4, 6)
+    F.lab((3.3, math.log(4.3)), r"y=\ln(x+1)", "rb", 0, -8)
+    return F.render()
+
+
+def G21_394():                      # y=ln(1+x)-ln x, 직선 x=n, A_n, B_n
+    f = lambda x: math.log(1 + x) - math.log(x)
+    n = 1.0
+    F = Frame((-0.6, 5.6), (-0.5, 2.6), 110, 120, (20, 44, 140, 12)); F.axes()
+    graph(F, f, 0.085, 5.5)
+    F.seg((n, -0.4), (n, 2.5))
+    A, B = (n, f(n)), (n, 0)
+    for p in (A, B): dot(F, p)
+    F.pt(A, "A_{\\mathit{n}}", "lb", 6, -4); F.pt(B, "B_{\\mathit{n}}", "lt", 6, 6)
+    F.pt((0, 0), "O", "rt", -6, 6)
+    F.lab((n, 2.5), "x=n", "lb", 6, 0)
+    F.lab((1.4, 1.75), r"y=\ln(1+x)-\ln x", "lc", 0, 0)
+    s0 = F.P(2.6, 1.55)
+    pointer(F, s0, (3.0, f(3.0)), -0.25)
+    return F.render()
+
+
+def G21_395():                      # y=ln√x 위 P(2, ·), Q, 직선 PQ
+    f = lambda x: 0.5 * math.log(x)
+    P, Q = (2, f(2)), (6, f(6))
+    k = (Q[1] - P[1]) / (Q[0] - P[0])
+    F = Frame((-0.6, 7.2), (-0.7, 1.3), 75, 150, (20, 30, 30, 40)); F.axes()
+    graph(F, f, 0.27, 7.1)
+    F.seg((0.2, P[1] + k * (0.2 - 2)), (7.1, P[1] + k * 5.1))
+    F.dashed(P, (2, 0))
+    for p in (P, Q): dot(F, p)
+    F.pt(P, "P", "rb", -4, -6); F.pt(Q, "Q", "cb", 0, -14)
+    F.lab((2, 0), "2", "ct", 0, 8)
+    F.pt((0, 0), "O", "rt", -6, 6)
+    F.lab((7.1, f(7.1)), r"y=\ln\sqrt{x}", "rt", 0, 40)
+    return F.render()
+
+
+def SN_76():                        # y=e^{x^2}-1 (x≥0), y=t, y=5t, A, B, C
+    t = 0.35
+    f = lambda x: math.exp(x * x) - 1
+    A, B = (math.sqrt(math.log(1 + t)), t), (math.sqrt(math.log(1 + 5 * t)), 5 * t)
+    C = (B[0], 0)
+    F = Frame((-0.25, 1.5), (-0.3, 2.2), 280, 190, (20, 16, 20, 12))
+    F.poly([A, B, C], SKY)
+    F.axes()
+    graph(F, f, 0, 1.12)
+    F.seg((-0.2, t), (1.45, t)); F.seg((-0.2, 5 * t), (1.45, 5 * t))
+    tri(F, A, B, C)
+    right_mark(F, C, B, (0, 0), 0.06)
+    for p in (A, B, C): dot(F, p)
+    F.pt(A, "A", "rb", -6, -6); F.pt(B, "B", "lb", 6, -6); F.pt(C, "C", "ct", 0, 8)
+    F.pt((0, 0), "O", "rt", -6, 6)
+    F.lab((1.45, t), "y=t", "rt", 0, 8); F.lab((1.45, 5 * t), "y=5t", "rt", 0, 8)
+    F.lab((1.06, 2.1), "y=e^{x^{2}}-1", "rc", -14, 4)
+    return F.render()
+
+
+def GM_131():                       # y=ln x, y=-ln x, 직선 x=t, A, B, P(t, 0), Q
+    t = 3.0
+    A, B, P = (t, math.log(t)), (t, -math.log(t)), (t, 0)
+    Q = (t - 1 / math.log(t), 0)
+    F = Frame((-0.5, 4.4), (-1.5, 1.6), 120, 120, (20, 40, 170, 30))
+    F.poly([A, Q, B], SKY)
+    F.axes()
+    graph(F, math.log, 0.23, 3.7); graph(F, lambda x: -math.log(x), 0.23, 3.7)
+    F.seg((t, -1.45), (t, 1.55))
+    tri(F, A, Q, B)
+    for p in (A, B, P, Q): dot(F, p)
+    F.pt(A, "A", "rb", -6, -6); F.pt(B, "B", "rt", -6, 6); F.pt(P, "P", "lt", 6, 4); F.pt(Q, "Q", "rt", -6, 6)
+    F.pt((0, 0), "O", "rt", -6, 6)
+    F.lab((t, 1.55), "x=t", "lb", 6, 0)
+    F.lab((3.7, math.log(3.7)), r"y=\ln x", "lc", 8, 0); F.lab((3.7, -math.log(3.7)), r"y=-\ln x", "lc", 8, 0)
+    return F.render()
+
+
+def GM_132():                       # y=e^{x/2}, y=e^{x/2+3t}, 직선 x=k, P, Q, R (PQ=QR)
+    t = 0.25
+    k = 2 * math.log(6 * t / (math.exp(3 * t) - 1))
+    f = lambda x: math.exp(x / 2); g = lambda x: math.exp(x / 2 + 3 * t)
+    P, Q, R = (k, f(k)), (k, g(k)), (k + 6 * t, g(k))
+    F = Frame((-2.6, 3.2), (-0.4, 4.6), 95, 95, (230, 44, 20, 12)); F.axes()
+    graph(F, f, -2.55, 2.9); graph(F, g, -2.55, 2 * (math.log(4.5) - 3 * t))
+    F.seg((k, -0.3), (k, 4.5)); F.seg((-0.2, Q[1]), (3.1, Q[1]))
+    for p in (P, Q, R): dot(F, p)
+    F.pt(P, "P", "lt", 6, 4); F.pt(Q, "Q", "rb", -6, -4); F.pt(R, "R", "lt", 6, 4)
+    F.pt((0, 0), "O", "rt", -6, 6)
+    F.lab((k, 4.5), "x=k", "lb", 6, 0)
+    F.lab((-2.55, f(-2.55)), r"y=e^{\tfrac{x}{2}}", "rt", -4, 2)
+    F.lab((-2.55, g(-2.55)), r"y=e^{\tfrac{x}{2}+3t}", "rb", -4, -2)
+    return F.render()
+
+
+def GM_133():                       # y=ln x와 x+y=t의 교점 P, H, y=e^x 위 Q, 삼각형 OHQ
+    t = 0.6
+    a = 1.0
+    for _ in range(60):
+        a -= (a + math.log(a) - t) / (1 + 1 / a)
+    P, H, Q = (a, math.log(a)), (a, 0), (a, math.exp(a))
+    F = Frame((-1.3, 3.0), (-1.4, 2.8), 120, 120, (20, 16, 20, 50))
+    F.poly([(0, 0), H, Q], SKY)
+    F.axes()
+    graph(F, math.exp, -1.25, math.log(2.7)); graph(F, math.log, 0.26, 2.95)
+    F.seg((t + 1.3, -1.3), (-1.25, t + 1.25))
+    tri(F, (0, 0), H, Q); F.seg(H, P)
+    right_mark(F, H, Q, (0, 0), 0.1)
+    for p in (P, H, Q): dot(F, p)
+    F.pt(P, "P", "lc", 18, -4); F.pt(H, "H", "lb", 6, -4); F.pt(Q, "Q", "lt", 8, 4)
+    F.pt((0, 0), "O", "rt", -6, 6)
+    F.lab((t + 1.3, -1.3), "x+y=t", "ct", 10, 6)
+    F.lab((math.log(2.7), 2.7), "y=e^{x}", "lc", 8, 0); F.lab((2.95, math.log(2.95)), r"y=\ln x", "rb", 0, -10)
+    return F.render()
+
 PROB = {
     "mi2p_G11_126.png": G11_126, "mi2p_GM_107.png": GM_107,
     "mi2p_G12_192.png": G12_192, "mi2p_G12_195.png": G12_195, "mi2p_G12_264.png": G12_264, "mi2p_G12_265.png": G12_265,
     "mi2p_G12_268.png": G12_268, "mi2p_G12_271.png": G12_271, "mi2p_G12_274.png": G12_274, "mi2p_G12_276.png": G12_276,
     "mi2p_SN_37.png": SN_37, "mi2p_SN_39.png": SN_39, "mi2p_GM_74.png": GM_74,
+    "mi2p_G21_315.png": G21_315, "mi2p_G21_364.png": G21_364, "mi2p_G21_389.png": G21_389, "mi2p_G21_390.png": G21_390,
+    "mi2p_G21_392.png": G21_392, "mi2p_G21_393.png": G21_393, "mi2p_G21_394.png": G21_394, "mi2p_G21_395.png": G21_395,
+    "mi2p_SN_76.png": SN_76, "mi2p_GM_131.png": GM_131, "mi2p_GM_132.png": GM_132, "mi2p_GM_133.png": GM_133,
 }
 FIGS = {k: bold(v) for k, v in PROB.items()}
+# 글자 자리를 손으로 정한 그림(자동 옮기기 끔)
+HAND = {"mi2p_G21_315.png", "mi2p_G21_364.png", "mi2p_G21_389.png", "mi2p_G21_390.png", "mi2p_G21_392.png", "mi2p_G21_393.png",
+        "mi2p_G21_394.png", "mi2p_G21_395.png", "mi2p_SN_76.png", "mi2p_GM_131.png", "mi2p_GM_132.png", "mi2p_GM_133.png"}
 
 if __name__ == "__main__":
+    M.LONG_SIDE = int(M.LONG_SIDE * 1.2)       # m 교재: 그림만 1.2배(글씨 크기는 그대로) — 사용자 요청
     wf = os.path.join(HERE, "mi2p_widths.json")
     W = json.load(open(wf)) if os.path.exists(wf) else {}
     for name_ in sys.argv[1:] or FIGS:
-        W[name_] = M.fit_shoot(name_, FIGS[name_], None, HERE)
+        W[name_] = M.fit_shoot(name_, FIGS[name_], None, HERE, fix=name_ not in HAND)
         print(name_, W[name_])
     json.dump(W, open(wf, "w"), indent=1, sort_keys=True)
