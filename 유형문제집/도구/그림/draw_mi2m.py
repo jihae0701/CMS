@@ -1058,6 +1058,193 @@ def G23_759():                      # y=f'(x): x<-5/3 직선(-2에서 0), -5/3~0
     return F.render()
 
 
+# ================================================================ 7단원 도함수의 활용 (2)
+def G23_766():                      # 5차 다항함수 f의 도함수 y=f'(x): 0 근처 근, x=1 극대, x=4에서 x축에 접함, x=6 극대 (f''(1)=f''(4)=f''(6)=0이 되도록 만든 식)
+    r, s_ = -0.194, 6.861            # f'(x) = -(x-r)(x-4)²(x-s) 꼴에서 f''의 근이 1, 4, 6이 되게 고른 값
+    fp = lambda x: -(x - r) * (x - 4) ** 2 * (x - s_) / 30
+    F = Frame((-0.9, 8.0), (-0.75, 2.45), 52, 85, (20, 16, 20, 12)); F.axes()
+    graph(F, fp, -0.42, 7.08)
+    F.dashed((1, 0), (1, fp(1))); F.dashed((6, 0), (6, fp(6)))
+    F.pt((0, 0), "O", "lt", 3, 6)
+    F.lab((1, 0), "1", "ct", 2, 8); F.lab((4, 0), "4", "ct", 0, 8); F.lab((6, 0), "6", "ct", 0, 8)
+    F.lab((1, fp(1)), r"y=f'(x)", "lb", 14, 10)
+    return F.render()
+
+
+def G23_776():                      # 다항함수 f의 도함수 y=f'(x): a에서 x축을 지남, b 극대, O에서 x축에 접함, c 극대, d에서 지남, e 극소, f에서 지남
+    a_, d_, f_ = -2.0, 3.0, 4.3
+    fp = lambda x: (x - a_) * x * x * (x - d_) * (x - f_) / 16
+    def crit(lo, hi):                # 구간 안 극점(수치)
+        h = 1e-5; g = lambda x: (fp(x + h) - fp(x - h)) / (2 * h)
+        for _ in range(80):
+            m = (lo + hi) / 2
+            lo, hi = (m, hi) if g(lo) * g(m) > 0 else (lo, m)
+        return (lo + hi) / 2
+    b_, c_, e_ = crit(a_, -0.05), crit(0.05, d_), crit(d_, f_)
+    F = Frame((-2.9, 5.6), (-2.45, 2.6), 58, 58, (20, 16, 20, 12)); F.axes()
+    graph(F, fp, -2.32, 4.9)
+    F.dashed((b_, 0), (b_, fp(b_))); F.dashed((c_, 0), (c_, fp(c_))); F.dashed((e_, 0), (e_, fp(e_)))
+    F.pt((0, 0), "O", "ct", 7, 8)
+    for x, t, dx in ((b_, "b", 0), (c_, "c", 0), (d_, "d", -9), (f_, "f", 9)):
+        F.lab((x, 0), t, "ct", dx, 8)
+    F.lab((a_, 0), "a", "cb", -9, -4)              # a 오른쪽 아래는 b 글자 자리라 왼쪽 위에
+    F.lab((e_, 0), "e", "cb", 0, -6)
+    F.lab((4.9, fp(4.9)), r"y=f'(x)", "rc", -10, 6)
+    return F.render()
+
+
+def G23_785():                      # 반지름 1인 반원, 지름 AB를 한 변으로 하는 내접 사다리꼴 ABCD, ∠AOD=θ
+    th = math.radians(58)
+    O_, A, B = (0, 0), (-1, 0), (1, 0)
+    D, C = (-math.cos(th), math.sin(th)), (math.cos(th), math.sin(th))
+    F = frame([(-1, 0), (1, 1), (0, -0.3)], L=440, m=(56, 56, 56, 56))
+    F.poly([A, B, C, D], SKY)
+    arc(F, O_, 1, 0, 180); F.seg(A, B, STROKE)
+    lines(F, A, D, C, B); F.seg(O_, D)
+    dot(F, O_)
+    ang(F, O_, A, D, r"\theta", r=30, far=16)
+    F.pt(A, "A", "rc", -8, 0); F.pt(B, "B", "lc", 8, 0); F.pt(C, "C", "lb", 4, -6); F.pt(D, "D", "rb", -4, -6)
+    F.pt(O_, "O", "ct", 0, 8)
+    dims(F, O_, B, "1", C, 0.3)
+    return F.render()
+
+
+def G23_787():                      # ∠B=90°, AB=2, BC=5인 직각삼각형 ABC, 빗변 AC 위의 P, P에서 BC에 내린 수선의 발 Q
+    A, B, C = (0, 2), (0, 0), (5, 0)
+    Q = (1.7, 0); P = (1.7, 2 * (1 - 1.7 / 5))
+    F = frame([(-0.5, -0.6), (5, 2)], L=440, m=(56, 56, 56, 56))
+    tri(F, A, B, C, STROKE)
+    lines(F, A, Q, P)
+    right_mark(F, B, C, A, 0.16); right_mark(F, Q, C, P, 0.16)
+    F.pt(A, "A", "rb", -4, -4); F.pt(B, "B", "rt", -6, 6); F.pt(C, "C", "lc", 8, 0)
+    F.pt(P, "P", "lb", 4, -6); F.pt(Q, "Q", "ct", 0, 8)
+    dims(F, A, B, "2", C, 0.2)
+    dims(F, B, C, "5", A, 0.28)
+    return F.render()
+
+
+def G23_816():                      # 원점 중심 반지름 1인 원 위의 점 P(시계 반대 방향으로 회전)
+    th = math.radians(118)
+    P = (math.cos(th), math.sin(th))
+    F = Frame((-1.45, 1.6), (-1.4, 1.5), 120, 120, (20, 16, 20, 12)); F.axes()
+    circle(F, (0, 0), 1)
+    F.seg((0, 0), P)
+    dot(F, P)
+    F.pt(P, "P", "rb", -4, -6)
+    F.pt((0, 0), "O", "rt", -6, 6)
+    F.lab((1, 0), "1", "lt", 4, 6); F.lab((-1, 0), "-1", "rt", -4, 6)
+    F.lab((0, 1), "1", "lb", 6, -4); F.lab((0, -1), "-1", "lt", 6, 6)
+    return F.render()
+
+
+def G23_818():                      # 원점을 지나고 기울어진 각 θ인 직선 l, x축과 l에 접하는 반지름 1인 원(중심 C)
+    th = math.radians(56)
+    C = (1 / math.tan(th / 2), 1)
+    T = (C[0], 0)
+    L_ = 3.25
+    F = Frame((-0.45, 3.6), (-0.45, 2.95), 95, 95, (20, 16, 20, 12)); F.axes()
+    circle(F, C, 1)
+    F.seg((0, 0), (L_ * math.cos(th), L_ * math.sin(th)))
+    F.seg(C, T)
+    dot(F, C)
+    ang(F, (0, 0), (1, 0), (math.cos(th), math.sin(th)), r"\theta", r=26, far=14)
+    F.pt(C, "C", "rb", -6, -4)
+    F.pt((0, 0), "O", "rt", -6, 6)
+    F.lab((L_ * math.cos(th), L_ * math.sin(th)), "l", "lb", 4, -2)
+    dims(F, C, T, "1", (0, 0), 0.25)
+    return F.render()
+
+
+def G23_819():                      # 직선 도로 위 A 지점, 도로에 수직으로 800 m 떨어진 P 지점, 초속 100 m로 달리는 자동차
+    A, P = (0, 0), (0, -8)
+    w = 0.55
+    F = frame([(-1.9, 1.9), (8.2, -8)], L=400, m=(56, 56, 56, 56))
+    F.poly([(-1.9, w), (8.2, w), (8.2, -w), (-1.9, -w)], "#e6e6e6")
+    F.seg((-1.9, w), (8.2, w)); F.seg((-1.9, -w), (8.2, -w))
+    F.svg.append('<line x1="%.1f" y1="%.1f" x2="%.1f" y2="%.1f" stroke="#000" stroke-width="%s" stroke-dasharray="7,5"/>'
+                 % (F.P(-1.9, 0) + F.P(8.2, 0) + (LN,)))
+    F.seg(A, P, STROKE)
+    right_mark(F, A, (1, 0), P, 0.45)
+    dot(F, A); dot(F, P)
+    F.pt(A, "A", "rb", -4, -6); F.pt(P, "P", "ct", 0, 8)
+    dims(F, A, P, r"800\,\mathrm{m}", (3, -4), 0.3)
+    arrow(F, (1.2, 1.25), (4.4, 1.25))
+    F.lab((2.8, 1.25), r"100\,\mathrm{m}/\text{초}", "cb", 0, -6)
+    return F.render()
+
+
+def GM_259():                       # y=2e^{-x} 위 P(t, 2e^{-t}), y축에 내린 수선의 발 A, P에서의 접선과 y축의 교점 B, 삼각형 APB
+    t = 1.0
+    f = lambda x: 2 * math.exp(-x)
+    P = (t, f(t)); A = (0, f(t)); m = -f(t); B = (0, f(t) - m * t)
+    F = Frame((-0.55, 3.2), (-0.5, 2.75), 105, 105, (20, 16, 20, 12))
+    F.poly([A, P, B], SKY)
+    F.axes()
+    graph(F, f, -0.3, math.log(2 / 0.23))      # 사용자 요청: 지수함수 그래프가 x축에 닿아 보이지 않게 끝을 띄움
+    F.seg((-0.35, P[1] + m * (-0.35 - t)), (2.45, P[1] + m * (2.45 - t)))
+    F.seg(A, P)
+    right_mark(F, A, P, B, 0.1)
+    dot(F, P)
+    F.pt(A, "A", "rc", -8, 0); F.pt(B, "B", "rc", -8, 0); F.pt(P, "P", "lb", 6, -6)
+    F.pt((0, 0), "O", "rt", -6, 6)
+    F.lab((math.log(2 / 0.23), 0.23), r"y=2e^{-x}", "lb", -30, -14)
+    return F.render()
+
+
+def GM_269():                       # y=f(x)=x²e^{-x+2}: O에서 x축에 접함, x=2에서 극댓값 4, x→∞일 때 0으로
+    f = lambda x: x * x * math.exp(-x + 2)
+    F = Frame((-1.1, 7.6), (-0.55, 4.6), 46, 62, (20, 16, 20, 12)); F.axes()
+    graph(F, f, -0.5, 6.6)                   # 오른쪽 끝을 x축에서 띄움(닿아 보이지 않게)
+    F.dashed((2, 0), (2, 4)); F.dashed((0, 4), (2, 4))
+    F.pt((0, 0), "O", "rt", -6, 6)
+    F.lab((2, 0), "2", "ct", 0, 8); F.lab((0, 4), "4", "rc", -6, 0)
+    F.lab((4.2, f(4.2)), r"y=f(x)", "lb", 8, -4)
+    return F.render()
+
+
+def GM_273():                       # 중심 A(1, 0), 반지름 1인 원, 원 위의 Q, ∠AOQ=θ, 선분 OQ 위 PQ=1인 P
+    th = math.radians(30)
+    A = (1, 0); Q = (2 * math.cos(th) ** 2, 2 * math.cos(th) * math.sin(th))
+    op = 2 * math.cos(th) - 1; P = (op * math.cos(th), op * math.sin(th))
+    F = Frame((-0.45, 2.45), (-1.25, 1.3), 120, 120, (20, 16, 20, 12)); F.axes()
+    circle(F, A, 1)
+    F.seg((0, 0), Q)
+    dot(F, A); dot(F, P); dot(F, Q)
+    ang(F, (0, 0), (1, 0), Q, r"\theta", r=40, far=16)
+    F.pt(A, "A", "ct", 0, 8); F.pt(P, "P", "rb", -2, -6); F.pt(Q, "Q", "lb", 4, -4)
+    F.pt((0, 0), "O", "rt", -6, 6)
+    dims(F, P, Q, "1", A, 0.3)
+    return F.render()
+
+
+def GM_287():                       # 사분원 AB(중심 O, 반지름 1), 호 위를 움직이는 P, 선분 OP와 AB의 교점 Q
+    th = math.radians(34)
+    A, B = (1, 0), (0, 1); P = (math.cos(th), math.sin(th))
+    k = 1 / (math.cos(th) + math.sin(th)); Q = (k * math.cos(th), k * math.sin(th))
+    F = Frame((-0.3, 1.32), (-0.3, 1.25), 260, 260, (20, 16, 20, 12)); F.axes()
+    arc(F, (0, 0), 1, 0, 90, STROKE * 1.4)
+    lines(F, A, B); F.seg((0, 0), P)
+    dot(F, P); dot(F, Q)
+    a1, a2 = th + math.radians(6), th + math.radians(17)     # 호 바깥쪽에 호를 따라 B 쪽으로 가는 화살표
+    arrow(F, (1.07 * math.cos(a1), 1.07 * math.sin(a1)), (1.07 * math.cos(a2), 1.07 * math.sin(a2)))
+    v = (-1 / math.sqrt(2), 1 / math.sqrt(2)); nO = (-1 / math.sqrt(2), -1 / math.sqrt(2))   # AB를 따라 B 쪽, O 쪽으로 띄움
+    q0 = (Q[0] + 0.05 * v[0] + 0.06 * nO[0], Q[1] + 0.05 * v[1] + 0.06 * nO[1])
+    arrow(F, q0, (q0[0] + 0.11 * v[0], q0[1] + 0.11 * v[1]))
+    F.pt(A, "A", "ct", 0, 8); F.pt(B, "B", "rc", -8, 0); F.pt(P, "P", "cc", 34, 8); F.pt(Q, "Q", "ct", 0, 14)
+    F.pt((0, 0), "O", "rt", -6, 6)
+    return F.render()
+
+
+def GM_300():                       # y=f(x)=e^x+x (y절편 1)
+    f = lambda x: math.exp(x) + x
+    F = Frame((-1.75, 3.1), (-1.5, 4.4), 95, 70, (20, 16, 20, 12)); F.axes()
+    graph(F, f, -1.65, 1.2)
+    F.pt((0, 0), "O", "rt", -6, 6)
+    F.lab((0, 1), "1", "rb", -4, -2)
+    F.lab((0.75, 2.6), r"f(x)=e^{x}+x", "lc", 14, 0)
+    return F.render()
+
+
 PROB = {
     "mi2p_G11_126.png": G11_126, "mi2p_GM_107.png": GM_107,
     "mi2p_G12_192.png": G12_192, "mi2p_G12_195.png": G12_195, "mi2p_G12_264.png": G12_264, "mi2p_G12_265.png": G12_265,
@@ -1073,6 +1260,7 @@ PROB = {
     "mi2p_G22_577.png": G22_577, "mi2p_G22_605.png": G22_605, "mi2p_G22_608.png": G22_608, "mi2p_G22_613.png": G22_613,
     "mi2p_G22_618.png": G22_618, "mi2p_G22_629.png": G22_629, "mi2p_SN_103.png": SN_103, "mi2p_GM_231.png": GM_231,
     "mi2p_SN_109.png": SN_109, "mi2p_G23_728.png": G23_728, "mi2p_G23_759.png": G23_759,
+    "mi2p_G23_766.png": G23_766, "mi2p_G23_776.png": G23_776, "mi2p_G23_785.png": G23_785, "mi2p_G23_787.png": G23_787, "mi2p_G23_816.png": G23_816, "mi2p_G23_818.png": G23_818, "mi2p_G23_819.png": G23_819, "mi2p_GM_259.png": GM_259, "mi2p_GM_269.png": GM_269, "mi2p_GM_273.png": GM_273, "mi2p_GM_287.png": GM_287, "mi2p_GM_300.png": GM_300,
 }
 # m 교재(사용자 요청): x축 왼쪽 끝·y축 아래쪽 끝을 AX_MORE px 더 길게 — 보이는 범위로 정해진 끝도, O 글자로 정해진 끝도
 AX_MORE = 30
@@ -1099,7 +1287,8 @@ HAND = {"mi2p_G21_315.png", "mi2p_G21_364.png", "mi2p_G21_389.png", "mi2p_G21_39
         "mi2p_G21_478.png", "mi2p_G21_492.png", "mi2p_SN_69.png", "mi2p_SN_70.png", "mi2p_SN_75.png", "mi2p_GM_152.png",
         "mi2p_GM_155.png", "mi2p_GM_166.png", "mi2p_GM_179.png",
         "mi2p_G22_577.png", "mi2p_G22_605.png", "mi2p_G22_608.png", "mi2p_G22_613.png", "mi2p_G22_618.png", "mi2p_G22_629.png",
-        "mi2p_SN_103.png", "mi2p_GM_231.png", "mi2p_SN_109.png", "mi2p_G23_728.png", "mi2p_G23_759.png"}
+        "mi2p_SN_103.png", "mi2p_GM_231.png", "mi2p_SN_109.png", "mi2p_G23_728.png", "mi2p_G23_759.png",
+        "mi2p_G23_766.png", "mi2p_G23_776.png", "mi2p_G23_785.png", "mi2p_G23_787.png", "mi2p_G23_816.png", "mi2p_G23_818.png", "mi2p_G23_819.png", "mi2p_GM_259.png", "mi2p_GM_269.png", "mi2p_GM_273.png", "mi2p_GM_287.png", "mi2p_GM_300.png"}
 
 if __name__ == "__main__":
     M.LONG_SIDE = int(M.LONG_SIDE * 1.2)       # m 교재: 그림만 1.2배(글씨 크기는 그대로) — 사용자 요청

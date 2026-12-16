@@ -140,9 +140,12 @@ def fix_eq(sc):
     s = re.sub(r"\b(?:COLOR|color)\s*\{\s*[\d,\s]+\}\s*", "", s)
     s = re.sub(r"\^\s*`\s*\^\s*`", " ", s)          # 수능특강 원본 수식 속 빈 첨자 '^`^`'(구간별 함수 cases)
     s = s.replace("\u200c", "").replace("\u200b", "")  # 폭 없는 글자
-    s = re.sub(r"\bSUCC\b", ">", s)                  # 고쟁이 원본의 부등호(SUCC/PREC)
-    s = re.sub(r"\bPREC\b", "<", s)
+    s = re.sub(r"((?:LEFT|left)\s*\{(?:(?!left|right|LEFT|RIGHT)[^{}|])*?)\s*`*\s*(?<![a-z])\|\s*`*\s*", r"\1 left| ", s, count=1)  # 조건제시법 막대 → left|
+    s = re.sub(r"\bSUCC", " > ", s)                  # 고쟁이 원본의 부등호(SUCC/PREC, 뒤에 글자가 붙기도 함)
+    s = re.sub(r"\bPREC", " < ", s)
     s = re.sub(r"\bRM(?=[A-Z])", "rm ", s)
+    s = re.sub(r"(?<![A-Za-z])([fghFGHVS])`+\s*(?=LEFT\s*\()", r"\1 ", s)   # 'f` LEFT ( x RIGHT )' 함수 이름 뒤 빈칸 기호 빼기
+    s = re.sub(r"(?:\brm\s*)?\\([A-Z]+)(?![A-Za-z])", r"rm \1", s)   # 고쟁이 원본의 점 이름 '\AB' → rm AB
     # 라이트쎈 원본의 사용자 글자(PUA): U+E050 = 프라임('), U+E04D = 절댓값 막대(|)
     s = re.sub(r"(?<=[A-Za-z])\ue050", "`'", s).replace("\ue050", "'")
     s = re.sub(r"\ue04d([^\ue04d]*)\ue04d", r" left| \1 right| ", s).replace("\ue04d", "|")
@@ -251,7 +254,7 @@ FIGW = json.load(open(_FIGW)) if os.path.exists(_FIGW) else {}
 REDRAWN = []
 
 
-def redrawn_bin(cat, b):
+def redrawn_bin(cat, b, pid=""):
     """그림 약속대로 다시 그린 문제 그림(도구/그림/mi2p_<목록>_<번호>.png)이 있으면 그것을 씀. 해설 그림은 원본 그대로."""
     if "redraw" not in cat:
         cat["redraw"] = {}
@@ -261,10 +264,11 @@ def redrawn_bin(cat, b):
             fn = "mi2p_%s_%s.png" % (cat.get("key", ""), k + 1 if positional else it["no"])
             if fn not in FIGW:
                 continue
-            for q in it["stem"]:
-                for g in q["segs"]:
-                    if g[0] == "pic" and (len(g) < 4 or g[2] > 4000):  # 글 속 작은 모양 그림(예: ◺ 모양)은 원본 그대로
-                        cat["redraw"][g[1]] = fn
+            ps = [g for q in it["stem"] for g in q["segs"] if g[0] == "pic"]
+            big = max([g[2] for g in ps if len(g) > 2] or [0])
+            for g in ps:   # 글 속 작은 모양 그림(◺ 모양, '빈출'·'평가원기출' 표지 등)은 원본 그대로 — 가장 큰 그림의 반 넘는 것만
+                if len(g) < 4 or g[2] > max(4000, big / 2):
+                    cat["redraw"][g[1]] = fn
     fn = cat["redraw"].get(b)
     if not fn:
         return None
@@ -276,6 +280,8 @@ def redrawn_bin(cat, b):
         BINS[key] = "image%d" % _bin_no[0]
         NEWBIN[BINS[key]] = (data, "png")
         REDRAWN.append(fn)
+        if not pid.replace("gj-", "").endswith(fn[:-4].split("_")[-1]):
+            LOG.append("다시 그린 그림이 다른 문항에 들어감? %s ← %s(%s)" % (pid, fn, b))
     pw, ph = Image.open(os.path.join(FIGDIR, fn)).size
     w = int(FIGW[fn])
     return BINS[key], w, int(w * ph / pw)
@@ -305,10 +311,23 @@ def pic_xml(name, w, h):
     return renum(s)
 
 
+PUA_ARROW = {"\U000f0026": "NEARROW", "\U000f0025": "NEARROW", "\U000f0023": "SEARROW", "\U000f0028": "SEARROW"}
+
+
 def runs(segs, cat, need):
     """인라인 조각(글·수식·탭·줄바꿈) → run 안 XML. 그림·표·상자는 따로(밖으로) 뺀다 → (xml, 따로 뺀 것들)"""
     out, extra = [], []
-    for g in segs:
+    segs2 = []
+    for g in segs:   # 고쟁이 원본 표의 굽은 화살표(사용자 글자, 볼록까지 나타냄) → 수식 NEARROW/SEARROW (볼록은 표의 f'' 줄이 나타냄)
+        if g[0] == "t" and any(c in g[1] for c in PUA_ARROW):
+            for piece in re.split("([%s])" % "".join(PUA_ARROW), g[1]):
+                if piece in PUA_ARROW:
+                    segs2.append(["e", PUA_ARROW[piece]])
+                elif piece:
+                    segs2.append(["t", piece])
+        else:
+            segs2.append(g)
+    for g in segs2:
         k = g[0]
         if k == "t":
             t = fix_text(g[1])
@@ -859,6 +878,9 @@ def _mc_core(segs, li, t, choices, k, ans, it):
     if m and (it["id"] in FORCE_BOGI or not all(numeric_choice(c) for c in choices)):
         pre = t[:m.start()]
         x, mid = m.group(1), m.group(2).strip()
+        mm = re.match(r"(.*?(?:에|의)\s*대한\s*설명으로)\s*(.*)$", mid)
+        if not x and mm:   # '…에 대한 설명으로 옳은 것은?' → '…에 대한 설명으로 [보기]에서 옳은 …'
+            pre, mid = pre + mm.group(1), mm.group(2)
         if pre and not pre.endswith(" "):
             pre += " "
         segs[li][1] = pre
@@ -897,9 +919,10 @@ def clean_sol(paras, mc):
     for q in paras:
         segs = [list(s) for s in q["segs"]]
         if mc:
-            for s in segs:
+            for i, s in enumerate(segs):
                 if s[0] == "t":
-                    s[1] = re.sub(r"\s*[①②③④⑤]\s*$", "", s[1])
+                    if i == len(segs) - 1:   # 문단 끝의 정답 번호만 (문단 앞 '② $식$…' 같은 선지 머리는 둠)
+                        s[1] = re.sub(r"\s*[①②③④⑤]\s*$", "", s[1])
                     s[1] = re.sub(r"\s*답\s*[①②③④⑤]\s*", " ", s[1])
         out.append({"segs": segs})
     return out
@@ -914,7 +937,16 @@ def trim_paras(paras):
         ps.pop(0)
     while ps and empty(ps[-1]):
         ps.pop()
-    return [q for q in ps if not empty(q)]
+    ps = [q for q in ps if not empty(q)]
+    for q in ps:   # 원본의 줄 맞춤 빈칸(문단 앞 들여쓰기, '      (거짓)' 같은 긴 빈칸) 줄이기
+        for g in q["segs"]:
+            if g[0] == "t":
+                g[1] = re.sub(r" {3,}", " ", g[1])
+        i = next((k for k, g in enumerate(q["segs"]) if g[0] != "t" or g[1].strip()), None)
+        if i is not None and q["segs"][i][0] == "t":
+            q["segs"][i][1] = q["segs"][i][1].lstrip(" \u3000")
+            q["segs"] = [g for k, g in enumerate(q["segs"]) if k >= i or g[0] != "t"]
+    return ps
 
 
 def table_subs(it):
@@ -1058,6 +1090,20 @@ def build_problem(ref):
     # 표·그림·보기 꺼내기
     bogi, pics, boxes = None, [], []
     had_pic = any(g[0] == "pic" for q in stem for g in q["segs"])
+    if opts.get("box_mid"):   # 조건 상자가 문단 가운데 있음('…만족시킨다.[상자] …의 값은?') → 상자 뒤 글을 따로 문단으로(상자 다음에 놓임)
+        st2 = []
+        for q in stem:
+            ks = [i for i, s in enumerate(q["segs"]) if s[0] in ("tbl", "box") and not is_bogi_tbl(s)]
+            if ks and any(s[0] in ("t", "e") and s[1].strip() for s in q["segs"][ks[-1] + 1:]):
+                k = ks[-1]
+                st2.append({"segs": q["segs"][:k + 1]})
+                rest = q["segs"][k + 1:]
+                while rest and rest[0][0] == "br":
+                    rest = rest[1:]
+                st2.append({"segs": rest, "after_box": True})
+            else:
+                st2.append(q)
+        stem = st2
     for q in stem:
         keep = []
         for s in q["segs"]:
@@ -1273,8 +1319,8 @@ def build_problem(ref):
     if opts.get("sol_nopic"):  # 풀이 글 속 작은 표지 그림 빼기
         for q in pr["sol"]:
             q["segs"] = [g for g in q["segs"] if g[0] != "pic"]
-    for a, b in opts.get("srep", []):  # 풀이 글 고치기: 통째로 같은 조각을 먼저, 없으면 일부
-        segs = [g for q in pr["sol"] for g in q["segs"]] + [g for g in pr["ans"]]
+    for a, b in opts.get("srep", []):  # 풀이 글 고치기: 통째로 같은 조각을 먼저, 없으면 일부(표·상자 안까지)
+        segs = [g for q in pr["sol"] for g in deep(q["segs"])] + [g for g in pr["ans"]]
         hit = [g for g in segs if g[0] in ("t", "e") and g[1].strip() == a.strip()] or \
               [g for g in segs if g[0] in ("t", "e") and a in g[1]]
         if hit:
@@ -1367,9 +1413,12 @@ def problem_xml(pr):
     """→ (문단 xml 목록, 높이 어림)"""
     need = set()
     stem_parts = []
+    after_box_from = None
     for q in pr["stem"]:
         parts, extra = runs(q["segs"], pr["cat"], need)
         stem_parts.append((parts, q.get("sub", False)))
+        if q.get("after_box"):
+            after_box_from = len(stem_parts) - 1 if after_box_from is None else after_box_from
         for g in extra:
             if g[0] == "pic":
                 pr["pics"].append(g)
@@ -1420,19 +1469,27 @@ def problem_xml(pr):
             xml = P(1, 0, 44, render_inline(parts))
             hsum += para_h(parts)
         out.append(xml)
+    nb = None
+    if after_box_from:   # 상자 뒤에 올 문단(box_mid): 상자를 그 앞에 끼움
+        nb = len(out) - (len(stem_parts) - after_box_from)
+    box_xml = []
+    for ps in box_parts:
+        x, h = box_para(COND_P, ps)
+        box_xml.append(x.replace('paraPrIDRef="1" styleIDRef="0"', 'paraPrIDRef="16" styleIDRef="2"', 1))
+        hsum += h
+    if nb is not None:
+        out[nb:nb] = box_xml
     if tail:
         out.append(P(76, 0, 44, render_inline(tail)))
         hsum += 1600 + 1200
-    for ps in box_parts:
-        x, h = box_para(COND_P, ps)
-        out.append(x.replace('paraPrIDRef="1" styleIDRef="0"', 'paraPrIDRef="16" styleIDRef="2"', 1))
-        hsum += h
+    if nb is None:
+        out += box_xml
     if bogi_parts:
         x, h = box_para(BOGI_P, bogi_parts)
         out.append(x)
         hsum += h
     for g in pr["pics"]:
-        rd = redrawn_bin(pr["cat"], g[1])
+        rd = redrawn_bin(pr["cat"], g[1], pr["id"])
         if rd:
             name, w, h = rd
         else:

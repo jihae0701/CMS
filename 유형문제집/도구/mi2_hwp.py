@@ -14,8 +14,27 @@ EXT = {1, 2, 3, 11, 12, 14, 15, 16, 17, 18, 21, 22, 23}
 INL = {4, 5, 6, 7, 8, 9, 19, 20}
 
 
+BINMAP = {}   # DocInfo 그림 목록 차례 → 저장 번호 (기출의 미래 hwp는 첫 칸이 맨 끝 그림이라 하나씩 밀려 있었음, 2026-12-16)
+
+
+def read_binmap(f):
+    d = zlib.decompress(f.openstream("DocInfo").read(), -15)
+    i, k = 0, 0
+    while i < len(d):
+        h = struct.unpack("<I", d[i:i + 4])[0]; i += 4
+        tag, size = h & 0x3ff, h >> 20
+        if size == 0xfff:
+            size = struct.unpack("<I", d[i:i + 4])[0]; i += 4
+        b = d[i:i + size]; i += size
+        if tag == 18:   # HWPTAG_BIN_DATA
+            k += 1
+            if struct.unpack("<H", b[:2])[0] & 0xf in (1, 2):
+                BINMAP[k] = struct.unpack("<H", b[2:4])[0]
+
+
 def build(path):
     f = olefile.OleFileIO(path)
+    read_binmap(f)
     d = zlib.decompress(f.openstream("BodyText/Section0").read(), -15)
     i, root, stack = 0, {"tag": -1, "lv": -1, "kids": []}, []
     stack = [root]
@@ -88,6 +107,7 @@ def ctrl_segs(ct, cid):
         pc = find(ct, T_PIC)
         if pc:
             bid = struct.unpack("<H", pc["b"][71:73])[0]
+            bid = BINMAP.get(bid, bid)   # 그림 칸의 번호는 DocInfo 그림 목록의 차례(1부터) → 저장 이름 BINxxxx의 번호
             wd, ht = struct.unpack("<II", ct["b"][16:24])
             return [["pic", "BIN%04X" % bid, wd, ht, 1]]
         return []
