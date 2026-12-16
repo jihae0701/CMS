@@ -1018,14 +1018,15 @@ def G23_728():                      # y=a^{x-1}(a=5로 그림), y=2^x의 교점 
     a = 5.0
     k = math.log(a) / (math.log(a) - math.log(2))
     f = lambda x: 2 ** x
-    g = lambda x: a ** (x - 1)
     P = (k, f(k))
-    mB, mA = f(k) * math.log(2), g(k) * math.log(a)
+    eps = 0.16                       # 사용자 요청: 곡선이 x축에 닿아 보이면 안 됨 → y=a^{x-1}을 점근선 위로 조금 띄워 그림(P는 지남)
+    g = lambda x: eps + (P[1] - eps) * a ** (x - k)
+    mB, mA = f(k) * math.log(2), (P[1] - eps) * math.log(a)
     B, A, C = (k - P[1] / mB, 0), (k - P[1] / mA, 0), (k, 0)
-    F = Frame((-2.3, 3.5), (-0.45, 4.6), 80, 70, (20, 16, 20, 12)); F.axes()
+    F = Frame((-2.0, 3.5), (-0.45, 4.6), 80, 70, (20, 16, 20, 12)); F.axes()
     top = 3.95
-    graph(F, f, -2.2, math.log(top, 2))
-    graph(F, g, -2.2, 1 + math.log(top, a))
+    graph(F, f, -1.75, math.log(top, 2))
+    graph(F, g, -1.75, k + math.log((top - eps) / (P[1] - eps), a))
     y0 = -0.38
     F.seg((k + (y0 - P[1]) / mB, y0), (k + (top - P[1]) / mB, top))
     F.seg((k + (y0 - P[1]) / mA, y0), (k + (top - 0.1 - P[1]) / mA, top - 0.1))
@@ -1034,7 +1035,7 @@ def G23_728():                      # y=a^{x-1}(a=5로 그림), y=2^x의 교점 
     F.pt(P, "P", "lc", 8, 4)
     F.pt(B, "B", "ct", 8, 8); F.pt(A, "A", "ct", -22, 8); F.pt(C, "C", "ct", 7, 8)
     F.pt((0, 0), "O", "rt", -6, 6)
-    F.lab((1 + math.log(top, a), top), r"y=a^{x-1}", "rb", -10, -2)
+    F.lab((k + math.log((top - eps) / (P[1] - eps), a), top), r"y=a^{x-1}", "rb", -10, -2)
     F.lab((math.log(top, 2), top), r"y=2^{x}", "lb", 6, -2)
     return F.render()
 

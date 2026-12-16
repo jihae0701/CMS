@@ -147,6 +147,7 @@ def fix_eq(sc):
     s = re.sub(r"(?<=[A-Za-z])\ue050", "`'", s).replace("\ue050", "'")
     s = re.sub(r"\ue04d([^\ue04d]*)\ue04d", r" left| \1 right| ", s).replace("\ue04d", "|")
     s = re.sub(r"(?<![A-Za-z])(?:rm\s*)?bar\s*([A-Z]{2,3})(?![A-Za-z])", r"overline {rm \1}", s)   # 선분 bar AB → overline {rm AB}
+    s = re.sub(r"(?<!\{)(overline \{rm [A-Z]{2,3}\})\s*over\s*(overline \{rm [A-Z]{2,3}\})", r"{\1} over {\2}", s)  # 선분 비: 분자·분모를 묶음
     s = re.sub(r"\b(GEQ|LEQ|GE|LE)(?=[a-z0-9(])", r"\1 ", s)
     if s.count("{") > s.count("}"):                  # 원본에서 끝 '}'가 빠진 식: 끝에 닫아 줌
         s += " }" * (s.count("{") - s.count("}"))
@@ -1280,6 +1281,16 @@ def build_problem(ref):
             hit[0][1] = hit[0][1].replace(a, b, 1)
         else:
             LOG.append("바꿀 풀이 글 없음 %s: %s" % (it["id"], a))
+    # 기출의 미래 해설의 풀이 팁(사용자 요청 '아예 삭제'): '{정답 공식 …}'·'{풀이 전략}' 부분과 '{문제 풀이}' 머리, '[STEP k] …' 머리줄을 뺌
+    _tx = ["".join(g[1] for g in q["segs"] if g[0] in ("t", "e")).replace(" ", "") for q in pr["sol"]]
+    if any(t.startswith(("{정답공식", "{풀이전략}")) for t in _tx):
+        k = next((i for i, t in enumerate(_tx) if t.startswith("{문제풀이}")), None)
+        if k is None:
+            k = next((i - 1 for i, t in enumerate(_tx) if t.startswith("[STEP")), None)
+        if k is not None:
+            pr["sol"], _tx = pr["sol"][k + 1:], _tx[k + 1:]
+    if any(t.startswith("[STEP") for t in _tx):
+        pr["sol"] = [q for q, t in zip(pr["sol"], _tx) if not t.startswith("[STEP")]
     for q in pr["sol"]:  # 기출의 미래 해설 머리말 '{정답 공식 …}', '{풀이 전략}', '{다른 풀이}' 등: 감싼 중괄호만 뺌
         for g in q["segs"]:
             if g[0] == "t":
