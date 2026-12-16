@@ -138,6 +138,10 @@ def _lim_sub(m):
 def fix_eq(sc):
     s = H.unescape(sc).replace("\t", " ").replace("\n", " ").replace("ﾟ", " °").strip()
     s = re.sub(r"\b(?:COLOR|color)\s*\{\s*[\d,\s]+\}\s*", "", s)
+    s = re.sub(r"\^\s*`\s*\^\s*`", " ", s)          # 수능특강 원본 수식 속 빈 첨자 '^`^`'(구간별 함수 cases)
+    s = s.replace("\u200c", "").replace("\u200b", "")  # 폭 없는 글자
+    s = re.sub(r"\bSUCC\b", ">", s)                  # 고쟁이 원본의 부등호(SUCC/PREC)
+    s = re.sub(r"\bPREC\b", "<", s)
     s = re.sub(r"\bRM(?=[A-Z])", "rm ", s)
     # 라이트쎈 원본의 사용자 글자(PUA): U+E050 = 프라임('), U+E04D = 절댓값 막대(|)
     s = re.sub(r"(?<=[A-Za-z])\ue050", "`'", s).replace("\ue050", "'")
@@ -172,6 +176,8 @@ def fix_eq(sc):
     s = re.sub(r"\broot\s*\{(?![^{}]*\}\s*of\b)", "sqrt {", s)   # 'root {3} of {x}'(거듭제곱근)는 그대로
     s = re.sub(r"\broot\s+([0-9A-Za-z]+)\b(?!\s*of)", r"sqrt {\1}", s)
     s = re.sub(r"\bsqrt\s+([0-9A-Za-z]+)\b", r"sqrt {\1}", s)
+    if "#" not in s:                                   # 좌표·목록 쉼표 뒤 '~' ((2,0) → (2,~0))
+        s = re.sub(r",\s*(?=[0-9A-Za-z(\-])", ",~", s)
     s = re.sub(r" {2,}", " ", s)
     return s.strip()
 
@@ -592,6 +598,8 @@ def inline_choices(it):
                 segs += ([["br"]] if i else []) + l
             while segs and (segs[-1][0] == "br" or (segs[-1][0] == "t" and not segs[-1][1].strip())):
                 segs.pop()
+            while segs and (segs[0][0] == "br" or (segs[0][0] == "t" and not segs[0][1].strip())):  # 앞의 빈 줄
+                segs.pop(0)
             if segs:
                 stem.append(dict(q, segs=segs))
     ch = _split_choices(chl) if chl else None
@@ -1178,11 +1186,20 @@ def build_problem(ref):
                 sol += so[1:]
     # (단, …) 따로
     pr = dict(stem=stem, bogi=bogi, ans=ans, sol=sol, cat=cat, id=it["id"], kind=kind, pics=pics, boxes=boxes)
+    for a, b in opts.get("pre_srep", []):  # 나누기 전에 풀이 글 고치기(깨진 '(k)' 머리 등)
+        for q in pr["sol"]:
+            for g in q["segs"]:
+                if g[0] in ("t", "e") and a in g[1]:
+                    g[1] = g[1].replace(a, b)
     if opts.get("part"):  # (1)(2)… 작은 물음이 서로 이어지지 않는 문항을 나눔: 풀이에서 '(k)' 부분만(물음 글은 'stem', 답은 'ans'로 줌)
         k = opts["part"]
         st = [(i, int(m.group(1)) if m.group(1) else ord(m.group(2)) - 0x2473) for i, q in enumerate(pr["sol"])
-              for m in [re.match(r"\s*(?:\(\$?(\d)\$?\)|([⑴-⑼]))", plain(q["segs"]))] if m]
+              for m in [re.match(r"\s*\$?\s*(?:\(\s*\$?(\d)\$?\s*\)|([⑴-⑼]))", plain(q["segs"]))] if m]
         i0 = next((i for i, n in st if n == k), None)
+        if opts.get("part_range"):                        # 풀이의 '(k)' 머리가 깨진 원본: 문단 범위를 직접 줌
+            i0 = opts["part_range"][0]
+            if opts["part_range"][1] is not None:
+                st = [(opts["part_range"][1], 0)]
         if i0 is None:
             LOG.append("나눌 풀이 없음 %s (%d)" % (it["id"], k))
         else:
@@ -1198,6 +1215,9 @@ def build_problem(ref):
                 for g in sg:
                     if g[0] == "t" and g[1].strip():
                         g[1] = re.sub(r"^\s*(?:\(\d\)|[⑴-⑼])\s*", "", g[1])
+                        break
+                    if g[0] == "e" and g[1].strip():              # '$(1) y=…$'처럼 수식 머리
+                        g[1] = re.sub(r"^\s*\(\s*\d+\s*\)\s*", "", g[1])
                         break
             pr["sol"] = part
             pr["id"] = "%s(%d)" % (it["id"], k)
@@ -1224,6 +1244,14 @@ def build_problem(ref):
                 break
         if not done:
             LOG.append("바꿀 글 없음 %s: %s" % (it["id"], a))
+    if opts.get("sol_from"):  # 이 글이 든 문단 앞 풀이 문단(머리말·전략 등) 빼기
+        ks = [i for i, q in enumerate(pr["sol"]) if opts["sol_from"].replace(" ", "") in "".join(g[1] for g in q["segs"] if g[0] in ("t", "e")).replace(" ", "")]
+        if ks:
+            pr["sol"] = pr["sol"][ks[0]:]
+        else:
+            LOG.append("sol_from 못 찾음 %s" % it["id"])
+    for h in opts.get("sol_drop_has", []):  # 이 글이 든 풀이 문단 빼기(기출의 미래 '[STEP k] …' 머리줄 — 교재의 STEP과 헷갈림)
+        pr["sol"] = [q for q in pr["sol"] if h.replace(" ", "") not in "".join(g[1] for g in q["segs"] if g[0] in ("t", "e")).replace(" ", "")]
     for k in sorted(opts.get("sol_drop", []), reverse=True):  # 풀이에서 빼낼 문단(번호, 0부터)
         if k < len(pr["sol"]):
             del pr["sol"][k]
@@ -1236,6 +1264,8 @@ def build_problem(ref):
                         g[1] = m
                     else:
                         g[1], g[2], g[3] = m
+    for k, h in sorted(opts.get("sol_ins", []), key=lambda x: -x[0]):  # 풀이 문단 끼워 넣기('…$수식$…')
+        pr["sol"].insert(k, {"segs": head_segs(h)})
     for k, h in opts.get("sol_set", []):  # 풀이 문단 하나를 통째로 새로 씀('…$수식$…')
         if k < len(pr["sol"]):
             pr["sol"][k] = {"segs": head_segs(h)}
@@ -1250,6 +1280,12 @@ def build_problem(ref):
             hit[0][1] = hit[0][1].replace(a, b, 1)
         else:
             LOG.append("바꿀 풀이 글 없음 %s: %s" % (it["id"], a))
+    for q in pr["sol"]:  # 기출의 미래 해설 머리말 '{정답 공식 …}', '{풀이 전략}', '{다른 풀이}' 등: 감싼 중괄호만 뺌
+        for g in q["segs"]:
+            if g[0] == "t":
+                m = re.fullmatch(r"(\s*)\{([^{}$]+)\}(\s*)", g[1])
+                if m:
+                    g[1] = m.group(1) + m.group(2).strip() + m.group(3)
     if opts.get("ans_to_sol"):  # 원본 정답 줄이 풀이 첫 줄인 꼴 → 풀이 앞으로
         pr["sol"] = [{"segs": [g for g in pr["ans"] if g[0] != "pic"]}] + list(pr["sol"])
     if "ans" in opts:
@@ -1257,7 +1293,8 @@ def build_problem(ref):
     if opts.get("drop_pics"):
         pr["pics"] = []
     if opts.get("drop_small_pics"):  # 글 속 작은 모양 그림(글 사이에 못 넣음) 빼기
-        pr["pics"] = [g for g in pr["pics"] if not (len(g) > 2 and g[2] < 4000)]
+        lim = opts["drop_small_pics"] if opts["drop_small_pics"] is not True else 4000  # 수를 주면 그 너비 아래를 뺌
+        pr["pics"] = [g for g in pr["pics"] if not (len(g) > 2 and g[2] < lim)]
     # 출처 표지(번호 옆): 기출의 미래는 연도 출처가 없어 '[기출의 미래 문항코드]'로 두고 사용자가 손으로 고침
     if opts.get("tag"):
         pr["tag"] = opts["tag"]

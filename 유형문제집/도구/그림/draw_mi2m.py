@@ -5,6 +5,8 @@ KATEX_DIR=도구/npmk/node_modules/katex/dist python3 도구/그림/draw_mi2m.py
 문제 그림이라 글씨 1.6배·선 1.4배(extras.bold). 그림 긴 변은 약속(LONG_SIDE)의 1.2배, 글씨 크기는 그대로. x축 왼쪽·y축 아래쪽 끝은 약속보다 AX_MORE(30px) 더 길게. mi2_fill.py가 문항 그림 자리에 이 PNG를 넣는다.
 값(문자로만 주어진 것은 보기 좋은 값으로):
 - G11_126  a=9 (P(2, 9), k=2) — y축은 0.2배로 줄여 그림
+- G23_728  a=5 (k=ln5/ln(5/2)) — 답(a=8)으로 그리면 B가 O에 너무 붙어 보기 좋은 값으로
+- G23_759  원본 그래프 모양대로(높이 1, x=2에서 위 1.7·아래 −0.9 끊김)
 - GM_107   n=1 (T: y=(√3/2)x², P(2, 2√3), 원 반지름 2√3, R(−1, √3)) — 원본 hwp에 문제 그림이 없어 문제 글로 그림
 """
 import os, sys, json, math
@@ -1010,6 +1012,51 @@ def SN_109():                       # 정삼각형 OAB, 반원 (x-1)²+y²=1 (y�
     F.lab((0.3, -1.4), r"(y\ge 0)", "lc", 0, 0)
     return F.render()
 
+
+# ================================================================ 6단원 도함수의 활용 (1)
+def G23_728():                      # y=a^{x-1}(a=5로 그림), y=2^x의 교점 P(k, ·), 두 접선과 x축의 교점 A, B, C(k, 0)
+    a = 5.0
+    k = math.log(a) / (math.log(a) - math.log(2))
+    f = lambda x: 2 ** x
+    g = lambda x: a ** (x - 1)
+    P = (k, f(k))
+    mB, mA = f(k) * math.log(2), g(k) * math.log(a)
+    B, A, C = (k - P[1] / mB, 0), (k - P[1] / mA, 0), (k, 0)
+    F = Frame((-2.3, 3.5), (-0.45, 4.6), 80, 70, (20, 16, 20, 12)); F.axes()
+    top = 3.95
+    graph(F, f, -2.2, math.log(top, 2))
+    graph(F, g, -2.2, 1 + math.log(top, a))
+    y0 = -0.38
+    F.seg((k + (y0 - P[1]) / mB, y0), (k + (top - P[1]) / mB, top))
+    F.seg((k + (y0 - P[1]) / mA, y0), (k + (top - 0.1 - P[1]) / mA, top - 0.1))
+    F.dashed(P, C)
+    dot(F, P)
+    F.pt(P, "P", "lc", 8, 4)
+    F.pt(B, "B", "ct", 8, 8); F.pt(A, "A", "ct", -22, 8); F.pt(C, "C", "ct", 7, 8)
+    F.pt((0, 0), "O", "rt", -6, 6)
+    F.lab((1 + math.log(top, a), top), r"y=a^{x-1}", "rb", -10, -2)
+    F.lab((math.log(top, 2), top), r"y=2^{x}", "lb", 6, -2)
+    return F.render()
+
+
+def G23_759():                      # y=f'(x): x<-5/3 직선(-2에서 0), -5/3~0 상수, 0~2 (1에서 접함), x=2 끊김, 2~ (3에서 접함)
+    h, d, e = 1.0, 1.7, -0.9
+    s = h / (2 - 5 / 3)
+    F = Frame((-2.6, 4.6), (-1.45, 2.25), 85, 85, (20, 16, 20, 12)); F.axes()
+    F.polyline([(-2 - 1.3 / s, -1.3), (-5 / 3, h), (0, h)])
+    graph(F, lambda x: (x - 1) ** 2 * (1 + 0.35 * x), 0, 1.985)
+    graph(F, lambda x: -0.9 * (x - 3) ** 2, 2.015, 4.2)
+    F.dashed((-1, 0), (-1, h))
+    F.dashed((0, d), (2, d)); F.dashed((2, d), (2, e))
+    odot(F, (2, d)); odot(F, (2, e))
+    F.lab((-2, 0), "-2", "rb", -4, -6)
+    F.lab((-1, 0), "-1", "ct", 0, 8)
+    F.lab((1, 0), "1", "ct", 0, 8); F.lab((2, 0), "2", "ct", -14, 8); F.lab((3, 0), "3", "ct", 0, 8)
+    F.pt((0, 0), "O", "rt", -6, 6)
+    F.lab((2, d), r"y=f'(x)", "cb", 0, -10)
+    return F.render()
+
+
 PROB = {
     "mi2p_G11_126.png": G11_126, "mi2p_GM_107.png": GM_107,
     "mi2p_G12_192.png": G12_192, "mi2p_G12_195.png": G12_195, "mi2p_G12_264.png": G12_264, "mi2p_G12_265.png": G12_265,
@@ -1024,7 +1071,7 @@ PROB = {
     "mi2p_GM_152.png": GM_152, "mi2p_GM_155.png": GM_155, "mi2p_GM_166.png": GM_166, "mi2p_GM_179.png": GM_179,
     "mi2p_G22_577.png": G22_577, "mi2p_G22_605.png": G22_605, "mi2p_G22_608.png": G22_608, "mi2p_G22_613.png": G22_613,
     "mi2p_G22_618.png": G22_618, "mi2p_G22_629.png": G22_629, "mi2p_SN_103.png": SN_103, "mi2p_GM_231.png": GM_231,
-    "mi2p_SN_109.png": SN_109,
+    "mi2p_SN_109.png": SN_109, "mi2p_G23_728.png": G23_728, "mi2p_G23_759.png": G23_759,
 }
 # m 교재(사용자 요청): x축 왼쪽 끝·y축 아래쪽 끝을 AX_MORE px 더 길게 — 보이는 범위로 정해진 끝도, O 글자로 정해진 끝도
 AX_MORE = 30
@@ -1051,7 +1098,7 @@ HAND = {"mi2p_G21_315.png", "mi2p_G21_364.png", "mi2p_G21_389.png", "mi2p_G21_39
         "mi2p_G21_478.png", "mi2p_G21_492.png", "mi2p_SN_69.png", "mi2p_SN_70.png", "mi2p_SN_75.png", "mi2p_GM_152.png",
         "mi2p_GM_155.png", "mi2p_GM_166.png", "mi2p_GM_179.png",
         "mi2p_G22_577.png", "mi2p_G22_605.png", "mi2p_G22_608.png", "mi2p_G22_613.png", "mi2p_G22_618.png", "mi2p_G22_629.png",
-        "mi2p_SN_103.png", "mi2p_GM_231.png", "mi2p_SN_109.png"}
+        "mi2p_SN_103.png", "mi2p_GM_231.png", "mi2p_SN_109.png", "mi2p_G23_728.png", "mi2p_G23_759.png"}
 
 if __name__ == "__main__":
     M.LONG_SIDE = int(M.LONG_SIDE * 1.2)       # m 교재: 그림만 1.2배(글씨 크기는 그대로) — 사용자 요청
