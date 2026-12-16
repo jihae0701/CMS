@@ -873,6 +873,11 @@ def _mc_core(segs, li, t, choices, k, ans, it):
         new = [["label"], ["t", "에서 " + head[cut:] + "것만을 있는 대로 고르시오."]]
         segs = segs[:li + 1] + new + segs[li + 1:]
         return segs, ans, None, "보기형"
+    # (a2) '부정적분 …을 바르게 구한 것은?' (식 선지) → '…을 구하시오.' (답은 고른 식)
+    m = re.search(r"(을|를)\s*바르게\s*구한\s*것은\s*\?$", t)
+    if m:
+        segs[li][1] = t[:m.start()] + m.group(1) + " 구하시오."
+        return segs, ans, None, "단답형"
     # (b) 다음 (X) 중 … 것은? (식 선지) → 보기 ㄱ~ㅁ
     m = re.search(r"다음\s*(\S*?)\s*중\s*(.*?)\s*것은\s*\?$", t) or re.search(r"()(.*?)\s*것은\s*\?$", t)
     if m and (it["id"] in FORCE_BOGI or not all(numeric_choice(c) for c in choices)):
@@ -1102,8 +1107,8 @@ def build_problem(ref):
                     rest = rest[1:]
                 st2.append({"segs": rest, "after_box": True})
             else:
-                st2.append(q)
-        stem = st2
+                st2.append(dict(q, after_box=True) if any(x.get("after_box") or any(s[0] in ("tbl", "box") and not is_bogi_tbl(s) for s in x["segs"]) for x in st2) else q)
+        stem = st2   # 상자만 있는 문단 뒤의 글 문단도 상자 다음에 놓임
     for q in stem:
         keep = []
         for s in q["segs"]:
@@ -1181,6 +1186,8 @@ def build_problem(ref):
     ans = [list(s) for s in it["ans"]]
     kind = "주관식"
     mc = bool(it["choices"])
+    if mc and opts.get("stem") and "ans" in opts and not bogi:   # 물음 글을 통째로 새로 쓴 객관식: 선지 바꾸기 없이 단답형으로
+        mc, kind = False, "단답형"
     if mc and not opts.get("keep_choices"):
         ac = plain(ans).strip()
         if bogi:     # 보기형 객관식: 마지막 문단 바꾸기
