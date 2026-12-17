@@ -10,6 +10,7 @@ KATEX_DIR=도구/npmk/node_modules/katex/dist python3 도구/그림/draw_mi2p.py
 - L07_865  직사각형 x=±0.3 (답 t=1/2과 다르게)
 - L10_1235 k=40(답 36) / L10_1209 k=7.4(답 64/9) / L10_1210 k=0.55(답 2/π) / B12_50 a=1.6(답 2) / B12_51 f(x)=8x/(x+4)
 - B12_62 a=0.55(답 1/(e−1)) / B12_66 a=1.3, b=1.6 / B12_68 k=0.9(답 1)
+- U01_46   완성본 1단원 46번: 꼴만(세로 6, B1·B2·Bn의 x=2.8·5.6·9.4), Dn은 ACn과 B1C1의 교점(원본 그림은 D3·Dn 이름이 잘못 붙어 있었음)
 - U02_49   완성본 2단원 49번(사용자 문항, 원래 스캔 bmp): P1(1,0), P2(1,1/2), P3(3/4,1/2), P4(3/4,3/8), P5(13/16,3/8), … P8까지
 - L10_1221 단면 x=1.2 / L10_1222 P의 x좌표 0.9 (y 방향은 0.28배로 줄여 그림) / L10_1190 n=8, L10_1191 n=10으로 보이게
 """
@@ -19,7 +20,7 @@ sys.path.insert(0, os.path.join(HERE, "..", "..", "그림규칙", "math-figure-r
 sys.path.insert(0, HERE)
 import mathfig as M
 from mathfig import Frame, DASH, SKY, GREEN, PINK, YELLOW, STROKE, LN, AX, right_mark, dot
-from extras import bold, graph, sq, pointer, R_END
+from extras import bold, graph, sq, pointer, R_END, PROB_FS
 from draw_alg7 import lerp, foot, frame, lines, name, ang, dims, circle
 
 PI = math.pi
@@ -555,6 +556,29 @@ def U02_49():                       # (완성본 2단원 49번, 사용자가 넣
     return F.render()
 
 
+def U01_46():                       # (완성본 1단원 46번) 직사각형 OAB_nC_n, 대각선 AC_n과 B_1C_1의 교점 D_n
+    H, X1, X2, XN = 6.0, 2.8, 5.6, 9.4              # 세로 48·가로 n은 꼴만(비례 아님): B1·B2·Bn의 x = 2.8·5.6·9.4
+    O, A, B1, C1, B2, C2, BN, CN = (0, 0), (0, H), (X1, H), (X1, 0), (X2, H), (X2, 0), (XN, H), (XN, 0)
+    D2, DN = (X1, H * (1 - X1 / X2)), (X1, H * (1 - X1 / XN))
+    dl = [(A, B1, "1", (X1 / 2, 0), 0.2), (O, A, "48", (1, H / 2), 0.2)]
+    F = frame([O, A, BN, CN], L=1100, m=(40, 40, 40, 60), dl=dl)
+    lines(F, O, A, BN, CN, O, wd=STROKE)
+    F.seg(B1, C1); F.seg(B2, C2)
+    F.seg(A, C1); F.seg(A, C2); F.seg(A, CN)
+    dims(F, A, B1, "1", (X1 / 2, 0))
+    M.dim_arc(F, A, O, "48", 1, size=M.FONT * PROB_FS)   # 두 자리 글자: 끊는 자리·휨은 커진(1.6배) 글자 폭으로 재고
+    F.labels[-1] = F.labels[-1][:3] + (M.FONT,) + F.labels[-1][4:]   # 글자 크기는 bold가 1.6배 하므로 원래대로
+    F.pt(A, "A", "rb", -6, -6); F.pt(O, "O", "rt", -6, 6)
+    F.pt(B1, "B_{1}", "cb", 0, -8); F.pt(B2, "B_{2}", "cb", 0, -8); F.pt(BN, "B_{\\mathit{n}}", "cb", 0, -8)
+    F.pt(C1, "C_{1}(D_{1})", "ct", 0, 8); F.pt(C2, "C_{2}", "ct", 0, 8); F.pt(CN, "C_{\\mathit{n}}", "ct", 0, 8)
+    F.pt(D2, "D_{2}", "rc", -6, 0)
+    F.pt(DN, "D_{\\mathit{n}}", "lb", 8, -6)
+    for i in range(3):                                # D_2와 D_n 사이(⋮), B1C1 오른쪽
+        dot(F, (X1 + 0.18, D2[1] + 0.3 + 0.17 * i), 2.0)
+    F.lab(((X2 + XN) / 2, H), r"\cdots", "cb", 0, -10); F.lab(((X2 + XN) / 2, 0), r"\cdots", "ct", 0, 12)
+    return F.render()
+
+
 PROB = {
     "mi2p_L02_173.png": L02_173, "mi2p_L02_218.png": L02_218, "mi2p_L02_221.png": L02_221, "mi2p_L02_222.png": L02_222,
     "mi2p_L02_225.png": L02_225, "mi2p_L02_226.png": L02_226, "mi2p_L02_229.png": L02_229,
@@ -563,7 +587,7 @@ PROB = {
     "mi2p_L10_1202.png": L10_1202, "mi2p_L10_1204.png": L10_1204, "mi2p_L10_1209.png": L10_1209, "mi2p_L10_1210.png": L10_1210,
     "mi2p_L10_1221.png": L10_1221, "mi2p_L10_1222.png": L10_1222, "mi2p_L10_1235.png": L10_1235,
     "mi2p_B12_50.png": B12_50, "mi2p_B12_51.png": B12_51, "mi2p_B12_62.png": B12_62, "mi2p_B12_66.png": B12_66, "mi2p_B12_68.png": B12_68,
-    "mi2p_U02_49.png": U02_49,
+    "mi2p_U02_49.png": U02_49, "mi2p_U01_46.png": U01_46,
 }
 FIGS = {k: bold(v) for k, v in PROB.items()}
 
