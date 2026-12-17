@@ -14,6 +14,7 @@ python mi2c_finalfix.py <받은 완성본.hwpx> <출력.hwpx> <단원 번호>
   ('tsplit', n, 본문글, 앞글, 수식글, 뒷글)  본문 글 하나를 '앞글 + 새 수식 + 뒷글'로
   ('mark', n)               채점 표시 ①②③와 그 앞 'cdots' 수식을 지움
   ('eqre', n, 정규식, 바꿀글) 수식 글에 정규식 바꾸기(1번 이상). n=0이면 파일 전체
+  ('pic', n, 그림id, png, 너비)  문항 n의 그림(binaryItemIDRef=그림id)을 다시 그린 png로 바꿈(BinData·content.hpf·크기)
 - 바뀐 수식은 gen.eq_sizes(KaTeX 측정, eqcache.json)로 폭·높이·기준선을 다시 넣음.
 """
 import sys, os, re, zipfile, html, json, types
@@ -212,6 +213,7 @@ FIX = {
     ('t', 60, "은 모두 수렴합니다.", "은 모두 수렴한다."),
     ('eq', 60, "sum _{n-1} ^{inf} beta ^{n}", "sum _{n=1} ^{inf} beta ^{n}"),
     ('eqre', 0, r"\b(?:it|IT)cdots\b", "it cdots"),   # 0 = 파일 전체: 붙은 'itcdots' 띄우기
+    ('pic', 49, "image8", "그림/mi2p_U02_49.png", 14079),   # 스캔 bmp → 그림 약속대로 다시 그림(옆 문항 그림과 같은 너비)
 ],
 }
 
@@ -228,6 +230,8 @@ def main(src, out, unit):
         nid[0] += 1
         return xml
 
+    newbin = {}          # 옛 BinData 이름 → (새 이름, 바이트)
+    hpf = zin.read("Contents/content.hpf").decode()
     for op in FIX[unit]:
         kind, n = op[0], op[1]
         R = regions(x)
@@ -289,6 +293,32 @@ def main(src, out, unit):
             t = "<hp:t>%s</hp:t>" % esc(full)
             assert seg.count(t) == 1, ("tsplit", unit, n, full, seg.count(t))
             seg2 = seg.replace(t, "<hp:t>%s</hp:t>%s<hp:t>%s</hp:t>" % (esc(a), new_eq(sc), esc(b)))
+        elif kind == 'pic':
+            from PIL import Image
+            bid, png, W = op[2], os.path.join(HERE, op[3]), op[4]
+            pw, ph = Image.open(png).size
+            H = round(W * ph / pw)
+            ow, oh = pw * 75, ph * 75
+            ms = list(re.finditer(r'<hp:pic\b(?:(?!</hp:pic>).)*?binaryItemIDRef="%s"(?:(?!</hp:pic>).)*?</hp:pic>' % bid, seg, re.S))
+            assert len(ms) == 1, ("pic", unit, n, bid, len(ms))
+            px = ms[0].group(0)
+            px = px[px.rfind("<hp:pic"):]
+            q = px
+            q = re.sub(r'<hp:orgSz [^>]*/>', '<hp:orgSz width="%d" height="%d"/>' % (ow, oh), q)
+            q = re.sub(r'<hp:curSz [^>]*/>', '<hp:curSz width="%d" height="%d"/>' % (W, H), q)
+            q = re.sub(r'centerX="\d+" centerY="\d+"', 'centerX="%d" centerY="%d"' % (W // 2, H // 2), q)
+            q = re.sub(r'<hc:scaMatrix [^>]*/>', '<hc:scaMatrix e1="%.6f" e2="0" e3="0" e4="0" e5="%.6f" e6="0"/>' % (W / ow, H / oh), q)
+            q = re.sub(r'<hp:imgRect>.*?</hp:imgRect>', '<hp:imgRect><hc:pt0 x="0" y="0"/><hc:pt1 x="%d" y="0"/><hc:pt2 x="%d" y="%d"/><hc:pt3 x="0" y="%d"/></hp:imgRect>' % (ow, ow, oh, oh), q, flags=re.S)
+            q = re.sub(r'<hp:imgClip [^>]*/>', '<hp:imgClip left="0" right="%d" top="0" bottom="%d"/>' % (ow, oh), q)
+            q = re.sub(r'<hp:imgDim [^>]*/>', '<hp:imgDim dimwidth="%d" dimheight="%d"/>' % (ow, oh), q)
+            q = re.sub(r'(<hp:sz width=")\d+(" widthRelTo="ABSOLUTE" height=")\d+', r"\g<1>%d\g<2>%d" % (W, H), q, count=1)
+            q = q.replace('textFlow="LARGEST_ONLY"', 'textFlow="BOTH_SIDES"')
+            seg2 = seg.replace(px, q)
+            mi = re.search(r'<opf:item id="%s" href="(BinData/[^"]+)" media-type="[^"]+"' % bid, hpf)
+            old = mi.group(1)
+            new = re.sub(r"\.\w+$", ".png", old)
+            hpf = hpf.replace(mi.group(0), '<opf:item id="%s" href="%s" media-type="image/png"' % (bid, new))
+            newbin[old] = (new, open(png, "rb").read())
         elif kind == 'mark':
             pat = (r"(?:<hp:equation\b(?:(?!</hp:equation>).)*?<hp:script[^>]*>\s*(?:cdots|CDOTS)(?:\s+(?:cdots|CDOTS))?\s*</hp:script>(?:(?!</hp:equation>).)*?</hp:equation>)?"
                    r"(?:<hp:t>[\s ]*</hp:t>)?<hp:t>[\s ]*([①②③])")
@@ -310,7 +340,15 @@ def main(src, out, unit):
     x = EQRE.sub(resize, x)
     zout = zipfile.ZipFile(out, "w")
     for info in zin.infolist():
-        data = x.encode() if info.filename == "Contents/section0.xml" else zin.read(info.filename)
+        if info.filename in newbin:
+            nm, data = newbin[info.filename]
+            info = zipfile.ZipInfo(nm, info.date_time)
+        elif info.filename == "Contents/section0.xml":
+            data = x.encode()
+        elif info.filename == "Contents/content.hpf":
+            data = hpf.encode()
+        else:
+            data = zin.read(info.filename)
         zout.writestr(info, data, compress_type=(zipfile.ZIP_STORED if info.filename == "mimetype" else zipfile.ZIP_DEFLATED))
     zout.close()
     print("고침", unit, "수식 크기 다시", len(changed))
