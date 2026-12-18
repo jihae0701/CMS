@@ -73,6 +73,7 @@ def eq_xml(sc, eid):
 
 
 gen = types.SimpleNamespace(eq_sizes=eq_sizes, EQ=EQ)
+CLONE = {104}      # 새 풀이 문단을 그 자리 문단 서식으로 만드는 단원(미적분Ⅱ 1~4단원은 34/22/58 고정)
 
 def tops(x):
     out, depth = [], 0
@@ -498,6 +499,32 @@ FIX = {
     ('xre', 0, r'(<hp:pic\b[^>]*>)<hp:offset x="\d+" y="\d+"/>((?:(?!</hp:pic>).)*?<hc:transMatrix e1="1" e2="0" e3=)"-?\d+"((?:(?!</hp:pic>).)*?binaryItemIDRef="image1[345]")',
      r'\1<hp:offset x="0" y="0"/>\2"0"\3'),
 ],
+104: [   # CLIMATH(m) 공통수학1 기본서 4단원 복소수와 이차방정식(122~160) 사용자 편집판(2026-12-18 '편집 변경했음. 재확인할것. 오답확인할것')
+    # 사용자 편집에서 깨진 수식 짝·개념 오류
+    ('eq', 0, "LEFT ( {1} over {2} ,~- {sqrt {3} over {2} RIGHT )", "LEFT ( {1} over {2} ,~- {sqrt {3}} over {2} RIGHT )"),
+    ('eq', 0, "omega^9", "omega^{12}"), ('eq', 0, "omega^9  =1", "omega^{12} =1"),     # ω=(√3−i)/2: ω⁹=i, ω¹²=1
+    ('eq', 0, "x= {-b +- root{b^2 -4ac}}over2a", "x= {-b +- root{b^2 -4ac}} over {2a}"),
+    ('eq', 2, "a_n+4 = it-4a_n ,~b_n+4 = it-4b_n", "a_{n+4} = it-4a_n ,~b_{n+4} = it-4b_n"),
+    # 127번 풀이: '…를 제외하면'(실수가 되는 경우를 세는데 말이 반대) → 실수가 되는 경우로
+    ('tre', 6, "개를 제외하면", "개일 때 실수이므로"),
+    ('tre', 6, "를 빼면", "을 빼면"),
+    ('eq', 13, "={alphabeta-3(alpha+beta) +9} over {9", "={alpha beta-3(alpha+beta) +9} over {9}"),
+    ('eqre', 0, r"alphabeta", "alpha beta"),
+    ('eqre', 39, r"\brm(?=[A-Z]|bar)", "rm "),
+    ('t', 16, "두 근을 합을", "두 근의 합을"),
+    # 140번 풀이: x²의 계수가 2이므로 근의 공식 분모는 4, D의 판별식으로 완전제곱 조건
+    ('eq', 19, "over {2}", "over {4}"),
+    ('prepl', 19, r"^에서 \$81-9\(1-8k\)=0\$$", [["$D", "가 완전제곱식이려면 이차방정식 ", "$9y^2 -18y +1 -8k=0", "의 판별식을 ", "$D'", "이라 할 때 ", "${D'} over {4} =81-9(1-8k)=0"]]),
+    ('eq', 24, "(1 + i )z +3i barz = bar5-6i", "(1 + i )z +3i barz = bar{5-6i}"),
+    ('eq', 29, "{sqrt {x+7}} over {sqrt {x}} =it- {sqrt {{x+7} over {x}} ``", "{sqrt {x+7}} over {sqrt {x}} =it- {sqrt {{x+7} over {x}}} ``"),
+    # 156번: 정답(−4)은 맞으나 풀이가 틀림(f(0)을 구하려고 x=−1/2을 넣음, k=−12·f(t)=−3t²+20t+5는 f(0)=5로 조건과 어긋남)
+    ('prepl', 35, r"^이때, \$f LEFT \( 0 RIGHT \)=-1\$이 되려면", [["이때, ", "$-2x+1=0", "에서 ", "$x= {1} over {2}", "이므로 위 식에 ", "$x= {1} over {2}", "를 대입하면"],
+                                                                 ["$f(0)+2=k LEFT ( {1} over {4} +1-1 RIGHT )", "이고 ", "$f(0)=-1", "이므로 ", "$k=4"]]),
+    ('prepl', 35, r"^\$f LEFT \( -2x\+1 RIGHT \) =-12", [["$f LEFT ( -2x+1 RIGHT ) =4 LEFT ( x ^{2} +2x-1 RIGHT ) -4x=4x ^{2} +4x-4", "이다."]]),
+    ('prepl', 35, r"^이때, \$-2x\+1=t\$라 하면", [["이때, ", "$-2x+1=t", "라 하면 ", "$x= {1-t} over {2}", "이므로"],
+                                                  ["$f LEFT ( t RIGHT ) =4 LEFT ( {1-t} over {2} RIGHT ) ^{2} +4 LEFT ( {1-t} over {2} RIGHT ) -4=t ^{2} -4t-1"]]),
+    ('prepl', 35, r"^\$= -3 LEFT \( t-1", [["따라서 근과 계수의 관계에 의하여 ", "$p+q=4,~pq=-1", "이므로 ", "${1} over {p} + {1} over {q} = {p+q} over {pq} =-4", "이다."]]),
+],
 }
 
 def main(src, out, unit):
@@ -627,12 +654,16 @@ def main(src, out, unit):
             def segs(parts):
                 return "".join(new_eq(c[1:]) if c.startswith("$") else "<hp:t>%s</hp:t>" % esc(c) for c in parts)
 
-            def paras(L):
-                return "".join('<hp:p id="2147483648" paraPrIDRef="34" styleIDRef="22" pageBreak="0" columnBreak="0" merged="0">'
-                               '<hp:run charPrIDRef="58">%s<hp:t/></hp:run></hp:p>' % segs(c) for c in L)
+            def paras(L, like=None):
+                if unit in CLONE and like:      # 그 자리 문단의 문단·글자 모양을 그대로(교재마다 풀이 서식 번호가 다름)
+                    ptag = re.match(r"<hp:p [^>]*>", like).group(0)
+                    cpr = re.search(r'<hp:run charPrIDRef="(\d+)"', like).group(1)
+                else:
+                    ptag, cpr = '<hp:p id="2147483648" paraPrIDRef="34" styleIDRef="22" pageBreak="0" columnBreak="0" merged="0">', "58"
+                return "".join('%s<hp:run charPrIDRef="%s">%s<hp:t/></hp:run></hp:p>' % (ptag, cpr, segs(c)) for c in L)
             if kind == 'pall':     # 정답 줄 뒤 풀이 문단을 모두 새 문단으로
                 ms = list(PARA.finditer(en))
-                en2 = en[:ms[1].start()] + paras(op[2]) + en[ms[-1].end():]
+                en2 = en[:ms[1].start()] + paras(op[2], ms[1].group(0)) + en[ms[-1].end():]
             elif kind == 'pans':
                 p0 = PARA.search(en).group(0)
                 i = p0.index("</hp:ctrl>") + len("</hp:ctrl>")
@@ -641,13 +672,13 @@ def main(src, out, unit):
                 rx = op[2]
                 if rx is None:
                     k = en.rindex("</hp:subList>")
-                    en2 = en[:k] + paras(op[3]) + en[k:]
+                    en2 = en[:k] + paras(op[3], list(PARA.finditer(en))[-1].group(0)) + en[k:]
                 else:
                     hit = [m for m in PARA.finditer(en) if re.search(rx, ptext(m.group(0)))]
                     assert len(hit) == 1, (kind, unit, n, rx, len(hit))
                     m = hit[0]
-                    new = {'prepl': paras(op[3]) if kind == 'prepl' else "",
-                           'pdel': "", 'padd': m.group(0) + (paras(op[3]) if kind == 'padd' else "")}[kind]
+                    new = {'prepl': paras(op[3], m.group(0)) if kind == 'prepl' else "",
+                           'pdel': "", 'padd': m.group(0) + (paras(op[3], m.group(0)) if kind == 'padd' else "")}[kind]
                     en2 = en[:m.start()] + new + en[m.end():]
             seg2 = seg.replace(en, en2, 1)
         elif kind == 'xre':
