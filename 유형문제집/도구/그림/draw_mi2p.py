@@ -11,6 +11,7 @@ KATEX_DIR=도구/npmk/node_modules/katex/dist python3 도구/그림/draw_mi2p.py
 - L10_1235 k=40(답 36) / L10_1209 k=7.4(답 64/9) / L10_1210 k=0.55(답 2/π) / B12_50 a=1.6(답 2) / B12_51 f(x)=8x/(x+4)
 - B12_62 a=0.55(답 1/(e−1)) / B12_66 a=1.3, b=1.6 / B12_68 k=0.9(답 1)
 - U01_46   완성본 1단원 46번: 꼴만(세로 6, B1·B2·Bn의 x=2.8·5.6·9.4), Dn은 ACn과 B1C1의 교점(원본 그림은 D3·Dn 이름이 잘못 붙어 있었음)
+- U04_72·74·77 완성본 4단원(사용자 문항, 원래 스캔 bmp): 72 A(0,8)·B(−6,0)·C(6,0), tanθ=1/3, D(−3.6,3.2), F(0.4,28/15) / 74 P는 68° / 77 θ=40°
 - U03_63   완성본 3단원 63번(사용자 문항, 원래 스캔 bmp): A(1,4), B(1,0), C(e,0), P(4, ln 4)
 - U02_49   완성본 2단원 49번(사용자 문항, 원래 스캔 bmp): P1(1,0), P2(1,1/2), P3(3/4,1/2), P4(3/4,3/8), P5(13/16,3/8), … P8까지
 - L10_1221 단면 x=1.2 / L10_1222 P의 x좌표 0.9 (y 방향은 0.28배로 줄여 그림) / L10_1190 n=8, L10_1191 n=10으로 보이게
@@ -602,6 +603,50 @@ def U03_63():                       # (완성본 3단원 63번, 사용자 문항
     return F.render()
 
 
+def U04_72():                       # (완성본 4단원 72번) 이등변삼각형 ABC(10, 10, 12), tanθ=1/3, ∠EBA=2θ
+    A, B, C = (0, 8), (-6, 0), (6, 0)
+    D, E, Fp = (-3.6, 3.2), (50 / 13, (4 / 3) * (6 - 50 / 13)), (0.4, 28 / 15)
+    H = (0.4, 0)
+    F = frame([A, B, C], L=470, m=(110, 56, 40, 70))
+    lines(F, A, B, C, A, wd=STROKE)
+    F.seg(C, D); F.seg(B, E); F.seg(Fp, H)
+    right_mark(F, H, C, Fp, 0.45)
+    ang(F, C, B, D, None, r=70)
+    sp = F.P(4.4, -0.75); F.lab((4.4, -0.75), r"\theta", "cc"); pointer(F, (sp[0] + 12, sp[1] - 12), (5.05, 0.18), -0.3)
+    ang(F, B, A, E, None, r=46)
+    sp = F.P(-6.4, 1.5); F.lab((-6.4, 1.5), r"2\theta", "rc"); pointer(F, (sp[0] + 2, sp[1] + 8), (-5.55, 0.42), 0.3)
+    F.pt(A, "A", "cb", 0, -8); F.pt(B, "B", "rt", -6, 4); F.pt(C, "C", "lt", 6, 4)
+    F.pt(D, "D", "rb", -6, -2); F.pt(E, "E", "lb", 6, -2)
+    F.pt(Fp, "F", "cb", 0, -10); F.pt(H, "H", "ct", 0, 8)
+    return F.render()
+
+
+def U04_74():                       # (완성본 4단원 74번) 지름 AB=10인 반원 위의 점 P
+    O_, A, B = (0, 0), (-5, 0), (5, 0)
+    t = math.radians(68); P = (5 * math.cos(t), 5 * math.sin(t))
+    F = frame([A, B, (0, 5)], L=470, m=(40, 40, 40, 60), dl=[(A, B, "10", P, 0.3)])
+    F.polyline([(5 * math.cos(math.pi * i / 120), 5 * math.sin(math.pi * i / 120)) for i in range(121)])
+    lines(F, A, B, wd=STROKE); F.seg(A, P); F.seg(P, B)
+    dot(F, O_)
+    dims(F, A, B, "10", P, 0.3)
+    F.pt(A, "A", "rc", -8, 0); F.pt(B, "B", "lc", 8, 0); F.pt(O_, "O", "ct", 0, 6)
+    F.pt(P, "P", "lb", 4, -6)
+    return F.render()
+
+
+def U04_77():                       # (완성본 4단원 77번) ∠A=90°인 직각삼각형, BC=2, ∠ABC=θ, AH⊥BC
+    t = math.radians(40)
+    B, C = (0, 0), (2, 0)
+    A = (2 * math.cos(t) ** 2, 2 * math.cos(t) * math.sin(t)); H = (A[0], 0)
+    F = frame([A, B, C], L=470, m=(50, 50, 50, 60), dl=[(B, C, "2", A, 0.36)])
+    lines(F, A, B, C, A, wd=STROKE); F.seg(A, H)
+    right_mark(F, A, B, C, 0.08); right_mark(F, H, C, A, 0.08)
+    ang(F, B, C, A, r"\theta", r=38, far=18)
+    dims(F, B, C, "2", A, 0.36)
+    F.pt(A, "A", "cb", 0, -8); F.pt(B, "B", "rc", -8, 0); F.pt(C, "C", "lc", 8, 0); F.pt(H, "H", "ct", 0, 8)
+    return F.render()
+
+
 PROB = {
     "mi2p_L02_173.png": L02_173, "mi2p_L02_218.png": L02_218, "mi2p_L02_221.png": L02_221, "mi2p_L02_222.png": L02_222,
     "mi2p_L02_225.png": L02_225, "mi2p_L02_226.png": L02_226, "mi2p_L02_229.png": L02_229,
@@ -611,6 +656,7 @@ PROB = {
     "mi2p_L10_1221.png": L10_1221, "mi2p_L10_1222.png": L10_1222, "mi2p_L10_1235.png": L10_1235,
     "mi2p_B12_50.png": B12_50, "mi2p_B12_51.png": B12_51, "mi2p_B12_62.png": B12_62, "mi2p_B12_66.png": B12_66, "mi2p_B12_68.png": B12_68,
     "mi2p_U02_49.png": U02_49, "mi2p_U01_46.png": U01_46, "mi2p_U03_63.png": U03_63,
+    "mi2p_U04_72.png": U04_72, "mi2p_U04_74.png": U04_74, "mi2p_U04_77.png": U04_77,
 }
 FIGS = {k: bold(v) for k, v in PROB.items()}
 
