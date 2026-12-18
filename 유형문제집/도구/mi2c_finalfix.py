@@ -493,6 +493,11 @@ FIX = {
     ('tre', 82, "입니다\\.", "이다."),
     ('eq', 82, "left ( - lim _{x `rarrow `0} {{sin ^{2} `x} over {x ^{2}} right )}", "left ( - lim _{x `rarrow `0} {sin ^{2} `x} over {x ^{2}} right )"),
 ],
+41: [   # 4단원 사용자 판(80문항, 2026-12-18 '2문제 뺐어. 그리고 그림들이 오류가 잇는거 같아') — 옛 40·43번 뺌
+    # 다시 그린 72·74번 문제 그림(70·72번)과 74번 해설 그림에 옛 그림의 위치 이동값(가로 -9333·-9842·-4071)이 남아 그림이 왼쪽으로 밀려 잘림 → 0
+    ('xre', 0, r'(<hp:pic\b[^>]*>)<hp:offset x="\d+" y="\d+"/>((?:(?!</hp:pic>).)*?<hc:transMatrix e1="1" e2="0" e3=)"-?\d+"((?:(?!</hp:pic>).)*?binaryItemIDRef="image1[345]")',
+     r'\1<hp:offset x="0" y="0"/>\2"0"\3'),
+],
 }
 
 def main(src, out, unit):
@@ -601,6 +606,8 @@ def main(src, out, unit):
             q = re.sub(r'<hp:imgDim [^>]*/>', '<hp:imgDim dimwidth="%d" dimheight="%d"/>' % (ow, oh), q)
             q = re.sub(r'(<hp:sz width=")\d+(" widthRelTo="ABSOLUTE" height=")\d+', r"\g<1>%d\g<2>%d" % (W, H), q, count=1)
             q = q.replace('textFlow="LARGEST_ONLY"', 'textFlow="BOTH_SIDES"')
+            q = re.sub(r'<hp:offset x="\d+" y="\d+"/>', '<hp:offset x="0" y="0"/>', q, count=1)      # 옛 그림의 위치 이동값(음수)이 남으면 한글에서 그림이 밀려 잘림
+            q = re.sub(r'(<hc:transMatrix e1="1" e2="0" e3=)"-?\d+"( e4="0" e5="1" e6=)"-?\d+"', r'\1"0"\2"0"', q, count=1)
             seg2 = seg.replace(px, q)
             mi = re.search(r'<opf:item id="%s" href="(BinData/[^"]+)" media-type="[^"]+"' % bid, hpf)
             old = mi.group(1)
