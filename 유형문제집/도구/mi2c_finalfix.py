@@ -14,6 +14,7 @@ python mi2c_finalfix.py <받은 완성본.hwpx> <출력.hwpx> <단원 번호>
   ('tsplit', n, 본문글, 앞글, 수식글, 뒷글)  본문 글 하나를 '앞글 + 새 수식 + 뒷글'로
   ('mark', n)               채점 표시 ①②③와 그 앞 'cdots' 수식을 지움
   ('eqre', n, 정규식, 바꿀글) 수식 글에 정규식 바꾸기(1번 이상). n=0이면 파일 전체
+  ('tre', n, 정규식, 바꿀글)   본문 글(<hp:t> 안)에 정규식 바꾸기(1번 이상)
   ('pic', n, 그림id, png, 너비)  문항 n의 그림(binaryItemIDRef=그림id)을 다시 그린 png로 바꿈(BinData·content.hpf·크기)
 - 바뀐 수식은 gen.eq_sizes(KaTeX 측정, eqcache.json)로 폭·높이·기준선을 다시 넣음.
 """
@@ -216,6 +217,32 @@ FIX = {
     ('eqre', 0, r"\b(?:it|IT)cdots\b", "it cdots"),   # 0 = 파일 전체: 붙은 'itcdots' 띄우기
     ('pic', 49, "image8", "그림/mi2p_U02_49.png", 14079),   # 스캔 bmp → 그림 약속대로 다시 그림(옆 문항 그림과 같은 너비)
 ],
+3: [   # 저장소 판(2026-12-15 빌드)을 다시 점검(사용자 '3단원도 다시 확인후 올려줘', 2026-12-18)
+    ('eq', 10, "lim _{x `rarrow `0} {{e ^{3x} -1} over {2}}", "lim _{x `rarrow `0} {{e ^{3x} -1} over {x}}"),   # 문제 오타(답 3은 over x)
+    ('eq', 12, "lim _{x `rarrow `0} {{e ^{2x} -2 ^{x}} over {x} = lim _{x `rarrow `0} {{LEFT ( e ^{2x} -1 RIGHT ) - LEFT ( 2 ^{x} -1 RIGHT )} over {x}}}# ~~~~~~~~~~= lim _{x `rarrow `0} {LEFT ( {e ^{2x} -1} over {2x} CDOT 2- {2 ^{x} -1} over {x} RIGHT )}# ~~~~~~~~~~=2- ln 2 pile {`#`}",
+               "lpile{lim _{x `rarrow `0} {{e ^{2x} -2 ^{x}} over {x}} = lim _{x `rarrow `0} {{LEFT ( e ^{2x} -1 RIGHT ) - LEFT ( 2 ^{x} -1 RIGHT )} over {x}} # ~~~~~~~~~~= lim _{x `rarrow `0} LEFT ( {e ^{2x} -1} over {2x} CDOT 2- {2 ^{x} -1} over {x} RIGHT ) # ~~~~~~~~~~=2- ln 2}"),   # 맨 바깥 '#' 줄바꿈 → lpile
+    ('eq', 19, "}= {2 cdot LEFT ( {2} over {3} RIGHT ) ^{x} -1}", "}= lim _{x `rarrow `inf} {2 cdot LEFT ( {2} over {3} RIGHT ) ^{x} -1}"),
+    ('eq', 22, "= rm log it rm _{3} ` LEFT (", "= log _{3} ` LEFT ("),
+    ('tre', 0, r"[\s\u00a0]*……\s*[①②③]", ""),            # 채점 표시 '…… ①②③' 지움(20·24·40·45·49·51)
+    ('t', 51, "가 모든 실수 ", "가 "), ('eq', 51, "x", "x=1"),   # 문제는 x=1에서 미분가능
+    ('eq', 52, "lim _{x `rarrow `0} {2 ^{-x} +1} over {-x}", "lim _{x `rarrow `0} {2 ^{-x} -1} over {-x}"),
+    ('eq', 52, "{e ^{t} -(t ^{2} -2t+1)} over {t}", "{e ^{t} -(t ^{2} +2t+1)} over {t}"),
+    ('eq', 52, "lim _{t `rarrow `-} {e ^{t} -1}", "lim _{t `rarrow `0} {e ^{t} -1}"),
+    ('eq', 52, "{(4 ^{x} -a) log _{2} (1+x)}", "{(4 ^{x} -1) log _{2} (1+x)}"),   # 문제 오타(답 2는 4^x-1)
+    ('eq', 54, "= {1} over {left (1-{{1} over {x} right ) ^{x}}}", "= {1} over {left (1- {1} over {x} right ) ^{x}}"),
+    ('eq', 55, "x ln LEFT {1+5f(x) RIGHT }", "lim _{x `rarrow `inf} x ln LEFT {1+5f(x) RIGHT }"),
+    ('eq', 55, "xf(x) times ln {LEFT {1+5f(x) RIGHT }} over {5f(x)}", "xf(x) times {ln LEFT {1+5f(x) RIGHT }} over {5f(x)}"),
+    ('eq', 57, "=( log _{2} 8+ log _{2} x{)'}", "=( log _{2} 8+ log _{2} x)'"),
+    ('eq', 57, "{x+3} over {x ln `2}", "{x+3} over {ln `2}"),            # 정답 (4): (x²+3x)·1/(x ln2) = (x+3)/ln2
+    ('eq', 57, "{x+3} over {x ln 2}", "{x+3} over {ln 2}"),
+    ('eq', 60, "f(x)= 4 ln 2 +2", "f(x)=4 ln x+2"),
+    ('eq', 62, "lim _{x `rarrow `it-inf} ae ^{bx} - inf", "lim _{x `rarrow `it-inf} ae ^{bx} = inf"),
+    ('tre', 59, "입니다\\.", "이다."), ('tre', 59, "이어야 합니다\\.", "이어야 한다."),
+    ('tre', 60, "이어야 합니다\\.", "이어야 한다."),
+    ('tre', 61, "연속입니다\\.", "연속이다."),
+    ('tre', 62, "아니어야 합니다\\.", "아니어야 한다."), ('tre', 62, "이어야 합니다\\.", "이어야 한다."), ('tre', 62, "않습니다\\.", "않는다."),
+    ('tre', 62, "없습니다\\.", "없다."), ('tre', 62, "ㄱ, ㄴ, ㄷ입니다\\.", "ㄱ, ㄴ, ㄷ이다."),
+],
 }
 
 def main(src, out, unit):
@@ -260,7 +287,8 @@ def main(src, out, unit):
                     return m.group(0)
                 hits[0] += k
                 changed.add(nsc.strip())
-                return m.group(0).replace(m.group(2), esc(nsc))
+                a, b = m.start(2) - m.start(0), m.end(2) - m.start(0)      # 수식 글 자리만 바꿈(속성에 같은 글자가 있어도 안전)
+                return m.group(0)[:a] + esc(nsc) + m.group(0)[b:]
             seg2 = EQRE.sub(rep, seg)
             ok = hits[0] >= 1 if (cnt == '*' or kind == 'eqre') else hits[0] == cnt
             assert ok, ("수식 못 찾음/개수 다름", unit, n, old, hits[0])
@@ -294,6 +322,15 @@ def main(src, out, unit):
             t = "<hp:t>%s</hp:t>" % esc(full)
             assert seg.count(t) == 1, ("tsplit", unit, n, full, seg.count(t))
             seg2 = seg.replace(t, "<hp:t>%s</hp:t>%s<hp:t>%s</hp:t>" % (esc(a), new_eq(sc), esc(b)))
+        elif kind == 'tre':
+            k = [0]
+
+            def rep3(m):
+                s2, c = re.subn(op[2], op[3], m.group(1))
+                k[0] += c
+                return "<hp:t>%s</hp:t>" % s2
+            seg2 = TRE.sub(rep3, seg)
+            assert k[0] >= 1, ("tre", unit, n, op[2])
         elif kind == 'pic':
             from PIL import Image
             bid, png, W = op[2], os.path.join(HERE, op[3]), op[4]
