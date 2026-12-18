@@ -16,6 +16,11 @@ python mi2c_finalfix.py <받은 완성본.hwpx> <출력.hwpx> <단원 번호>
   ('eqre', n, 정규식, 바꿀글) 수식 글에 정규식 바꾸기(1번 이상). n=0이면 파일 전체
   ('tre', n, 정규식, 바꿀글)   본문 글(<hp:t> 안)에 정규식 바꾸기(1번 이상)
   ('pic', n, 그림id, png, 너비)  문항 n의 그림(binaryItemIDRef=그림id)을 다시 그린 png로 바꿈(BinData·content.hpf·크기)
+  ('pans', n, [조각…])       미주 첫 문단(정답 줄)의 미주 번호 뒤를 새 조각으로('$…'는 수식, 그 밖은 글)
+  ('prepl', n, 정규식, [[조각…], …])  미주 안 문단 가운데 글이 정규식에 맞는 꼭 1개를 새 문단(들)로
+  ('padd', n, 정규식|None, [[조각…], …])  그 문단 뒤에(None이면 미주 맨 끝에) 새 문단(들)을 넣음(풀이 문단 서식 34/22/58)
+  ('pdel', n, 정규식)          미주 안 그 문단을 지움
+  ('xre', n, 정규식, 바꿀글)     문항 n 범위의 XML에 정규식 바꾸기(1번 이상)
 - 바뀐 수식은 gen.eq_sizes(KaTeX 측정, eqcache.json)로 폭·높이·기준선을 다시 넣음.
 """
 import sys, os, re, zipfile, html, json, types
@@ -87,8 +92,16 @@ def regions(x):
     return {i + 1: (s, starts[i + 1] if i + 1 < len(starts) else len(x)) for i, s in enumerate(starts)}
 
 EQRE = re.compile(r"<hp:equation\b(?:(?!</hp:equation>).)*?<hp:script([^>]*)>(.*?)</hp:script>(?:(?!</hp:equation>).)*?</hp:equation>", re.S)
-TRE = re.compile(r"<hp:t>([^<]*)</hp:t>")
+TRE = re.compile(r"<hp:t>((?:[^<]|<hp:lineBreak/>)*)</hp:t>")   # 글 안의 줄바꿈 표시도 그대로 둠
 esc = lambda s: s.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
+
+PARA = re.compile(r"<hp:p [^>]*>(?:(?!<hp:p ).)*?</hp:p>", re.S)        # 안쪽(다른 문단을 품지 않은) 문단
+
+
+def ptext(p):
+    p = EQRE.sub(lambda m: "$" + html.unescape(m.group(2)) + "$", p)
+    return html.unescape(re.sub(r"<[^>]+>", "", p))
+
 
 U1 = "1. 수열의 극한"
 FIX = {
@@ -217,7 +230,7 @@ FIX = {
     ('eqre', 0, r"\b(?:it|IT)cdots\b", "it cdots"),   # 0 = 파일 전체: 붙은 'itcdots' 띄우기
     ('pic', 49, "image8", "그림/mi2p_U02_49.png", 14079),   # 스캔 bmp → 그림 약속대로 다시 그림(옆 문항 그림과 같은 너비)
 ],
-3: [   # 저장소 판(2026-12-15 빌드)을 다시 점검(사용자 '3단원도 다시 확인후 올려줘', 2026-12-18)
+30: [   # (지난 판) 저장소 판(2026-12-15 빌드)을 다시 점검(사용자 '3단원도 다시 확인후 올려줘', 2026-12-18)
     ('eq', 10, "lim _{x `rarrow `0} {{e ^{3x} -1} over {2}}", "lim _{x `rarrow `0} {{e ^{3x} -1} over {x}}"),   # 문제 오타(답 3은 over x)
     ('eq', 12, "lim _{x `rarrow `0} {{e ^{2x} -2 ^{x}} over {x} = lim _{x `rarrow `0} {{LEFT ( e ^{2x} -1 RIGHT ) - LEFT ( 2 ^{x} -1 RIGHT )} over {x}}}# ~~~~~~~~~~= lim _{x `rarrow `0} {LEFT ( {e ^{2x} -1} over {2x} CDOT 2- {2 ^{x} -1} over {x} RIGHT )}# ~~~~~~~~~~=2- ln 2 pile {`#`}",
                "lpile{lim _{x `rarrow `0} {{e ^{2x} -2 ^{x}} over {x}} = lim _{x `rarrow `0} {{LEFT ( e ^{2x} -1 RIGHT ) - LEFT ( 2 ^{x} -1 RIGHT )} over {x}} # ~~~~~~~~~~= lim _{x `rarrow `0} LEFT ( {e ^{2x} -1} over {2x} CDOT 2- {2 ^{x} -1} over {x} RIGHT ) # ~~~~~~~~~~=2- ln 2}"),   # 맨 바깥 '#' 줄바꿈 → lpile
@@ -242,6 +255,117 @@ FIX = {
     ('tre', 61, "연속입니다\\.", "연속이다."),
     ('tre', 62, "아니어야 합니다\\.", "아니어야 한다."), ('tre', 62, "이어야 합니다\\.", "이어야 한다."), ('tre', 62, "않습니다\\.", "않는다."),
     ('tre', 62, "없습니다\\.", "없다."), ('tre', 62, "ㄱ, ㄴ, ㄷ입니다\\.", "ㄱ, ㄴ, ㄷ이다."),
+],
+3: [   # 사용자 새 판(63문항, 2026-12-18 '이걸로 다시 점검해줘') — 물음이 정본: 정답·풀이를 물음에 맞춤
+    # 머리말 굵은 e 수식 괄호
+    ('eq', 9, "BOLDe", "bold{e}"), ('eq', 27, "bold{e", "bold{e}"), ('eq', 33, "bold{e", "bold{e}"),
+    # 6번 (3) 새 물음: 수식 약속 + 정답·풀이 넣기
+    ('eq', 6, "lim_{x`rarrow`1}{x^{1over1-x}}`", "lim _{x `rarrow `1} {x ^{{1} over {1-x}}}"),
+    ('pans', 6, [" 정답 (1) ", "$e", "   (2) ", "$e", "   (3) ", "${1} over {e}"]),
+    ('padd', 6, None, [["(3) ", "$x-1=t", "로 놓으면 ", "$x `rarrow `1", "일 때 ", "$t `rarrow `0", "이므로"],
+                       ["$lim _{x `rarrow `1} {x ^{{1} over {1-x}}}", "$= lim _{t `rarrow `0} {(1+t) ^{- {1} over {t}}}",
+                        "$= lim _{t `rarrow `0} {LEFT { (1+t) ^{{1} over {t}} RIGHT } ^{-1}} =e ^{-1} = {1} over {e}"]]),
+    # 7번 (3)
+    ('eq', 7, "lim_{x`rarrow`1}{x^{2over3x-3}}`", "lim _{x `rarrow `1} {x ^{{2} over {3x-3}}}"),
+    ('pans', 7, [" 정답 (1) ", "${1} over {e}", "   (2) ", "$e ^{3}", "   (3) ", "$e ^{{2} over {3}}"]),
+    ('padd', 7, None, [["(3) ", "$x-1=t", "로 놓으면 ", "$x `rarrow `1", "일 때 ", "$t `rarrow `0", "이므로"],
+                       ["$lim _{x `rarrow `1} {x ^{{2} over {3x-3}}}", "$= lim _{t `rarrow `0} {(1+t) ^{{2} over {3t}}}",
+                        "$= lim _{t `rarrow `0} {LEFT { (1+t) ^{{1} over {t}} RIGHT } ^{{2} over {3}}} =e ^{{2} over {3}}"]]),
+    # 10번: (2) 물음이 over 2x → 답 3/2, (3)·(4) 새 물음
+    ('eq', 10, "lim_{x`rarrow`0}{{ln(1+2x)}over{e^3x -1}}`", "lim _{x `rarrow `0} {{ln (1+2x)} over {e ^{3x} -1}}"),
+    ('eq', 10, "lim_{x`rarrow`1}{{e^x-1 -1}over{x-1}}`", "lim _{x `rarrow `1} {{e ^{x-1} -1} over {x-1}}"),
+    ('pans', 10, [" 정답 (1) ", "$2", "   (2) ", "${3} over {2}", "   (3) ", "${2} over {3}", "   (4) ", "$1"]),
+    ('prepl', 10, r"^\(2\) ", [["(2) ", "$lim _{x `rarrow `0} {{e ^{3x} -1} over {2x}} = lim _{x `rarrow `0} {{e ^{3x} -1} over {3x}} cdot {3} over {2} = 1 cdot {3} over {2} = {3} over {2}"]]),
+    ('padd', 10, None, [["(3) ", "$lim _{x `rarrow `0} {{ln (1+2x)} over {e ^{3x} -1}}",
+                         "$= lim _{x `rarrow `0} {{ln (1+2x)} over {2x} cdot {3x} over {e ^{3x} -1} cdot {2} over {3}}",
+                         "$=1 cdot 1 cdot {2} over {3} = {2} over {3}"],
+                        ["(4) ", "$x-1=t", "로 놓으면 ", "$x `rarrow `1", "일 때 ", "$t `rarrow `0", "이므로"],
+                        ["$lim _{x `rarrow `1} {{e ^{x-1} -1} over {x-1}} = lim _{t `rarrow `0} {{e ^{t} -1} over {t}} =1"]]),
+    # 11번: 풀이를 약속대로 다시 쓰고 (5)·(6)은 물음에 맞게(풀이가 다른 물음 것이었음)
+    ('prepl', 11, r"^\(1\) ", [["(1) ", "$lim _{x `rarrow `0} {{ln (1+2x)} over {6x}}", "$= lim _{x `rarrow `0} {{ln (1+2x)} over {2x} times {1} over {3}}", "$=1 times {1} over {3} = {1} over {3}"]]),
+    ('prepl', 11, r"^\(2\) ", [["(2) ", "$lim _{x `rarrow `0} {{e ^{4x} -1} over {2x}}", "$= lim _{x `rarrow `0} {{e ^{4x} -1} over {4x} times 2}", "$=1 times 2=2"]]),
+    ('prepl', 11, r"^\(3\) ", [["(3) ", "$lim _{x `rarrow `0} {{ln (1+x)} over {ln (1+3x)}}",
+                                "$= lim _{x `rarrow `0} LEFT { {ln (1+x)} over {x} times {3x} over {ln (1+3x)} times {1} over {3} RIGHT }",
+                                "$=1 times 1 times {1} over {3} = {1} over {3}"]]),
+    ('prepl', 11, r"^\(4\) ", [["(4) ", "$lim _{x `rarrow `0} {{1-e ^{x}} over {ln (x+1)}}",
+                                "$= lim _{x `rarrow `0} LEFT { - {e ^{x} -1} over {x} times {x} over {ln (x+1)} RIGHT }", "$=(-1) times 1=-1"]]),
+    ('prepl', 11, r"^\(5\) ", [["(5) ", "$x+1=t", "로 놓으면 ", "$x `rarrow `-1", "일 때 ", "$t `rarrow `0", "이므로"],
+                               ["$lim _{x `rarrow `-1} {{ln (x+2)} over {x+1}} = lim _{t `rarrow `0} {{ln (1+t)} over {t}} =1"]]),
+    ('prepl', 11, r"^\(6\) ", [["(6) ", "$lim _{x `rarrow `-1} {{x ^{3} +e ^{x+1}} over {x+1}}",
+                                "$= lim _{x `rarrow `-1} LEFT { {x ^{3} +1} over {x+1} + {e ^{x+1} -1} over {x+1} RIGHT }"],
+                               ["$= lim _{x `rarrow `-1} (x ^{2} -x+1)+ lim _{x `rarrow `-1} {{e ^{x+1} -1} over {x+1}}"],
+                               ["이때 ", "$x+1=t", "로 놓으면 ", "$x `rarrow `-1", "일 때 ", "$t `rarrow `0", "이므로 ",
+                                "$lim _{x `rarrow `-1} {{e ^{x+1} -1} over {x+1}} = lim _{t `rarrow `0} {{e ^{t} -1} over {t}} =1"],
+                               ["따라서 구하는 값은 ", "$3+1=4"]]),
+    ('eq', 11, "lim_{x`rarrow`0}{{ln(1+2x)}over{6x}`", "lim _{x `rarrow `0} {{ln (1+2x)} over {6x}}"),
+    ('eq', 11, "lim_{x`rarrow`0}{{e^4x -1}over2x}`", "lim _{x `rarrow `0} {{e ^{4x} -1} over {2x}}"),
+    ('eq', 11, "lim_{x`rarrow`0}{{ln(1+x)}over{ln(1+3x)}}`", "lim _{x `rarrow `0} {{ln (1+x)} over {ln (1+3x)}}"),
+    ('eq', 11, "lim_{x`rarrow`0}{{1-e^x}over{ln(x+1)}}`", "lim _{x `rarrow `0} {{1-e ^{x}} over {ln (x+1)}}"),
+    ('eq', 11, "lim_{x`rarrow`-1}{{ln(x+2)}over{x+1}}`", "lim _{x `rarrow `-1} {{ln (x+2)} over {x+1}}"),
+    ('eq', 11, "lim_{x`rarrow`-1}{{x^3 +e^x+1}over{x+1}}`", "lim _{x `rarrow `-1} {{x ^{3} +e ^{x+1}} over {x+1}}"),
+    ('pans', 11, [" 정답 (1) ", "${1} over {3}", "   (2) ", "$2", "   (3) ", "${1} over {3}", "   (4) ", "$-1", "   (5) ", "$1", "   (6) ", "$4"]),
+    # 12번 (3)·(4) 새 물음
+    ('eq', 12, "lim_{x`rarrow`0}{{3^x -2^x }over{x}}`", "lim _{x `rarrow `0} {{3 ^{x} -2 ^{x}} over {x}}"),
+    ('eq', 12, "lim_{x`rarrow`3}{{log(x-2)}over{x-3}}`", "lim _{x `rarrow `3} {{log (x-2)} over {x-3}}"),
+    ('pans', 12, [" 정답 (1) ", "${1} over {ln 5}", "   (2) ", "$ln 2", "   (3) ", "$ln {3} over {2}", "   (4) ", "${1} over {ln 10}"]),
+    ('padd', 12, None, [["(3) ", "$lim _{x `rarrow `0} {{3 ^{x} -2 ^{x}} over {x}} = lim _{x `rarrow `0} LEFT ( {3 ^{x} -1} over {x} - {2 ^{x} -1} over {x} RIGHT )",
+                         "$= ln 3- ln 2= ln {3} over {2}"],
+                        ["(4) ", "$x-3=t", "로 놓으면 ", "$x `rarrow `3", "일 때 ", "$t `rarrow `0", "이므로"],
+                        ["$lim _{x `rarrow `3} {{log (x-2)} over {x-3}} = lim _{t `rarrow `0} {{log (1+t)} over {t}} = {1} over {ln 10}"]]),
+    # 13번: (3)은 (6^x-2^x)/x(옛 (4) 풀이·다른 풀이), (4)는 새 물음. 옛 (3) 풀이(x/(5^x-1))는 물음이 없어 지움
+    ('prepl', 13, r"^\(1\) ", [["(1) ", "$lim _{x `rarrow `0} {{log _{3} (1+3x)} over {x}}", "$= lim _{x `rarrow `0} {{log _{3} (1+3x)} over {3x} times 3}", "$= {1} over {ln 3} times 3= {3} over {ln 3}"]]),
+    ('prepl', 13, r"^\(2\) ", [["(2) ", "$lim _{x `rarrow `0} {{2x} over {log _{2} (1+6x)}}", "$= lim _{x `rarrow `0} {{6x} over {log _{2} (1+6x)} times {1} over {3}}", "$=ln 2 times {1} over {3} = {ln 2} over {3}"]]),
+    ('pdel', 13, r"^\(3\) "),
+    ('prepl', 13, r"^\(4\) .*6\^x - 1\+1", [["(3) ", "$lim _{x `rarrow `0} {{6 ^{x} -2 ^{x}} over {x}}", "$= lim _{x `rarrow `0} {{6 ^{x} -1+1-2 ^{x}} over {x}}",
+                                             "$= lim _{x `rarrow `0} {{6 ^{x} -1} over {x}} - lim _{x `rarrow `0} {{2 ^{x} -1} over {x}}", "$=ln 6- ln 2=ln 3"]]),
+    ('prepl', 13, r"^\(4\) .*2\^x \(3\^x", [["(3) ", "$lim _{x `rarrow `0} {{6 ^{x} -2 ^{x}} over {x}}", "$= lim _{x `rarrow `0} {{2 ^{x} (3 ^{x} -1)} over {x}}",
+                                             "$= lim _{x `rarrow `0} LEFT ( {3 ^{x} -1} over {x} times 2 ^{x} RIGHT )", "$=ln 3 times 1=ln 3"]]),
+    ('padd', 13, r"2 \^\{x\} \(3 \^\{x\}", [["(4) ", "$x+1=t", "로 놓으면 ", "$x `rarrow `-1", "일 때 ", "$t `rarrow `0", "이므로"],
+                                             ["$lim _{x `rarrow `-1} {{2 ^{x+1} -1} over {x ^{2} -1}} = lim _{t `rarrow `0} {{2 ^{t} -1} over {t(t-2)}}"],
+                                             ["$= lim _{t `rarrow `0} LEFT ( {2 ^{t} -1} over {t} times {1} over {t-2} RIGHT )", "$=ln 2 times LEFT ( - {1} over {2} RIGHT ) =- {ln 2} over {2}"]]),
+    ('eq', 13, "lim_{x`rarrow`0}{{log_3 (1+3x)}over{x}}`", "lim _{x `rarrow `0} {{log _{3} (1+3x)} over {x}}"),
+    ('eq', 13, "lim_{x`rarrow`0}{{2x}over{log_2 (1+6x)}}`", "lim _{x `rarrow `0} {{2x} over {log _{2} (1+6x)}}"),
+    ('eq', 13, "lim_{x`rarrow`0}{{6^x -2^x }overx}`", "lim _{x `rarrow `0} {{6 ^{x} -2 ^{x}} over {x}}"),
+    ('eq', 13, "lim_{x`rarrow`-1}{{2^x+1 -1}over{x^2 -1}}", "lim _{x `rarrow `-1} {{2 ^{x+1} -1} over {x ^{2} -1}}"),
+    ('pans', 13, [" 정답 (1) ", "${3} over {ln 3}", "   (2) ", "${ln 2} over {3}", "   (3) ", "$ln 3", "   (4) ", "$- {ln 2} over {2}"]),
+    # 15번: 물음은 하나(e^3x-1)/(ax+b)=1/2 → 풀이 (1)(다른 물음 것) 지우고 (2)를 이 물음 풀이로
+    ('pdel', 15, r"^\(1\) "),
+    ('prepl', 15, r"^\(2\) ", [["$x `rarrow `0", "일 때 ", "$0", "이 아닌 극한값이 존재하고 (분자)", "$rarrow `0", "이므로 (분모)", "$rarrow `0", "이어야 한다."],
+                               ["즉, ", "$lim _{x `rarrow `0} (ax+b)=0", "이므로 ", "$b=0"],
+                               ["$b=0", "을 주어진 식의 좌변에 대입하면"],
+                               ["$lim _{x `rarrow `0} {{e ^{3x} -1} over {ax}} = lim _{x `rarrow `0} {{e ^{3x} -1} over {3x} times {3} over {a}} =1 times {3} over {a} = {3} over {a}"],
+                               ["따라서 ", "${3} over {a} = {1} over {2}", "이므로 ", "$a=6"]]),
+    ('eq', 15, "lim_{x`rarrow`0}{{e^3x -1}over{ax+b}}= 1over2`", "lim _{x `rarrow `0} {{e ^{3x} -1} over {ax+b}} = {1} over {2}"),
+    ('pans', 15, [" 정답 ", "$a=6,~b=0"]),
+    # 20번(옛 57번이 STEP 1로 옮겨 옴): 오타·틀린 답 (4)
+    ('eq', 20, "=( log _{2} 8+ log _{2} x{)'}", "=( log _{2} 8+ log _{2} x)'"),
+    ('eq', 20, "{x+3} over {x ln `2}", "{x+3} over {ln `2}"),
+    ('eq', 20, "{x+3} over {x ln 2}", "{x+3} over {ln 2}"),
+    # STEP 2
+    ('eq', 22, "}= {2 cdot LEFT ( {2} over {3} RIGHT ) ^{x} -1}", "}= lim _{x `rarrow `inf} {2 cdot LEFT ( {2} over {3} RIGHT ) ^{x} -1}"),
+    ('eq', 25, "= rm log it rm _{3} ` LEFT (", "= log _{3} ` LEFT ("),
+    ('tre', 0, r"[\s\u00a0]*……\s*[①②③]", ""),            # 채점 표시 '…… ①②③' 지움(23·27·41·46·50·52)
+    ('xre', 33, r"<hp:equation\b(?:(?!</hp:equation>).)*?<hp:script/></hp:equation>", ""),   # 빈 수식(자리만 차지) 지움
+    ('t', 52, "가 모든 실수 ", "가 "), ('eq', 52, "x", "x=1"),   # 문제는 x=1에서 미분가능
+    # STEP 3
+    ('eq', 53, "lim _{x `rarrow `0} {2 ^{-x} +1} over {-x}", "lim _{x `rarrow `0} {2 ^{-x} -1} over {-x}"),
+    ('eq', 53, "{e ^{t} -(t ^{2} -2t+1)} over {t}", "{e ^{t} -(t ^{2} +2t+1)} over {t}"),
+    ('eq', 53, "lim _{t `rarrow `-} {e ^{t} -1}", "lim _{t `rarrow `0} {e ^{t} -1}"),
+    ('eq', 53, "{(4 ^{x} -a) log _{2} (1+x)}", "{(4 ^{x} -1) log _{2} (1+x)}"),   # 문제 오타(답 2는 4^x-1)
+    ('eq', 55, "= {1} over {left (1-{{1} over {x} right ) ^{x}}}", "= {1} over {left (1- {1} over {x} right ) ^{x}}"),
+    ('eq', 56, "x ln LEFT {1+5f(x) RIGHT }", "lim _{x `rarrow `inf} x ln LEFT {1+5f(x) RIGHT }"),
+    ('eq', 56, "xf(x) times ln {LEFT {1+5f(x) RIGHT }} over {5f(x)}", "xf(x) times {ln LEFT {1+5f(x) RIGHT }} over {5f(x)}"),
+    ('eq', 60, "f(x)= 4 ln 2 +2", "f(x)=4 ln x+2"),
+    ('eq', 62, "lim _{x `rarrow `it-inf} ae ^{bx} - inf", "lim _{x `rarrow `it-inf} ae ^{bx} = inf"),
+    ('tre', 59, "입니다\\.", "이다."), ('tre', 59, "이어야 합니다\\.", "이어야 한다."),
+    ('tre', 60, "이어야 합니다\\.", "이어야 한다."),
+    ('tre', 61, "연속입니다\\.", "연속이다."),
+    ('tre', 62, "아니어야 합니다\\.", "아니어야 한다."), ('tre', 62, "이어야 합니다\\.", "이어야 한다."), ('tre', 62, "않습니다\\.", "않는다."),
+    ('tre', 62, "없습니다\\.", "없다."), ('tre', 62, "ㄱ, ㄴ, ㄷ입니다\\.", "ㄱ, ㄴ, ㄷ이다."),
+    # 63번(새 문항): 붙은 글자, P는 제1사분면(p>1), 스캔 그림 다시 그림
+    ('eqre', 63, r"\brm(?=[A-Z])", "rm "),
+    ('eq', 63, "p>0", "p>1"),
+    ('pic', 63, "image7", "그림/mi2p_U03_63.png", 14079),
 ],
 }
 
@@ -357,6 +481,36 @@ def main(src, out, unit):
             new = re.sub(r"\.\w+$", ".png", old)
             hpf = hpf.replace(mi.group(0), '<opf:item id="%s" href="%s" media-type="image/png"' % (bid, new))
             newbin[old] = (new, open(png, "rb").read())
+        elif kind in ('pans', 'prepl', 'padd', 'pdel'):
+            men = re.search(r"<hp:endNote\b.*?</hp:endNote>", seg, re.S)
+            en = men.group(0)
+
+            def segs(parts):
+                return "".join(new_eq(c[1:]) if c.startswith("$") else "<hp:t>%s</hp:t>" % esc(c) for c in parts)
+
+            def paras(L):
+                return "".join('<hp:p id="2147483648" paraPrIDRef="34" styleIDRef="22" pageBreak="0" columnBreak="0" merged="0">'
+                               '<hp:run charPrIDRef="58">%s<hp:t/></hp:run></hp:p>' % segs(c) for c in L)
+            if kind == 'pans':
+                p0 = PARA.search(en).group(0)
+                i = p0.index("</hp:ctrl>") + len("</hp:ctrl>")
+                en2 = en.replace(p0, p0[:i] + segs(op[2]) + "<hp:t/></hp:run></hp:p>", 1)
+            else:
+                rx = op[2]
+                if rx is None:
+                    k = en.rindex("</hp:subList>")
+                    en2 = en[:k] + paras(op[3]) + en[k:]
+                else:
+                    hit = [m for m in PARA.finditer(en) if re.search(rx, ptext(m.group(0)))]
+                    assert len(hit) == 1, (kind, unit, n, rx, len(hit))
+                    m = hit[0]
+                    new = {'prepl': paras(op[3]) if kind == 'prepl' else "",
+                           'pdel': "", 'padd': m.group(0) + (paras(op[3]) if kind == 'padd' else "")}[kind]
+                    en2 = en[:m.start()] + new + en[m.end():]
+            seg2 = seg.replace(en, en2, 1)
+        elif kind == 'xre':
+            seg2, k = re.subn(op[2], op[3], seg, flags=re.S)
+            assert k >= 1, ("xre", unit, n, op[2])
         elif kind == 'mark':
             pat = (r"(?:<hp:equation\b(?:(?!</hp:equation>).)*?<hp:script[^>]*>\s*(?:cdots|CDOTS)(?:\s+(?:cdots|CDOTS))?\s*</hp:script>(?:(?!</hp:equation>).)*?</hp:equation>)?"
                    r"(?:<hp:t>[\s ]*</hp:t>)?<hp:t>[\s ]*([①②③])")
