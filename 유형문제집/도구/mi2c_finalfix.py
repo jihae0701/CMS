@@ -20,6 +20,8 @@ python mi2c_finalfix.py <받은 완성본.hwpx> <출력.hwpx> <단원 번호>
   ('prepl', n, 정규식, [[조각…], …])  미주 안 문단 가운데 글이 정규식에 맞는 꼭 1개를 새 문단(들)로
   ('padd', n, 정규식|None, [[조각…], …])  그 문단 뒤에(None이면 미주 맨 끝에) 새 문단(들)을 넣음(풀이 문단 서식 34/22/58)
   ('pdel', n, 정규식)          미주 안 그 문단을 지움
+  ('stem', n, [조각…])       미주가 든 문단의 물음 글을 새 조각으로(문항 바꾸기)
+  ('pall', n, [[조각…], …])   정답 줄 뒤 풀이 문단을 모두 새 문단으로
   ('xre', n, 정규식, 바꿀글)     문항 n 범위의 XML에 정규식 바꾸기(1번 이상)
 - 바뀐 수식은 gen.eq_sizes(KaTeX 측정, eqcache.json)로 폭·높이·기준선을 다시 넣음.
 """
@@ -365,6 +367,17 @@ FIX = {
     # 63번(새 문항): 붙은 글자, P는 제1사분면(p>1), 스캔 그림 다시 그림
     ('eqre', 63, r"\brm(?=[A-Z])", "rm "),
     ('eq', 63, "p>0", "p>1"),
+    # 사용자 '뒤 문제 바꾸기': 20번 (5)(16번 (2)와 같은 y=x²eˣ) → y=x·5ˣ / 60번(50번과 거의 같음) → 미분계수 꼴 극한
+    ('eq', 20, "y=x ^{2} e ^{x}", "y=x cdot 5 ^{x}"),
+    ('eq', 20, "y prime = (x ^{2} +2x)e ^{x}", "y prime =5 ^{x} (1+x ln `5)"),
+    ('prepl', 20, r"^\(5\) ", [["(5) ", "$y'", "$=(x)' cdot 5 ^{x} +x cdot (5 ^{x} )'", "$=5 ^{x} +x cdot 5 ^{x} ln 5", "$=5 ^{x} (1+x ln 5)"]]),
+    ('stem', 60, ["함수 ", "$f(x)=x ln x", "에 대하여 ", "$lim _{h `rarrow `0} {f(e+3h)-f(e-h)} over {h}", "의 값을 구하시오."]),
+    ('pans', 60, [" 정답 ", "$8"]),
+    ('pall', 60, [["$lim _{h `rarrow `0} {f(e+3h)-f(e-h)} over {h}"],
+                  ["$= lim _{h `rarrow `0} {f(e+3h)-f(e)} over {3h} times 3+ lim _{h `rarrow `0} {f(e-h)-f(e)} over {-h}"],
+                  ["$=3f'(e)+f'(e)=4f'(e)"],
+                  ["한편, ", "$f'(x)= ln x+x times {1} over {x} = ln x+1", "이므로 ", "$f'(e)=2"],
+                  ["따라서 구하는 값은 ", "$4 times 2=8"]]),
     ('pic', 63, "image7", "그림/mi2p_U03_63.png", 14079),
 ],
 }
@@ -481,7 +494,13 @@ def main(src, out, unit):
             new = re.sub(r"\.\w+$", ".png", old)
             hpf = hpf.replace(mi.group(0), '<opf:item id="%s" href="%s" media-type="image/png"' % (bid, new))
             newbin[old] = (new, open(png, "rb").read())
-        elif kind in ('pans', 'prepl', 'padd', 'pdel'):
+        elif kind == 'stem':     # 미주가 든 문단의 물음 글(미주 뒤 run)을 새 조각으로
+            k = seg.index("</hp:endNote></hp:ctrl></hp:run>") + len("</hp:endNote></hp:ctrl></hp:run>")
+            m = re.compile(r'<hp:run charPrIDRef="(\d+)">.*?</hp:run>', re.S).match(seg, k)
+            q = seg.index("</hp:p>", k)
+            body = "".join(new_eq(c[1:]) if c.startswith("$") else "<hp:t>%s</hp:t>" % esc(c) for c in op[2])
+            seg2 = seg[:k] + '<hp:run charPrIDRef="%s">%s</hp:run>' % (m.group(1), body) + seg[q:]
+        elif kind in ('pans', 'prepl', 'padd', 'pdel', 'pall'):
             men = re.search(r"<hp:endNote\b.*?</hp:endNote>", seg, re.S)
             en = men.group(0)
 
@@ -491,7 +510,10 @@ def main(src, out, unit):
             def paras(L):
                 return "".join('<hp:p id="2147483648" paraPrIDRef="34" styleIDRef="22" pageBreak="0" columnBreak="0" merged="0">'
                                '<hp:run charPrIDRef="58">%s<hp:t/></hp:run></hp:p>' % segs(c) for c in L)
-            if kind == 'pans':
+            if kind == 'pall':     # 정답 줄 뒤 풀이 문단을 모두 새 문단으로
+                ms = list(PARA.finditer(en))
+                en2 = en[:ms[1].start()] + paras(op[2]) + en[ms[-1].end():]
+            elif kind == 'pans':
                 p0 = PARA.search(en).group(0)
                 i = p0.index("</hp:ctrl>") + len("</hp:ctrl>")
                 en2 = en.replace(p0, p0[:i] + segs(op[2]) + "<hp:t/></hp:run></hp:p>", 1)
