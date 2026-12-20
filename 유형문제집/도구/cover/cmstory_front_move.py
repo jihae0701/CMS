@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """CMStory 앞표지: 세로 'CMStory' 글씨와 검은 세로선을 왼쪽으로 옮기고, cms 고등부 로고 자리에 CLIMATH 로고, 2배 고화질로 (2026-12-20).
-python cmstory_front_move.py 표지/시안/이전_CMStory_공통수학N_앞표지_2000px.png 표지/CMStory_공통수학N_앞표지.png [옮길 px(2000px 기준)=150] [배율=2] [새 고리 그림.png]
+python cmstory_front_move.py 표지/시안/이전_CMStory_공통수학N_앞표지_2000px.png 표지/CMStory_공통수학N_앞표지.png [옮길 px(2000px 기준)=150] [배율=2] [새 고리 그림.png 또는 -] [끝 숫자 앞 더 띄기(2000px 기준)=0]
 - 새 고리 그림(cmstory_ring.py로 그린 것)을 주면 바탕 고리를 통째로 그것으로 바꿈(메우기 결과는 안 씀).
 - 사용자: 'CMStory 앞표지들에서 CMStory 글씨를 왼쪽으로 이동' → 시안 A 60·B 150·C 330px 중 'B안이 좋은데, 검은 세로선도 같은 크기만큼 왼쪽으로,
   아래 원형 선 메우기 한 건 티 안 나게 다시, cms 고등부 로고 자리에 CLIMATH 로고로 교체' + '표지 화소를 높여서 고화질로(파일 크기 1.5배 이상)'.
@@ -27,7 +27,8 @@ LOGO_AI = os.path.join(HERE, "..", "..", "표지", "원본", "클라이매쓰_BI
 src, out = sys.argv[1], sys.argv[2]
 SHIFT = int(sys.argv[3]) if len(sys.argv) > 3 else 150
 KZ = int(sys.argv[4]) if len(sys.argv) > 4 else 2
-RING = sys.argv[5] if len(sys.argv) > 5 else None   # 새로 그린 고리 그림(cmstory_ring.py, W*KZ 크기) — 주면 고리를 통째로 이것으로
+RING = sys.argv[5] if len(sys.argv) > 5 and sys.argv[5] != "-" else None
+DGAP = float(sys.argv[6]) if len(sys.argv) > 6 else 0   # 책 이름 끝 숫자 앞 간격 더하기(2000px 기준 px): 숫자 앞 글자들을 그만큼 왼쪽으로(오른쪽 끝 그대로)   # 새로 그린 고리 그림(cmstory_ring.py, W*KZ 크기) — 주면 고리를 통째로 이것으로
 
 im = np.asarray(Image.open(src).convert("RGB")).astype(float)
 H, W, _ = im.shape
@@ -226,6 +227,21 @@ if dxl:
     Ot[RY0:RY1, RX0 + max(dxl, 0):RX1 + min(dxl, 0)] = line[:, max(-dxl, 0):line.shape[1] - max(dxl, 0)]
 print("'유형 + 기출': '+' 옮김 (%+d, %+d)px → 양쪽 간격 %d·%d, 줄 전체 %+dpx(오른쪽 끝 = 책 이름 오른쪽 끝)"
       % (dxp, dyp, p0 + dxp - lR - 1, rL - (p1 + dxp) - 1, dxl))
+
+# 책 이름 '…학'과 끝 숫자 사이 띄기(2026-12-20 사용자 '공통수학1에서 학과 1 사이 아주 조금 띄기')
+if DGAP:
+    TY0, TY1 = 280 * KZ, 420 * KZ
+    c, cols, _ = ink(Ot, TY0, TY1, RX0 - 300 * KZ, RX1, thr=0.4)
+    gs = [[cols[0], cols[0]]]
+    for x in cols[1:]:
+        if x - gs[-1][1] > 1: gs.append([x, x])
+        else: gs[-1][1] = x
+    d0 = RX0 - 300 * KZ + gs[-1][0]                 # 끝 숫자 왼쪽 끝
+    g0 = gs[-1][0] - gs[-2][1] - 1
+    dd = int(round(DGAP * KZ))
+    band = Ot[TY0:TY1, :d0 - 2].copy(); Ot[TY0:TY1, :d0 - 2] = 255
+    Ot[TY0:TY1, :d0 - 2 - dd] = band[:, dd:]
+    print("책 이름: 끝 숫자 앞 간격 %d → %dpx(앞 글자들 왼쪽으로 %dpx)" % (g0, g0 + dd, dd))
 
 # CLIMATH 로고(BI 벡터)를 큰 크기에서 그려 cms 로고 자리에
 pg = pymupdf.open(LOGO_AI)[0]; r = None
