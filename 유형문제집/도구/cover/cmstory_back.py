@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """CMStory 로고면(뒷표지): 새로 그린 고리 + CLIMATH 로고 + 2배 고화질 (2026-12-20).
-python cmstory_back.py 표지/시안/이전_CMStory_공통수학N_로고면_2000px.png 표지/CMStory_공통수학N_로고면.png <#RRGGBB> [끝 숫자 앞 간격(4000px 기준)=18] [배율=2]
+python cmstory_back.py 표지/시안/이전_CMStory_공통수학N_로고면_2000px.png 표지/CMStory_공통수학N_로고면.png <#RRGGBB> [끝 숫자 앞 간격(4000px 기준)=18, 0이면 그대로] [배율=2]
 - 사용자: '뒷표지도 다시 만들기' + '로고 climath로 바꾸기'(앞표지를 새 고리·CLIMATH 로고·4000px로 다시 만든 다음).
 - 고리: 앞표지 고리와 같은 그림(cmstory_ring.render)을 0.3577배로 줄여 같은 자리에(원래 로고면 고리에 맞춰 잼: 가운데 (736.3, 877.0), 돌림 0).
   원래 로고면 고리도 앞표지 고리를 줄인 그림이라, 넓이 평균으로 줄이면 진하기가 같음(아래 몸통 15.6·10.6·10.1·13.1% ↔ 15.1·10.3·9.5·11.5%).
@@ -134,7 +134,7 @@ print("'유형 + 기출': '+' 옮김 (%+d, %+d)px → 양쪽 간격 %d·%d" % (d
 TY0, TY1, TX0, TX1 = TT[0].start * KZ, TT[0].stop * KZ, TT[1].start * KZ, TT[1].stop * KZ
 c, gs = groups(TY0, TY1, TX0, TX1, 1, thr=0.4)
 g0 = gs[-1][0] - gs[-2][1] - 1
-dd = int(round(DGAP - g0))
+dd = int(round(DGAP - g0)) if DGAP > 0 else 0          # 0이면 안 건드림(미적분 Ⅰ처럼 끝이 숫자가 아닌 책)
 if dd:
     a0 = TX0 + gs[-1][0] - 2
     band = Ot[TY0:TY1, a0:TX1 - 4 * KZ].copy(); Ot[TY0:TY1, a0:TX1] = 255

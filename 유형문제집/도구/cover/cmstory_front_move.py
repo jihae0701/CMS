@@ -221,6 +221,7 @@ Ot[RY0 + prow.min() - pad:RY0 + prow.max() + pad + 1, RX0 + p0 - pad:RX0 + p1 + 
 ty0, tx0 = RY0 + prow.min() - pad + dyp, RX0 + p0 - pad + dxp
 Ot[ty0:ty0 + pb.shape[0], tx0:tx0 + pb.shape[1]] = np.minimum(Ot[ty0:ty0 + pb.shape[0], tx0:tx0 + pb.shape[1]], pb)
 _, tcols, _ = ink(Ot, 280 * KZ, 420 * KZ, RX0, RX1)
+if not len(tcols): _, tcols, _ = ink(Ot, 280 * KZ, 420 * KZ, RX0, RX1, thr=0.3)   # 파랑 책 이름(밝은 색, 미적분 Ⅰ)은 문턱을 낮춰 잡음
 dxl = int(tcols.max() - cols.max())
 if dxl:
     line = Ot[RY0:RY1, RX0:RX1].copy(); Ot[RY0:RY1, RX0:RX1] = 255

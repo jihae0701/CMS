@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """CMStory 책등: 2배 고화질(4000px) + 아래 cms 로고를 CLIMATH(m) 책등과 같은 자리·크기로 (2026-12-20).
-python cmstory_spine.py 표지/시안/이전_CMStory_공통수학N[_라이트]_책등_2000px.png 표지/CMStory_공통수학N[_라이트]_책등.png <#RRGGBB> [숫자 앞 더 띄기(4000px 기준)=4] [배율=2]
+python cmstory_spine.py 표지/시안/이전_CMStory_공통수학N[_라이트]_책등_2000px.png 표지/CMStory_공통수학N[_라이트]_책등.png <#RRGGBB> [숫자 앞 더 띄기(4000px 기준)=4, 0이면 그대로] [배율=2] [학년빼기]
 - 사용자: '책등 만들기'(앞표지·로고면을 4000px로 다시 만든 다음) + '하단 cms 로고 CLIMATH m 표지와 같은 위치 같은 크기로 맞추기'.
 - 띠: 원래 가장자리 덮임 정도로 잰 사각형(소수 px까지)을 메인색으로 다시 그림(원래 띠는 JPEG 얼룩이 있음).
 - 띠 안 CLIMATH 로고: BI 원본 벡터(표지/원본/클라이매쓰_BI.ai 1쪽 왼쪽 로고)를 시계 방향 90°로 돌려, 원래 흰 로고의 무게중심·퍼짐에 맞춰 크기·자리를 정하고 흰색으로.
@@ -22,12 +22,25 @@ CMS = os.path.join(ROOT, "표지", "원본", "cms_master_charcoal.png")
 src, out, hexcol = sys.argv[1], sys.argv[2], sys.argv[3].lstrip("#")
 DGAP = int(sys.argv[4]) if len(sys.argv) > 4 else 4
 KZ = int(sys.argv[5]) if len(sys.argv) > 5 else 2
+DROP_GRADE = len(sys.argv) > 6 and sys.argv[6] == "학년빼기"   # 원래 '고2' 같은 학년 표시를 지우고 책 이름을 그 자리(시작)로 올림 — 공통수학 책등과 같게
 col = np.array([int(hexcol[i:i + 2], 16) for i in (0, 2, 4)], float)
 CMS_BOX = (20, 71, 1782)        # CLIMATH(m) 책등 cms 로고: 잉크 폭·길이·위 끝(2000px 기준)
 
 im = np.asarray(Image.open(src).convert("RGB")).astype(float)
 H, W = im.shape[:2]; HW, WW = H * KZ, W * KZ
 mx = im.max(2); sat = mx - im.min(2)
+if DROP_GRADE:
+    GR = (slice(860, 1130), slice(500, 600))
+    sub = im[GR]; smx = sub.max(2); ssat = smx - sub.min(2)
+    gr = (smx < 160) & (ssat < 40); tt = (ssat > 60) & (smx < 250)
+    gy = np.nonzero(gr.any(1))[0]; ty = np.nonzero(tt.any(1))[0]
+    assert len(gy) and len(ty) and gy.max() < ty.min(), (gy, ty)
+    y0, y1 = GR[0].start + gy.min(), GR[0].start + ty.min()
+    blk = im[y1 - 3:GR[0].stop, GR[1]].copy()
+    im[y0 - 4:GR[0].stop, GR[1]] = 255
+    im[y0 - 3:y0 - 3 + blk.shape[0], GR[1]] = blk
+    mx = im.max(2); sat = mx - im.min(2)
+    print("학년 표시 지움(y %d~%d), 책 이름을 %d → %d로 올림" % (y0, GR[0].start + gy.max(), y1, y0))
 dcol = 255 - col
 amt = np.clip(((255 - im) * dcol).sum(2) / (dcol * dcol).sum(), 0, 1)      # 메인색 몫
 
@@ -154,13 +167,13 @@ for y in rows[1:]:
     if y - gs[-1][1] > 2: gs.append([y, y])
     else: gs[-1][1] = y
 gap = lambda a, b: gs[b][0] - gs[a][1] - 1
-# 한글 4자 + 숫자(+ Lite 2덩어리 'L','ite')
-assert len(gs) in (5, 7), gs
+# 한글 4자 + 숫자(+ Lite 2덩어리 'L','ite'); DGAP 0이면 안 건드림(미적분 Ⅰ처럼 끝이 숫자가 아닌 책)
 if DGAP:
+    assert len(gs) in (5, 7), gs
     a0 = gs[4][0] - 3
     blk = cv[a0:cv.shape[0] - 3 * KZ - DGAP].copy(); cv[a0:] = 255
     cv[a0 + DGAP:a0 + DGAP + blk.shape[0]] = blk
-print("책 이름: '학'과 숫자 사이 %d → %dpx(4000px 기준), 글자 사이 %s" % (gap(3, 4), gap(3, 4) + DGAP, [gap(q, q + 1) for q in range(3)]))
+    print("책 이름: '학'과 숫자 사이 %d → %dpx(4000px 기준), 글자 사이 %s" % (gap(3, 4), gap(3, 4) + DGAP, [gap(q, q + 1) for q in range(3)]))
 
 # ---------------------------------------------------------------- 아래 cms 로고(CLIMATH(m) 책등과 같은 자리·크기)
 old = np.zeros((H, W), bool); old[1650:1900, int(L):int(R)] = True
