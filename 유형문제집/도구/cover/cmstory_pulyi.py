@@ -19,6 +19,9 @@ rest = sys.argv[3:]
 grey = next((r for r in rest if r.startswith('#')), '#E6E6E6')
 SPINE = '책등' in rest
 FONT = next((r for r in rest if r.endswith(('.ttf', '.otf'))), None)
+# '풀이집' 글자 크기 더하기/빼기(pt): 예 '-1pt' (2026-12-20 사용자 '풀이집 글씨 크기 1pt 줄이기')
+DPT = float(next((r[:-2] for r in rest if r.endswith('pt')), 0))
+PT_PX = 25.4 / 72 * 4000 / 285                  # 1pt(4000px 그림, 책 높이 285mm) = 4.95px
 g = int(grey[1:3], 16)
 assert grey[1:3] == grey[3:5] == grey[5:7], '무채색 회색만'
 
@@ -95,6 +98,10 @@ if SPINE:
             best = (abs(h - mh), s4, r.min(), base)
     _, s4, top4, base4 = best
     print(f"'미적분' 글자 높이 {mh}px → 글꼴 크기 {s4 / SS:.2f}px")
+    s4m = s4
+    if DPT:
+        s4 = int(round(s4 + DPT * PT_PX * SS))
+        print(f"'풀이집' 글꼴 크기 {s4m / SS:.2f} → {s4 / SS:.2f}px ({DPT:+g}pt), 가운데 줄을 '미적분' 가운데 줄에 맞춤")
     c, base = draw('풀이집', s4)
     # 세로 쓰기(시계 방향 90°): 글자 위쪽이 x 큰 쪽 — 고2·미적분과 같은 방향
     rows = np.where((c > 0.004).any(1))[0]
@@ -105,6 +112,9 @@ if SPINE:
     hgt = c.shape[0]
     # 4배 → 1배 : 위치를 4배 격자에 맞춰 상자 평균
     x_left = mx1 - (hgt - top4) / SS            # 열 0 의 x
+    if DPT:                                     # 크기가 다르면 잉크 가운데 = '미적분' 잉크 가운데
+        ir = np.where((c > 0.5).any(1))[0]
+        x_left = (mx0 + mx1) / 2 - (2 * hgt - 1 - ir.max() - ir.min()) / (2 * SS)
     y_top = t1 + 1 + gap                        # 첫 글자 시작 y
     ox = int(np.floor(x_left))
     fx = int(round((x_left - ox) * SS))
