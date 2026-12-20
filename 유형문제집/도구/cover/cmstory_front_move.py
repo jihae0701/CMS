@@ -186,6 +186,38 @@ Ot = Ot * (1 - aL2)[..., None]
 Ot = Ot * (1 - O_)[..., None] + 255 * O_[..., None]
 Ot = Ot * (1 - K_)[..., None]
 
+# '유형 + 기출' 맞춤(2026-12-20 사용자 '유형 + 기출도 좌우 위아래 잘 맞춰보기'):
+# '+'를 '유형'과 '기출' 사이 가운데(양쪽 간격 같게), 세로는 글자 잉크 가운데에; 줄 전체는 오른쪽 끝을 아래 책 이름 오른쪽 끝에 맞춤.
+def ink(a, y0, y1, x0, x1, thr=0.5):
+    c = (255 - a[y0:y1, x0:x1].mean(2)) / 255 > thr
+    cols = np.nonzero(c.any(0))[0]; rows = np.nonzero(c.any(1))[0]
+    return c, cols, rows
+RY0, RY1, RX0, RX1 = 170 * KZ, 255 * KZ, 1500 * KZ, 1850 * KZ
+c, cols, _ = ink(Ot, RY0, RY1, RX0, RX1)
+grp = [[cols[0], cols[0]]]
+for x in cols[1:]:
+    if x - grp[-1][1] > 6 * KZ: grp.append([x, x])
+    else: grp[-1][1] = x
+grey = [abs(np.median(Ot[RY0:RY1, RX0 + g0:RX0 + g1 + 1][c[:, g0:g1 + 1]], axis=0)[0] - 91) < 30 for g0, g1 in grp]
+ip = grey.index(True)
+p0, p1 = grp[ip]; lR = grp[ip - 1][1]; rL = grp[ip + 1][0]
+prow = np.nonzero(c[:, p0:p1 + 1].any(1))[0]
+trow = np.nonzero(np.delete(c, np.s_[p0:p1 + 1], axis=1).any(1))[0]
+dxp = int(round(lR + (rL - lR - (p1 - p0)) / 2 - p0))
+dyp = int(round((trow.min() + trow.max()) / 2 - (prow.min() + prow.max()) / 2))
+pad = 3 * KZ
+pb = Ot[RY0 + prow.min() - pad:RY0 + prow.max() + pad + 1, RX0 + p0 - pad:RX0 + p1 + pad + 1].copy()
+Ot[RY0 + prow.min() - pad:RY0 + prow.max() + pad + 1, RX0 + p0 - pad:RX0 + p1 + pad + 1] = 255
+ty0, tx0 = RY0 + prow.min() - pad + dyp, RX0 + p0 - pad + dxp
+Ot[ty0:ty0 + pb.shape[0], tx0:tx0 + pb.shape[1]] = np.minimum(Ot[ty0:ty0 + pb.shape[0], tx0:tx0 + pb.shape[1]], pb)
+_, tcols, _ = ink(Ot, 280 * KZ, 420 * KZ, RX0, RX1)
+dxl = int(tcols.max() - cols.max())
+if dxl:
+    line = Ot[RY0:RY1, RX0:RX1].copy(); Ot[RY0:RY1, RX0:RX1] = 255
+    Ot[RY0:RY1, RX0 + max(dxl, 0):RX1 + min(dxl, 0)] = line[:, max(-dxl, 0):line.shape[1] - max(dxl, 0)]
+print("'유형 + 기출': '+' 옮김 (%+d, %+d)px → 양쪽 간격 %d·%d, 줄 전체 %+dpx(오른쪽 끝 = 책 이름 오른쪽 끝)"
+      % (dxp, dyp, p0 + dxp - lR - 1, rL - (p1 + dxp) - 1, dxl))
+
 # CLIMATH 로고(BI 벡터)를 큰 크기에서 그려 cms 로고 자리에
 pg = pymupdf.open(LOGO_AI)[0]; r = None
 for d in pg.get_drawings():
