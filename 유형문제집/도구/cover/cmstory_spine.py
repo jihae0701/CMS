@@ -19,6 +19,9 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.join(HERE, "..", "..")
 LOGO_AI = os.path.join(ROOT, "표지", "원본", "클라이매쓰_BI.ai")
 CMS = os.path.join(ROOT, "표지", "원본", "cms_master_charcoal.png")
+sys.path.insert(0, HERE)
+from roman_serif import take_flag, serif_I
+SERIF, sys.argv = take_flag(sys.argv)          # '로마자가로선': 책 이름 끝 'Ⅰ'에 위아래 가로선(미적분 Ⅰ)
 src, out, hexcol = sys.argv[1], sys.argv[2], sys.argv[3].lstrip("#")
 DGAP = int(sys.argv[4]) if len(sys.argv) > 4 else 4
 KZ = int(sys.argv[5]) if len(sys.argv) > 5 else 2
@@ -159,6 +162,9 @@ for j in range(1, n2 + 1):
     c = np.clip(((255 - sub) * (255 - c0)).sum(2) / max(((255 - c0) ** 2).sum(), 1), 0, 1) * ndi.binary_dilation(m, iterations=2)
     c2 = crisp(c)
     cv[:] = cv * (1 - c2[..., None]) + c0 * c2[..., None]
+if SERIF:                                       # 'Ⅰ' 가로선(책 이름 위 시작 그대로)
+    sw, Wd, ext = serif_I(cv, None, rot=1)
+    print("'Ⅰ' 가로선: 세로획 %.1fpx, 가로선 %.1fpx" % (sw, Wd))
 # 끝 숫자(와 그 뒤 Lite)를 아래로 DGAP
 c = (255 - cv.min(2)) > 100
 rows = np.nonzero(c.any(1))[0]

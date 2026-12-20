@@ -24,6 +24,9 @@ import pymupdf
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 LOGO_AI = os.path.join(HERE, "..", "..", "표지", "원본", "클라이매쓰_BI.ai")
+sys.path.insert(0, HERE)
+from roman_serif import take_flag, serif_I
+SERIF, sys.argv = take_flag(sys.argv)          # '로마자가로선': 책 이름 끝 'Ⅰ'에 위아래 가로선(미적분 Ⅰ)
 src, out = sys.argv[1], sys.argv[2]
 SHIFT = int(sys.argv[3]) if len(sys.argv) > 3 else 150
 KZ = int(sys.argv[4]) if len(sys.argv) > 4 else 2
@@ -173,6 +176,12 @@ for i in range(1, n2 + 1):
     c = np.clip(((255 - sub) * (255 - col)).sum(2) / max(((255 - col) ** 2).sum(), 1), 0, 1) * ndi.binary_dilation(m, iterations=2)
     c2 = crisp(c)
     canvas[:] = canvas * (1 - c2[..., None]) + col * c2[..., None]
+
+if SERIF:                                       # 'Ⅰ' 가로선, 늘어난 만큼 책 이름 줄을 왼쪽으로(오른쪽 끝 그대로)
+    TR = (slice(280 * KZ, 420 * KZ), slice(1290 * KZ, 1860 * KZ))
+    sw, Wd, ext = serif_I(BB[TR], None)
+    sft = int(round(ext)); band = BB[TR].copy(); BB[TR] = 255; BB[TR][:, :-sft] = band[:, sft:]
+    print("'Ⅰ' 가로선: 세로획 %.1fpx, 가로선 %.1fpx → 책 이름 줄 %dpx 왼쪽으로" % (sw, Wd, sft))
 
 # 글씨 층(2배)
 sh = SHIFT * KZ

@@ -21,6 +21,8 @@ sys.path.insert(0, HERE)
 from cmstory_ring import render
 
 LOGO_AI = os.path.join(HERE, "..", "..", "표지", "원본", "클라이매쓰_BI.ai")
+from roman_serif import take_flag, serif_I
+SERIF, sys.argv = take_flag(sys.argv)          # '로마자가로선': 책 이름 끝 'Ⅰ'에 위아래 가로선(미적분 Ⅰ)
 src, out, hexcol = sys.argv[1], sys.argv[2], sys.argv[3].lstrip("#")
 DGAP = float(sys.argv[4]) if len(sys.argv) > 4 else 18
 KZ = int(sys.argv[5]) if len(sys.argv) > 5 else 2
@@ -102,6 +104,9 @@ TL = (slice(755, 805), slice(805, 980))       # '유형 + 기출'
 TT = (slice(838, 935), slice(1125, 1490))     # 책 이름
 assert (im[TL[0].start - 3:TL[0].stop + 3, TL[1].start - 3:TL[1].stop + 3].min(2) < 250).sum() > 0
 redraw(TL); redraw(TT)
+if SERIF:                                       # 'Ⅰ' 가로선(책 이름 왼쪽 시작 그대로)
+    sw, Wd, ext = serif_I(Ot[TT[0].start * KZ:TT[0].stop * KZ, TT[1].start * KZ:TT[1].stop * KZ], None)
+    print("'Ⅰ' 가로선: 세로획 %.1fpx, 가로선 %.1fpx" % (sw, Wd))
 
 
 def groups(y0, y1, x0, x1, gap, thr=0.5):
