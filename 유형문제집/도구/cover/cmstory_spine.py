@@ -22,6 +22,12 @@ CMS = os.path.join(ROOT, "표지", "원본", "cms_master_charcoal.png")
 sys.path.insert(0, HERE)
 from roman_serif import take_flag, serif_I
 SERIF, sys.argv = take_flag(sys.argv)          # '로마자가로선': 책 이름 끝 'Ⅰ'에 위아래 가로선(미적분 Ⅰ)
+# '띠로고만': 위 띠에 CLIMATH 로고만(아래 '유형문제집'·'기출모음집' 글씨 뺌), 띠 높이·로고 크기·세로 자리는 CLIMATH(m) 책등과 같게
+# (2026-12-20 사용자 '세네카 윗부분 파란색에 로고만 남기고 파란부분 높이도 climath m 세네카 참고')
+LOGO_ONLY = "띠로고만" in sys.argv
+sys.argv = [a for a in sys.argv if a != "띠로고만"]
+M_BAND = 263                    # CLIMATH(m) 미적분Ⅰ 책등: 위 로고 칸 y 0~262, 색 띠는 263부터(2000px 기준)
+M_LOGO = (90, 127)              # 같은 책등 CLIMATH 로고 잉크: 위 끝 y 90, 길이 127px(폭 34px)
 src, out, hexcol = sys.argv[1], sys.argv[2], sys.argv[3].lstrip("#")
 DGAP = int(sys.argv[4]) if len(sys.argv) > 4 else 4
 KZ = int(sys.argv[5]) if len(sys.argv) > 5 else 2
@@ -77,7 +83,9 @@ print("띠: x %.2f ~ %.2f (폭 %.2f), y 0 ~ %.2f" % (L, R, R - L, B))
 def span(a, b, n):                               # [a,b)(2000px 기준)를 KZ배 화소에 덮임
     t = np.arange(n)
     return np.clip(np.minimum(t + 1, b * KZ) - np.maximum(t, a * KZ), 0, 1)
-Aband = span(0, B, HW)[:, None] * span(L, R, WW)[None, :]
+BD = M_BAND if LOGO_ONLY else B                  # 그리는 띠 높이(원래 띠 B는 글씨 자리 재기에 그대로 씀)
+Aband = span(0, BD, HW)[:, None] * span(L, R, WW)[None, :]
+if LOGO_ONLY: print("띠 높이 %.2f → %d (CLIMATH(m) 책등과 같게)" % (B, BD))
 Ot = 255 - Aband[..., None] * dcol
 
 # ---------------------------------------------------------------- 띠 안 흰 것
@@ -116,16 +124,19 @@ m0, ocx, ocy, osd = moments(ow)
 t8 = logo_cov(8.0); _, tcx, tcy, tsd = moments(t8)
 sc = osd / tsd                                    # 2000px 기준 배율(8배 그림 대비)
 zz = 8.0 * sc * KZ
+if LOGO_ONLY: zz = M_LOGO[1] * KZ / rr.width      # 돌린 로고 길이 = (m) 책등 로고 길이
 lc = logo_cov(zz)
 _, lcx, lcy, _ = moments(lc)
 ox = (ocx + 0.5) * KZ - 0.5 - lcx; oy = (LY[0] + ocy + 0.5) * KZ - 0.5 - lcy
+if LOGO_ONLY: oy = M_LOGO[0] * KZ                 # 위 끝 = (m) 책등 로고 위 끝(가로 가운데는 원래 로고 자리 그대로)
 oxi, oyi = int(np.floor(ox)), int(np.floor(oy))
 lc = ndi.shift(lc, (oy - oyi, ox - oxi), order=1, mode="constant")
 Ot[oyi:oyi + lc.shape[0], oxi:oxi + lc.shape[1]] = Ot[oyi:oyi + lc.shape[0], oxi:oxi + lc.shape[1]] * (1 - lc[..., None]) + 255 * lc[..., None]
 LOGO_CX = (ox + lcx + 0.5) / KZ - 0.5
 print("띠 CLIMATH 로고: 잉크 %.1f×%.1f px(2000px 기준), 가운데 x %.2f (원래 무게중심 %.2f)" % (lc.shape[1] / KZ, lc.shape[0] / KZ, LOGO_CX, ocx))
 # '유형문제집'
-w2 = np.zeros((H, W)); w2[TYW[0]:TYW[1]] = wht[TYW[0]:TYW[1]]
+w2 = np.zeros((H, W))
+if not LOGO_ONLY: w2[TYW[0]:TYW[1]] = wht[TYW[0]:TYW[1]]
 w2 = crisp(w2, 0.4)
 Ot = Ot * (1 - w2[..., None]) + 255 * w2[..., None]
 
@@ -180,6 +191,21 @@ if DGAP:
     blk = cv[a0:cv.shape[0] - 3 * KZ - DGAP].copy(); cv[a0:] = 255
     cv[a0 + DGAP:a0 + DGAP + blk.shape[0]] = blk
     print("책 이름: '학'과 숫자 사이 %d → %dpx(4000px 기준), 글자 사이 %s" % (gap(3, 4), gap(3, 4) + DGAP, [gap(q, q + 1) for q in range(3)]))
+
+# 글씨 줄(CMStory·학년·책 이름) 시작 높이 = CLIMATH(m) 미적분Ⅰ 책등 책 이름 시작(y 532, 2000px 기준)
+# (2026-12-20 사용자 '세네카 cmstory 글씨 시작 높이도 변경' — 띠를 줄이면서)
+if LOGO_ONLY:
+    M_TITLE = 532
+    x0_, x1_ = int(L * KZ) + 4, int(R * KZ) - 4
+    y_lo = int(np.ceil(BD * KZ)) + 2 * KZ
+    colm = Ot[y_lo:1640 * KZ, x0_:x1_].min(2) < 200
+    t0 = y_lo + int(np.argmax(colm.any(1)))
+    dy = t0 - M_TITLE * KZ
+    assert dy >= 0 and M_TITLE * KZ - 4 * KZ > BD * KZ
+    blk = Ot[t0 - 4 * KZ:1640 * KZ, x0_:x1_].copy()
+    Ot[t0 - 4 * KZ:1640 * KZ, x0_:x1_] = 255
+    Ot[t0 - 4 * KZ - dy:1640 * KZ - dy, x0_:x1_] = blk
+    print("글씨 줄 시작 y %.1f → %d (%.1fpx 위로, 2000px 기준)" % (t0 / KZ, M_TITLE, dy / KZ))
 
 # ---------------------------------------------------------------- 아래 cms 로고(CLIMATH(m) 책등과 같은 자리·크기)
 old = np.zeros((H, W), bool); old[1650:1900, int(L):int(R)] = True

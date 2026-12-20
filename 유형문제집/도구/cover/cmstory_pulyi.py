@@ -47,20 +47,20 @@ if SPINE:
     reg = a[:, X0:X1]
     sat = reg.max(2) - reg.min(2)
     dark = reg.min(2)
-    # '고2'(검정): 띠 아래, CMStory(y<1700) 다음 검정 무리
-    blk = (dark < 128) & (sat < 30)
-    blk[:1700] = False
-    blk[2400:] = False
-    gr = groups(np.where(blk.any(1))[0])
-    g2 = (gr[0][0], gr[-1][1])
-    # 책 이름(파랑): 고2 아래
+    # 책 이름(파랑): 띠 아래(y 900~3000)의 파랑 글자
     blu = (sat > 60) & (dark < 200)
-    blu[:g2[1] + 1] = False
+    blu[:900] = False
     blu[3000:] = False
     rr = np.where(blu.any(1))[0]
     t0, t1 = rr.min(), rr.max()
     cc = np.where(blu[t0:t1 + 1].any(0))[0]
     tx0, tx1 = X0 + cc.min(), X0 + cc.max()     # '미적분 Ⅰ' 글자 높이 방향(x)
+    # '고2'(검정): 책 이름 바로 앞 150px 안의 검정 무리(띠·글씨 줄을 올려도 따라감)
+    blk = (dark < 128) & (sat < 30)
+    blk[:t0 - 150] = False
+    blk[t0:] = False
+    gr = groups(np.where(blk.any(1))[0])
+    g2 = (gr[0][0], gr[-1][1])
     gap = t0 - g2[1] - 1
     # 고2 색: 진한 화소의 가운데 값
     m = (a[g2[0]:g2[1] + 1, X0:X1].min(2) < 60)
@@ -124,7 +124,12 @@ if SPINE:
 # 흰 바탕 → 회색
 k = (255 - g) * a.min(2, keepdims=True) / 255.
 if SPINE:
-    x0, x1, y0, y1 = BAND
+    x0, x1, y0, _ = BAND
+    # 띠 아래 끝: 띠 왼쪽 안쪽 줄에서 위부터 이어진 파랑 줄(가장자리 걸친 줄은 제외) — 띠 높이가 책마다 다를 수 있음
+    cc = a[:, x0 + 12]                      # 로고·글씨가 없는 띠 왼쪽 안쪽 줄
+    blue = (cc.max(1) - cc.min(1)) > 150
+    y1 = int(np.argmin(blue)) - 1          # 마지막 꽉 찬 파랑 줄(가장자리 걸친 줄은 회색 바꾸기 적용)
+    assert 200 < y1 < 800, y1
     k[y0:y1 + 1, x0:x1 + 1] = 0
 b = np.clip(np.round(a - k), 0, 255).astype(np.uint8)
 Image.fromarray(b).save(out, optimize=True)
