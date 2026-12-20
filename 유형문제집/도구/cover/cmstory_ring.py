@@ -17,7 +17,8 @@ from scipy import ndimage as ndi
 from scipy.interpolate import PchipInterpolator
 
 
-def render(S=2, N=300, kmid=0.85, L=100.0, alpha=0.41, sigma=0.3, col=(243, 123, 15), size=2000, rho=187.6, kend=1.0):
+def render(S=2, N=300, kmid=0.85, L=100.0, alpha=0.41, sigma=0.3, col=(243, 123, 15), size=2000, rho=187.6, kend=1.0, org=(0.0, 0.0)):
+    """org: 그림 왼쪽 위 모서리의 2000px 기준 좌표(뒷표지처럼 고리 둘레를 넉넉히 따로 그릴 때)."""
     cx, cy = 1391.0, 1100.0
     P0, P1 = 90.6, 360.7
     pts = [(90.6, 478), (100, 475.8), (110, 474.6), (180, 458.5), (250, 461.9), (270, 462.6), (290, 461.9),
@@ -34,7 +35,7 @@ def render(S=2, N=300, kmid=0.85, L=100.0, alpha=0.41, sigma=0.3, col=(243, 123,
         er = np.array([np.cos(a), -np.sin(a)]); et = np.array([-np.sin(a), -np.cos(a)])
         n = int(2 * np.pi * rho * S / 0.25) + 8
         t = np.linspace(0, 2 * np.pi, n, endpoint=False)
-        p = (c[None, :] + rho * np.cos(t)[:, None] * er + k * rho * np.sin(t)[:, None] * et) * S
+        p = (c[None, :] + rho * np.cos(t)[:, None] * er + k * rho * np.sin(t)[:, None] * et - np.array(org)[None, :]) * S
         seg = np.hypot(*(np.roll(p, -1, 0) - p).T)
         x, y = p[:, 0] - 0.5, p[:, 1] - 0.5
         x0 = np.floor(x).astype(int); y0 = np.floor(y).astype(int); fx = x - x0; fy = y - y0
