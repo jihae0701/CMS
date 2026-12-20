@@ -72,7 +72,9 @@ if SPINE:
 
     # '미적분'만의 x 범위(Ⅰ 제외): 책 이름 무리 중 마지막(Ⅰ) 앞까지
     tg = groups(rr)
-    mj = blu[tg[0][0]:tg[-2][1] + 1]
+    # 끝 덩어리가 'Ⅰ'(세로로 짧음)이면 빼고 잼 — 대수처럼 로마 숫자 없는 책은 전부
+    last = tg[-2][1] if (len(tg) > 1 and tg[-1][1] - tg[-1][0] < 40) else tg[-1][1]
+    mj = blu[tg[0][0]:last + 1]
     cc = np.where(mj.any(0))[0]
     mx0, mx1 = X0 + cc.min(), X0 + cc.max() + 1
     mh = mx1 - mx0
