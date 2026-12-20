@@ -95,6 +95,8 @@ def answers(path):
             out_t[0] = ("t", out_t[0][1].lstrip())
         if out_t and out_t[-1][0] == "t":
             out_t[-1] = ("t", out_t[-1][1].rstrip())
+        if not out_t and "<hp:pic" in p:      # 2026-12-20 공통수학2 323번: 정답이 그래프 그림 → 표 칸에는 '해설참조'(예전 정답 글과 같게)
+            out_t = [("t", "해설참조")]
         res.append((st + k, out_t))
     return res
 
