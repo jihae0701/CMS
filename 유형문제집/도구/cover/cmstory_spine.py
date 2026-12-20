@@ -208,6 +208,35 @@ if LOGO_ONLY:
     Ot[t0 - 4 * KZ - dy:1640 * KZ - dy, x0_:x1_] = blk
     print("글씨 줄 시작 y %.1f → %.1f ((m) 책 이름 시작 %d보다 3pt 위, %.1fpx 위로, 2000px 기준)" % (t0 / KZ, (t0 - dy) / KZ, M_TITLE, dy / KZ))
 
+    # 가로 자리(2026-12-20 사용자: 'CMStory (C·M·S 기준) 0.5mm 왼쪽, 고2 0.6mm 왼쪽이 되게'):
+    # 책등 가운데((L+R)/2)에서 왼쪽으로 잰 잉크 상자 가운데. 원래는 CMStory 0.65mm·고2 0.86mm 왼쪽(원래 디자인 자리). 책 높이 285mm = 2000px.
+    MM = 2000 * KZ / 285
+    SC = (L + R) / 2 * KZ
+    blkm = Ot[y_lo:1640 * KZ, x0_:x1_].max(2) < 120
+    rws = np.nonzero(blkm.any(1))[0]
+    cl = [[rws[0], rws[0]]]
+    for y in rws[1:]:
+        if y - cl[-1][1] > 40 * KZ / 2: cl.append([y, y])
+        else: cl[-1][1] = y
+    assert len(cl) == 2, cl                       # CMStory, 학년(고2)
+    for (c0, c1), name, off, caps in ((cl[0], 'CMStory', 0.5, 3), (cl[1], '고2', 0.6, 0)):
+        sub = blkm[c0:c1 + 1]
+        if caps:                                  # C·M·S(앞 세 글자)만으로 잼 — 't o r y'는 낮은 글자·내림이 있어서
+            rr_ = np.nonzero(sub.any(1))[0]; gg = [[rr_[0], rr_[0]]]
+            for y in rr_[1:]:
+                if y - gg[-1][1] > 3: gg.append([y, y])
+                else: gg[-1][1] = y
+            sub = sub[:gg[caps - 1][1] + 1]
+        cc_ = np.nonzero(sub.any(0))[0]
+        now = x0_ + (cc_.min() + cc_.max() + 1) / 2
+        want = SC - off * MM
+        d = want - now
+        ya, yb = y_lo + c0 - 12 * KZ, y_lo + c1 + 12 * KZ
+        reg_ = Ot[ya:yb, x0_:x1_]
+        assert reg_[:, :8].min() > 250 and reg_[:, -8:].min() > 250
+        Ot[ya:yb, x0_:x1_] = np.clip(ndi.shift(reg_, (0, d, 0), order=3, mode="nearest"), 0, 255)
+        print("%s 가로: 가운데 %.1f → %.1f (책등 가운데 %.1f에서 %.2f → %.2fmm 왼쪽, %+.2fpx; 4000px 기준)" % (name, now, want, SC, (SC - now) / MM, off, d))
+
 # ---------------------------------------------------------------- 아래 cms 로고(CLIMATH(m) 책등과 같은 자리·크기)
 old = np.zeros((H, W), bool); old[1650:1900, int(L):int(R)] = True
 assert ((mx < 200) & old).sum() > 300
