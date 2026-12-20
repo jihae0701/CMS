@@ -63,7 +63,7 @@ def answers(path):
         # 2026-11-19 CLIMATH(c) 6단원 19번: 정답 표시가 글자 '󰂼' 대신 그림(정답.png) → 그 그림을 표시로 읽음(원본은 안 고침)
         p = re.sub(r"<hp:pic\b(?:(?!</hp:pic>).)*?정답\.png(?:(?!</hp:pic>).)*</hp:pic>", "<hp:t>󰂼</hp:t>", p, flags=re.S)
         toks = []
-        for m in re.finditer(r"<hp:t>(.*?)</hp:t>|<hp:t/>|(<hp:equation\b.*?</hp:equation>)|<hp:lineBreak/>", p, re.S):
+        for m in re.finditer(r"<hp:t(?:\s[^>]*)?>(.*?)</hp:t>|<hp:t/>|(<hp:equation\b.*?</hp:equation>)|<hp:lineBreak/>", p, re.S):
             if m.group(0) == "<hp:lineBreak/>":
                 if any(k_ == "t" and ("󰂼" in v or "[정답]" in v) for k_, v in toks):
                     break                   # 정답 줄 뒤에 줄바꿈으로 풀이가 이어진 경우
