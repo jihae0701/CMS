@@ -212,14 +212,15 @@ if LOGO_ONLY:
     # 책등 가운데((L+R)/2)에서 왼쪽으로 잰 잉크 상자 가운데. 원래는 CMStory 0.65mm·고2 0.86mm 왼쪽(원래 디자인 자리). 책 높이 285mm = 2000px.
     MM = 2000 * KZ / 285
     SC = (L + R) / 2 * KZ
-    blkm = Ot[y_lo:1640 * KZ, x0_:x1_].max(2) < 120
+    reg2 = Ot[y_lo:1640 * KZ, x0_:x1_]
+    blkm = (reg2.max(2) < 120) & (reg2.max(2) - reg2.min(2) < 40)   # 검정만(초록 책 이름 등 색 글씨 빼고)
     rws = np.nonzero(blkm.any(1))[0]
     cl = [[rws[0], rws[0]]]
     for y in rws[1:]:
         if y - cl[-1][1] > 40 * KZ / 2: cl.append([y, y])
         else: cl[-1][1] = y
-    assert len(cl) == 2, cl                       # CMStory, 학년(고2)
-    for (c0, c1), name, off, caps in ((cl[0], 'CMStory', 0.5, 3), (cl[1], '고2', 0.6, 0)):
+    assert len(cl) in (1, 2), cl                  # CMStory, (있으면) 학년(고2) — 공통수학 책등은 학년 없음
+    for (c0, c1), name, off, caps in [(cl[0], 'CMStory', 0.5, 3), (cl[1] if len(cl) > 1 else None, '고2', 0.6, 0)][:len(cl)]:
         sub = blkm[c0:c1 + 1]
         if caps:                                  # C·M·S(앞 세 글자)만으로 잼 — 't o r y'는 낮은 글자·내림이 있어서
             rr_ = np.nonzero(sub.any(1))[0]; gg = [[rr_[0], rr_[0]]]
