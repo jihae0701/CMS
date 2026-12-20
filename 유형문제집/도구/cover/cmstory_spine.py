@@ -25,7 +25,10 @@ SERIF, sys.argv = take_flag(sys.argv)          # '로마자가로선': 책 이�
 # '띠로고만': 위 띠에 CLIMATH 로고만(아래 '유형문제집'·'기출모음집' 글씨 뺌), 띠 높이·로고 크기·세로 자리는 CLIMATH(m) 책등과 같게
 # (2026-12-20 사용자 '세네카 윗부분 파란색에 로고만 남기고 파란부분 높이도 climath m 세네카 참고')
 LOGO_ONLY = "띠로고만" in sys.argv
-sys.argv = [a for a in sys.argv if a != "띠로고만"]
+# '이름색맞춤': 책 이름 글자 색을 대표색 그대로(원본 JPEG 글자 색이 흐린 책, 대수) / '자리맞춤': 고2·책 이름 세로 자리·책 이름 가로 가운데를 미적분Ⅰ 책등과 같게
+NAMECOL = "이름색맞춤" in sys.argv
+PLACE = "자리맞춤" in sys.argv
+sys.argv = [a for a in sys.argv if a not in ("띠로고만", "이름색맞춤", "자리맞춤")]
 M_BAND = 263                    # CLIMATH(m) 미적분Ⅰ 책등: 위 로고 칸 y 0~262, 색 띠는 263부터(2000px 기준)
 M_LOGO = (90, 127)              # 같은 책등 CLIMATH 로고 잉크: 위 끝 y 90, 길이 127px(폭 34px)
 TEXT_UP = 3 * 25.4 / 72 * 2000 / 285   # 사용자 '3pt 정도 위로 올려'·'CMStory 글씨 줄을 올리라는 뜻': 3pt = 1.06mm, 책 높이 285mm = 2000px → 7.4px
@@ -36,7 +39,11 @@ DROP_GRADE = len(sys.argv) > 6 and sys.argv[6] == "학년빼기"   # 원래 '고
 col = np.array([int(hexcol[i:i + 2], 16) for i in (0, 2, 4)], float)
 CMS_BOX = (20, 71, 1782)        # CLIMATH(m) 책등 cms 로고: 잉크 폭·길이·위 끝(2000px 기준)
 
-im = np.asarray(Image.open(src).convert("RGB")).astype(float)
+_src = Image.open(src).convert("RGB")
+if _src.size != (2000, 2000):                   # 대수 책등 원본은 1932px — 2000px 기준 자리로 맞춰 키움
+    print("원본 %dx%d → 2000x2000" % _src.size)
+    _src = _src.resize((2000, 2000), Image.LANCZOS)
+im = np.asarray(_src).astype(float)
 H, W = im.shape[:2]; HW, WW = H * KZ, W * KZ
 mx = im.max(2); sat = mx - im.min(2)
 if DROP_GRADE:
@@ -170,7 +177,10 @@ for j in range(1, n2 + 1):
     if m.sum() < 4: continue
     d = dark * ndi.binary_dilation(m, iterations=2)
     core = m & (dark >= 0.85 * d.max())
+    if not core.any():                          # 옆 글자 가까이 붙은 작은 JPEG 얼룩(대수 원본): 제 덩어리 안에서 진한 곳
+        core = m & (dark >= 0.85 * dark[m].max())
     c0 = np.median(sub[core], axis=0)
+    if NAMECOL and c0.max() - c0.min() > 60: c0 = col.copy()
     c = np.clip(((255 - sub) * (255 - c0)).sum(2) / max(((255 - c0) ** 2).sum(), 1), 0, 1) * ndi.binary_dilation(m, iterations=2)
     c2 = crisp(c)
     cv[:] = cv * (1 - c2[..., None]) + c0 * c2[..., None]
@@ -237,6 +247,28 @@ if LOGO_ONLY:
         assert reg_[:, :8].min() > 250 and reg_[:, -8:].min() > 250
         Ot[ya:yb, x0_:x1_] = np.clip(ndi.shift(reg_, (0, d, 0), order=3, mode="nearest"), 0, 255)
         print("%s 가로: 가운데 %.1f → %.1f (책등 가운데 %.1f에서 %.2f → %.2fmm 왼쪽, %+.2fpx; 4000px 기준)" % (name, now, want, SC, (SC - now) / MM, off, d))
+
+if LOGO_ONLY and PLACE:
+    # 미적분Ⅰ 책등(4000px)과 같게: CMStory 끝 → 고2 시작 114px, 고2 끝 → 책 이름 시작 82px, 책 이름 잉크 가운데 = 책등 가운데에서 0.47mm 왼쪽
+    GAP_CG, GAP_GT, NAME_OFF = 114, 82, 0.47
+    nw = Ot[y_lo:1640 * KZ, x0_:x1_].min(2) < 200
+    rws = np.nonzero(nw.any(1))[0]
+    cl = [[rws[0], rws[0]]]
+    for y in rws[1:]:
+        if y - cl[-1][1] > 40 * KZ / 2: cl.append([y, y])
+        else: cl[-1][1] = y
+    assert len(cl) == 3, cl                       # CMStory, 고2, 책 이름
+    (c0_, c1_), (g0_, g1_), (n0_, n1_) = [(y_lo + p_, y_lo + q_) for p_, q_ in cl]
+    M_ = 12
+    gb = Ot[g0_ - M_:g1_ + M_ + 1, x0_:x1_].copy(); nb = Ot[n0_ - M_:n1_ + M_ + 1, x0_:x1_].copy()
+    Ot[g0_ - M_:g1_ + M_ + 1, x0_:x1_] = 255; Ot[n0_ - M_:n1_ + M_ + 1, x0_:x1_] = 255
+    ng0 = c1_ + GAP_CG + 1; nn0 = ng0 + (g1_ - g0_) + GAP_GT + 1
+    nm = nb.min(2) < 200; ncols = np.nonzero(nm.any(0))[0]
+    dxn = (SC - NAME_OFF * MM) - (x0_ + (ncols.min() + ncols.max() + 1) / 2)
+    nb = np.clip(ndi.shift(nb, (0, dxn, 0), order=3, mode="nearest"), 0, 255)
+    Ot[ng0 - M_:ng0 - M_ + gb.shape[0], x0_:x1_] = np.minimum(Ot[ng0 - M_:ng0 - M_ + gb.shape[0], x0_:x1_], gb)
+    Ot[nn0 - M_:nn0 - M_ + nb.shape[0], x0_:x1_] = np.minimum(Ot[nn0 - M_:nn0 - M_ + nb.shape[0], x0_:x1_], nb)
+    print("자리맞춤: 고2 y %d → %d, 책 이름 y %d → %d, 책 이름 가로 %+.2fpx (4000px 기준, 미적분Ⅰ 책등과 같은 간격 %d·%d)" % (g0_, ng0, n0_, nn0, dxn, GAP_CG, GAP_GT))
 
 # ---------------------------------------------------------------- 아래 cms 로고(CLIMATH(m) 책등과 같은 자리·크기)
 old = np.zeros((H, W), bool); old[1650:1900, int(L):int(R)] = True
