@@ -1,6 +1,7 @@
 # -*- coding: utf-8 -*-
 """CMStory 앞표지: 세로 'CMStory' 글씨와 검은 세로선을 왼쪽으로 옮기고, cms 고등부 로고 자리에 CLIMATH 로고, 2배 고화질로 (2026-12-20).
-python cmstory_front_move.py 표지/시안/이전_CMStory_공통수학N_앞표지_2000px.png 표지/CMStory_공통수학N_앞표지.png [옮길 px(2000px 기준)=150] [배율=2]
+python cmstory_front_move.py 표지/시안/이전_CMStory_공통수학N_앞표지_2000px.png 표지/CMStory_공통수학N_앞표지.png [옮길 px(2000px 기준)=150] [배율=2] [새 고리 그림.png]
+- 새 고리 그림(cmstory_ring.py로 그린 것)을 주면 바탕 고리를 통째로 그것으로 바꿈(메우기 결과는 안 씀).
 - 사용자: 'CMStory 앞표지들에서 CMStory 글씨를 왼쪽으로 이동' → 시안 A 60·B 150·C 330px 중 'B안이 좋은데, 검은 세로선도 같은 크기만큼 왼쪽으로,
   아래 원형 선 메우기 한 건 티 안 나게 다시, cms 고등부 로고 자리에 CLIMATH 로고로 교체' + '표지 화소를 높여서 고화질로(파일 크기 1.5배 이상)'.
 - 고리 메우기: 글씨·선이 가렸던 고리 왼쪽 부채꼴을 통째로 같은 고리 아래쪽 무늬로 바꿈(글자 둘레 경계 없음).
@@ -26,6 +27,7 @@ LOGO_AI = os.path.join(HERE, "..", "..", "표지", "원본", "클라이매쓰_BI
 src, out = sys.argv[1], sys.argv[2]
 SHIFT = int(sys.argv[3]) if len(sys.argv) > 3 else 150
 KZ = int(sys.argv[4]) if len(sys.argv) > 4 else 2
+RING = sys.argv[5] if len(sys.argv) > 5 else None   # 새로 그린 고리 그림(cmstory_ring.py, W*KZ 크기) — 주면 고리를 통째로 이것으로
 
 im = np.asarray(Image.open(src).convert("RGB")).astype(float)
 H, W, _ = im.shape
@@ -148,6 +150,13 @@ def crisp(c):                                   # 키운 덮임 정도의 가장
 
 
 BB = np.asarray(Image.fromarray(B.round().clip(0, 255).astype(np.uint8)).resize((W * KZ, H * KZ), Image.LANCZOS)).astype(float)
+if RING:                                        # 2026-12-20 '원 그림을 아예 처음부터 고화질로' → 바탕(고리)을 새 그림으로 통째로
+    RG = np.asarray(Image.open(RING).convert("RGB")).astype(float)
+    assert RG.shape == BB.shape, (RG.shape, BB.shape)
+    assert RG[TB_ := (slice(160 * KZ, 430 * KZ), slice(1280 * KZ, 1870 * KZ))].min() >= 254   # 제목 자리에는 고리가 없어야
+    assert RG[1810 * KZ:1875 * KZ, 1585 * KZ:1845 * KZ].min() >= 254                         # 로고 자리도
+    BB = RG.copy()
+    print("고리: 새 그림", RING)
 # '유형 + 기출'·책 이름: 글자(덩어리)마다 색·덮임 정도로 다시
 TB = (slice(170, 425), slice(1290, 1860))
 sub = B[TB]; dark = 255 - sub.min(2)
