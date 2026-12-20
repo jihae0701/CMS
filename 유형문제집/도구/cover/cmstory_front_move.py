@@ -27,6 +27,8 @@ LOGO_AI = os.path.join(HERE, "..", "..", "표지", "원본", "클라이매쓰_BI
 sys.path.insert(0, HERE)
 from roman_serif import take_flag, serif_I
 SERIF, sys.argv = take_flag(sys.argv)          # '로마자가로선': 책 이름 끝 'Ⅰ'에 위아래 가로선(미적분 Ⅰ)
+LSH = "세로선그림자" in sys.argv                  # 검은 세로선에도 글씨와 같은 흰 테두리·회색 그림자(2026-12-20 사용자 '검정선에 똑같이 그림자')
+sys.argv = [a for a in sys.argv if a != "세로선그림자"]
 src, out = sys.argv[1], sys.argv[2]
 SHIFT = int(sys.argv[3]) if len(sys.argv) > 3 else 150
 KZ = int(sys.argv[4]) if len(sys.argv) > 4 else 2
@@ -200,7 +202,16 @@ xc2 = (LP[0] * ((Y2 + 0.5) / KZ - 0.5) + LP[1] + 0.5) * KZ - 0.5 - sh
 aL2 = np.clip(LW * KZ / 2 + 0.5 - np.abs(X2 - xc2), 0, 1)
 aL2 *= np.clip(np.minimum(Y2 - yt * KZ + 1, (yb + 1) * KZ - Y2), 0, 1)
 S_, O_, K_ = shl(aS2), shl(aO2), shl(aK2)
+if LSH:
+    # 글씨 그림자처럼: 선을 흰 테두리(4px)까지 불린 모양을 아래쪽 글자(C·M·S)의 그림자만큼 옮김(2000px 기준 (9, -14))
+    LDX, LDY = 9, -14
+    aOL = np.clip((4.0 * KZ + 0.5) - ndi.distance_transform_edt(~(aL2 > 0.5)), 0, 1)
+    aSL = np.roll(np.roll(aOL, LDY * KZ, 0), LDX * KZ, 1)
+    S_ = np.maximum(S_, aSL)
+    print("세로선 그림자: (%+d, %+d)px(2000px 기준), 흰 테두리 4px" % (LDX, LDY))
 Ot = BB * (1 - (1 - 212 / 255) * S_)[..., None]
+if LSH:
+    Ot = Ot * (1 - aOL)[..., None] + 255 * aOL[..., None]
 Ot = Ot * (1 - aL2)[..., None]
 Ot = Ot * (1 - O_)[..., None] + 255 * O_[..., None]
 Ot = Ot * (1 - K_)[..., None]
