@@ -203,8 +203,8 @@ aL2 = np.clip(LW * KZ / 2 + 0.5 - np.abs(X2 - xc2), 0, 1)
 aL2 *= np.clip(np.minimum(Y2 - yt * KZ + 1, (yb + 1) * KZ - Y2), 0, 1)
 S_, O_, K_ = shl(aS2), shl(aO2), shl(aK2)
 if LSH:
-    # 글씨 그림자처럼: 선을 흰 테두리(4px)까지 불린 모양을 아래쪽 글자(C·M·S)의 그림자만큼 옮김(2000px 기준 (9, -14))
-    LDX, LDY = 9, -14
+    # 글씨 그림자처럼: 선을 흰 테두리(4px)까지 불린 모양을 아래쪽 글자(C·M·S)의 그림자 가로만큼, 세로는 조금 덜 옮김(2000px 기준 (9, -8); 처음 (9, -14) → 사용자 "위로 빗긴걸 조금 내려줘")
+    LDX, LDY = 9, -8
     aOL = np.clip((4.0 * KZ + 0.5) - ndi.distance_transform_edt(~(aL2 > 0.5)), 0, 1)
     aSL = np.roll(np.roll(aOL, LDY * KZ, 0), LDX * KZ, 1)
     S_ = np.maximum(S_, aSL)
