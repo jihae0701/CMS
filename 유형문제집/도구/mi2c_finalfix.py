@@ -73,7 +73,8 @@ def eq_xml(sc, eid):
 
 
 gen = types.SimpleNamespace(eq_sizes=eq_sizes, EQ=EQ)
-CLONE = {104}      # 새 풀이 문단을 그 자리 문단 서식으로 만드는 단원(미적분Ⅱ 1~4단원은 34/22/58 고정)
+CLONE = {104, 206, 210, 211}
+LIKEP = {208: (35, 1)}   # 단원: (미주 번호, 문단 차례) — 그 문단 서식으로 새 풀이 문단(공통수학2 310번: 풀이 없음)      # 새 풀이 문단을 그 자리 문단 서식으로 만드는 단원(미적분Ⅱ 1~4단원은 34/22/58 고정)
 
 def tops(x):
     out, depth = [], 0
@@ -523,6 +524,55 @@ FIX = {
     ('eq', 0, "{m times n", "m times n"),
     ('eqre', 16, r"(\{n!\}over\{p!` q!`r!`cdots`s!)$", r"\1}"),
 ],
+205: [   # 공통수학2 기본서 5단원 집합의 뜻과 표현(161~199): 186번 해설 붙은 기호
+    ('eqre', 26, r"CDOTSit\b", "CDOTS it"),
+],
+206: [   # CLIMATH(m) 공통수학2 기본서 6단원 집합의 연산(200~236) 사용자 편집판(2026-12-20 '공수2도 오류찾기', '6단원 여집합 기호 문제에 있는 ∁로 통일')
+    ('eqre', 0, r"\^\{C\}", "^{∁}"),                        # 해설·227번 정답의 A^C → A^∁(문제와 같게)
+    ('eq', 4, "A cup B^{∁", "A cup B^{∁}"),                    # 203번 문제 닫는 괄호
+    ('eq', 14, "(A cup B)^{∁", "(A cup B)^{∁}"),               # 213번 문제 닫는 괄호
+],
+208: [   # 공통수학2 기본서 8단원 절대부등식(275~311): 310번 해설 없음(사용자 '8단원 310번 해설을 새로 써서 넣기')
+    ('padd', 36, None, [
+        ["두 직선의 ", "$x", "절편은 각각 ", "$2", ", ", "$8", "이므로 ", "$rm A(2,~0)", ", ", "$rm B(8,~0)"],
+        ["$3x-4y-6=0", ", ", "$3x-y-24=0", "을 연립하여 풀면 ", "$x=10", ", ", "$y=6", "이므로 ", "$rm C(10,~6)"],
+        ["$bar{rm AB} =6", ", ", "$bar{rm AC} = sqrt {8^{2} +6^{2}} =10", "이고, 삼각형 ", "$rm ABC", "의 넓이는 ", "${1} over {2} times 6 times 6=18"],
+        ["점 ", "$rm P", "가 변 ", "$rm BC", " 위에 있으므로 (삼각형 ", "$rm PAB", "의 넓이)", "$+", "(삼각형 ", "$rm PAC", "의 넓이)", "$=18", "에서"],
+        ["${1} over {2} times 6 times bar{rm PM} + {1} over {2} times 10 times bar{rm PN} =18", ", 즉 ", "$3 bar{rm PM} +5 bar{rm PN} =18"],
+        ["코시-슈바르츠 부등식에 의하여"],
+        ["$LEFT ( {10} over {bar{rm PN}} + {6} over {bar{rm PM}} RIGHT ) LEFT ( 5 bar{rm PN} +3 bar{rm PM} RIGHT )"],
+        ["$geq LEFT ( sqrt {50} + sqrt {18} RIGHT ) ^{2} =128"],
+        ["(단, 등호는 ", "$bar{rm PM} = bar{rm PN} = {9} over {4}", "일 때 성립한다.)"],
+        ["$bar{rm AC} =10", ", ", "$bar{rm AB} =6", "이므로 ", "$18 LEFT ( {bar{rm AC}} over {bar{rm PN}} + {bar{rm AB}} over {bar{rm PM}} RIGHT ) geq 128"],
+        ["즉, ", "${bar{rm AC}} over {bar{rm PN}} + {bar{rm AB}} over {bar{rm PM}} geq {64} over {9}", "이므로 최솟값은 ", "${64} over {9}"],
+        ["따라서 ", "$p=9", ", ", "$q=64", "이므로 ", "$p+q=73"],
+    ]),
+],
+210: [   # 공통수학2 기본서 10단원 합성함수와 역함수(355~394)
+    # 369번: 정답 줄이 다른 문제의 답(x=-3 또는 1 또는 5/2)이고 해설 첫 두 문장도 다른 문제 것 → 정답은 (g∘f)(x) 식, 두 문장 지움(그래프는 c2b_369_graph.py로 다시 넣음)
+    ('pans', 15, [" [정답] ", "$LEFT ( g CIRC f RIGHT ) LEFT ( x RIGHT ) = {cases{4&~ LEFT ( x>9 RIGHT )#x-5&~ LEFT ( 2<x LEQ  9 RIGHT )#-2x+1&~ LEFT ( -1 LEQ  x LEQ  2 RIGHT )#3&~ LEFT ( x<it-1 RIGHT )}}"]),
+    ('pdel', 15, r"는 치환하여 푸는 꼴이 아니다\.$"),
+    ('pdel', 15, r"를 직접 구한 다음 범위를 나누어 푼다\.$"),
+    # 정답 표시 '[정답]' → '󰂼'(다른 문항과 같은 글자 모양 18) — 사용자 '정답 표시 공통수학1에서 한 것처럼 󰂼로 통일'
+    ('xre', 15, r'<hp:run charPrIDRef="70">(<hp:ctrl><hp:autoNum num="\d+" numType="ENDNOTE">.*?</hp:ctrl>)<hp:t> \[정답\] ', r'<hp:run charPrIDRef="18">\1<hp:t> 󰂼 '),
+    ('xre', 16, r'<hp:run charPrIDRef="70">(<hp:ctrl><hp:autoNum num="\d+" numType="ENDNOTE">.*?</hp:ctrl>)<hp:t> \[정답\] ', r'<hp:run charPrIDRef="18">\1<hp:t> 󰂼 '),
+    ('xre', 19, r'<hp:run charPrIDRef="70">(<hp:ctrl><hp:autoNum num="\d+" numType="ENDNOTE">.*?</hp:ctrl>)<hp:t> \[정답\] ', r'<hp:run charPrIDRef="18">\1<hp:t> 󰂼 '),
+    ('xre', 20, r'<hp:run charPrIDRef="70">(<hp:ctrl><hp:autoNum num="\d+" numType="ENDNOTE">.*?</hp:ctrl>)<hp:t> \[정답\] ', r'<hp:run charPrIDRef="18">\1<hp:t> 󰂼 '),
+    ('xre', 26, r'<hp:run charPrIDRef="70">(<hp:ctrl><hp:autoNum num="\d+" numType="ENDNOTE">.*?</hp:ctrl>)<hp:t> \[정답\] ', r'<hp:run charPrIDRef="18">\1<hp:t> 󰂼 '),
+    ('xre', 29, r'<hp:run charPrIDRef="70">(<hp:ctrl><hp:autoNum num="\d+" numType="ENDNOTE">.*?</hp:ctrl>)<hp:t> \[정답\] ', r'<hp:run charPrIDRef="18">\1<hp:t> 󰂼 '),
+    ('xre', 30, r'<hp:run charPrIDRef="70">(<hp:ctrl><hp:autoNum num="\d+" numType="ENDNOTE">.*?</hp:ctrl>)<hp:t> \[정답\] ', r'<hp:run charPrIDRef="18">\1<hp:t> 󰂼 '),
+    ('xre', 32, r'<hp:run charPrIDRef="70">(<hp:ctrl><hp:autoNum num="\d+" numType="ENDNOTE">.*?</hp:ctrl>)<hp:t> \[정답\] ', r'<hp:run charPrIDRef="18">\1<hp:t> 󰂼 '),
+    ('xre', 40, r'<hp:run charPrIDRef="70">(<hp:ctrl><hp:autoNum num="\d+" numType="ENDNOTE">.*?</hp:ctrl>)<hp:t> \[정답\] ', r'<hp:run charPrIDRef="18">\1<hp:t> 󰂼 '),
+],
+211: [   # 공통수학2 기본서 11단원 유리식과 유리함수(395~435): 정답 표시 '[정답]' → '󰂼'
+    ('xre', 5, r'<hp:run charPrIDRef="71">(<hp:ctrl><hp:autoNum num="\d+" numType="ENDNOTE">.*?</hp:ctrl>)<hp:t> \[정답\] ', r'<hp:run charPrIDRef="18">\1<hp:t> 󰂼 '),
+    ('xre', 6, r'<hp:run charPrIDRef="71">(<hp:ctrl><hp:autoNum num="\d+" numType="ENDNOTE">.*?</hp:ctrl>)<hp:t> \[정답\] ', r'<hp:run charPrIDRef="18">\1<hp:t> 󰂼 '),
+    ('xre', 7, r'<hp:run charPrIDRef="71">(<hp:ctrl><hp:autoNum num="\d+" numType="ENDNOTE">.*?</hp:ctrl>)<hp:t> \[정답\] ', r'<hp:run charPrIDRef="18">\1<hp:t> 󰂼 '),
+    ('xre', 10, r'<hp:run charPrIDRef="71">(<hp:ctrl><hp:autoNum num="\d+" numType="ENDNOTE">.*?</hp:ctrl>)<hp:t> \[정답\] ', r'<hp:run charPrIDRef="18">\1<hp:t> 󰂼 '),
+    ('xre', 15, r'<hp:run charPrIDRef="71">(<hp:ctrl><hp:autoNum num="\d+" numType="ENDNOTE">.*?</hp:ctrl>)<hp:t> \[정답\] ', r'<hp:run charPrIDRef="18">\1<hp:t> 󰂼 '),
+    ('xre', 41, r'<hp:run charPrIDRef="71">(<hp:ctrl><hp:autoNum num="\d+" numType="ENDNOTE">.*?</hp:ctrl>)<hp:t> \[정답\] ', r'<hp:run charPrIDRef="18">\1<hp:t> 󰂼 '),
+    ('xre', 40, r'<hp:run charPrIDRef="70">(<hp:ctrl><hp:autoNum num="\d+" numType="ENDNOTE">.*?</hp:ctrl>)<hp:t> \[정답\] ', r'<hp:run charPrIDRef="18">\1<hp:t> 󰂼 '),
+],
 104: [   # CLIMATH(m) 공통수학1 기본서 4단원 복소수와 이차방정식(122~160) 사용자 편집판(2026-12-18 '편집 변경했음. 재확인할것. 오답확인할것')
     # 사용자 편집에서 깨진 수식 짝·개념 오류
     ('eq', 0, "LEFT ( {1} over {2} ,~- {sqrt {3} over {2} RIGHT )", "LEFT ( {1} over {2} ,~- {sqrt {3}} over {2} RIGHT )"),
@@ -679,7 +729,9 @@ def main(src, out, unit):
                 return "".join(new_eq(c[1:]) if c.startswith("$") else "<hp:t>%s</hp:t>" % esc(c) for c in parts)
 
             def paras(L, like=None):
-                if unit in CLONE and like:      # 그 자리 문단의 문단·글자 모양을 그대로(교재마다 풀이 서식 번호가 다름)
+                if unit in LIKEP:               # 미주 안에 풀이 문단이 없을 때: 다른 미주의 풀이 문단 서식을 씀
+                    like = PARA.findall(re.findall(r"<hp:endNote\b.*?</hp:endNote>", x, re.S)[LIKEP[unit][0] - 1])[LIKEP[unit][1]]
+                if (unit in CLONE or unit in LIKEP) and like:      # 그 자리 문단의 문단·글자 모양을 그대로(교재마다 풀이 서식 번호가 다름)
                     ptag = re.match(r"<hp:p [^>]*>", like).group(0)
                     cpr = re.search(r'<hp:run charPrIDRef="(\d+)"', like).group(1)
                 else:
