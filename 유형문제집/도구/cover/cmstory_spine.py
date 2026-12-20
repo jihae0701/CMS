@@ -28,6 +28,7 @@ LOGO_ONLY = "띠로고만" in sys.argv
 sys.argv = [a for a in sys.argv if a != "띠로고만"]
 M_BAND = 263                    # CLIMATH(m) 미적분Ⅰ 책등: 위 로고 칸 y 0~262, 색 띠는 263부터(2000px 기준)
 M_LOGO = (90, 127)              # 같은 책등 CLIMATH 로고 잉크: 위 끝 y 90, 길이 127px(폭 34px)
+LOGO_UP = 3 * 25.4 / 72 * 2000 / 285   # 사용자 '3pt 정도 위로 올려'(띠 안 로고가 아래로 치우쳐 보여서): 3pt = 1.06mm, 책 높이 285mm = 2000px → 7.4px
 src, out, hexcol = sys.argv[1], sys.argv[2], sys.argv[3].lstrip("#")
 DGAP = int(sys.argv[4]) if len(sys.argv) > 4 else 4
 KZ = int(sys.argv[5]) if len(sys.argv) > 5 else 2
@@ -128,7 +129,7 @@ if LOGO_ONLY: zz = M_LOGO[1] * KZ / rr.width      # 돌린 로고 길이 = (m) �
 lc = logo_cov(zz)
 _, lcx, lcy, _ = moments(lc)
 ox = (ocx + 0.5) * KZ - 0.5 - lcx; oy = (LY[0] + ocy + 0.5) * KZ - 0.5 - lcy
-if LOGO_ONLY: oy = M_LOGO[0] * KZ                 # 위 끝 = (m) 책등 로고 위 끝(가로 가운데는 원래 로고 자리 그대로)
+if LOGO_ONLY: oy = (M_LOGO[0] - LOGO_UP) * KZ                 # 위 끝 = (m) 책등 로고 위 끝에서 3pt 위(가로 가운데는 원래 로고 자리 그대로)
 oxi, oyi = int(np.floor(ox)), int(np.floor(oy))
 lc = ndi.shift(lc, (oy - oyi, ox - oxi), order=1, mode="constant")
 Ot[oyi:oyi + lc.shape[0], oxi:oxi + lc.shape[1]] = Ot[oyi:oyi + lc.shape[0], oxi:oxi + lc.shape[1]] * (1 - lc[..., None]) + 255 * lc[..., None]
