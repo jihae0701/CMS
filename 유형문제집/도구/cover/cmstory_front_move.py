@@ -260,8 +260,11 @@ if DGAP:
     d0 = RX0 - 300 * KZ + gs[-1][0]                 # 끝 숫자 왼쪽 끝
     g0 = gs[-1][0] - gs[-2][1] - 1
     dd = int(round(DGAP * KZ))
-    band = Ot[TY0:TY1, :d0 - 2].copy(); Ot[TY0:TY1, :d0 - 2] = 255
-    Ot[TY0:TY1, :d0 - 2 - dd] = band[:, dd:]
+    # 옮기는 범위는 책 이름 자리(x 1285~, 고리·글씨·세로선 없음)만 — 처음엔 줄 전체(:d0)를 옮겨 그 높이의 세로선·'y'가 어긋났음(2026-12-20 고침)
+    BX = 1285 * KZ
+    assert Ot[TY0:TY1, BX - dd:BX + 20 * KZ].min() >= 254, "책 이름 왼쪽이 비어 있지 않음"
+    band = Ot[TY0:TY1, BX:d0 - 2].copy(); Ot[TY0:TY1, BX:d0 - 2] = 255
+    Ot[TY0:TY1, BX - dd:d0 - 2 - dd] = band
     print("책 이름: 끝 숫자 앞 간격 %d → %dpx(앞 글자들 왼쪽으로 %dpx)" % (g0, g0 + dd, dd))
 
 # CLIMATH 로고(BI 벡터)를 큰 크기에서 그려 cms 로고 자리에
