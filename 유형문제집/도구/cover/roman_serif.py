@@ -1,13 +1,15 @@
 # -*- coding: utf-8 -*-
 """책 이름 끝 로마자 'Ⅰ'에 위아래 가로선 붙이기 (2026-12-20 사용자 '로마자를 위아래 가로선이 있게 돼?').
 Pretendard의 'Ⅰ'(U+2160)는 가로선 없는 막대라, 막대(세로획) 위·아래 끝에 가로선을 그려 넣음.
-- 가로선 길이 = 세로획 폭 × 3.0(가운데 맞춤), 굵기 = 세로획 폭 × 0.64(처음 0.8에서 사용자 요청으로 0.8배 더 얇게), 글자 높이는 그대로.
+- 가로선 길이 = 세로획 폭 × 3.0(가운데 맞춤), 굵기 = 세로획 폭 × 0.64(처음 0.8에서 사용자 요청으로 0.8배 더 얇게).
+- 세로 길이: 사용자 '로마자 세로 길이 좀 더 길게' → 위·아래 끝을 앞 한글 글자들의 맨 위·맨 아래에 맞춤(Pretendard 'Ⅰ'는 한글보다 짧음).
 - 도구(cmstory_front_move.py·cmstory_back.py·cmstory_spine.py)에 '로마자가로선'을 주면 씀.
 """
 import numpy as np
 
 FLAG = "로마자가로선"
 WK, TK = 3.0, 0.64   # 굵기: 처음 0.8 → 사용자 "0.8배로 좀 더 얇게" → 0.8 × 0.8 = 0.64
+HMATCH = True        # 'Ⅰ' 세로 길이를 앞 한글 글자 높이에 맞춤(사용자 '로마자 세로 길이 좀 더 길게')
 
 
 def take_flag(argv):
@@ -41,10 +43,17 @@ def serif_I(reg, color, rot=0, gap=6):
     p = mid.mean(0); sw = p.sum(); cx = (p * np.arange(x0 - 3, x1 + 4)).sum() / sw + 0.5
     q = c[r0 - 3:r1 + 4, x0 + 2:x1 - 1].mean(1); h = q.sum(); cy = (q * np.arange(r0 - 3, r1 + 4)).sum() / h + 0.5
     top, bot = cy - h / 2, cy + h / 2
+    if HMATCH and len(g) > 1:                     # 앞 한글 글자들의 맨 위·맨 아래(가장자리 덮임으로 소수 px까지)
+        hc = c[:, g[0][0]:g[-2][1] + 1].max(1)
+        on = np.nonzero(hc > 0.5)[0]; rf, rl = on.min(), on.max()
+        top = rf - hc[rf - 1] + (1 - hc[rf]); bot = rl + 1 + hc[rl + 1] - (1 - hc[rl])
+        pf = np.zeros(v.shape[1]); pf[x0 - 3:x1 + 4] = p
+        c = np.maximum(c, span(top, bot, v.shape[0])[:, None] * pf[None, :])
     W, T = WK * sw, TK * sw
     sx = span(cx - W / 2, cx + W / 2, v.shape[1])
     bar = np.maximum(span(top, top + T, v.shape[0]), span(bot - T, bot, v.shape[0]))
     A = np.maximum(c, bar[:, None] * sx[None, :])
     lo, hi = int(np.floor(cx - W / 2)) - 1, int(np.ceil(cx + W / 2)) + 2
     v[:, lo:hi] = 255 - A[:, lo:hi, None] * d
+    print("  'Ⅰ' 세로: %.1f ~ %.1f (높이 %.1fpx)" % (top, bot, bot - top))
     return sw, W, (W - sw) / 2
