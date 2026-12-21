@@ -607,29 +607,39 @@ def U04_72():                       # (완성본 4단원 72번) 이등변삼각�
     A, B, C = (0, 8), (-6, 0), (6, 0)
     D, E, Fp = (-3.6, 3.2), (50 / 13, (4 / 3) * (6 - 50 / 13)), (0.4, 28 / 15)
     H = (0.4, 0)
-    F = frame([A, B, C], L=470, m=(110, 56, 40, 70))
+    F = frame([A, B, C], L=470, m=(70, 56, 56, 64))
     lines(F, A, B, C, A, wd=STROKE)
-    F.seg(C, D); F.seg(B, E); F.seg(Fp, H)
-    right_mark(F, H, C, Fp, 0.45)
-    ang(F, C, B, D, None, r=70)
-    sp = F.P(4.4, -0.75); F.lab((4.4, -0.75), r"\theta", "cc"); pointer(F, (sp[0] + 12, sp[1] - 12), (5.05, 0.18), -0.3)
-    ang(F, B, A, E, None, r=46)
-    sp = F.P(-6.4, 1.5); F.lab((-6.4, 1.5), r"2\theta", "rc"); pointer(F, (sp[0] + 2, sp[1] + 8), (-5.55, 0.42), 0.3)
-    F.pt(A, "A", "cb", 0, -8); F.pt(B, "B", "rt", -6, 4); F.pt(C, "C", "lt", 6, 4)
-    F.pt(D, "D", "rb", -6, -2); F.pt(E, "E", "lb", 6, -2)
-    F.pt(Fp, "F", "cb", 0, -10); F.pt(H, "H", "ct", 0, 8)
+    F.seg(C, D); F.seg(B, E); F.seg(Fp, H, STROKE)
+    right_mark(F, H, B, Fp, 0.45)                    # 직각 표시는 원본처럼 H의 왼쪽(B 쪽)
+
+    def inv(X, Y):                                   # 화면 px → 수학 좌표
+        return (F.xr[0] + (X - F.m[0]) / F.sx, F.yr[1] - (Y - F.m[1]) / F.sy)
+    th, tb = math.atan(1 / 3), math.atan(7 / 24)     # ∠DCB, ∠EBC
+    # 좁은 각이라 원본처럼 글자를 밖에 두고 굽은 화살표로 각의 호를 가리킴
+    ang(F, C, B, D, None, r=60)                      # θ: 선분 CB와 CD 사이
+    cx, cy = F.P(*C)
+    F.labels.append((cx - 124, cy + 40, r"\theta", M.FONT, "cc"))
+    pointer(F, (cx - 118, cy + 20), inv(cx - 60 * math.cos(th / 2), cy - 60 * math.sin(th / 2)), -0.45)
+    mb = (math.atan2(8, 6) + tb) / 2
+    ang(F, B, A, E, None, r=48)                      # 2θ: 선분 BA와 BE 사이
+    bx, by = F.P(*B)
+    F.labels.append((bx - 6, by - 84, r"2\theta", M.FONT, "rc"))
+    pointer(F, (bx - 2, by - 78), inv(bx + 48 * math.cos(mb), by - 48 * math.sin(mb)), -0.45)
+    F.pt(A, "A", "cb", 0, -6); F.pt(B, "B", "rc", -8, 4); F.pt(C, "C", "lc", 8, 4)
+    F.pt(D, "D", "rc", -8, -6); F.pt(E, "E", "lc", 8, -6)
+    F.pt(Fp, "F", "cb", 0, -8); F.pt(H, "H", "ct", 0, 6)
     return F.render()
 
 
 def U04_74():                       # (완성본 4단원 74번) 지름 AB=10인 반원 위의 점 P
     O_, A, B = (0, 0), (-5, 0), (5, 0)
     t = math.radians(68); P = (5 * math.cos(t), 5 * math.sin(t))
-    F = frame([A, B, (0, 5)], L=470, m=(40, 40, 40, 60), dl=[(A, B, "10", P, 0.3)])
-    F.polyline([(5 * math.cos(math.pi * i / 120), 5 * math.sin(math.pi * i / 120)) for i in range(121)])
-    lines(F, A, B, wd=STROKE); F.seg(A, P); F.seg(P, B)
+    F = frame([A, B, (0, 5)], L=470, m=(40, 40, 40, 30), dl=[(A, B, "10", P, 0.3)])
+    F.polyline([(5 * math.cos(math.pi * i / 360), 5 * math.sin(math.pi * i / 360)) for i in range(361)])   # 반원
+    lines(F, A, B, wd=STROKE); lines(F, A, P, B)
     dot(F, O_)
     dims(F, A, B, "10", P, 0.3)
-    F.pt(A, "A", "rc", -8, 0); F.pt(B, "B", "lc", 8, 0); F.pt(O_, "O", "ct", 0, 6)
+    F.pt(A, "A", "rc", -8, 0); F.pt(B, "B", "lc", 8, 0); F.pt(O_, "O", "ct", 0, 4)
     F.pt(P, "P", "lb", 4, -6)
     return F.render()
 
