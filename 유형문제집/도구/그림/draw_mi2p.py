@@ -11,6 +11,7 @@ KATEX_DIR=도구/npmk/node_modules/katex/dist python3 도구/그림/draw_mi2p.py
 - L10_1235 k=40(답 36) / L10_1209 k=7.4(답 64/9) / L10_1210 k=0.55(답 2/π) / B12_50 a=1.6(답 2) / B12_51 f(x)=8x/(x+4)
 - B12_62 a=0.55(답 1/(e−1)) / B12_66 a=1.3, b=1.6 / B12_68 k=0.9(답 1)
 - U01_46   완성본 1단원 46번: 꼴만(세로 6, B1·B2·Bn의 x=2.8·5.6·9.4), Dn은 ACn과 B1C1의 교점(원본 그림은 D3·Dn 이름이 잘못 붙어 있었음)
+- U05_68   완성본 5단원 68번(사용자 문항, 원래 스캔 bmp): B(0,0)·C(1,0), 그릴 때 θ=20°(답의 π/6과 다르게), 내심 O(√3r, r)
 - U04_72·74·77 완성본 4단원(사용자 문항, 원래 스캔 bmp): 72 A(0,8)·B(−6,0)·C(6,0), tanθ=1/3, D(−3.6,3.2), F(0.4,28/15) / 74 P는 68° / 77 θ=40°
 - U03_63   완성본 3단원 63번(사용자 문항, 원래 스캔 bmp): A(1,4), B(1,0), C(e,0), P(4, ln 4)
 - U02_49   완성본 2단원 49번(사용자 문항, 원래 스캔 bmp): P1(1,0), P2(1,1/2), P3(3/4,1/2), P4(3/4,3/8), P5(13/16,3/8), … P8까지
@@ -657,6 +658,25 @@ def U04_77():                       # (완성본 4단원 77번) ∠A=90°인 직
     return F.render()
 
 
+def U05_68():                       # (완성본 5단원 68번) BC=1, ∠ABC=π/3, ∠ACB=2θ인 삼각형 ABC의 내접원(반지름 r(θ))
+    t = math.radians(20)                         # 그릴 때 θ=20°(2θ=40°, 답의 θ=π/6과 다르게)
+    B, C = (0, 0), (1, 0)
+    c = math.sin(2 * t) / math.sin(math.pi - math.pi / 3 - 2 * t)          # AB
+    A = (c * math.cos(math.pi / 3), c * math.sin(math.pi / 3))
+    r = math.tan(t) / (1 + math.sqrt(3) * math.tan(t))
+    O_, H = (math.sqrt(3) * r, r), (math.sqrt(3) * r, 0)
+    F = frame([A, B, C], L=470, m=(50, 50, 50, 8), dl=[(B, C, "1", A, 0.3)])
+    lines(F, A, B, C, A, wd=STROKE)
+    circle(F, O_, r, wd=LN)
+    F.seg(O_, H, STROKE); dot(F, O_)
+    ang(F, B, C, A, r"\frac{\pi}{3}", r=30, far=40)          # 분수 글자가 커서 각 안쪽 깊이
+    ang(F, C, A, B, r"2\theta", r=34, far=44)
+    dims(F, O_, H, r"r(\theta)", B, 0.3)                      # 반지름 길이 표시는 원본처럼 OH의 C 쪽
+    dims(F, B, C, "1", A, 0.3)
+    F.pt(A, "A", "cb", 0, -6); F.pt(B, "B", "rc", -8, 0); F.pt(C, "C", "lc", 8, 0)
+    return F.render()
+
+
 PROB = {
     "mi2p_L02_173.png": L02_173, "mi2p_L02_218.png": L02_218, "mi2p_L02_221.png": L02_221, "mi2p_L02_222.png": L02_222,
     "mi2p_L02_225.png": L02_225, "mi2p_L02_226.png": L02_226, "mi2p_L02_229.png": L02_229,
@@ -666,14 +686,15 @@ PROB = {
     "mi2p_L10_1221.png": L10_1221, "mi2p_L10_1222.png": L10_1222, "mi2p_L10_1235.png": L10_1235,
     "mi2p_B12_50.png": B12_50, "mi2p_B12_51.png": B12_51, "mi2p_B12_62.png": B12_62, "mi2p_B12_66.png": B12_66, "mi2p_B12_68.png": B12_68,
     "mi2p_U02_49.png": U02_49, "mi2p_U01_46.png": U01_46, "mi2p_U03_63.png": U03_63,
-    "mi2p_U04_72.png": U04_72, "mi2p_U04_74.png": U04_74, "mi2p_U04_77.png": U04_77,
+    "mi2p_U04_72.png": U04_72, "mi2p_U04_74.png": U04_74, "mi2p_U04_77.png": U04_77, "mi2p_U05_68.png": U05_68,
 }
 FIGS = {k: bold(v) for k, v in PROB.items()}
 
 if __name__ == "__main__":
     wf = os.path.join(HERE, "mi2p_widths.json")
     W = json.load(open(wf)) if os.path.exists(wf) else {}
+    TW = {"mi2p_U05_68.png": 13363}      # 문서에 넣을 폭을 정해 찍는 그림(원래 그림 폭 그대로, 글씨 크기는 다른 그림과 같게)
     for name_ in sys.argv[1:] or FIGS:
-        W[name_] = M.fit_shoot(name_, FIGS[name_], None, HERE)
+        W[name_] = M.fit_shoot(name_, FIGS[name_], TW.get(name_), HERE)
         print(name_, W[name_])
     json.dump(W, open(wf, "w"), indent=1, sort_keys=True)

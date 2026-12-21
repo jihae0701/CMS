@@ -74,7 +74,7 @@ def eq_xml(sc, eid):
 
 gen = types.SimpleNamespace(eq_sizes=eq_sizes, EQ=EQ)
 CLONE = {104, 206, 210, 211}
-LIKEP = {208: (35, 1)}   # 단원: (미주 번호, 문단 차례) — 그 문단 서식으로 새 풀이 문단(공통수학2 310번: 풀이 없음)      # 새 풀이 문단을 그 자리 문단 서식으로 만드는 단원(미적분Ⅱ 1~4단원은 34/22/58 고정)
+LIKEP = {208: (35, 1), 51: (4, 1)}   # 단원: (미주 번호, 문단 차례) — 그 문단 서식으로 새 풀이 문단(공통수학2 310번: 풀이 없음)      # 새 풀이 문단을 그 자리 문단 서식으로 만드는 단원(미적분Ⅱ 1~4단원은 34/22/58 고정)
 
 def tops(x):
     out, depth = [], 0
@@ -506,6 +506,90 @@ FIX = {
      r'\1<hp:offset x="0" y="0"/>\2"0"\3'),
     ('pic', 70, "image13", "그림/mi2p_U04_72.png", 14079),   # 70번: θ·2θ를 원본처럼 굽은 화살표로, 점 이름 자리 정리
     ('pic', 72, "image15", "그림/mi2p_U04_74.png", 8819),    # 72번: 반원과 P 맞춤(현 끝이 호 위로 튀어나오던 것)
+],
+51: [   # 5단원 여러 가지 미분법 사용자 판(68문항, 2026-12-21 '정답 해설 오타 오류 그림 그리기 등') — 물음이 정본, 새 풀이 문단은 미주 4의 풀이 문단 서식(LIKEP)
+    # 1·2번: 사용자가 물음을 옮겨 정답·풀이가 다른 물음 것 → 물음대로
+    ('pans', 1, [" 정답 (1) ", "$y`' = {11} over {( 4x+3 ) ^{2}}", "   (2) ", "$y`' = it - {3} over {( 3x+2 ) ^{2}}"]),
+    ('pall', 1, [["(1) ", "$y`'={( x-2)'( 4x+3 )- (x-2)( 4x+3 )'} over {( 4x+3 ) ^{2}}"],
+                 ["$={1 cdot (4x+3) -( x-2) cdot 4} over {( 4x +3 ) ^{2}} = {11} over {( 4x+3 ) ^{2}}"],
+                 ["(2) ", "$y`' = it - {(3x+2)'} over {( 3x+2 ) ^{2}} = it - {3} over {( 3x+2 ) ^{2}}"]]),
+    ('pans', 2, [" 정답 (1) ", "$y`'= {-x ^{2} +1} over {( x ^{2} +1 ) ^{2}}", "   (2) ", "$y`' = it - {1} over {x ^{2}}", "   (3) ", "$y`' = it - {3x ^{2} +1} over {( x ^{3} + x ) ^{2}}"]),
+    ('pall', 2, [["(1) ", "$y`'= {x' (x ^{2} +1 )- x( x ^{2} +1)'} over {( x ^{2} +1 ) ^{2}}"],
+                 ["$={1 cdot (x ^{2} +1 ) -x cdot 2x} over {( x ^{2} +1 ) ^{2}} = {-x ^{2} +1} over {( x ^{2} +1 ) ^{2}}"],
+                 ["(2) ", "$y`' = it - {(x)'} over {x ^{2}} = it - {1} over {x ^{2}}"],
+                 ["(3) ", "$y`' = it - {(x ^{3} + x )'} over {( x ^{3} + x ) ^{2}} = it - {3x ^{2} +1} over {( x ^{3} + x ) ^{2}}"]]),
+    # 3번: 풀이 없음 → 넣음
+    ('padd', 3, None, [["(1) ", "$y`' =2( sin `x)'+( tan `x)'=2 cos `x + sec ^{2} x"],
+                       ["(2) ", "$y`' =( sec `x)'+( csc `x)'= sec `x tan `x - csc `x cot `x"]]),
+    # 7번: 깨진 분수, 빼기 기호가 '–'(전각 대시)
+    ('eq', 7, "{y` prime } over {y} = {3} over {x+2} + {4} over {x+3} – {2} over x+1{}", "{y` prime } over {y} = {3} over {x+2} + {4} over {x+3} - {2} over {x+1}"),
+    # 8번: 물음에 없는 (2) y=(ln x)^x·(3) 풀이 지우고 옛 (4)를 (2)로, 'y>0 0이므로' 남은 0, lnx 붙은 글자
+    ('pdel', 8, r"^\(2\) \$x>1,~y>0\$"),
+    ('pdel', 8, r"^\(3\) 주어진 식의 양변의 절댓값"),
+    ('t', 8, "(4) 주어진 식의", "(2) 주어진 식의"),
+    ('t', 8, " 0이므로 주어진", "이므로 주어진"),
+    ('eqre', 8, r"(?<![a-z])lnx(?![a-z])", "ln `x"),
+    # 9번: (2) (3x−2)^e 풀이 없음, 옛 (2)는 물음 (3) 풀이, 옛 (3)은 10번 (3) 풀이 → 물음대로. 세제곱근 sqrt {3} of → root {3} of, tanx 붙은 글자
+    ('pall', 9, [["(1) ", "$y` prime =(x ^{sqrt {2}} )` prime ln `x+x ^{sqrt {2}} (ln `x)` prime"],
+                 ["$= sqrt {2} x ^{sqrt {2} -1} ln `x+x ^{sqrt {2}} TIMES {1} over {x} = x ^{sqrt {2} -1} ( sqrt {2} ` ln `x+1)"],
+                 ["(2) ", "$y` prime =e(3x-2) ^{e-1} TIMES (3x-2)` prime =3e(3x-2) ^{e-1}"],
+                 ["(3) ", "$y= root {3} of {1- tan `x} =(1- tan `x) ^{{1} over {3}}", "이므로"],
+                 ["$y` prime = {1} over {3} (1- tan `x) ^{- {2} over {3}} TIMES (- sec ^{2} x) =- {sec ^{2} x} over {3 root {3} of {(1- tan `x) ^{2}}}"]]),
+    ('eq', 9, "y= sqrt {3} of {1-tanx}", "y= root {3} of {1- tan `x}"),
+    # 10번: (3) 정답·풀이 없음(9번 미주에 있었음), (1) 풀이 없음
+    ('pans', 10, [" 정답 (1) ", "$y`'= sqrt {3} x ^{sqrt {3} -1}", "   (2) ", "$y`' = {e} over {x ^{e+1}}", "   (3) ", "$y`' =- {2} over {3(2x-1) root {3} of {2x-1}}"]),
+    ('pall', 10, [["(1) ", "$y`' = sqrt {3} x ^{sqrt {3} -1}"],
+                  ["(2) ", "$y`' = it- (-e) x ^{-e-1} = {e} over {x ^{e+1}}"],
+                  ["(3) ", "$y= {1} over {root {3} of {2x-1}} =(2x-1) ^{- {1} over {3}}", "이므로"],
+                  ["$y` prime =- {1} over {3} (2x-1) ^{- {4} over {3}} TIMES (2x-1)` prime =- {2} over {3(2x-1) root {3} of {2x-1}}"]]),
+    ('eq', 11, "{dy} over {dx} = {{{dy} over {dt}} over {{dx} over {dt}} = 6t ^{2}}", "{dy} over {dx} = {{dy} over {dt}} over {{dx} over {dt}} = 6t ^{2}"),
+    # 36번: f(2)의 분모 (2−3)^3, '양변이' → '양변의'
+    ('eq', 36, "LEFT ( 2-3 RIGHT ) ^{2}", "LEFT ( 2-3 RIGHT ) ^{3}"),
+    ('t', 36, "양변이 절댓값", "양변의 절댓값"),
+    # 채점 표시 …… ①②③
+    ('mark', 43), ('mark', 51), ('mark', 58),
+    # 48번: 미주에 다른 문제((2) x²−2xy−y² 꼴의 이계도함수) 풀이가 함께 있음 → 물음 풀이만
+    ('pans', 48, [" 정답 ", "${dy} over {dx} = it-{y cos `x+ cos `y} over {sin `x-x sin `y}", " (단, ", "$sin `x -x sin `y ne 0", ")"]),
+    ('pdel', 48, r"^\(2\) 양변을"),
+    ('pdel', 48, r"^\$therefore\$\s*\$\{d \^\{2\} y\} over \{dx \^\{2\}\}\$"),
+    ('pdel', 48, r"^따라서 위의 식에"),
+    ('pdel', 48, r"^\$\{d \^\{2\} y\} over \{dx \^\{2\}\}\$"),
+    ('t', 48, "(1) 양변을 ", "양변을 "),
+    # 56번: 마지막 줄 f''(x)/f'(x) → 물음대로 f''(x)/f(x)
+    ('eq', 56, "{f`''(x)} over {f`'(x)}", "{f`''(x)} over {f(x)}"),
+    ('eq', 58, "f` prime ' (x)", "f` '' (x)"),
+    # 59번: 몫의 미분 식에서 분자 (ax+b)
+    ('eq', 59, "-a(x+b) times 2x", "-(ax+b) times 2x"),
+    ('eq', 60, "lim _{x `rarrow `1} {{f(x)-2} over {x-1} =5}", "lim _{x `rarrow `1} {f(x)-2} over {x-1} =5"),
+    ('eq', 60, "->0", "rarrow 0", 2),
+    ('t', 60, "이어야 합니다.", "이어야 한다."),
+    # 62번: sqrt {f}(x) → sqrt {f(x)}
+    ('eqre', 62, r"sqrt \{f\}\((x|1)\)", r"sqrt {f(\1)}"),
+    # 63번: t³−2t−1=2 → t³+2t−1=2, '입니다'
+    ('eq', 63, "t ^{3} -2t-1=2", "t ^{3} +2t-1=2"),
+    ('tre', 63, r"입니다\.", "이다."),
+    # 67번: 중괄호 없는 분수·지수(dy overdx, overx, d^2 y)
+    ('eq', 67, "2x+ 2y +2x`dy overdx =0", "2x+2y+2x {dy} over {dx} =0"),
+    ('eq', 67, "therefore~`dy overdx = -1 - y overx", "therefore ~{dy} over {dx} =-1- {y} over {x}"),
+    ('eq', 67, "x ne0", "x ne 0"),
+    ('eq', 67, "therefore~`{d^2 y}overdx^2", "therefore ~{d ^{2} y} over {dx ^{2}}"),
+    ('eq', 67, "= d over dx LEFT ( dy overdx RIGHT ) = d overdx` LEFT ( -1 - y overx RIGHT )", "= {d} over {dx} LEFT ( {dy} over {dx} RIGHT ) = {d} over {dx} LEFT ( -1- {y} over {x} RIGHT )"),
+    ('eq', 67, "= - {dy overdx times x-y}over x^2 = y overx^2 - 1overx times dy overdx", "=- {{dy} over {dx} times x-y} over {x ^{2}} = {y} over {x ^{2}} - {1} over {x} times {dy} over {dx}"),
+    ('eq', 67, "= 2y overx^2 + 1overx``", "= {2y} over {x ^{2}} + {1} over {x}"),
+    ('eq', 67, "{d^2 y}over dx^2``", "{d ^{2} y} over {dx ^{2}}"),
+    ('eq', 67, "{d^2 y}overdx^2``", "{d ^{2} y} over {dx ^{2}}"),
+    ('eq', 67, "2over1 +1 =3`", "{2} over {1} +1=3"),
+    # 68번: 물음 ∠ACB 수식 깨짐, 조건 줄 pile 꼼수 → 글자 괄호, 풀이 CH 식·h′(θ) 부호(−), 스캔 그림(bmp) → 다시 그림
+    ('eq', 68, "rm {angle ACB =2theta", "rm ANGLE ACB=2 theta"),
+    ('xre', 68, r"<hp:equation\b(?:(?!</hp:equation>).)*?<hp:script[^>]*>LEFT \( pile\{`#`\} </hp:script></hp:equation>", "<hp:t> (</hp:t>"),
+    ('eqafter', 68, "0< theta < {pi } over {3}  RIGHT )", "<hp:t>)</hp:t>"),
+    ('eq', 68, "0< theta < {pi } over {3}  RIGHT )", "0< theta < {pi} over {3}"),
+    ('eq', 68, "rm bar{`CH}}it ={r( theta )} over {rm ` {tan theta }", "rm {bar{`CH}} it = {r( theta )} over {tan theta }"),
+    ('eq', 68, "h`'( theta )={ sqrt3`sec^2 theta } over {(1+sqrt3 ` tan theta )^2}", "h`'( theta )=- { sqrt3`sec^2 theta } over {(1+sqrt3 ` tan theta )^2}"),
+    ('eq', 68, "RIGHT ) = {sqrt {3} ` TIMES", "RIGHT ) =- {sqrt {3} ` TIMES"),
+    ('pic', 68, "image6", "그림/mi2p_U05_68.png", 13363),
+    # 파일 전체: 빼기 기호 '–' → '-'
+    ('eqre', 0, "–", "-"),
 ],
 101: [   # CLIMATH(m) 공통수학1 기본서 1단원(001~041) 사용자 편집판(2026-12-20 '한글본 다시 올릴테니 오류확인 후 빠른정답 만들기')
     # 020번(새 문항) 정답 표시를 다른 문항과 같게('[정답]' → '󰂼', 글자 모양 18), 풀이 띄어쓰기
