@@ -588,6 +588,17 @@ FIX = {
     ('eq', 68, "h`'( theta )={ sqrt3`sec^2 theta } over {(1+sqrt3 ` tan theta )^2}", "h`'( theta )=- { sqrt3`sec^2 theta } over {(1+sqrt3 ` tan theta )^2}"),
     ('eq', 68, "RIGHT ) = {sqrt {3} ` TIMES", "RIGHT ) =- {sqrt {3} ` TIMES"),
     ('pic', 68, "image6", "그림/mi2p_U05_68.png", 13363),
+    # 66번: 58번과 같은 함수 f(x)=xe^{ax+b}(사용자 '66번 다른 문제로') → 바이블 06 67번 (1)(이계도함수, 답 −2)
+    ('stem', 66, ["함수 ", "$y=e ^{x} cos `2x", "가 등식 ", "$y`'' +ay`' +5y=0", "을 만족시킬 때, 상수 ", "$a", "의 값을 구하시오."]),
+    ('pans', 66, [" 정답 ", "$-2"]),
+    ('pall', 66, [["$y=e ^{x} cos `2x", "에서"],
+                  ["$y`' =e ^{x} cos `2x-2e ^{x} sin `2x=e ^{x} ( cos `2x-2 sin `2x)"],
+                  ["$y`'' =e ^{x} ( cos `2x-2 sin `2x)+e ^{x} (-2 sin `2x-4 cos `2x)"],
+                  ["$=e ^{x} (-3 cos `2x-4 sin `2x)"],
+                  ["이므로"],
+                  ["$y`'' +ay`' +5y=e ^{x} LEFT { (a+2) cos `2x-(2a+4) sin `2x RIGHT } =0"],
+                  ["이 등식이 모든 실수 ", "$x", "에 대하여 성립하고 ", "$e ^{x} >0", "이므로"],
+                  ["$a+2=0,~2a+4=0", "    ", "$therefore ~a=-2"]]),
     # 파일 전체: 빼기 기호 '–' → '-'
     ('eqre', 0, "–", "-"),
 ],
