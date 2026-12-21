@@ -21,6 +21,8 @@ SPINE = '책등' in rest
 FONT = next((r for r in rest if r.endswith(('.ttf', '.otf'))), None)
 # '풀이집' 글자 크기 더하기/빼기(pt): 예 '-1pt' (2026-12-20 사용자 '풀이집 글씨 크기 1pt 줄이기')
 DPT = float(next((r[:-2] for r in rest if r.endswith('pt')), 0))
+# '기준크기=68.75': 책 이름이 '미적분'이 아닌 글자라 높이로 잴 수 없을 때(확률과 통계) — 다른 책(미적분Ⅰ·대수)에서 잰 '미적분' 글꼴 크기(px)를 그대로
+FIXS = next((float(r.split('=')[1]) for r in rest if r.startswith('기준크기=')), None)
 PT_PX = 25.4 / 72 * 4000 / 285                  # 1pt(4000px 그림, 책 높이 285mm) = 4.95px
 g = int(grey[1:3], 16)
 assert grey[1:3] == grey[3:5] == grey[5:7], '무채색 회색만'
@@ -100,6 +102,9 @@ if SPINE:
             best = (abs(h - mh), s4, r.min(), base)
     _, s4, top4, base4 = best
     print(f"'미적분' 글자 높이 {mh}px → 글꼴 크기 {s4 / SS:.2f}px")
+    if FIXS:
+        s4 = int(round(FIXS * SS))
+        print(f"기준크기 {FIXS}px로(책 이름이 '미적분'이 아님)")
     s4m = s4
     if DPT:
         s4 = int(round(s4 + DPT * PT_PX * SS))
