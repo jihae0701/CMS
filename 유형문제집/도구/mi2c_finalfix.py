@@ -523,6 +523,13 @@ FIX = {
                        ["(2) ", "$y`' =( sec `x)'+( csc `x)'= sec `x tan `x - csc `x cot `x"]]),
     # 7번: 깨진 분수, 빼기 기호가 '–'(전각 대시)
     ('eq', 7, "{y` prime } over {y} = {3} over {x+2} + {4} over {x+3} – {2} over x+1{}", "{y` prime } over {y} = {3} over {x+2} + {4} over {x+3} - {2} over {x+1}"),
+    # 7번 (1): 37번(x^{sin x}의 미분계수)과 겹침 → 사용자 '7번 (1) x^{cos x}'
+    ('eq', 7, "y=x ^{sin `x} ", "y=x ^{cos `x}"),
+    ('eq', 7, "ln`y=ln`x^{sin`x}=sin`x times ln`x", "ln `y= ln `x ^{cos `x} = cos `x TIMES ln `x"),
+    ('eq', 7, "{y prime } over {y} =(sin`x) prime `ln`x+sin`x(ln`x) prime =cos`x TIMES ln`x+sin`x TIMES  {1} over {x}",
+              "{y prime } over {y} =( cos `x) prime ` ln `x+ cos `x( ln `x) prime =- sin `x TIMES ln `x+ cos `x TIMES {1} over {x}"),
+    ('eq', 7, "THEREFORE ~y prime =y LEFT ( cos`x TIMES ln`x+ {1} over {x} `sin`x RIGHT ) ", "THEREFORE ~y prime =y LEFT ( {1} over {x} ` cos `x- sin `x TIMES ln `x RIGHT )"),
+    ('eq', 7, " =x ^{sin`x} LEFT (  cos`x TIMES ln`x+ {1} over {x} `sin`x RIGHT )", "=x ^{cos `x} LEFT ( {1} over {x} ` cos `x- sin `x TIMES ln `x RIGHT )"),
     # 8번: 물음에 없는 (2) y=(ln x)^x·(3) 풀이 지우고 옛 (4)를 (2)로, 'y>0 0이므로' 남은 0, lnx 붙은 글자
     ('pdel', 8, r"^\(2\) \$x>1,~y>0\$"),
     ('pdel', 8, r"^\(3\) 주어진 식의 양변의 절댓값"),
