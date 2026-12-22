@@ -147,7 +147,7 @@ def endnote(ans, sol):
     ps = ['<hp:p id="2147483648" paraPrIDRef="5" styleIDRef="0" pageBreak="0" columnBreak="0" merged="0"><hp:run charPrIDRef="41">%s<hp:t> 󰂼 </hp:t>%s</hp:run></hp:p>'
           % (re.sub(r'num="\d+"', 'num="%d"' % ENO[0], autonum, count=1), ans_line(ans))]
     for line in sol:
-        pp = "47" if line.lstrip().startswith(("$=", "$+")) else "5"       # 이어 쓰는 줄
+        pp = "47" if line.lstrip().startswith(("$=", "$+", "$geq", "$leq")) else "5"       # 이어 쓰는 줄
         ps.append('<hp:p id="2147483648" paraPrIDRef="%s" styleIDRef="0" pageBreak="0" columnBreak="0" merged="0"><hp:run charPrIDRef="42">%s</hp:run></hp:p>' % (pp, runs_of(line)))
     o = re.sub(r'number="\d+"', 'number="%d"' % ENO[0], en_open, count=1)
     o = re.sub(r'instId="\d+"', 'instId="%d"' % (1960000000 + ENO[0]), o, count=1)
