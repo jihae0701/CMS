@@ -214,5 +214,10 @@ with zipfile.ZipFile(OUT, "w") as w:
 print("단원", SEL, "문항", total, "->", OUT)
 for w_ in WARN:
     print("  [괄호 확인]", w_)
+for n in files:                                               # 단 너비(약 30700)를 넘는 수식 알림
+    if n.startswith("Contents/section"):
+        for w_, sc in re.findall(r'<hp:equation [^>]*><hp:sz width="(\d+)".*?<hp:script>(.*?)</hp:script>', files[n].decode("utf-8"), re.S):
+            if int(w_) > 29500:
+                print("  [너비 %s]" % w_, html.unescape(sc)[:90])
 with open(os.path.splitext(OUT)[0] + "_대응표.tsv", "w", encoding="utf-8") as f:
     f.write("단원\t워크북 번호\t본책 번호\n" + "".join("%d\t%d\t%d\n" % m for m in MAP))
