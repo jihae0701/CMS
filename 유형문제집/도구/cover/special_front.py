@@ -81,7 +81,7 @@ def D(two=False):
     bg = "#1D2A7A"; cx, cy, a, b, t = 78, 196, 198, 107, -52
     g = grad("g", (206, 80), (14, 282), [(0, "#10A2DD"), (.18, "#28AFE3"), (.34, "#73CBEC"), (.47, "#C6E8F5"), (.545, "#F6FBFD"), (.575, "#FFFFFF"), (.61, "#FAF6FC"), (.69, "#DCCFEC"), (.82, "#9684CC"), (.93, "#5B52AC"), (1, "#3A3796")])
     s = '<clipPath id="k"><ellipse cx="0" cy="0" rx="%g" ry="%g" transform="translate(%g %g) rotate(%g)"/></clipPath><rect x="-5" y="-5" width="220" height="300" fill="url(#g)" clip-path="url(#k)"/>' % (a, b, cx, cy, t)
-    s += '<text transform="translate(%g %g) rotate(90)" font-family="Pre" font-size="26" fill="#0B1036" letter-spacing="-.03em">대수 실전</text>' % (172.7, 53)
+    s += "".join(ko(175.5, 78 + 31.5 * i, 33, c, "#0B1036", "middle", 0) for i, c in enumerate("대수실전"))      # 세로쓰기(글자는 바로 섬)
     s += pill(159, 13, 33, 10.4, "방학특강", "#FFFFFF", bg)
     R = lambda c: ring(36, 86, 13.6, "CMS 고등부 CLIMATH", c, lw=.5)
     s += (R("#FFFFFF") + '<g clip-path="url(#k)"><rect x="0" y="60" width="70" height="60" fill="url(#g)"/>' + R("#0B0B12") + '</g>') if two else R("#0B0B12")      # two: 남색 위에 놓인 부분만 흰색
