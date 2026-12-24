@@ -92,6 +92,13 @@ def ring(cx, cy, r, t, col, fs=5, start=168, span=214, lw=.75, gap=9):
             + '<path d="M%.3f %.3fA%g %g 0 %d 1 %.3f %.3f" fill="none" stroke="%s" stroke-width="%g"/>' % (c + (R, R, 360 - span - 2 * gap > 180) + d + (col, lw)))
 
 
+def brand():
+    """왼쪽 위 CLIMATH 로고. 환경 변수 CLIMATH: 검정(기본, BI 본래 색) | 흰판(흰 알약 위에 본래 색) | 흰색"""
+    k = os.environ.get("CLIMATH", "검정")
+    if k == "흰판": return '<rect x="18" y="10.7" width="44.6" height="15" rx="7.5" fill="#FFFFFF"/>' + climath(23.3, 18.2, 34.3, "#231F20")
+    return climath(18, 18.2, 34.3, "#FFFFFF" if k == "흰색" else "#231F20")
+
+
 def D(two=False, back=0, side="front"):
     """확정 표지(고리 흰검 = two). side="back": 앞표지 타원이 책등(back mm)을 넘어 뒤표지로 이어짐"""
     bg = "#1D2A7A"; cx, cy, a, b, t = 88.3, 202.5, 200, 93.5, -52; dx = W + back if side == "back" else 0
@@ -101,7 +108,7 @@ def D(two=False, back=0, side="front"):
     R = lambda c: ring(36, 120, 13.6, "CMS 고등부 CLIMATH", c, lw=.5)
     s = (R("#FFFFFF") + e + '<g clip-path="url(#k)">' + R("#0B0B12") + '</g>') if two else e + R("#0B0B12")      # two: 남색 위에 놓인 부분만 흰색
     s += "".join(ko(175.5, 63.8 + 24 * i, 22, c, "#0B1036", "middle", 0) for i, c in enumerate("대수실전"))      # 세로쓰기(글자는 바로 섬)
-    return bg, g, s + pill(159, 13, 33, 10.4, "방학특강", "#FFFFFF", bg) + logo("#FFFFFF", "#FFFFFF", 18, 259.59, 19, True) + climath(18, 18.2, 34.3, os.environ.get("CLIMATH", "#FFFFFF"))      # cms는 m 첫 획까지 꽉 채움
+    return bg, g, s + pill(159, 13, 33, 10.4, "방학특강", "#FFFFFF", bg) + logo("#FFFFFF", "#FFFFFF", 18, 264.59, 19, True) + brand()      # cms는 m 첫 획까지 꽉 채움
 
 
 CSS = "@font-face{font-family:PreM;src:url(data:font/otf;base64,%s)}@font-face{font-family:Pre;src:url(data:font/otf;base64,%s)}@font-face{font-family:Anton;src:url(data:font/woff2;base64,%s)}*{margin:0}svg{display:block}" % (b64(os.path.join(fdir, "Pretendard-Medium.otf")), b64(os.path.join(fdir, "Pretendard-Black.otf")), b64(os.path.join(fdir, "anton-latin-400-normal.woff2")))
