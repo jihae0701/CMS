@@ -14,13 +14,20 @@ WARN = []
 # ------------------------------------------------------------ 수식 하나
 def eq(s):
     s = s.replace("‼", "").replace("⁇", "").strip()
-    s = re.sub(r"\bright\s*\]", "right }", s)
+    if not re.search(r"left\s*\[", s, re.I): s = re.sub(r"\bright\s*\]", "right }", s)
+    s = re.sub(r"\bleft\s*\[\s*", "LEFT [ ", s); s = re.sub(r"\s*\bright\s*\]", " RIGHT ]", s)
     s = re.sub(r"\bleft\s*\{", "LEFT {", s); s = re.sub(r"\bright\s*\}", "RIGHT }", s)
     s = re.sub(r"\bleft\s*\(", "LEFT (", s); s = re.sub(r"\bright\s*\)", "RIGHT )", s)
     s = re.sub(r"^LEFT \{(.*[^}\s])\s*\bright$", r"LEFT {\1 RIGHT }", s)
     s = re.sub(r"LEFT \{\s*`*\s*", "LEFT { ", s); s = re.sub(r"\s*`*\s*RIGHT \}", " RIGHT }", s)
     s = re.sub(r"(?<![A-Za-z] )(?<!left)(?<!right)\|`?([^|]+?)\s*`?\|", r"left| \1 right|", s)
     s = re.sub(r"\bleft \|`?", "left| ", s); s = re.sub(r"\s*`?\bright \|", " right|", s)
+    if re.search(r"sum|SUM|BULLET|CDOT\b|[LG]EQ|VERT|vert", s):          # 2단원부터: 시그마·점·부등호 표기
+        s = re.sub(r"\s*BULLET\s*|\bCDOT\b", " times ", s); s = re.sub(r"\s*`*\s*([LG])EQ\s*`*\s*", lambda m: " le " if m.group(1) == "L" else " ge ", s)
+        s = re.sub(r"\b(?:sum|SUM)\b\s*from\s*\{(?:\{(\w)\}|(\w))=(\w+)\}\s*to\s*(\{[^{}]*\}|[\w+-]+)", lambda m: "sum _{%s=%s} ^{%s}" % (m.group(1) or m.group(2), m.group(3), m.group(4).strip("{}")), s)
+        s = re.sub(r"\bsum ?_\{([^{}]*)\} ?\^\{([^{}]*)\}\s*`*", r"sum _{\1} ^{\2} ", s)
+        s = re.sub(r"\bvert\b (.*?) \bvert\b", r"left| \1 right|", s)
+    s = re.sub(r"\b([a-z]+_\{[^{}]*\}) `\^\{", r"{\1}^{", s)
     s = re.sub(r"\b(TIMES|cdot)\b", "times", s); s = re.sub(r"\bCDOTS\b|\bldots\b", "cdots", s)
     s = re.sub(r"\bOVER\b", "over", s)
     s = re.sub(r"([+-])\s*cdots\s*([+-])", r"\1 it CDOTS it \2", s); s = re.sub(r"([+-])\s*cdots$", r"\1 it CDOTS", s)
@@ -51,9 +58,9 @@ def split_eq(m):
             tail = ", "
         s = s[:-1].rstrip()
     pre = ""
-    t = re.match(r"(‼?)(therefore|because)\s*~?\s*`?", s)
+    t = re.match(r"(‼?)(therefore|because|THEREFORE|BECAUSE)\s*~?\s*`?", s)
     if t:
-        pre = "∴ " if t.group(2) == "therefore" else "∵ "; s = s[t.end():].strip(" ~")
+        pre = "∴ " if t.group(2).lower() == "therefore" else "∵ "; s = s[t.end():].strip(" ~")
     b = re.search(r"\(\s*∵\s*`?\s*(.*?)\)\s*$", s)
     if b:
         tail = " (∵ $%s$)" % eq(b.group(1)) + tail; s = s[:b.start()].strip()
@@ -115,7 +122,7 @@ def blocks(lines):
                 t = lines[j].strip()
                 d += t.startswith("[[") - (t == "]]"); j += 1
             body = [x.strip() for x in lines[i + 1:j - 1]]
-            bogi = any(x.startswith("{{pic image2 ") for x in body)
+            bogi = any(x.startswith("{{pic %s " % getattr(fx, "BOGIPIC", "image2")) for x in body)
             k = [n for n, x in enumerate(body) if x.startswith("[[rect")]
             if k:                                   # 안쪽 사각형 글만(바깥 되풀이 버림)
                 a = k[-1]; b = next(n for n in range(a, len(body)) if body[n] == "]]")
@@ -145,6 +152,10 @@ fx.move(items)
 out = []
 for n in sorted(items):
     stem, sol, after = items[n]
+    if n in getattr(fx, "STEM", {}):                  # 문제 글을 통째로 새로 씀(선택지는 원본 것을 읽음)
+        stem = fx.STEM[n]; after = "\n".join(l for l in after.split("\n") if l.strip()[:1] in tuple(CIRC))
+    if n in getattr(fx, "SOL", {}):                   # 풀이를 통째로 새로 씀(정답 줄은 원본 것)
+        sol = sol.strip("\n").split("\n")[0] + "\n" + fx.SOL[n].strip("\n") + "\n"
     for old, new in fx.FIX.get(n, []):                 # 원본 글에서 바로 고침(개수를 맞춰 봄)
         c = sum(t.count(old) for t in (stem, sol, after))
         if not c:
@@ -227,7 +238,7 @@ for n in sorted(items):
                 L = []
                 for t in b[1]:
                     t = line(t)
-                    if L and not re.match(r"\(?[가-하ㄱ-ㅎ]\)|[ㄱ-ㅎ]\.|\[|점|•", t):
+                    if L and not re.match(r"\(?[가-하ㄱ-ㅎ]\)|[ㄱ-ㅎ]\.|\[|점|•|\(제|\$vdots", t):
                         L[-1] += " " + t
                     else:
                         L.append(t)

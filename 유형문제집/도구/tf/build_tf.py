@@ -164,7 +164,7 @@ BL = P(29, 2, 17, "")
 # ------------------------------------------------------------ 그림
 NEW = {}                 # 이름 → (데이터, 확장자)
 zs = zipfile.ZipFile(SRC)
-FIGW = json.load(open(os.path.join(TOOL, "그림", "tf1_widths.json")))
+FIGW = {k: v for f in sorted(os.listdir(os.path.join(TOOL, "그림"))) if re.fullmatch(r"tf\d+_widths\.json", f) for k, v in json.load(open(os.path.join(TOOL, "그림", f))).items()}
 
 
 def pic(ref, w, h, stem):
@@ -304,7 +304,7 @@ def problem(no):
         elif b[0] == "fig":
             x, ih = pic(b[1], b[2], b[3], True); xs.append(P(3, 2, 17, x)); h += ih + 600
         elif b[0] == "grid":
-            x, ih = grid(3, ["" if c == "-" else c for c in b[1]], [4200] * 3, 2800, 17); xs.append(P(3, 2, 17, x)); h += ih + 600
+            x, ih = grid(int(b[2][0]), ["" if c == "-" else c for c in b[1]], [4200 if int(b[2][0]) < 6 else 3300] * int(b[2][0]), 2800 if int(b[2][0]) < 6 else 2000, 17); xs.append(P(3, 2, 17, x)); h += ih + 600
         else:
             x, ih = box(b[0], b[1]); xs.append(x); h += ih
     return xs, h
@@ -349,7 +349,7 @@ def concept(t, no, title, src):
     ls = src.strip("\n").split("\n"); ps, h = [], 0
     for k, l in enumerate(ls):
         ctl = '<hp:run charPrIDRef="11"><hp:ctrl><hp:colPr id="" type="NEWSPAPER" layout="LEFT" colCount="1" sameSz="1" sameGap="0"/></hp:ctrl></hp:run>' if k == 0 else ""
-        base = '<hp:p id="2147483648" paraPrIDRef="%s" styleIDRef="0" pageBreak="0" columnBreak="0" merged="0">' % ("18" if not l or l[0] in "*" else "33" if l[0] in "⑴⑵⑶⑷" else "2")
+        base = '<hp:p id="2147483648" paraPrIDRef="%s" styleIDRef="0" pageBreak="0" columnBreak="0" merged="0">' % ("18" if not l or l[0] in "*" else "33" if l[0] in "⑴⑵⑶⑷⑸⑹" else "2")
         if not l:
             ps.append(base + '<hp:run charPrIDRef="11"/></hp:p>'); h += 1600; continue
         if l[0] == "*":
@@ -363,7 +363,8 @@ def concept(t, no, title, src):
     i = [m.start() for m in re.finditer(r"<hp:rect ", t)][-1]            # 안쪽 글 상자
     assert "NEWSPAPER" in t[i:]
     seg, old = inner_rect(t[i:], 0, "".join(ps), bh, None)
-    t = t[:i] + seg
+    old = "<hp:t>%s</hp:t>" % ("등차수열", "등차수열의 합", "등비수열", "등비수열의 합")[no - 1]; assert t[:i].count(old) == 1, old
+    t = t[:i].replace(old, "<hp:t>%s</hp:t>" % title) + seg
     # 바깥 상자 높이
     oh = int(re.search(r'<hp:curSz width="\d+" height="(\d+)"', t).group(1)); nh = bh + 2617 + 600
     t = re.sub(r'(<hp:curSz width="\d+" height=")\d+', lambda m: m.group(1) + str(nh), t, count=1)
@@ -371,16 +372,22 @@ def concept(t, no, title, src):
     t = re.sub(r'(<hc:scaMatrix e1="[\d.]+" e2="0" e3="0" e4="0" e5=")[\d.]+', lambda m: m.group(1) + "%.6f" % (nh / 8504), t, count=1)
     j = [m.start() for m in re.finditer(r'<hp:sz width="\d+" widthRelTo="COLUMN" height="\d+"', t)][-1]
     t = t[:j] + re.sub(r'height="\d+"', 'height="%d"' % nh, t[j:], count=1)
-    assert ">%s<" % title in t, title
     REPORT.append("개념 %02d %s 높이 %d" % (no, title, nh)); assert nh < COLH - 4000, nh
     return re.sub(r'paraPrIDRef="\d+" styleIDRef="\d+"', 'paraPrIDRef="7" styleIDRef="6"', t, count=1)
 
 
-body_x = [P0, S1]
+# 앞부분(2026-12-24에 정하신 구성): 맨 앞 줄칸 6쪽 없이 STEP 1부터 시작하고, 개념 두 상자(한 쪽)마다 뒤에 줄칸 한 쪽(두 단)
+NOTE = re.findall(r"<hp:tbl .*?</hp:tbl>", P0, re.S)[:2]
+assert len(NOTE) == 2 and all(t.count("<hp:tbl ") == 1 and 'rowCnt="28"' in t[:900] for t in NOTE)
+SEC = re.search(r"<hp:secPr .*?</hp:secPr>", P0, re.S).group(0); COLP = re.search(r"<hp:ctrl><hp:colPr .*?</hp:ctrl>", P0[P0.index("</hp:secPr>"):], re.S).group(0)
+S1 = re.sub(r'paraPrIDRef="\d+" styleIDRef="\d+"', 'paraPrIDRef="7" styleIDRef="6"', brk(S1), count=1)
+body_x = [re.sub(r"(<hp:run [^>]*>)", lambda m: '<hp:run charPrIDRef="21">' + SEC + COLP + "</hp:run>" + m.group(1), S1, count=1)]
 for k, (title, src) in enumerate(fx.CONCEPT):
     c = concept(CON[k], k + 1, title, src)
     if k:
         c = renum(c)
+    if k % 2:
+        assert c.endswith("</hp:p>"); c = c[:-7] + '<hp:run charPrIDRef="17">%s<hp:t/></hp:run></hp:p>' % "".join(renum(t) for t in NOTE)
     body_x.append(brk(c, 1 if k and k % 2 == 0 else 0, k % 2))
 body_x.append(brk(S2, 1, 0))
 for k, (title, a, b) in enumerate(fx.TYPES):

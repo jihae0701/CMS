@@ -102,6 +102,9 @@ def convert(script):
     s = s.replace("!=", " ne ")          # 한글 수식의 != 는 ≠ (계승 뒤의 등호는 "5! =120"처럼 띄어 쓴다)
     s = re.sub(r"\bprime\s+prime\b", "dprime", s)   # B″: KaTeX는 ' '를 이중 위 첨자로 본다
     # 단어 치환
+    s = re.sub(r"(?<![A-Za-z\\])(?:sum|SUM)(?![A-Za-z])", lambda m: r"\displaystyle\sum\limits ", s)      # 시그마(위·아래에 범위), 2026-12-24
+    s = re.sub(r"(?<![A-Za-z\\])(vdots|VDOTS|log)(?![A-Za-z])", lambda m: "\\" + m.group(1).lower() + " ", s)
+    s = re.sub(r"(?<![A-Za-z\\])(alpha|beta|gamma|theta|omega|delta)(?=_)", lambda m: "\\" + m.group(1), s)      # alpha_{n}
     s = re.sub(r"\b(" + "|".join(sorted(WORDS, key=len, reverse=True)) + r")\b", lambda m: WORDS[m.group(1)], s)
     # left/right 괄호
     s = re.sub(r"\bleft\s*\{", r"\\left\\{", s)
