@@ -68,10 +68,29 @@ def C():
     return bg, g, s
 
 
+def ring(cx, cy, r, t, col, fs=5, start=168, span=214, lw=.75, gap=9):
+    """고리: 글씨가 start도(왼쪽=180, 위=270)부터 시계 방향으로 span도만큼 돌고, 나머지는 선"""
+    P = lambda R, d: (cx + R * math.cos(math.radians(d)), cy + R * math.sin(math.radians(d))); a, b = P(r, start), P(r, start + span); R = r + fs * .36
+    c, d = P(R, start + span + gap), P(R, start + 360 - gap)
+    return ('<path id="rg" d="M%.3f %.3fA%g %g 0 %d 1 %.3f %.3f" fill="none"/><text font-family="Pre" font-size="%g" fill="%s"><textPath href="#rg" textLength="%.3f" lengthAdjust="spacing">%s</textPath></text>' % (a + (r, r, span > 180) + b + (fs, col, math.radians(span) * r, t))
+            + '<path d="M%.3f %.3fA%g %g 0 %d 1 %.3f %.3f" fill="none" stroke="%s" stroke-width="%g"/>' % (c + (R, R, 360 - span - 2 * gap > 180) + d + (col, lw)))
+
+
+def D():
+    """사용자가 그려 준 배치: 큰 타원 + 오른쪽에 세로로 세운 책 이름"""
+    bg = "#1D2A7A"; cx, cy, a, b, t = 78, 196, 198, 107, -52
+    g = grad("g", (206, 80), (14, 282), [(0, "#10A2DD"), (.18, "#28AFE3"), (.34, "#73CBEC"), (.47, "#C6E8F5"), (.545, "#F6FBFD"), (.575, "#FFFFFF"), (.61, "#FAF6FC"), (.69, "#DCCFEC"), (.82, "#9684CC"), (.93, "#5B52AC"), (1, "#3A3796")])
+    s = '<clipPath id="k"><ellipse cx="0" cy="0" rx="%g" ry="%g" transform="translate(%g %g) rotate(%g)"/></clipPath><rect x="-5" y="-5" width="220" height="300" fill="url(#g)" clip-path="url(#k)"/>' % (a, b, cx, cy, t)
+    s += '<text transform="translate(%g %g) rotate(90)" font-family="Pre" font-size="26" fill="#0B1036" letter-spacing="-.03em">대수 실전</text>' % (172.7, 53)
+    s += pill(159, 13, 33, 10.4, "방학특강", "#FFFFFF", bg)
+    s += ring(36, 116, 13.6, "CMS 고등부 CLIMATH", "#0B0B12")
+    return bg, g, s + logo("#0B0B12", "#FFFFFF", (W - 44) / 2, 257, 44)
+
+
 CSS = "@font-face{font-family:Pre;src:url(data:font/otf;base64,%s)}@font-face{font-family:Anton;src:url(data:font/woff2;base64,%s)}*{margin:0}svg{display:block}" % (b64(os.path.join(fdir, "Pretendard-Black.otf")), b64(os.path.join(fdir, "anton-latin-400-normal.woff2")))
 os.makedirs(out, exist_ok=True)
 for k in which:
-    bg, g, s = {"A": A, "B": B_, "C": C}[k]()
+    bg, g, s = {"A": A, "B": B_, "C": C, "D": D}[k]()
     svg = '<svg xmlns="http://www.w3.org/2000/svg" width="1050" height="1425" viewBox="0 0 %d %d"><defs>%s</defs><rect x="-5" y="-5" width="230" height="300" fill="%s"/>%s</svg>' % (W, H, g, bg, s)
     h = os.path.join(out, "시안%s.html" % k); open(h, "w", encoding="utf-8").write("<meta charset=utf-8><style>%s</style>%s" % (CSS, svg))
     js = "const{chromium}=require('playwright');(async()=>{const b=await chromium.launch();const p=await b.newPage({viewport:{width:1050,height:1425},deviceScaleFactor:2});await p.goto('file://'+process.argv[1]);await p.evaluate(()=>document.fonts.ready);await p.screenshot({path:process.argv[2]});await b.close()})()"
