@@ -403,9 +403,9 @@ for name, data in NEW.values():
     FILES["BinData/%s.png" % name] = data
     hpf = hpf.replace('<opf:item id="section0"', '<opf:item id="%s" href="BinData/%s.png" media-type="image/png" isEmbeded="1"/><opf:item id="section0"' % (name, name))
 hpf = re.sub(r'(<opf:title>).*?(</opf:title>)', r"\g<1>%s\2" % fx.TITLE, hpf)
-no = fx.TITLE.split(".")[0] + "."                      # 쪽 바탕: 틀의 '8.' → 이 단원 번호, ⓜ 뺌, 홀수 쪽은 '대수실전'(1단원에서 정하신 대로)
-for k, reps in (("Contents/masterpage0.xml", [("<hp:t>8.</hp:t>", "<hp:t>%s</hp:t>" % no), ("<hp:t>ⓜ</hp:t>", "<hp:t></hp:t>")]),
-                ("Contents/masterpage1.xml", [("<hp:t>8.</hp:t>", "<hp:t>%s</hp:t>" % no), ("<hp:t>대수</hp:t>", "<hp:t>대수실전</hp:t>")])):
+HT = "<hp:t>8.<hp:fwSpace/>등차수열과<hp:fwSpace/>등비수열</hp:t>"; no = "<hp:t>%s</hp:t>" % fx.TITLE.replace(" ", "<hp:fwSpace/>")   # 쪽 바탕: 틀의 단원 번호·이름 → 이 단원, ⓜ 뺌, 홀수 쪽은 '대수실전'(1단원에서 정하신 대로)
+for k, reps in (("Contents/masterpage0.xml", [(HT, no), ("<hp:t>ⓜ</hp:t>", "<hp:t></hp:t>")]),
+                ("Contents/masterpage1.xml", [(HT, no), ("<hp:t>대수</hp:t>", "<hp:t>대수실전</hp:t>")])):
     t = FILES[k].decode()
     for old, new in reps:
         assert t.count(old) == 1, (k, old); t = t.replace(old, new)
