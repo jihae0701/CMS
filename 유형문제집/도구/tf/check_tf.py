@@ -21,7 +21,7 @@ bad = {}
 for s in sc:
     e = list(EC.check_script(s) or [])
     if s.count("{") != s.count("}") or len(re.findall(r"\bLEFT\b|\bleft\b", s)) != len(re.findall(r"\bRIGHT\b|\bright\b", s)): e.append("짝")
-    if re.search(r"[가-힣ㄱ-ㅎ]", s): e.append("한글")
+    if re.search(r"[가-힣ㄱ-ㅎ]", re.sub(r"BOX\{~\(?[가-힣]\)?~\}", "", s)): e.append("한글")
     if e: bad[s] = e
 print("수식", len(sc), "문제", len(bad)); [print("  ", k, v) for k, v in list(bad.items())[:25]]
 T = re.sub(r"<[^>]+>", "", re.sub(r"<hp:equation\b.*?</hp:equation>|<hp:shapeComment>.*?</hp:shapeComment>", "$", X, flags=re.S))
@@ -33,7 +33,19 @@ def split(t):
 import difflib
 O = open(src, encoding="utf-8").read(); O = O[O.index("\n#1\n") + 1:]
 O = re.sub(r"^\s*[①-⑤].*$", "", O, flags=re.M); a, b = split(O), split(open(new, encoding="utf-8").read())
+ORD = None
+if len(sys.argv) > 4:                                 # 고침표에 ORDER가 있으면 옛 번호로 되돌려 견줌
+    import importlib.util
+    sp = importlib.util.spec_from_file_location("fx", sys.argv[4]); fx = importlib.util.module_from_spec(sp); sp.loader.exec_module(fx); ORD = getattr(fx, "ORDER", None)
+if ORD:
+    b = {o: b[k + 1] for k, o in enumerate(ORD)}
 for n in sorted(b):
+    if n not in a:
+        print(n, "옮겨 온 문항"); continue
     x, y = norm(a[n]), norm(b[n])
+    if len(sys.argv) > 4:                             # 3단원부터: 상자가 두 번 뽑히므로 새로 생긴 수·없어진 수만 봄
+        d = (sorted(set(y) - set(x)), sorted(set(x) - set(y)))
+        if any(d): print(n, "새 수", *d[0], "| 없어진 수", *d[1])
+        continue
     if x != y:
         print(n, [(o, x[i:j], y[k:l]) for o, i, j, k, l in difflib.SequenceMatcher(None, x, y, autojunk=False).get_opcodes() if o != "equal"][:9])

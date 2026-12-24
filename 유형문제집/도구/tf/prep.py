@@ -110,6 +110,54 @@ def ask(s):
     return s[:m.start()] + w + josa(w, "을", "를") + " 구하시오." + s[m.end():]
 
 
+# ------------------------------------------------------------ 3단원부터: 원본 글 전체를 먼저 다듬음(fx.V >= 3)
+FN = "log|sin|cos|tan|ln"
+
+
+def top_commas(e):
+    """수식의 맨 바깥 쉼표에서 나눔(괄호·중괄호 안의 쉼표는 그대로)"""
+    d, out, cur, i = 0, [], "", 0
+    while i < len(e):
+        m = re.compile(r"(?i)(left|right)\s*[(){}\[\]|]").match(e, i)
+        if m:
+            d += 1 if m.group(1).lower() == "left" else -1; cur += m.group(0); i = m.end(); continue
+        c = e[i]; d += (c in "([{") - (c in ")]}")
+        if c == "," and d == 0:
+            out.append(cur); cur = ""
+        else:
+            cur += c
+        i += 1
+    return out + [cur]
+
+
+def pre_eq(e):
+    f = "‼" if e.startswith("‼") else ""; e = e.lstrip("‼⁇")
+    if re.fullmatch(r"\s*[·⋅…`~ ]{6,}\s*", e) or re.fullmatch(r"\s*(cdots|CDOTS)[`~ ]*(cdots|CDOTS)\s*", e):
+        return "§"
+    e = re.sub(r"(·`*\s*){3,}|…+|⋯+", " cdots ", e); e = re.sub(r"\s*`*\s*[·⋅]\s*`*\s*", " cdot ", e)
+    e = re.sub(r"\bbold\s*", "", e).replace("\u3000", " "); e = re.sub(r"\bDOTSVERT\b|\bVDOTS\b", "vdots", e)
+    e = re.sub(r"(?i)\btherefore\b[`~ ]*\{(.*)\}[`~ ]*$", r"therefore \1", e)
+    e = re.sub(r"(?<![A-Za-z])([A-Za-z])`+\(", r"\1(", e)
+    e = re.sub(r"\bprime\b", "prime", e)
+    e = re.sub(r"\b(%s)\b\s*(?![_^])[`~ ]*(?=\S)" % FN, r"\1 ` ", e)
+    e = re.sub(r"\b(log)\s*(_\{[^{}]*(?:\{[^{}]*\}[^{}]*)*\}|_\w)[`~ ]*(?=[^\s`~])", r"\1 \2 ` ", e)
+    e = re.sub(r"\b(sin|cos|tan)\s*(\^\{[^{}]*\}|\^\w)[`~ ]*(?=[^\s`~])", r"\1 \2 ` ", e)
+    ps = [q.strip(" ~`") for q in top_commas(e)]
+    if len(ps) > 1 and all(ps[:-1]) and "cases" not in e and "#" not in e:
+        return "$, $".join(f + q for q in ps) if ps[-1] else "$, $".join(f + q for q in ps[:-1]) + ","
+    return f + e
+
+
+def pre_all(t):
+    t = re.sub(r"\$([^$\n]*)\$", lambda m: ("$cdots cdots$" if pre_eq(m.group(1)) == "§" else "$" + pre_eq(m.group(1)) + "$").replace("$$", ""), t)
+    t = re.sub(r"(?i)\$therefore[`~ ]*\$", "∴ ", t); t = re.sub(r"(?i)\$because[`~ ]*\$", "∵ ", t)
+    t = re.sub(r"\$cdots cdots\$\s*(\$\s*)?([㉠-㉭①-⑤])(\$)?", r"$cdots cdots$ \2", t); t = re.sub(r"…{2,}\s*([㉠-㉭①-⑤])", r"$cdots cdots$ \1", t)
+    t = re.sub(r",(?=[$가-힣])", ", ", t); t = re.sub(r"\$\(", "$(", t)
+    t = re.sub(r"(?<=[가-힣])\$", " $", t) if 0 else t
+    t = t.replace("㈎", "(가)").replace("㈏", "(나)").replace("㈐", "(다)").replace("㈑", "(라)")
+    return t
+
+
 # ------------------------------------------------------------ 읽기
 def blocks(lines):
     """줄 목록 → [('p', 글) | ('fig', 이름, w, h) | ('bogi'|'cond', [줄]) | ('grid', [줄])]"""
@@ -142,6 +190,8 @@ def blocks(lines):
 
 raw = open(SRC, encoding="utf-8").read()
 raw = raw[raw.index("\n#1\n"):]
+if getattr(fx, "V", 2) >= 3:
+    raw = pre_all(raw)
 items = {}
 for m in re.finditer(r"\n#(\d+)\n(.*?)(?=\n#\d+\n|\Z)", raw, re.S):
     n, body = int(m.group(1)), m.group(2)
@@ -181,7 +231,7 @@ for n in sorted(items):
     if n in fx.ANS:
         ans = fx.ANS[n]
     elif mc:
-        ans = line(choices[a])
+        ans = line(choices[a]) if a in choices else WARN.append("%d: 선택지 없음 %s" % (n, a)) or a
     else:
         ans = line(a)
     # 문제 글: 이어지는 줄 합치기(식만 있는 줄·(단, …)은 따로)
@@ -218,7 +268,7 @@ for n in sorted(items):
                 r = fx.ASK[n](b[1]) if n in fx.ASK else ask(b[1])
                 if r and r != b[1]:
                     b[1] = r; done += 1
-        if done != 1:
+        if done != 1 and n not in getattr(fx, "STEMF", {}) and n not in fx.ASK:
             WARN.append("%d: 물음 바꾼 곳 %d" % (n, done))
     elif n in fx.ASK:
         for b in q:
@@ -238,7 +288,7 @@ for n in sorted(items):
                 L = []
                 for t in b[1]:
                     t = line(t)
-                    if L and not re.match(r"\(?[가-하ㄱ-ㅎ]\)|[ㄱ-ㅎ]\.|\[|점|•|\(제|\$vdots", t):
+                    if L and n not in getattr(fx, "KEEP", ()) and not re.match(r"\(?[가-하ㄱ-ㅎ]\)|[ㄱ-ㅎ]\.|\[|점|•|\(제|\$vdots", t):
                         L[-1] += " " + t
                     else:
                         L.append(t)
@@ -250,9 +300,65 @@ for n in sorted(items):
     emit(SO, "")
 txt = "\n".join(out)
 txt = re.sub(r"⏎", "\n", txt)
+
+
+def post_eq(e):
+    e = re.sub(r"over \{LEFT\} \( (.*?) RIGHT \)( ?LEFT \( .*? RIGHT \)|\^\{\d\})", r"over {LEFT ( \1 RIGHT )\2}", e)
+    e = re.sub(r"\brm log ` it\b\s*", "log ` ", e)
+    for _ in range(3):                                 # 낮은 식의 LEFT ( … RIGHT ) → ( … )
+        e = re.sub(r"LEFT \(\s*((?:(?!LEFT|RIGHT|\bover\b|\broot\b|\bsqrt\b|\bsum\b|BOX|\bbox\b).)*?)\s*RIGHT \)", r"(\1)", e)
+    e = re.sub(r"(?<![A-Za-z])([fghpPQS]) \(", r"\1(", e); e = re.sub(r"(?<=\)) (?=\()", "", e)
+    e = re.sub(r"\b(root|sqrt)\s+(?!\{)([^\s`~)}]+)", r"sqrt {\2}", e)
+    e = re.sub(r"\broot\s*(\{(?:[^{}]|\{(?:[^{}]|\{[^{}]*\})*\})*\})(?!\s*of)", r"sqrt \1", e)
+    e = re.sub(r"\bover (?!\{)([^\s`~)}]+)", r"over {\1}", e)
+    e = re.sub(r"\b(?:box|BOX) ?\{[~ ]*\(?([가나다라마])\)?[~ ]*\}", r"BOX{~(\1)~}", e); e = e.replace("box {", "BOX{")
+    e = re.sub(r"(\d)\s*`*\s*rm (cm|km|kg|mm|m|g|L)\b(?!`)", r"\1 ` rm \2", e)
+    e = re.sub(r"\[`?\s*(\w)\s*`?\]", r"[\1]", e); e = re.sub(r"\s*`\s*RIGHT", " RIGHT", e); e = re.sub(r"(LEFT [\[({])\s*`\s*", r"\1 ", e)
+    m = re.fullmatch(r"\{(.*)\}", e)
+    if m:
+        d = 0
+        for c in m.group(1):
+            d += (c == "{") - (c == "}")
+            if d < 0:
+                break
+        else:
+            e = m.group(1).strip()
+    e = re.sub(r"\s+", " ", e); return e.strip(" `")
+
+
+if getattr(fx, "V", 2) >= 3:
+    txt = re.sub(r"\$([㉠-㉭])\s*[－-]\s*([㉠-㉭])\$", r"\1$-$\2", txt)
+    txt = re.sub(r"\$([^$\n]*)\$", lambda m: "$" + post_eq(m.group(1)) + "$", txt)
+    txt = re.sub(r"\$\(([ivx]+)\)\$", r"(\1)", txt)
+    txt = re.sub(r"(\$cdots\$\)) (?=(으로|로|을|를|인|일|이|의|에)\b)", r"\1", txt); txt = re.sub(r"(?<=\$)\((?=\$n=)", " (", txt)
+    txt = re.sub(r"(?<=\$)대신", " 대신", txt); txt = txt.replace("떄", "때").replace("{참고}", "[참고]").replace("Ⅰ.", "Ⅰ.")
+    txt = re.sub(r"([가-힣])\$(?=LEFT \{|p\()", r"\1 $", txt)
+    txt = re.sub(r"(?m)^∴ (?=.*∴)", "∴ ", txt)
+    def item(m):                                       # 다듬은 글에서 문항마다 고침: fx.T {번호: [(전, 후)]}, fx.NEW {번호: 글 전체}, fx.STEMF, fx.SOLF
+        n = int(m.group(1)); b = m.group(2)
+        if n in getattr(fx, "NEW", {}):
+            return "#%d\n%s\n" % (n, fx.NEW[n].strip("\n"))
+        a, c = re.split(r"(?m)^▶ ", b, maxsplit=1)
+        if n in getattr(fx, "STEMF", {}):
+            a = fx.STEMF[n].strip("\n") + "\n"
+        if n in getattr(fx, "SOLF", {}):
+            c = c.split("\n")[0] + "\n" + fx.SOLF[n].strip("\n") + "\n"
+        b = a + "▶ " + c
+        for old, new in getattr(fx, "T", {}).get(n, []):
+            if old not in b:
+                WARN.append("%d: 다듬은 글에서 못 찾음 %r" % (n, old))
+            b = b.replace(old, new)
+        return "#%d\n%s" % (n, b)
+    txt = re.sub(r"(?ms)^#(\d+)\n(.*?)(?=^#\d+\n|\Z)", item, txt.rstrip("\n") + "\n").rstrip("\n")
+    for n in sorted(set(getattr(fx, "NEW", {})) - set(items)):      # 다른 단원에서 옮겨 온 문항
+        txt += "\n#%d\n%s" % (n, fx.NEW[n].strip("\n"))
 for old, new in getattr(fx, "POST", []):
     if old not in txt:
         WARN.append("끝 고침 못 찾음 %r" % old)
     txt = txt.replace(old, new)
+if getattr(fx, "ORDER", None):                        # 문항 차례 바꾸기: 새 차례대로 적은 옛 번호
+    P = {int(m.group(1)): m.group(2) for m in re.finditer(r"(?ms)^#(\d+)\n(.*?)(?=^#\d+\n|\Z)", txt.rstrip("\n") + "\n")}
+    assert sorted(P) == sorted(fx.ORDER), set(P) ^ set(fx.ORDER)
+    txt = "".join("#%d\n%s" % (k + 1, P[o]) for k, o in enumerate(fx.ORDER)).rstrip("\n")
 open(OUT, "w", encoding="utf-8").write(txt)
 print("\n".join(WARN) or "경고 없음")

@@ -104,6 +104,8 @@ def convert(script):
     # 단어 치환
     s = re.sub(r"(?<![A-Za-z\\])(?:sum|SUM)(?![A-Za-z])", lambda m: r"\displaystyle\sum\limits ", s)      # 시그마(위·아래에 범위), 2026-12-24
     s = re.sub(r"(?<![A-Za-z\\])(vdots|VDOTS|log)(?![A-Za-z])", lambda m: "\\" + m.group(1).lower() + " ", s)
+    s = re.sub(r"(?<![A-Za-z\\])(?:div|DIV)(?![A-Za-z])", lambda m: r"\div ", s)
+    s = re.sub(r"(?<![A-Za-z\\])under(?=\s*\{)", lambda m: r"\underline", s)      # 세로셈의 밑줄
     s = re.sub(r"(?<![A-Za-z\\])(alpha|beta|gamma|theta|omega|delta)(?=_)", lambda m: "\\" + m.group(1), s)      # alpha_{n}
     s = re.sub(r"\b(" + "|".join(sorted(WORDS, key=len, reverse=True)) + r")\b", lambda m: WORDS[m.group(1)], s)
     # left/right 괄호
