@@ -396,7 +396,8 @@ if getattr(fx, "V", 2) >= 3:
         txt = re.sub(r"(?<=\$)(?=위의|위에|만원|이라고 하면)", " ", txt).replace("$ 이라고 하면", "$이라 하면").replace("이식을", "이 식을").replace("진수 의", "진수의"); txt = re.sub(r"[,，]\s*∴", " ∴", txt)
         txt = re.sub(r"(?m)^(∴ )?(즉|이때|또|한편|그런데|따라서)[,，] ?", lambda m: (m.group(1) or "") + m.group(2) + (", " if m.group(2) in ("즉", "한편") else " "), txt); txt = re.sub(r"(?m)^즉 ", "즉, ", txt)
         txt = "\n".join(l if l.startswith("{") else re.sub(r"(\$[^$\n]*\$)|(?<![\w.])(\d+)(?=(?:개|이다|인 |보다|이므로|이상|이하|만 |[.]$))", lambda m: m.group(1) or "$%s$" % m.group(2), l) for l in txt.split("\n"))
-        txt = re.sub(r"(라|이라)고 하면", r"\1 하면", txt)
+        txt = re.sub(r"(라|이라)고 하면", r"\1 하면", txt); txt = txt.replace("{다른 풀이}", "[다른 풀이]")
+        txt = re.sub(r"\s*\bDEG\b[ `]*", " ° ", txt); txt = re.sub(r"° (?=[}$)+<,-])", "°", txt)      # 각도는 90 °
     def item(m):                                       # 다듬은 글에서 문항마다 고침: fx.T {번호: [(전, 후)]}, fx.NEW {번호: 글 전체}, fx.STEMF, fx.SOLF
         n = int(m.group(1)); b = m.group(2)
         if n in getattr(fx, "NEW", {}):
