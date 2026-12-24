@@ -12,12 +12,28 @@ W, H, B = 210, 285, 3; SP = float(os.environ.get("SPINE", 10))
 b64 = lambda p: base64.b64encode(open(p, "rb").read()).decode()
 
 
-def logo(main, sub, x, y, w):
-    """cms 고등부 로고: 짙은 곳 → main, 흰 곳 → sub 색으로 바꿔 넣음"""
+def logo(main, sub, x, y, w, only=False):
+    """cms 고등부 로고(only = 'cms'만): 짙은 곳 → main, 흰 곳 → sub 색으로 바꿔 넣음"""
     a = np.asarray(Image.open(os.path.join(HERE, "../../표지/cms_고등부_로고.png")).convert("RGBA")).astype(float)
+    if only: a = a[:, :780]
     k = np.clip((a[..., :3].mean(axis=2) - 66) / (250 - 66), 0, 1)[..., None]; h = lambda c: np.array([int(c[i:i + 2], 16) for i in (1, 3, 5)], float)
     o = np.dstack([h(main) * (1 - k) + h(sub) * k, a[..., 3]]).round().astype("uint8"); im = Image.fromarray(o); im = im.crop(im.getchannel("A").getbbox())
     f = io.BytesIO(); im.save(f, "PNG"); return '<image href="data:image/png;base64,%s" x="%g" y="%g" width="%g" height="%g"/>' % (base64.b64encode(f.getvalue()).decode(), x, y, w, w * im.height / im.width)
+
+
+def climath(x, yc, w, col):
+    """CLIMATH 로고: BI 원본(.ai) 1쪽 왼쪽 로고의 벡터 그대로. x 왼쪽 끝, yc 세로 가운데, w 폭"""
+    import pymupdf
+    pg = pymupdf.open(os.path.join(HERE, "../../표지/원본/클라이매쓰_BI.ai"), filetype="pdf")[0]; o = []; last = None
+    for d in pg.get_drawings():
+        if d.get("type") != "f" or d["rect"].x1 > pg.rect.width / 2 or d["rect"].width > pg.rect.width / 3: continue
+        last = None
+        for it in d["items"]:
+            if it[0] == "re": q = it[1]; o += [("M", q.tl), ("L", q.tr), ("L", q.br), ("L", q.bl)]; last = None; continue
+            if last is None or abs(it[1] - last) > 1e-3: o.append(("M", it[1]))
+            o.append(("L", it[2]) if it[0] == "l" else ("C",) + tuple(it[2:5])); last = it[-1]
+    P = [q for c in o for q in c[1:]]; x0, x1 = min(q.x for q in P), max(q.x for q in P); y0, y1 = min(q.y for q in P), max(q.y for q in P); k = w / (x1 - x0)
+    return '<path class="cl" fill="%s" fill-rule="evenodd" d="%sZ"/>' % (col, "".join(("Z" if c[0] == "M" and i else "") + c[0] + " ".join("%.4f %.4f" % (x + (q.x - x0) * k, yc + (q.y - (y0 + y1) / 2) * k) for q in c[1:]) for i, c in enumerate(o)))
 
 
 def path(P, close=True): return "M" + "L".join("%.3f %.3f" % p for p in P) + ("Z" if close else "")
@@ -81,11 +97,11 @@ def D(two=False, back=0, side="front"):
     bg = "#1D2A7A"; cx, cy, a, b, t = 88.3, 202.5, 200, 93.5, -52; dx = W + back if side == "back" else 0
     g = grad("g", (206 + dx, 80), (14 + dx, 282), [(0, "#10A2DD"), (.18, "#28AFE3"), (.34, "#73CBEC"), (.47, "#C6E8F5"), (.545, "#F6FBFD"), (.575, "#FFFFFF"), (.61, "#FAF6FC"), (.69, "#DCCFEC"), (.82, "#9684CC"), (.93, "#5B52AC"), (1, "#3A3796")])
     e = '<clipPath id="k"><ellipse cx="0" cy="0" rx="%g" ry="%g" transform="translate(%g %g) rotate(%g)"/></clipPath><rect x="-5" y="-5" width="220" height="300" fill="url(#g)" clip-path="url(#k)"/>' % (a, b, cx + dx, cy, t)
-    if side == "back": return bg, g, e + logo("#FFFFFF", bg, (W - 40) / 2, H / 2 - 5 - 3.4, 40)
+    if side == "back": return bg, g, e + logo("#FFFFFF", bg, (W - 24.9) / 2, H / 2 - 5 - 3.4, 24.9, True)
     R = lambda c: ring(36, 120, 13.6, "CMS 고등부 CLIMATH", c, lw=.5)
     s = (R("#FFFFFF") + e + '<g clip-path="url(#k)">' + R("#0B0B12") + '</g>') if two else e + R("#0B0B12")      # two: 남색 위에 놓인 부분만 흰색
     s += "".join(ko(175.5, 63.8 + 24 * i, 22, c, "#0B1036", "middle", 0) for i, c in enumerate("대수실전"))      # 세로쓰기(글자는 바로 섬)
-    return bg, g, s + pill(159, 13, 33, 10.4, "방학특강", "#FFFFFF", bg) + logo("#FFFFFF", "#5A4FAE", 18, 258, 40)
+    return bg, g, s + pill(159, 13, 33, 10.4, "방학특강", "#FFFFFF", bg) + logo("#FFFFFF", "#5A4FAE", 18, 258, 24.9, True) + climath(18, 18.2, 34.3, "#FFFFFF")
 
 
 CSS = "@font-face{font-family:PreM;src:url(data:font/otf;base64,%s)}@font-face{font-family:Pre;src:url(data:font/otf;base64,%s)}@font-face{font-family:Anton;src:url(data:font/woff2;base64,%s)}*{margin:0}svg{display:block}" % (b64(os.path.join(fdir, "Pretendard-Medium.otf")), b64(os.path.join(fdir, "Pretendard-Black.otf")), b64(os.path.join(fdir, "anton-latin-400-normal.woff2")))
