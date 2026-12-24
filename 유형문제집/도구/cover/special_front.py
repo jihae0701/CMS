@@ -152,7 +152,7 @@ for k in which:
     h = os.path.join(out, "시안%s.html" % k); open(h, "w", encoding="utf-8").write("<meta charset=utf-8><style>%s</style>%s" % (CSS, svg))
     js = "const{chromium}=require('playwright');(async()=>{const b=await chromium.launch();const p=await b.newPage({viewport:{width:1050,height:1425},deviceScaleFactor:2});await p.goto('file://'+process.argv[1]);await p.evaluate(()=>document.fonts.ready);await p.screenshot({path:process.argv[2]});await b.close()})()"
     subprocess.run(["node", "-e", js, os.path.abspath(h), os.path.abspath(os.path.join(out, "방학특강_%s.png" % k if "안" in k else "방학특강_대수실전_앞표지_시안%s.png" % k))], check=True)
-    if k in ("D2", "BACK"):      # 인쇄용: 판형 + 사방 도련 3mm
+    if k in ("D2", "BACK") or k.endswith("_가안"):      # 인쇄용: 판형 + 사방 도련 3mm
         pg = svg.replace('width="1050" height="1425" viewBox="0 0 %d %d"' % (W, H), 'width="%dmm" height="%dmm" viewBox="-3 -3 %d %d"' % (W + 6, H + 6, W + 6, H + 6))
         hp = os.path.join(out, "인쇄%s.html" % k); open(hp, "w", encoding="utf-8").write("<meta charset=utf-8><style>@page{size:%dmm %dmm;margin:0}%s</style>%s" % (W + 6, H + 6, CSS, pg))
         jp = "const{chromium}=require('playwright');(async()=>{const b=await chromium.launch();const p=await b.newPage();await p.goto('file://'+process.argv[1]);await p.evaluate(()=>document.fonts.ready);await p.pdf({path:process.argv[2],preferCSSPageSize:true,printBackground:true,pageRanges:'1'});await b.close()})()"

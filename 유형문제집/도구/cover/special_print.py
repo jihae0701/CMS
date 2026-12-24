@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """방학특강 '대수 실전' 표지 → 인쇄소용 PDF(210x285mm + 사방 도련 3mm, CMYK 벡터, 글자는 윤곽선). special_front.py 가 만든 HTML·PDF에서 모양·글자 자리를 읽음.
-python special_print.py <special_front 출력 폴더> <글꼴 폴더> <FOGRA39L_coated.icc> <D2|BACK> <나올 PDF>"""
+python special_print.py <special_front 출력 폴더> <글꼴 폴더> <FOGRA39L_coated.icc> <D2|BACK|고1모의고사_가안|대수모의고사_가안|기하_가안> <나올 PDF>"""
 import base64, io, math, os, re, sys
 import numpy as np, pymupdf, potrace
 from PIL import Image, ImageCms
@@ -55,7 +55,9 @@ def trace(mask, x, y, w):
     return o
 bg = re.search(r'<rect x="-5" y="-5" width="230"[^>]*fill="(#\w+)"', svg)[1]
 s = col(bg) + "-4 -4 218 293 re f\n"
-el = ellipse(*(lambda m: (float(m[3]), float(m[4]), float(m[1]), float(m[2]), float(m[5])))(re.search(r'rx="([\d.-]+)" ry="([\d.-]+)" transform="translate\(([\d.-]+) ([\d.-]+)\) rotate\(([\d.-]+)\)"', svg)))
+cp = re.search(r'<clipPath id="k"><path d="M([^"]+)Z"', svg)
+if cp: el = "".join("%s %s\n" % (q, "l" if n else "m") for n, q in enumerate(cp[1].split("L"))) + "h\n"
+else: el = ellipse(*(lambda m: (float(m[3]), float(m[4]), float(m[1]), float(m[2]), float(m[5])))(re.search(r'rx="([\d.-]+)" ry="([\d.-]+)" transform="translate\(([\d.-]+) ([\d.-]+)\) rotate\(([\d.-]+)\)"', svg)))
 arcs = re.findall(r'd="M([\d.-]+) ([\d.-]+)A([\d.-]+) [\d.-]+ 0 (\d) 1 ([\d.-]+) ([\d.-]+)" fill="none" stroke="(#\w+)" stroke-width="([\d.]+)"', svg)
 def ring(h):
     k = ("Pretendard-Medium", h.lower()); o = text(k) if k in tr else ""
@@ -73,7 +75,9 @@ m = re.search(r'<path class="cl" fill="(#\w+)"[^>]* d="([^"]+)"', svg)
 if m: s += col(m[1]) + "".join("h\n" if c == "Z" else v + " " + c.lower() + "\n" for c, v in re.findall(r"([MLCZ])([^MLCZ]*)", m[2])) + "f*\n"
 # 그러데이션: 자동 변환하면 연한 하늘색에 노랑이 섞여 잿빛이 나므로, 색마다 잉크 값을 직접 정함(노랑·먹 거의 없음)
 gx = [float(i) for i in re.search(r'id="g"[^>]*x1="([\d.-]+)" y1="([\d.-]+)" x2="([\d.-]+)" y2="([\d.-]+)"', svg).groups()]
-INK = [(0, 78, 18, 0, 0), (.18, 70, 8, 0, 0), (.34, 52, 2, 2, 0), (.47, 21, 0, 1, 0), (.545, 3, 0, 0, 0), (.575, 0, 0, 0, 0), (.61, 1, 3, 0, 0), (.69, 14, 17, 0, 0), (.82, 50, 46, 0, 0), (.93, 80, 69, 0, 0), (1, 94, 83, 0, 3)]
+INK = {"고1모의고사_가안": [(0, 72, 0, 66, 0), (.18, 64, 0, 59, 0), (.34, 43, 0, 42, 0), (.47, 16, 0, 19, 0), (.545, 2, 0, 3, 0), (.575, 0, 0, 0, 0), (.61, 1, 0, 6, 0), (.69, 12, 0, 36, 0), (.82, 38, 5, 70, 0), (.93, 72, 20, 74, 2), (1, 86, 32, 66, 17)],
+ "대수모의고사_가안": [(0, 0, 70, 35, 0), (.18, 0, 61, 29, 0), (.34, 0, 42, 19, 0), (.47, 0, 16, 7, 0), (.545, 0, 2, 1, 0), (.575, 0, 0, 0, 0), (.61, 0, 2, 5, 0), (.69, 0, 15, 27, 0), (.82, 2, 44, 45, 0), (.93, 18, 74, 38, 6), (1, 36, 92, 35, 18)],
+ "기하_가안": [(0, 0, 34, 92, 0), (.18, 0, 28, 82, 0), (.34, 0, 18, 60, 0), (.47, 0, 7, 25, 0), (.545, 0, 1, 3, 0), (.575, 0, 0, 0, 0), (.61, 0, 3, 4, 0), (.69, 0, 17, 18, 0), (.82, 0, 47, 45, 0), (.93, 8, 71, 77, 0), (1, 18, 82, 92, 7)]}.get(key) or [(0, 78, 18, 0, 0), (.18, 70, 8, 0, 0), (.34, 52, 2, 2, 0), (.47, 21, 0, 1, 0), (.545, 3, 0, 0, 0), (.575, 0, 0, 0, 0), (.61, 1, 3, 0, 0), (.69, 14, 17, 0, 0), (.82, 50, 46, 0, 0), (.93, 80, 69, 0, 0), (1, 94, 83, 0, 3)]
 N = 257; t = np.linspace(0, 1, N); q = np.stack([np.interp(t, [r[0] for r in INK], [r[i] * 2.55 for r in INK]) for i in range(1, 5)], 1)
 tab = (q / 255 * 65535).round().astype(">u2").tobytes()
 doc = pymupdf.open(); page = doc.new_page(width=(W + 2 * B) * MM, height=(H + 2 * B) * MM)
@@ -82,4 +86,4 @@ cx = doc.get_new_xref(); doc.update_object(cx, "<<>>"); doc.update_stream(cx, ("
 doc.xref_set_key(page.xref, "Contents", "%d 0 R" % cx); doc.xref_set_key(page.xref, "Resources", "<</Shading<</Sh0<</ShadingType 2/ColorSpace/DeviceCMYK/Coords[%g %g %g %g]/Function %d 0 R/Extend[true true]>>>>>>" % (*gx, fx))
 doc.xref_set_key(page.xref, "BleedBox", "[0 0 %.3f %.3f]" % ((W + 2 * B) * MM, (H + 2 * B) * MM)); doc.xref_set_key(page.xref, "TrimBox", "[%.3f %.3f %.3f %.3f]" % (B * MM, B * MM, (W + B) * MM, (H + B) * MM))
 doc.save(out, garbage=3, deflate=True)
-print(key, "바탕", [round(100 * v) for v in cmyk(bg)], "제목", [round(100 * v) for v in cmyk("#0B1036")], "그러데이션 최대 잉크 %d%%" % (q.sum(1).max() / 2.55), "글자", {k: len(v) for k, v in tr.items()})
+print(key, "바탕", [round(100 * v) for v in cmyk(bg)], "그러데이션 최대 잉크 %d%%" % (q.sum(1).max() / 2.55), "글자", {k: len(v) for k, v in tr.items()})
