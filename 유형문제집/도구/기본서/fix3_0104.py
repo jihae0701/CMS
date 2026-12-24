@@ -68,7 +68,7 @@ def script(x, y, n=1):
 # 1) 조사
 josa('a`:`b`:`c', '을', '를'); josa('3x^{5}+7x^{4}+11x^{3}+11x^{2}+7x+3', '를', '을'); josa('2n^{3}-n^{2}+7n', '가', '이')
 josa('f(x)', '을', '를'); josa('alpha', '을', '를'); josa('x-1', '를', '을'); josa('x+1', '를', '을')
-josa('x^{5}-3x^{4}+x^{3}+x^{2}-3x+1', '를', '을'); josa('2n^2-n+7', '를', '을'); josa('x-1', '는', '은')
+josa('x^{5}-3x^{4}+x^{3}+x^{2}-3x+1', '를', '을'); josa('2n^2-n+7', '를', '을'); josa('x-1', '는', '은'); josa('x^{2}-(260-a^{2})', '가', '이')
 # 2) 115번 그림표: D만 직육면체
 h = [t for t in root.iter(HP + 't') if (t.text or '').strip() == '정육면체' and (t.getnext() is not None) and (t.getnext().findtext(HP + 'script') or '').strip() == 'D']
 assert len(h) == 1; put(h[0], 'text', h[0].text.index('정'), '정육면체', '직육면체')
@@ -79,8 +79,8 @@ all_('만족하는', '만족시키는', 3); all_('만족할 때', '만족시킬 
 script('＋７', '+7'); script('10 over x-1', '{10} over {x-1}'); script('over{x^2 +x-2}', 'over {x^2 +x-2}')
 script('12^2 times(', '12^2 times ('); script('6=6times1', '6=6 times 1'); script('6=(-1)times(-6)', '6=(-1) times (-6)')
 # 글이 길어진 두 문단: 첫 줄이 단을 넘지 않게 둘째 줄 시작을 앞당김
-for word, cut in (('의 값을 구한다', '한다. (인수'), ('에서 있는 대로 고르시오', '있는 대로')):
-    h = [t for t in root.iter(HP + 't') if word in (t.text or '') and (cut in t.text)]; assert len(h) == 1, (word, len(h))
+for word, cut in ((' 구한다. (인수를', '한다'), ('에서 있는 대로 고르시오', '있는 대로')):
+    h = [t for t in root.iter(HP + 't') if word in (t.text or '')]; assert len(h) == 1, (word, len(h))
     p = owner(h[0]); p.findall(HP + 'linesegarray/' + HP + 'lineseg')[1].set('textpos', str(upto(p, h[0], 'text', h[0].text.index(cut))))
 # 5) 114번 그림: 그리기 개체 묶음 → 그림. 글이 비켜 가는 폭은 그대로
 c = next(e for e in root.iter(HP + 'container') if e.get('id') == '2008260351')
