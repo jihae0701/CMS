@@ -305,10 +305,8 @@ $angle {rm A}$가 직각 또는 둔각일 때도 같은 방법으로 성립한�
 {figs tf10_c3}
 
 *코사인법칙의 변형
-$cos ` A= {b^{2} +c^{2} -a^{2}} over {2bc}$, $cos ` B= {c^{2} +a^{2} -b^{2}} over {2ca}$, $cos ` C= {a^{2} +b^{2} -c^{2}} over {2ab}$
-
-*[참고] 제일코사인법칙
-$a=b cos ` C+c cos ` B$, $b=c cos ` A+a cos ` C$, $c=a cos ` B+b cos ` A$
+⑴ $cos ` A= {b^{2} +c^{2} -a^{2}} over {2bc}$, $cos ` B= {c^{2} +a^{2} -b^{2}} over {2ca}$, $cos ` C= {a^{2} +b^{2} -c^{2}} over {2ab}$
+⑵ $a=b cos ` C+c cos ` B$, $b=c cos ` A+a cos ` C$, $c=a cos ` B+b cos ` A$
 """), ("삼각형의 결정과 모양", """
 *사인법칙과 코사인법칙의 적용
 ⑴ 한 변의 길이와 두 각의 크기를 알 때: 사인법칙

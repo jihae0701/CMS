@@ -422,7 +422,7 @@ for old, new in getattr(fx, "POST", []):
     txt = txt.replace(old, new)
 if getattr(fx, "ORDER", None):                        # 문항 차례 바꾸기: 새 차례대로 적은 옛 번호
     P = {int(m.group(1)): m.group(2) for m in re.finditer(r"(?ms)^#(\d+)\n(.*?)(?=^#\d+\n|\Z)", txt.rstrip("\n") + "\n")}
-    assert sorted(P) == sorted(fx.ORDER), set(P) ^ set(fx.ORDER)
+    assert sorted(P) == sorted(list(fx.ORDER) + list(getattr(fx, "DROP", ()))), set(P) ^ set(fx.ORDER)   # DROP: 뺀 문항(원본 번호)
     txt = "".join("#%d\n%s" % (k + 1, P[o]) for k, o in enumerate(fx.ORDER)).rstrip("\n")
 open(OUT, "w", encoding="utf-8").write(txt)
 print("\n".join(WARN) or "경고 없음")
