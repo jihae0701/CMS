@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """방학특강 '대수 실전' 표지 → 인쇄소용 PDF(210x285mm + 사방 도련 3mm, CMYK 벡터, 글자는 윤곽선). special_front.py 가 만든 HTML·PDF에서 모양·글자 자리를 읽음.
-python special_print.py <special_front 출력 폴더> <글꼴 폴더> <FOGRA39L_coated.icc> <D2|BACK|고1모의고사_가안|대수모의고사_가안|기하_가안> <나올 PDF>"""
+python special_print.py <special_front 출력 폴더> <글꼴 폴더> <FOGRA39L_coated.icc> <D2|BACK|고1모의고사_가안|대수모의고사_가안|기하_가안|<책>_책등> <나올 PDF>"""
 import base64, io, math, os, re, sys
 import numpy as np, pymupdf, potrace
 from PIL import Image, ImageCms
@@ -8,7 +8,7 @@ from fontTools.ttLib import TTFont
 from fontTools.pens.basePen import BasePen
 src, fdir, icc, key, out = sys.argv[1:6]
 svg = open(os.path.join(src, "인쇄%s.html" % key), encoding="utf-8").read(); svg = svg[svg.index("<svg"):]
-W, H, B, MM = 210, 285, 3, 72 / 25.4
+W, H, B, MM = float(re.search(r'viewBox="-3 -3 ([\d.]+) ', svg)[1]) - 6, 285, 3, 72 / 25.4
 T = ImageCms.buildTransform(ImageCms.createProfile("sRGB"), ImageCms.getOpenProfile(icc), "RGB", "CMYK", 1, flags=0x2000)
 def cmyk(h):
     h = h.lower()
@@ -29,7 +29,7 @@ def glyph(font, ch, x, y, d, size):
 # 글자: 크롬 PDF에서 글자마다 자리·방향(mm, 재단선 기준)
 tr = {}
 for sp in pymupdf.open(os.path.join(src, "인쇄_rgb_%s.pdf" % key))[0].get_texttrace():
-    fn = "Pretendard-Medium" if sp["size"] / MM < 5.5 else "Pretendard-Black"; h = "#%02x%02x%02x" % tuple(round(v * 255) for v in sp["color"])
+    fn = "Pretendard-Medium" if sp["size"] / MM < 5.5 and W > 100 else "Pretendard-Black"; h = "#%02x%02x%02x" % tuple(round(v * 255) for v in sp["color"])
     for u, g, o, bb in sp["chars"]:
         if u > 32: tr.setdefault((fn, h), []).append(glyph(fn, chr(u), o[0] / MM - B, o[1] / MM - B, sp["dir"], sp["size"] / MM))
 text = lambda k: col(k[1]) + "".join(tr[k]) + "f\n"
@@ -66,7 +66,9 @@ def ring(h):
     return o
 s += ring("#FFFFFF") + "q\n" + el + "W n\n/Sh0 sh\n" + ring("#0B0B12") + "Q\n"
 for x, y, w, h, r, c in re.findall(r'<rect x="([\d.]+)" y="([\d.]+)" width="([\d.]+)" height="([\d.]+)" rx="([\d.]+)" fill="(#\w+)"', svg):
-    x, y, w, h, r = map(float, (x, y, w, h, r)); s += col(c) + arc(x + w - r, y, r, 0, x + w - r, y + h).replace(" m\n", " m\n", 1) + "%g %g l\n" % (x + r, y + h) + arc(x + r, y + h, r, 0, x + r, y).split("\n", 1)[1] + "h f\n"
+    x, y, w, h, r = map(float, (x, y, w, h, r))
+    if h > w: s += col(c) + arc(x, y + r, r, 0, x + w, y + r) + "%g %g l\n" % (x + w, y + h - r) + arc(x + w, y + h - r, r, 0, x, y + h - r).split("\n", 1)[1] + "h f\n"; continue      # 세로 알약(책등)
+    s += col(c) + arc(x + w - r, y, r, 0, x + w - r, y + h).replace(" m\n", " m\n", 1) + "%g %g l\n" % (x + r, y + h) + arc(x + r, y + h, r, 0, x + r, y).split("\n", 1)[1] + "h f\n"
 for k in tr:
     if k[0] == "Pretendard-Black": s += text(k)
 m = re.search(r'<image href="data:image/png;base64,([^"]+)" x="([\d.]+)" y="([\d.]+)" width="([\d.]+)"', svg); a = np.asarray(Image.open(io.BytesIO(base64.b64decode(m[1]))).convert("RGBA")).astype(float); x, y, w = map(float, m.groups()[1:])
@@ -77,7 +79,7 @@ if m: s += col(m[1]) + "".join("h\n" if c == "Z" else v + " " + c.lower() + "\n"
 gx = [float(i) for i in re.search(r'id="g"[^>]*x1="([\d.-]+)" y1="([\d.-]+)" x2="([\d.-]+)" y2="([\d.-]+)"', svg).groups()]
 INK = {"고1모의고사_가안": [(0, 74, 0, 61, 0), (.18, 70, 0, 57, 0), (.26, 61, 0, 49, 0), (.34, 50, 0, 40, 0), (.405, 38, 0, 28, 0), (.47, 21, 0, 16, 0), (.545, 4, 0, 3, 0), (.575, 0, 0, 0, 0), (.61, 1, 0, 6, 0), (.69, 12, 0, 36, 0), (.82, 38, 5, 70, 0), (.93, 72, 20, 74, 2), (1, 86, 32, 66, 17)],
  "대수모의고사_가안": [(0, 0, 70, 35, 0), (.18, 0, 61, 29, 0), (.34, 0, 42, 19, 0), (.47, 0, 16, 7, 0), (.545, 0, 2, 1, 0), (.575, 0, 0, 0, 0), (.61, 0, 2, 5, 0), (.69, 0, 15, 27, 0), (.82, 2, 44, 45, 0), (.93, 18, 74, 38, 6), (1, 36, 92, 35, 18)],
- "기하_가안": [(0, 0, 34, 92, 0), (.18, 0, 28, 82, 0), (.34, 0, 18, 60, 0), (.47, 0, 7, 25, 0), (.545, 0, 1, 3, 0), (.575, 0, 0, 0, 0), (.61, 0, 3, 4, 0), (.69, 0, 17, 18, 0), (.82, 0, 47, 45, 0), (.93, 8, 71, 77, 0), (1, 18, 82, 92, 7)]}.get(key) or [(0, 78, 18, 0, 0), (.18, 70, 8, 0, 0), (.34, 52, 2, 2, 0), (.47, 21, 0, 1, 0), (.545, 3, 0, 0, 0), (.575, 0, 0, 0, 0), (.61, 1, 3, 0, 0), (.69, 14, 17, 0, 0), (.82, 50, 46, 0, 0), (.93, 80, 69, 0, 0), (1, 94, 83, 0, 3)]
+ "기하_가안": [(0, 0, 34, 92, 0), (.18, 0, 28, 82, 0), (.34, 0, 18, 60, 0), (.47, 0, 7, 25, 0), (.545, 0, 1, 3, 0), (.575, 0, 0, 0, 0), (.61, 0, 3, 4, 0), (.69, 0, 17, 18, 0), (.82, 0, 47, 45, 0), (.93, 8, 71, 77, 0), (1, 18, 82, 92, 7)]}.get(key.replace("_책등", "_가안")) or [(0, 78, 18, 0, 0), (.18, 70, 8, 0, 0), (.34, 52, 2, 2, 0), (.47, 21, 0, 1, 0), (.545, 3, 0, 0, 0), (.575, 0, 0, 0, 0), (.61, 1, 3, 0, 0), (.69, 14, 17, 0, 0), (.82, 50, 46, 0, 0), (.93, 80, 69, 0, 0), (1, 94, 83, 0, 3)]
 N = 257; t = np.linspace(0, 1, N); q = np.stack([np.interp(t, [r[0] for r in INK], [r[i] * 2.55 for r in INK]) for i in range(1, 5)], 1)
 tab = (q / 255 * 65535).round().astype(">u2").tobytes()
 doc = pymupdf.open(); page = doc.new_page(width=(W + 2 * B) * MM, height=(H + 2 * B) * MM)

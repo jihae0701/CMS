@@ -12,17 +12,17 @@ W, H, B = 210, 285, 3; SP = float(os.environ.get("SPINE", 10))
 b64 = lambda p: base64.b64encode(open(p, "rb").read()).decode()
 
 
-def logo(main, sub, x, y, w, only=False):
+def logo(main, sub, x, y, w, only=False, rot=False):
     """cms 고등부 로고(only = 'cms'만): 짙은 곳 → main, 흰 곳 → sub 색으로 바꿔 넣음"""
     a = np.asarray(Image.open(os.path.join(HERE, "../../표지/cms_고등부_로고.png")).convert("RGBA")).astype(float)
     if only: a = a[:, :780]
     k = np.clip((a[..., :3].mean(axis=2) - 66) / (250 - 66), 0, 1)[..., None]; h = lambda c: np.array([int(c[i:i + 2], 16) for i in (1, 3, 5)], float)
-    o = np.dstack([h(main) * (1 - k) + h(sub) * k, a[..., 3]]).round().astype("uint8"); im = Image.fromarray(o); im = im.crop(im.getchannel("A").getbbox())
+    o = np.dstack([h(main) * (1 - k) + h(sub) * k, a[..., 3]]).round().astype("uint8"); im = Image.fromarray(o); im = im.crop(im.getchannel("A").getbbox()); im = im.transpose(Image.ROTATE_270) if rot else im
     f = io.BytesIO(); im.save(f, "PNG"); return '<image href="data:image/png;base64,%s" x="%g" y="%g" width="%g" height="%g"/>' % (base64.b64encode(f.getvalue()).decode(), x, y, w, w * im.height / im.width)
 
 
-def climath(x, yc, w, col):
-    """CLIMATH 로고: BI 원본(.ai) 1쪽 왼쪽 로고의 벡터 그대로. x 왼쪽 끝, yc 세로 가운데, w 폭"""
+def climath(x, yc, w, col, rot=False):
+    """CLIMATH 로고: BI 원본(.ai) 1쪽 왼쪽 로고의 벡터 그대로. x 왼쪽 끝, yc 세로 가운데, w 폭. rot: 시계 방향으로 세움(x = 가로 가운데, yc = 위 끝)"""
     import pymupdf
     pg = pymupdf.open(os.path.join(HERE, "../../표지/원본/클라이매쓰_BI.ai"), filetype="pdf")[0]; o = []; last = None
     for d in pg.get_drawings():
@@ -33,7 +33,7 @@ def climath(x, yc, w, col):
             if last is None or abs(it[1] - last) > 1e-3: o.append(("M", it[1]))
             o.append(("L", it[2]) if it[0] == "l" else ("C",) + tuple(it[2:5])); last = it[-1]
     P = [q for c in o for q in c[1:]]; x0, x1 = min(q.x for q in P), max(q.x for q in P); y0, y1 = min(q.y for q in P), max(q.y for q in P); k = w / (x1 - x0)
-    return '<path class="cl" fill="%s" fill-rule="evenodd" d="%sZ"/>' % (col, "".join(("Z" if c[0] == "M" and i else "") + c[0] + " ".join("%.4f %.4f" % (x + (q.x - x0) * k, yc + (q.y - (y0 + y1) / 2) * k) for q in c[1:]) for i, c in enumerate(o)))
+    return '<path class="cl" fill="%s" fill-rule="evenodd" d="%sZ"/>' % (col, "".join(("Z" if c[0] == "M" and i else "") + c[0] + " ".join("%.4f %.4f" % ((x - (q.y - (y0 + y1) / 2) * k, yc + (q.x - x0) * k) if rot else (x + (q.x - x0) * k, yc + (q.y - (y0 + y1) / 2) * k)) for q in c[1:]) for i, c in enumerate(o)))
 
 
 def path(P, close=True): return "M" + "L".join("%.3f %.3f" % p for p in P) + ("Z" if close else "")
@@ -144,16 +144,32 @@ def series(name, own):
     return bg, g, s + pill(159, 13, 33, 10.4, "방학특강", "#FFFFFF", bg) + logo("#FFFFFF", "#FFFFFF", 18, 264.59, 19, True) + brand()
 
 
+def spine(name):
+    """책등(폭 SP mm): 앞표지 타원이 왼쪽으로 이어짐. 위에서부터 CLIMATH(검정), 책 이름 세로쓰기, '방학특강' 알약, cms"""
+    lines, bg, ink, cs, sh = BOOKS[name]; P = [(x + SP, y) for x, y in shape("타원")[0]]; m = SP / 2; k = min(SP, 14) / 10
+    g = grad("g", (206 + SP, 80), (14 + SP, 282), list(zip(OFF, cs.split()))) + '<clipPath id="k"><path d="%s"/></clipPath>' % path(P)
+    s = '<rect x="-5" y="-5" width="220" height="300" fill="url(#g)" clip-path="url(#k)"/>' + climath(m, 13, 22 * k, "#231F20", True)
+    y = 13 + 22 * k + 9 + 6 * k * .81
+    for l in lines:
+        for ch in l: s += ko(m, y, 6 * k, ch, "#FFFFFF", "middle", 0); y += 6.9 * k
+        y += 1.6 * k
+    y += -1.6 * k - 6.9 * k + 6 * k * .1 + 6 * k; h = 15.2 * k; w = 5 * k      # 이름 아래 6mm 띄우고 알약
+    s += '<rect x="%g" y="%g" width="%g" height="%g" rx="%g" fill="#FFFFFF"/>' % (m - w / 2, y, w, h, w / 2)
+    for i, ch in enumerate("방학특강"): s += ko(m, y + 1.5 * k + 3 * k * .81 + 3.15 * k * i, 3 * k, ch, bg, "middle", 0)
+    c = 19 * 22 / 34.3 * k; return bg, g, s + logo("#FFFFFF", "#FFFFFF", m - c * 171 / 632 / 2, 269.7 - c, c * 171 / 632, True, True)
+
+
 CSS = "@font-face{font-family:PreM;src:url(data:font/otf;base64,%s)}@font-face{font-family:Pre;src:url(data:font/otf;base64,%s)}@font-face{font-family:Anton;src:url(data:font/woff2;base64,%s)}*{margin:0}svg{display:block}" % (b64(os.path.join(fdir, "Pretendard-Medium.otf")), b64(os.path.join(fdir, "Pretendard-Black.otf")), b64(os.path.join(fdir, "anton-latin-400-normal.woff2")))
 os.makedirs(out, exist_ok=True)
 for k in which:
-    bg, g, s = {"A": A, "B": B_, "C": C, "D": D, "D2": lambda: D(True), "BACK": lambda: D(back=SP, side="back"), **{n + v: (lambda n=n, v=v: series(n, v == "_나안")) for n in BOOKS for v in ("_가안", "_나안")}}[k]()
-    svg = '<svg xmlns="http://www.w3.org/2000/svg" width="1050" height="1425" viewBox="0 0 %d %d"><defs>%s</defs><rect x="-5" y="-5" width="230" height="300" fill="%s"/>%s</svg>' % (W, H, g, bg, s)
+    bg, g, s = {"A": A, "B": B_, "C": C, "D": D, "D2": lambda: D(True), "BACK": lambda: D(back=SP, side="back"), **{n + v: (lambda n=n, v=v: series(n, v == "_나안")) for n in BOOKS for v in ("_가안", "_나안")}, **{n + "_책등": (lambda n=n: spine(n)) for n in BOOKS}}[k]()
+    PW = SP if k.endswith("_책등") else W; PX = round(PW * 5); SC = 4 if PW < W else 2
+    svg = '<svg xmlns="http://www.w3.org/2000/svg" width="%d" height="1425" viewBox="0 0 %g %d"><defs>%s</defs><rect x="-5" y="-5" width="230" height="300" fill="%s"/>%s</svg>' % (PX, PW, H, g, bg, s)
     h = os.path.join(out, "시안%s.html" % k); open(h, "w", encoding="utf-8").write("<meta charset=utf-8><style>%s</style>%s" % (CSS, svg))
-    js = "const{chromium}=require('playwright');(async()=>{const b=await chromium.launch();const p=await b.newPage({viewport:{width:1050,height:1425},deviceScaleFactor:2});await p.goto('file://'+process.argv[1]);await p.evaluate(()=>document.fonts.ready);await p.screenshot({path:process.argv[2]});await b.close()})()"
-    subprocess.run(["node", "-e", js, os.path.abspath(h), os.path.abspath(os.path.join(out, "방학특강_%s.png" % k if "안" in k else "방학특강_대수실전_앞표지_시안%s.png" % k))], check=True)
-    if k in ("D2", "BACK") or k.endswith("_가안"):      # 인쇄용: 판형 + 사방 도련 3mm
-        pg = svg.replace('width="1050" height="1425" viewBox="0 0 %d %d"' % (W, H), 'width="%dmm" height="%dmm" viewBox="-3 -3 %d %d"' % (W + 6, H + 6, W + 6, H + 6))
-        hp = os.path.join(out, "인쇄%s.html" % k); open(hp, "w", encoding="utf-8").write("<meta charset=utf-8><style>@page{size:%dmm %dmm;margin:0}%s</style>%s" % (W + 6, H + 6, CSS, pg))
+    js = "const{chromium}=require('playwright');(async()=>{const b=await chromium.launch();const p=await b.newPage({viewport:{width:%d,height:1425},deviceScaleFactor:%d});await p.goto('file://'+process.argv[1]);await p.evaluate(()=>document.fonts.ready);await p.screenshot({path:process.argv[2]});await b.close()})()" % (PX, SC)
+    subprocess.run(["node", "-e", js, os.path.abspath(h), os.path.abspath(os.path.join(out, "방학특강_%s.png" % k if "_" in k else "방학특강_대수실전_앞표지_시안%s.png" % k))], check=True)
+    if k in ("D2", "BACK") or k.endswith(("_가안", "_책등")):      # 인쇄용: 판형 + 사방 도련 3mm
+        pg = svg.replace('width="%d" height="1425" viewBox="0 0 %g %d"' % (PX, PW, H), 'width="%gmm" height="%dmm" viewBox="-3 -3 %g %d"' % (PW + 6, H + 6, PW + 6, H + 6))
+        hp = os.path.join(out, "인쇄%s.html" % k); open(hp, "w", encoding="utf-8").write("<meta charset=utf-8><style>@page{size:%gmm %dmm;margin:0}%s</style>%s" % (PW + 6, H + 6, CSS, pg))
         jp = "const{chromium}=require('playwright');(async()=>{const b=await chromium.launch();const p=await b.newPage();await p.goto('file://'+process.argv[1]);await p.evaluate(()=>document.fonts.ready);await p.pdf({path:process.argv[2],preferCSSPageSize:true,printBackground:true,pageRanges:'1'});await b.close()})()"
         subprocess.run(["node", "-e", jp, os.path.abspath(hp), os.path.abspath(os.path.join(out, "인쇄_rgb_%s.pdf" % k))], check=True)
