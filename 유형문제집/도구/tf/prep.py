@@ -71,7 +71,7 @@ def split_eq(m):
 
 WORDS = [("이 때,", "이때"), ("이때,", "이때"), ("이 순서로", "이 순서대로"), ("만족하는", "만족시키는"), ("만족할 때", "만족시킬 때"),
          ("만족하므로", "만족시키므로"), ("구하여라", "구하시오"), ("나누어 떨어", "나누어떨어"), ("나뉘어진", "나누어진"), ("첫째 항", "첫째항"),
-         ("오른쪽 그림과 같이", "그림과 같이"), ("다음 그림과 같이", "그림과 같이"), ("근과 계수와의 관계", "근과 계수의 관계"),
+         ("오른쪽 그림과 같이", "그림과 같이"), ("다음 그림과 같이", "그림과 같이"), *([("오른쪽 그림", "그림"), ("이 때 ", "이때 ")] if getattr(fx, "V", 2) >= 3 else []), ("근과 계수와의 관계", "근과 계수의 관계"),
          ("피타고라스의 정리", "피타고라스 정리"), ("빈 칸", "빈칸"), ("써 넣", "써넣"), ("제 $", "제$"), ("제 (", "제("), ("일 때의 ", "일 때 "),
          ("(ⅰ)", "(i)"), ("(ⅱ)", "(ii)"), ("(ⅲ)", "(iii)")]
 
@@ -107,6 +107,7 @@ def ask(s):
     if getattr(fx, "V", 2) >= 3 and "보기" in s:
         t = re.sub(r"(?:다음 |아래 )?[\[<]보기[\]>](에서|의|중에서|중) (.*?)(?:것만을|것을|것만) ?(?:있는 대로|모두)? ?(?:골라 놓은|고른|짝지은|나열한) 것은\?", lambda k: "[보기]에서 " + k.group(2) + "것만을 있는 대로 고르시오.", s)
         t = re.sub(r"(.*?) 중 (.*?)것만을 [\[<]보기[\]>]에서 있는 대로 고른 것은\?", r"\1 중 \2것만을 [보기]에서 있는 대로 고르시오.", t)
+        t = re.sub(r"((?:항상 )?[가-힣]+ 것만을) [\[<]보기[\]>]에서 있는 대로 고른 것은\?", r"[보기]에서 \1 있는 대로 고르시오.", t)
         if t != s:
             return t
     if getattr(fx, "V", 2) >= 3:
@@ -163,6 +164,11 @@ def pre_eq(e):
     e = re.sub(r"\{\s*root \{(\w+)\} of\}\s*(\{[^{}]*\})", r"{root {\1} of \2}", re.sub(r"root\s*\{(\w+)\}\s*of(?=\})", r"root {\1} of", e))
     e = re.sub(r"(?<![\w^_{}] )(\w+\^\{[^{}]*\}) \{([+-](?:[^{}]|\{[^{}]*\})*\}) over", r"{\1 \2 over", e); e = re.sub(r"over \{(\([^()]*\))\}(\^\{\w+\})", r"over {\1\2}", e)
     e = re.sub(r"\bbold\s*", "", e).replace("\u3000", " "); e = re.sub(r"\bDOTSVERT\b|\bVDOTS\b", "vdots", e)
+    e = re.sub(r"\bCIRC\b|[∘◦]", " circ ", e); e = re.sub(r"\s*\bbullet\s*", " times ", e); e = e.replace("∶", ":")
+    e = re.sub(r"(?:\brm\s+)?\b(?:bar|overline|BAR)\s*\{?\s*(?:rm\s*)?\{?\s*(?:rm\s*)?([A-Z]'?[A-Z]'?)\s*\}?", lambda m: "overline {rm %s}" % m.group(1) + ("}" if m.group(0).count("}") > m.group(0).count("{") else ""), e)
+    e = re.sub(r"(LEFT \{\s*`*[a-z])\s*`*\s*\|\s*`*", r"\1 left| ", e); e = re.sub(r"(?<!rm )(?<![A-Za-z_])\b([A-Z]'?)\(([^()]*,[^()]*)\)", lambda m: "rm %s%s(%s)" % (m.group(1), " it " if re.search("[a-z]", m.group(2)) else "", m.group(2)), e)
+    e = re.sub(r"\$?\brm\s*`?\s*rm\b", "rm", e); e = re.sub(r"\brm\s*`?\s*([A-Z])\(\s*it\s*`?\s*", r"rm \1 it (", e); e = re.sub(r"\brm \{(?=.*overline)(.*)\}$", r"\1", e)
+    e = re.sub(r"\b(angle|triangle)\s*([A-Z]{1,3})\b", r"\1 {rm \2}", e)
     k = re.fullmatch(r"(?i)\s*therefore\b[`~ ]*\{(.*)\}[`~ ]*", e)
     if k and bal(k.group(1)):
         e = "therefore " + k.group(1)
@@ -362,6 +368,8 @@ def post_eq(e):
 if getattr(fx, "V", 2) >= 3:
     txt = re.sub(r"\$([㉠-㉭])\s*[－-]\s*([㉠-㉭])\$", r"\1$-$\2", txt)
     txt = re.sub(r"\$([^$\n]*)\$", lambda m: "$" + post_eq(m.group(1)) + "$", txt)
+    txt = re.sub(r"((?:점|직선|선분|변|호|현|사각형|정사각형|삼각형|각)(?:은|는|이|가)? ?)((?:\$(?:rm )?[A-Z]{1,4}'?\$(?:, |와 |과 )?)+)", lambda m: m.group(1) + re.sub(r"\$([A-Z])", r"$rm \1", m.group(2)), txt)
+    txt = re.sub(r"(?<![A-Za-z])\$([A-Z]'?)\((-?[\d.]+,~-?[\d.]+)\)", r"$rm \1(\2)", txt)
     txt = re.sub(r"(?<=[㉠-㉭])\s*([-+])\s*(?=[㉠-㉭])", r"$\1$", txt); txt = txt.replace("정수부분", "정수 부분").replace("소수부분", "소수 부분")
     txt = re.sub(r"(?m)^▶ (-?[\d.]+)$", r"▶ $\1$", txt); txt = re.sub(r"\btriangle ([A-Z]{3})\b", r"triangle rm \1", txt)
     txt = re.sub(r"\$\(([ivx]+)\)\$", r"(\1)", txt)

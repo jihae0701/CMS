@@ -171,7 +171,7 @@ FIGW = {k: v for f in sorted(os.listdir(os.path.join(TOOL, "그림"))) if re.ful
 
 def pic(ref, w, h, stem):
     if stem:
-        fn = fx.FIG[ref] + ".png"; data = open(os.path.join(TOOL, "그림", fn), "rb").read(); w = FIGW[fn]
+        ref, _, ww = ref.partition(":"); fn = fx.FIG.get(ref, ref) + ".png"; data = open(os.path.join(TOOL, "그림", fn), "rb").read(); w = int(ww or FIGW[fn])
         im = Image.open(io.BytesIO(data)); h = int(w * im.size[1] / im.size[0]); key = fn
     else:                # 해설 그림은 원본 그대로(bmp는 같은 화소의 png로)
         path = next(n for n in zs.namelist() if re.match(r"BinData/%s\." % ref, n)); im = Image.open(io.BytesIO(zs.read(path)))
@@ -191,6 +191,17 @@ def pic(ref, w, h, stem):
                  (r"<hp:shapeComment>.*?</hp:shapeComment>", "<hp:shapeComment>그림입니다.</hp:shapeComment>")):
         s, c = re.subn(a, b, s, count=1, flags=re.S); assert c == 1, a
     return renum(s) + "<hp:t/>", h
+
+
+def figs(l):
+    """{figs ① tf6_q07_1 ② tf6_q07_2[:너비]}: 한 줄에 그림 여러 개(그래프 선지, 개념 그림)"""
+    x, mh = "", 0
+    for k in l.strip("{}").split()[1:]:
+        if k.startswith("tf"):
+            a, ih = pic(k, 0, 0, True); x += a; mh = max(mh, ih)
+        else:
+            x += "<hp:t>%s%s </hp:t>" % ("  " if x else "", k)
+    return x, mh
 
 
 # ------------------------------------------------------------ 상자
@@ -253,7 +264,9 @@ def body(ls, sol):
         if l.startswith("[["):
             j = ls.index("]]", i); k = l[2:].split(); out.append((k[0], ls[i + 1:j], k[1:])); i = j + 1; continue
         f = re.match(r"\{fig (\w+) (\d+) (\d+)\}", l)
-        if f:
+        if l.startswith("{figs "):
+            out.append(("figs", l))
+        elif f:
             out.append(("fig", f.group(1), int(f.group(2)), int(f.group(3))))
         elif l.startswith("&"):
             out.append(("dan", l[1:]))
@@ -305,6 +318,8 @@ def problem(no):
             xs.append(P(39, 2, 17, inline(b[1]))); h += ph(b[1])
         elif b[0] == "fig":
             x, ih = pic(b[1], b[2], b[3], True); xs.append(P(3, 2, 17, x)); h += ih + 600
+        elif b[0] == "figs":
+            x, ih = figs(b[1]); xs.append(P(29, 2, 17, x)); h += ih + 600
         elif b[0] == "grid":
             x, ih = grid(int(b[2][0]), ["" if c == "-" else c for c in b[1]], [COLW - int(b[2][1]) * (int(b[2][0]) - 1)] + [int(b[2][1])] * (int(b[2][0]) - 1) if len(b[2]) > 1 else [4200 if int(b[2][0]) < 6 else 3300] * int(b[2][0]), 2800 if int(b[2][0]) < 6 else 2000, 17); xs.append(P(3, 2, 17, x)); h += ih + 600
         else:
@@ -366,6 +381,8 @@ def concept(t, no, title, src):
         base = '<hp:p id="2147483648" paraPrIDRef="%s" styleIDRef="0" pageBreak="0" columnBreak="0" merged="0">' % ("18" if not l or l[0] in "*" else "33" if l[0] in "⑴⑵⑶⑷⑸⑹" else "2")
         if not l:
             ps.append(base + '<hp:run charPrIDRef="11"/></hp:p>'); h += 1600; continue
+        if l.startswith("{figs "):
+            x, ih = figs(l); ps.append(base + '<hp:run charPrIDRef="11">%s</hp:run></hp:p>' % x); h += ih + 600; continue
         if l[0] == "*":
             ps.append(base + ctl + HMARK + '<hp:run charPrIDRef="12">%s</hp:run></hp:p>' % inline(l[1:]))
         else:
