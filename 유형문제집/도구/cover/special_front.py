@@ -111,14 +111,47 @@ def D(two=False, back=0, side="front"):
     return bg, g, s + pill(159, 13, 33, 10.4, "방학특강", "#FFFFFF", bg) + logo("#FFFFFF", "#FFFFFF", 18, 264.59, 19, True) + brand()      # cms는 m 첫 획까지 꽉 채움
 
 
+OFF = (0, .18, .34, .47, .545, .575, .61, .69, .82, .93, 1)
+BOOKS = {      # 이름: (제목 줄, 바탕, 제목 글씨, 그러데이션 11색, 나안 도형)
+ "대수실전": (("대수실전",), "#29326E", "#0B1036", "#10A2DD #28AFE3 #73CBEC #C6E8F5 #F6FBFD #FFFFFF #FAF6FC #DCCFEC #9684CC #5B52AC #3A3796", "타원"),
+ "고1모의고사": (("고1", "모의고사"), "#23594F", "#062A22", "#2DBE8D #4CCB9C #8EDFBE #D2F3E3 #F8FDFB #FFFFFF #FBFCEF #E6EDB4 #A9C76A #4E9560 #1F6F5E", "원"),
+ "대수모의고사": (("대수", "모의고사"), "#74304B", "#3A0A20", "#FF6E7F #FF8390 #FFABB2 #FFDDE0 #FFF9F9 #FFFFFF #FFF8F1 #FFDDBE #F2A184 #BE5A6C #8C2F58", "물결"),
+ "기하": (("기하",), "#A8572B", "#43190A", "#FFB21F #FFBE3F #FFD37D #FFECC8 #FFFCF5 #FFFFFF #FFF7F3 #FFD9CB #F79E83 #DB6644 #B8452A", "쌍곡선"),
+}
+
+
+def shape(k):
+    """도형의 경계 점(mm)과, 왼쪽 경계에서 x = 36mm 일 때 높이"""
+    if k == "타원":
+        c, d = math.cos(math.radians(-52)), math.sin(math.radians(-52)); P = [(88.3 + 200 * math.cos(u) * c - 93.5 * math.sin(u) * d, 202.5 + 200 * math.cos(u) * d + 93.5 * math.sin(u) * c) for u in (i * math.pi / 360 for i in range(720))]
+    elif k == "원": P = [(131 + 136 * math.cos(u), 165 + 136 * math.sin(u)) for u in (i * math.pi / 360 for i in range(720))]
+    elif k == "물결": P = [(x, 93 - 61 * math.cos((x - 176) * math.pi / 112)) for x in (i * .5 - 5 for i in range(441))] + [(216, 292), (-6, 292)]
+    else: P = [(-24 + 40 * math.cosh(u), 176 + 29 * math.sinh(u)) for u in (i * .02 - 3.2 for i in range(321))]      # 쌍곡선 (x+24)²/40² - (y-176)²/29² = 1 의 오른쪽 가지
+    ys = [a[1] + (36 - a[0]) / (b[0] - a[0]) * (b[1] - a[1]) for a, b in zip(P, P[1:] + P[:1]) if (a[0] - 36) * (b[0] - 36) <= 0 and a[0] != b[0]]
+    return P, min([y for y in ys if y > 40] or [150])
+
+
+def series(name, own):
+    """시리즈 표지. own = 책마다 다른 도형(나안), 아니면 모두 타원(가안)"""
+    lines, bg, ink, cs, sh = BOOKS[name]; P, ry = shape(sh if own else "타원")
+    g = grad("g", (206, 80), (14, 282), list(zip(OFF, cs.split()))) + '<clipPath id="k"><path d="%s"/></clipPath>' % path(P)
+    R = lambda c: ring(36, round(ry), 13.6, "CMS 고등부 CLIMATH", c, lw=.5)
+    s = R("#FFFFFF") + '<rect x="-5" y="-5" width="220" height="300" fill="url(#g)" clip-path="url(#k)"/><g clip-path="url(#k)">' + R("#0B0B12") + '</g>'
+    y = 63.8
+    for l in lines:
+        for ch in l: s += ko(175.5, y, 22, ch, ink, "middle", 0); y += 24
+        y += 5
+    return bg, g, s + pill(159, 13, 33, 10.4, "방학특강", "#FFFFFF", bg) + logo("#FFFFFF", "#FFFFFF", 18, 264.59, 19, True) + brand()
+
+
 CSS = "@font-face{font-family:PreM;src:url(data:font/otf;base64,%s)}@font-face{font-family:Pre;src:url(data:font/otf;base64,%s)}@font-face{font-family:Anton;src:url(data:font/woff2;base64,%s)}*{margin:0}svg{display:block}" % (b64(os.path.join(fdir, "Pretendard-Medium.otf")), b64(os.path.join(fdir, "Pretendard-Black.otf")), b64(os.path.join(fdir, "anton-latin-400-normal.woff2")))
 os.makedirs(out, exist_ok=True)
 for k in which:
-    bg, g, s = {"A": A, "B": B_, "C": C, "D": D, "D2": lambda: D(True), "BACK": lambda: D(back=SP, side="back")}[k]()
+    bg, g, s = {"A": A, "B": B_, "C": C, "D": D, "D2": lambda: D(True), "BACK": lambda: D(back=SP, side="back"), **{n + v: (lambda n=n, v=v: series(n, v == "_나안")) for n in BOOKS for v in ("_가안", "_나안")}}[k]()
     svg = '<svg xmlns="http://www.w3.org/2000/svg" width="1050" height="1425" viewBox="0 0 %d %d"><defs>%s</defs><rect x="-5" y="-5" width="230" height="300" fill="%s"/>%s</svg>' % (W, H, g, bg, s)
     h = os.path.join(out, "시안%s.html" % k); open(h, "w", encoding="utf-8").write("<meta charset=utf-8><style>%s</style>%s" % (CSS, svg))
     js = "const{chromium}=require('playwright');(async()=>{const b=await chromium.launch();const p=await b.newPage({viewport:{width:1050,height:1425},deviceScaleFactor:2});await p.goto('file://'+process.argv[1]);await p.evaluate(()=>document.fonts.ready);await p.screenshot({path:process.argv[2]});await b.close()})()"
-    subprocess.run(["node", "-e", js, os.path.abspath(h), os.path.abspath(os.path.join(out, "방학특강_대수실전_앞표지_시안%s.png" % k))], check=True)
+    subprocess.run(["node", "-e", js, os.path.abspath(h), os.path.abspath(os.path.join(out, "방학특강_%s.png" % k if "안" in k else "방학특강_대수실전_앞표지_시안%s.png" % k))], check=True)
     if k in ("D2", "BACK"):      # 인쇄용: 판형 + 사방 도련 3mm
         pg = svg.replace('width="1050" height="1425" viewBox="0 0 %d %d"' % (W, H), 'width="%dmm" height="%dmm" viewBox="-3 -3 %d %d"' % (W + 6, H + 6, W + 6, H + 6))
         hp = os.path.join(out, "인쇄%s.html" % k); open(hp, "w", encoding="utf-8").write("<meta charset=utf-8><style>@page{size:%dmm %dmm;margin:0}%s</style>%s" % (W + 6, H + 6, CSS, pg))
