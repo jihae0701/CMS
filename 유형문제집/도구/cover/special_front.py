@@ -145,10 +145,10 @@ def series(name, own):
 
 
 def spine(name):
-    """책등(폭 SP mm): 앞표지 타원이 왼쪽으로 이어짐. 위에서부터 CLIMATH(검정), 책 이름 세로쓰기, '방학특강' 알약, cms"""
+    """책등(폭 SP mm): 앞표지 타원이 왼쪽으로 이어짐. 위에서부터 CLIMATH(흰색), 책 이름 세로쓰기, '방학특강' 알약, cms"""
     lines, bg, ink, cs, sh = BOOKS[name]; P = [(x + SP, y) for x, y in shape("타원")[0]]; m = SP / 2; k = min(SP, 14) / 10
     g = grad("g", (206 + SP, 80), (14 + SP, 282), list(zip(OFF, cs.split()))) + '<clipPath id="k"><path d="%s"/></clipPath>' % path(P)
-    s = '<rect x="-5" y="-5" width="220" height="300" fill="url(#g)" clip-path="url(#k)"/>' + climath(m, 13, 22 * k, "#231F20", True)
+    s = '<rect x="-5" y="-5" width="220" height="300" fill="url(#g)" clip-path="url(#k)"/>' + climath(m, 13, 22 * k, "#FFFFFF", True)
     y = 13 + 22 * k + 9 + 6 * k * .81
     for l in lines:
         for ch in l: s += ko(m, y, 6 * k, ch, "#FFFFFF", "middle", 0); y += 6.9 * k
