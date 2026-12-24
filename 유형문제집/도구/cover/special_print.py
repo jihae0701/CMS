@@ -71,8 +71,10 @@ for x, y, w, h, r, c in re.findall(r'<rect x="([\d.]+)" y="([\d.]+)" width="([\d
     s += col(c) + arc(x + w - r, y, r, 0, x + w - r, y + h).replace(" m\n", " m\n", 1) + "%g %g l\n" % (x + r, y + h) + arc(x + r, y + h, r, 0, x + r, y).split("\n", 1)[1] + "h f\n"
 for k in tr:
     if k[0] == "Pretendard-Black": s += text(k)
-m = re.search(r'<image href="data:image/png;base64,([^"]+)" x="([\d.]+)" y="([\d.]+)" width="([\d.]+)"', svg); a = np.asarray(Image.open(io.BytesIO(base64.b64decode(m[1]))).convert("RGBA")).astype(float); x, y, w = map(float, m.groups()[1:])
-s += col("#FFFFFF") + trace(a[..., 3] / 255, x, y, w) + "f*\n"      # cms 로고: 한 색으로 꽉 채움
+m = re.search(r'<image href="data:image/png;base64,([^"]+)" x="([\d.]+)" y="([\d.]+)" width="([\d.]+)"', svg)
+if m:
+    a = np.asarray(Image.open(io.BytesIO(base64.b64decode(m[1]))).convert("RGBA")).astype(float); x, y, w = map(float, m.groups()[1:])
+    s += col("#FFFFFF") + trace(a[..., 3] / 255, x, y, w) + "f*\n"      # cms 로고: 한 색으로 꽉 채움
 m = re.search(r'<path class="cl" fill="(#\w+)"[^>]* d="([^"]+)"', svg)
 if m: s += col(m[1]) + "".join("h\n" if c == "Z" else v + " " + c.lower() + "\n" for c, v in re.findall(r"([MLCZ])([^MLCZ]*)", m[2])) + "f*\n"
 # 그러데이션: 자동 변환하면 연한 하늘색에 노랑이 섞여 잿빛이 나므로, 색마다 잉크 값을 직접 정함(노랑·먹 거의 없음)

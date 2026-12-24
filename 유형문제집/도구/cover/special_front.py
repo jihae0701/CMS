@@ -104,7 +104,7 @@ def D(two=False, back=0, side="front"):
     bg = "#29326E"; cx, cy, a, b, t = 88.3, 202.5, 200, 93.5, -52; dx = W + back if side == "back" else 0
     g = grad("g", (206 + dx, 80), (14 + dx, 282), [(0, "#10A2DD"), (.18, "#28AFE3"), (.34, "#73CBEC"), (.47, "#C6E8F5"), (.545, "#F6FBFD"), (.575, "#FFFFFF"), (.61, "#FAF6FC"), (.69, "#DCCFEC"), (.82, "#9684CC"), (.93, "#5B52AC"), (1, "#3A3796")])
     e = '<clipPath id="k"><ellipse cx="0" cy="0" rx="%g" ry="%g" transform="translate(%g %g) rotate(%g)"/></clipPath><rect x="-5" y="-5" width="220" height="300" fill="url(#g)" clip-path="url(#k)"/>' % (a, b, cx + dx, cy, t)
-    if side == "back": return bg, g, e + logo("#FFFFFF", "#FFFFFF", (W - 19) / 2, H / 2 - 5 - 2.56, 19, True)
+    if side == "back": return bg, g, e + climath((W - 34.3) / 2, H / 2 - 5, 34.3, "#FFFFFF")
     R = lambda c: ring(36, 120, 13.6, "CMS 고등부 CLIMATH", c, lw=.5)
     s = (R("#FFFFFF") + e + '<g clip-path="url(#k)">' + R("#0B0B12") + '</g>') if two else e + R("#0B0B12")      # two: 남색 위에 놓인 부분만 흰색
     s += "".join(ko(175.5, 63.8 + 24 * i, 22, c, "#0B1036", "middle", 0) for i, c in enumerate("대수실전"))      # 세로쓰기(글자는 바로 섬)
