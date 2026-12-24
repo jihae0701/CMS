@@ -170,7 +170,7 @@ FIGW = {k: v for f in sorted(os.listdir(os.path.join(TOOL, "그림"))) if re.ful
 
 
 def pic(ref, w, h, stem):
-    if stem:
+    if stem or ref.startswith("tf"):      # 해설 그림이라도 새로 그린 것은 tf…
         ref, _, ww = ref.partition(":"); fn = fx.FIG.get(ref, ref) + ".png"; data = open(os.path.join(TOOL, "그림", fn), "rb").read(); w = int(ww or FIGW[fn])
         im = Image.open(io.BytesIO(data)); h = int(w * im.size[1] / im.size[0]); key = fn
     else:                # 해설 그림은 원본 그대로(bmp는 같은 화소의 png로)
