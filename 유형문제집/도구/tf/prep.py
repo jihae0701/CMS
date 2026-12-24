@@ -36,7 +36,7 @@ def eq(s):
     s = re.sub(r"\blog `?(?=[0-9])", "log ` ", s)
     s = re.sub(r"(\d)\.\s+(\d)", r"\1.\2", s)
     s = re.sub(r"\s*,\s*~*\s*", ",~", s)
-    s = re.sub(r"`(le|ge) ?`?", r" \1 ", s); s = re.sub(r"`(?=\d)", "", s) if re.search(r"\b(le|ge)\b", s) and "log" not in s else s
+    s = re.sub(r"`(le|ge)(?!ft) ?`?", r" \1 ", s); s = re.sub(r"`(?=\d)", "", s) if re.search(r"\b(le|ge)\b", s) and "log" not in s else s
     s = re.sub(r"\b(le|ge)(?=\d)", r"\1 ", s)
     s = re.sub(r"\s*`+\s*(?=[=+\-)<>]|$)", "", s)
     s = re.sub(r"\blog_\{", "log _{", s); s = re.sub(r"\brm angle\b", "angle rm", s)
@@ -381,6 +381,22 @@ if getattr(fx, "V", 2) >= 3:
     txt = re.sub(r"([가-힣])\$(?=LEFT \{|p\()", r"\1 $", txt)
     txt = re.sub(r"(?m)^∴ (?=.*∴)", "∴ ", txt)
     txt = re.sub(r"(?m)^([^#▶&\n].*오\.)\n&(\(단, [^\n]*\))$", lambda m: m.group(1) + " " + m.group(2) if len(re.sub(r"[ {}$_^~`]|!=0", "", m.group(2))) <= 16 else m.group(0), txt)      # 짧은 단서는 문장에 이어 씀
+    txt = re.sub(r"[\s`]*\bcdots(?:\s+cdots)?\s*`*\s*([㉠-㉭])\$", r"$ …… \1", txt); txt = re.sub(r"\$\s*\$ …… ", "…… ", txt); txt = re.sub(r"(?<=\S)…… (?=[㉠-㉭])", " …… ", txt)
+    txt = re.sub(r"\$[^$\n]*\$", lambda m: ", ".join(re.findall("[㉠-㉭]", m.group(0))) if re.fullmatch(r"\$[㉠-㉭](?:,~[㉠-㉭])*\$", m.group(0)) else m.group(0), txt)
+    txt = re.sub(r"([㉠-㉭]),(?=[㉠-㉭])", r"\1, ", txt)
+    if getattr(fx, "V", 0) >= 4:                       # 7단원부터: 수식·띄어쓰기 마저 다듬기
+        def eq4(m):
+            e = m.group(1)
+            e = re.sub(r"[\s`]*(?:>=|≥|GEQ)[\s`]*", " ge ", e); e = re.sub(r"[\s`]*(?:<=|≤|LEQ)[\s`]*", " le ", e)
+            e = re.sub(r"(?<=[\w)}'])`+(?=[\w(^])", " ", e); e = re.sub(r"\s+(?=\^\{)", "", e); e = re.sub(r"\^\{([a-z])\}\s*\^\{(\d)\}", r"^{\1^{\2}}", e)
+            return "$" + e.strip() + "$"
+        txt = "\n".join(l if l.startswith("{") else re.sub(r"\$([^$\n]*)\$", eq4, l) for l in txt.split("\n"))
+        txt = re.sub(r"\s*\$?\(\s*\$?([a-zA-Z]) ?> ?0\)?\$\)?(?=(?:로|으로|라|이라) )", r"$ ($\1>0$)", txt).replace("$$ (", "$ (")
+        txt = re.sub(r"(?<=\$)(또는|이고|일 때|에서) ?(?=\$)", lambda m: (" 또는 " if m.group(1) == "또는" else m.group(1) + " "), txt)
+        txt = re.sub(r"(?<=\$)(?=위의|위에|만원|이라고 하면)", " ", txt).replace("$ 이라고 하면", "$이라 하면").replace("이식을", "이 식을").replace("진수 의", "진수의"); txt = re.sub(r"[,，]\s*∴", " ∴", txt)
+        txt = re.sub(r"(?m)^(∴ )?(즉|이때|또|한편|그런데|따라서)[,，] ?", lambda m: (m.group(1) or "") + m.group(2) + (", " if m.group(2) in ("즉", "한편") else " "), txt); txt = re.sub(r"(?m)^즉 ", "즉, ", txt)
+        txt = "\n".join(l if l.startswith("{") else re.sub(r"(\$[^$\n]*\$)|(?<![\w.])(\d+)(?=(?:개|이다|인 |보다|이므로|이상|이하|만 |[.]$))", lambda m: m.group(1) or "$%s$" % m.group(2), l) for l in txt.split("\n"))
+        txt = re.sub(r"(라|이라)고 하면", r"\1 하면", txt)
     def item(m):                                       # 다듬은 글에서 문항마다 고침: fx.T {번호: [(전, 후)]}, fx.NEW {번호: 글 전체}, fx.STEMF, fx.SOLF
         n = int(m.group(1)); b = m.group(2)
         if n in getattr(fx, "NEW", {}):
