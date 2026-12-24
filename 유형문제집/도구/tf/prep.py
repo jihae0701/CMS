@@ -104,6 +104,18 @@ def josa(w, a, b):      # 받침 있으면 a, 없으면 b
 def ask(s):
     """객관식 물음 → 단답형 물음"""
     m = re.search(r"([가-힣]+)(은|는)\?", s)
+    if getattr(fx, "V", 2) >= 3 and "보기" in s:
+        t = re.sub(r"(?:다음 |아래 )?[\[<]보기[\]>](에서|의|중에서|중) (.*?)(?:것만을|것을|것만) ?(?:있는 대로|모두)? ?(?:골라 놓은|고른|짝지은|나열한) 것은\?", lambda k: "[보기]에서 " + k.group(2) + "것만을 있는 대로 고르시오.", s)
+        t = re.sub(r"(.*?) 중 (.*?)것만을 [\[<]보기[\]>]에서 있는 대로 고른 것은\?", r"\1 중 \2것만을 [보기]에서 있는 대로 고르시오.", t)
+        if t != s:
+            return t
+    if getattr(fx, "V", 2) >= 3:
+        for a, b in (("하면?", "하시오."), ("나타내면?", "나타내시오."), ("간단히 하면?", "간단히 하시오."), ("되는가?", "되는지 구하시오."), ("인가?", "인지 구하시오."), ("한가?", "한지 구하시오.")):
+            if a in s:
+                return s.replace(a, b)
+        k = re.search(r"([가-힣]+)(은|는)\s*(\(단.*\))?$", s.strip())
+        if not m and k and k.start() > len(s) * .5:
+            return s[:k.start()] + k.group(1) + josa(k.group(1), "을", "를") + " 구하시오." + (" " + k.group(3) if k.group(3) else "")
     if not m:
         return None
     w = m.group(1)
@@ -130,13 +142,29 @@ def top_commas(e):
     return out + [cur]
 
 
+def bal(t):
+    d = 0
+    for c in t:
+        d += (c == "{") - (c == "}")
+        if d < 0:
+            return False
+    return d == 0
+
+
 def pre_eq(e):
     f = "‼" if e.startswith("‼") else ""; e = e.lstrip("‼⁇")
     if re.fullmatch(r"\s*[·⋅…`~ ]{6,}\s*", e) or re.fullmatch(r"\s*(cdots|CDOTS)[`~ ]*(cdots|CDOTS)\s*", e):
         return "§"
     e = re.sub(r"(·`*\s*){3,}|…+|⋯+", " cdots ", e); e = re.sub(r"\s*`*\s*[·⋅]\s*`*\s*", " cdot ", e)
+    e = re.sub(r"^\s*∴[`~ ]*", "therefore ", e); e = re.sub(r"\bDIVIDE\b", " div ", e); e = e.replace("＞", " > ").replace("＜", " < ").replace("＝", "=")
+    e = re.sub(r"(?i)\b(sqrt|root)\s*\{?(\d+|[a-z])\}?\s*of\s*(\{|[0-9A-Za-z]+(?:\s*\^\{[^{}]*\})?)", lambda m: "root {%s} of %s" % (m.group(2), m.group(3) if m.group(3) == "{" else ("" if re.match("(?i)sqrt|root", m.group(3)) else "{") + m.group(3) + ("" if re.match("(?i)sqrt|root", m.group(3)) else "}")), e)
+    e = re.sub(r"\^\{(\d+|[a-z])\}\s*root\s*(?=\{)", r"root {\1} of ", e); e = re.sub(r"\\+(?=[=\d])", "", e)
+    e = re.sub(r"\{\s*root \{(\w+)\} of\}\s*(\{[^{}]*\})", r"{root {\1} of \2}", re.sub(r"root\s*\{(\w+)\}\s*of(?=\})", r"root {\1} of", e))
+    e = re.sub(r"(?<![\w^_{}] )(\w+\^\{[^{}]*\}) \{([+-](?:[^{}]|\{[^{}]*\})*\}) over", r"{\1 \2 over", e); e = re.sub(r"over \{(\([^()]*\))\}(\^\{\w+\})", r"over {\1\2}", e)
     e = re.sub(r"\bbold\s*", "", e).replace("\u3000", " "); e = re.sub(r"\bDOTSVERT\b|\bVDOTS\b", "vdots", e)
-    e = re.sub(r"(?i)\btherefore\b[`~ ]*\{(.*)\}[`~ ]*$", r"therefore \1", e)
+    k = re.fullmatch(r"(?i)\s*therefore\b[`~ ]*\{(.*)\}[`~ ]*", e)
+    if k and bal(k.group(1)):
+        e = "therefore " + k.group(1)
     e = re.sub(r"(?<![A-Za-z])([A-Za-z])`+\(", r"\1(", e)
     e = re.sub(r"\bprime\b", "prime", e)
     e = re.sub(r"\b(%s)\b\s*(?![_^])[`~ ]*(?=\S)" % FN, r"\1 ` ", e)
@@ -303,6 +331,8 @@ txt = re.sub(r"⏎", "\n", txt)
 
 
 def post_eq(e):
+    e = re.sub(r"\bSMALLINTER\b", "cap", e); e = re.sub(r"\bSMALLUNION\b|\bCUP\b", "cup", e); e = re.sub(r"\bSUBSET\b", "subset", e)
+    e = re.sub(r"\b(sqrt|root) \{(\w+)\} ?of ?(?=\{)", r"root {\2} of ", e)
     e = re.sub(r"over \{LEFT\} \( (.*?) RIGHT \)( ?LEFT \( .*? RIGHT \)|\^\{\d\})", r"over {LEFT ( \1 RIGHT )\2}", e)
     e = re.sub(r"\brm log ` it\b\s*", "log ` ", e)
     for _ in range(3):                                 # 낮은 식의 LEFT ( … RIGHT ) → ( … )
@@ -330,10 +360,14 @@ if getattr(fx, "V", 2) >= 3:
     txt = re.sub(r"\$([㉠-㉭])\s*[－-]\s*([㉠-㉭])\$", r"\1$-$\2", txt)
     txt = re.sub(r"\$([^$\n]*)\$", lambda m: "$" + post_eq(m.group(1)) + "$", txt)
     txt = re.sub(r"\$\(([ivx]+)\)\$", r"(\1)", txt)
+    txt = re.sub(r"\$([^$\n]*?)\s*`*\(\s*(?:because|BECAUSE)\s*([^$\n]*)\)\$", r"$\1$ (∵ $\2$)", txt).replace("$$ (∵", "(∵")
+    txt = re.sub(r"\s*\$cdots\$\s*([㉠-㉭])", r" …… \1", txt); txt = re.sub(r"개 ?이다|(?<=\$)개다", "개이다", txt)
+    txt = re.sub(r"(?<=\$)이상", " 이상", txt); txt = re.sub(r"(?<=\$)이하", " 이하", txt); txt = txt.replace("，", ", "); txt = re.sub(r"(?<=\S)\((참|거짓)\)", r" (\1)", txt)
     txt = re.sub(r"(\$cdots\$\)) (?=(으로|로|을|를|인|일|이|의|에)\b)", r"\1", txt); txt = re.sub(r"(?<=\$)\((?=\$n=)", " (", txt)
     txt = re.sub(r"(?<=\$)대신", " 대신", txt); txt = txt.replace("떄", "때").replace("{참고}", "[참고]").replace("Ⅰ.", "Ⅰ.")
     txt = re.sub(r"([가-힣])\$(?=LEFT \{|p\()", r"\1 $", txt)
     txt = re.sub(r"(?m)^∴ (?=.*∴)", "∴ ", txt)
+    txt = re.sub(r"(?m)^([^#▶&\n].*오\.)\n&(\(단, [^\n]*\))$", lambda m: m.group(1) + " " + m.group(2) if len(re.sub(r"[ {}$_^~`]|!=0", "", m.group(2))) <= 16 else m.group(0), txt)      # 짧은 단서는 문장에 이어 씀
     def item(m):                                       # 다듬은 글에서 문항마다 고침: fx.T {번호: [(전, 후)]}, fx.NEW {번호: 글 전체}, fx.STEMF, fx.SOLF
         n = int(m.group(1)); b = m.group(2)
         if n in getattr(fx, "NEW", {}):
