@@ -145,17 +145,17 @@ def series(name, own):
 
 
 def spine(name):
-    """책등(폭 SP mm): 앞표지 타원이 왼쪽으로 이어짐. 위에서부터 CLIMATH(흰색), 책 이름 세로쓰기, '방학특강' 알약, cms"""
+    """책등(폭 SP mm): 앞표지 타원이 왼쪽으로 이어짐. 위에서부터 CLIMATH(흰색), '특강' 알약, 책 이름 세로쓰기, cms"""
     lines, bg, ink, cs, sh = BOOKS[name]; P = [(x + SP, y) for x, y in shape("타원")[0]]; m = SP / 2; k = min(SP, 14) / 10
     g = grad("g", (206 + SP, 80), (14 + SP, 282), list(zip(OFF, cs.split()))) + '<clipPath id="k"><path d="%s"/></clipPath>' % path(P)
     s = '<rect x="-5" y="-5" width="220" height="300" fill="url(#g)" clip-path="url(#k)"/>' + climath(m, 13, 22 * k, "#FFFFFF", True)
-    y = 13 + 22 * k + 9 + 6 * k * .81
+    y = 13 + 22 * k + 7; w = 5 * k; h = 9.2 * k      # 로고 아래 7mm: '특강' 알약, 그 아래 5mm: 책 이름
+    s += '<rect x="%g" y="%g" width="%g" height="%g" rx="%g" fill="#FFFFFF"/>' % (m - w / 2, y, w, h, w / 2)
+    for i, ch in enumerate("특강"): s += ko(m, y + (1.55 + 3.3 * .81 + 3.45 * i) * k, 3.3 * k, ch, bg, "middle", 0)
+    y += h + 5 + 6 * k * .81
     for l in lines:
         for ch in l: s += ko(m, y, 6 * k, ch, "#FFFFFF", "middle", 0); y += 6.9 * k
         y += 1.6 * k
-    y += -1.6 * k - 6.9 * k + 6 * k * .1 + 6 * k; h = 15.2 * k; w = 5 * k      # 이름 아래 6mm 띄우고 알약
-    s += '<rect x="%g" y="%g" width="%g" height="%g" rx="%g" fill="#FFFFFF"/>' % (m - w / 2, y, w, h, w / 2)
-    for i, ch in enumerate("방학특강"): s += ko(m, y + 1.5 * k + 3 * k * .81 + 3.15 * k * i, 3 * k, ch, bg, "middle", 0)
     c = 19 * 22 / 34.3 * k; return bg, g, s + logo("#FFFFFF", "#FFFFFF", m - c * 171 / 632 / 2, 269.7 - c, c * 171 / 632, True, True)
 
 
