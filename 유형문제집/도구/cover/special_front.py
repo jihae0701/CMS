@@ -78,7 +78,7 @@ def ring(cx, cy, r, t, col, fs=5, start=168, span=214, lw=.75, gap=9):
 
 def D(two=False, back=0, side="front"):
     """확정 표지(고리 흰검 = two). side="back": 앞표지 타원이 책등(back mm)을 넘어 뒤표지로 이어짐"""
-    bg = "#1D2A7A"; cx, cy, a, b, t = 80, 196, 198, 83, -52; dx = W + back if side == "back" else 0
+    bg = "#1D2A7A"; cx, cy, a, b, t = 88.3, 202.5, 200, 93.5, -52; dx = W + back if side == "back" else 0
     g = grad("g", (206 + dx, 80), (14 + dx, 282), [(0, "#10A2DD"), (.18, "#28AFE3"), (.34, "#73CBEC"), (.47, "#C6E8F5"), (.545, "#F6FBFD"), (.575, "#FFFFFF"), (.61, "#FAF6FC"), (.69, "#DCCFEC"), (.82, "#9684CC"), (.93, "#5B52AC"), (1, "#3A3796")])
     e = '<clipPath id="k"><ellipse cx="0" cy="0" rx="%g" ry="%g" transform="translate(%g %g) rotate(%g)"/></clipPath><rect x="-5" y="-5" width="220" height="300" fill="url(#g)" clip-path="url(#k)"/>' % (a, b, cx + dx, cy, t)
     if side == "back": return bg, g, e + logo("#FFFFFF", bg, (W - 40) / 2, H / 2 - 5 - 3.4, 40)
