@@ -8,7 +8,7 @@ import base64, io, math, os, subprocess, sys
 import numpy as np
 from PIL import Image
 HERE = os.path.dirname(os.path.abspath(__file__)); fdir, out = sys.argv[1:3]; which = sys.argv[3:] or ["A", "B", "C"]
-W, H, B = 210, 285, 3
+W, H, B = 210, 285, 3; SP = float(os.environ.get("SPINE", 10))
 b64 = lambda p: base64.b64encode(open(p, "rb").read()).decode()
 
 
@@ -76,23 +76,28 @@ def ring(cx, cy, r, t, col, fs=5, start=168, span=214, lw=.75, gap=9):
             + '<path d="M%.3f %.3fA%g %g 0 %d 1 %.3f %.3f" fill="none" stroke="%s" stroke-width="%g"/>' % (c + (R, R, 360 - span - 2 * gap > 180) + d + (col, lw)))
 
 
-def D(two=False):
-    """사용자가 그려 준 배치: 큰 타원 + 오른쪽에 세로로 세운 책 이름"""
-    bg = "#1D2A7A"; cx, cy, a, b, t = 78, 196, 198, 107, -52
-    g = grad("g", (206, 80), (14, 282), [(0, "#10A2DD"), (.18, "#28AFE3"), (.34, "#73CBEC"), (.47, "#C6E8F5"), (.545, "#F6FBFD"), (.575, "#FFFFFF"), (.61, "#FAF6FC"), (.69, "#DCCFEC"), (.82, "#9684CC"), (.93, "#5B52AC"), (1, "#3A3796")])
-    s = '<clipPath id="k"><ellipse cx="0" cy="0" rx="%g" ry="%g" transform="translate(%g %g) rotate(%g)"/></clipPath><rect x="-5" y="-5" width="220" height="300" fill="url(#g)" clip-path="url(#k)"/>' % (a, b, cx, cy, t)
-    s += "".join(ko(175.5, 68.8 + 28 * i, 22, c, "#0B1036", "middle", 0) for i, c in enumerate("대수실전"))      # 세로쓰기(글자는 바로 섬)
-    s += pill(159, 13, 33, 10.4, "방학특강", "#FFFFFF", bg)
-    R = lambda c: ring(36, 86, 13.6, "CMS 고등부 CLIMATH", c, lw=.5)
-    s += (R("#FFFFFF") + '<g clip-path="url(#k)"><rect x="0" y="60" width="70" height="60" fill="url(#g)"/>' + R("#0B0B12") + '</g>') if two else R("#0B0B12")      # two: 남색 위에 놓인 부분만 흰색
-    return bg, g, s + logo("#FFFFFF", "#5A4FAE", 18, 258, 40)
+def D(two=False, back=0, side="front"):
+    """확정 표지(고리 흰검 = two). side="back": 앞표지 타원이 책등(back mm)을 넘어 뒤표지로 이어짐"""
+    bg = "#1D2A7A"; cx, cy, a, b, t = 80, 196, 198, 83, -52; dx = W + back if side == "back" else 0
+    g = grad("g", (206 + dx, 80), (14 + dx, 282), [(0, "#10A2DD"), (.18, "#28AFE3"), (.34, "#73CBEC"), (.47, "#C6E8F5"), (.545, "#F6FBFD"), (.575, "#FFFFFF"), (.61, "#FAF6FC"), (.69, "#DCCFEC"), (.82, "#9684CC"), (.93, "#5B52AC"), (1, "#3A3796")])
+    e = '<clipPath id="k"><ellipse cx="0" cy="0" rx="%g" ry="%g" transform="translate(%g %g) rotate(%g)"/></clipPath><rect x="-5" y="-5" width="220" height="300" fill="url(#g)" clip-path="url(#k)"/>' % (a, b, cx + dx, cy, t)
+    if side == "back": return bg, g, e + logo("#FFFFFF", bg, (W - 40) / 2, H / 2 - 5 - 3.4, 40)
+    R = lambda c: ring(36, 120, 13.6, "CMS 고등부 CLIMATH", c, lw=.5)
+    s = (R("#FFFFFF") + e + '<g clip-path="url(#k)">' + R("#0B0B12") + '</g>') if two else e + R("#0B0B12")      # two: 남색 위에 놓인 부분만 흰색
+    s += "".join(ko(175.5, 63.8 + 24 * i, 22, c, "#0B1036", "middle", 0) for i, c in enumerate("대수실전"))      # 세로쓰기(글자는 바로 섬)
+    return bg, g, s + pill(159, 13, 33, 10.4, "방학특강", "#FFFFFF", bg) + logo("#FFFFFF", "#5A4FAE", 18, 258, 40)
 
 
 CSS = "@font-face{font-family:PreM;src:url(data:font/otf;base64,%s)}@font-face{font-family:Pre;src:url(data:font/otf;base64,%s)}@font-face{font-family:Anton;src:url(data:font/woff2;base64,%s)}*{margin:0}svg{display:block}" % (b64(os.path.join(fdir, "Pretendard-Medium.otf")), b64(os.path.join(fdir, "Pretendard-Black.otf")), b64(os.path.join(fdir, "anton-latin-400-normal.woff2")))
 os.makedirs(out, exist_ok=True)
 for k in which:
-    bg, g, s = {"A": A, "B": B_, "C": C, "D": D, "D2": lambda: D(True)}[k]()
+    bg, g, s = {"A": A, "B": B_, "C": C, "D": D, "D2": lambda: D(True), "BACK": lambda: D(back=SP, side="back")}[k]()
     svg = '<svg xmlns="http://www.w3.org/2000/svg" width="1050" height="1425" viewBox="0 0 %d %d"><defs>%s</defs><rect x="-5" y="-5" width="230" height="300" fill="%s"/>%s</svg>' % (W, H, g, bg, s)
     h = os.path.join(out, "시안%s.html" % k); open(h, "w", encoding="utf-8").write("<meta charset=utf-8><style>%s</style>%s" % (CSS, svg))
     js = "const{chromium}=require('playwright');(async()=>{const b=await chromium.launch();const p=await b.newPage({viewport:{width:1050,height:1425},deviceScaleFactor:2});await p.goto('file://'+process.argv[1]);await p.evaluate(()=>document.fonts.ready);await p.screenshot({path:process.argv[2]});await b.close()})()"
     subprocess.run(["node", "-e", js, os.path.abspath(h), os.path.abspath(os.path.join(out, "방학특강_대수실전_앞표지_시안%s.png" % k))], check=True)
+    if k in ("D2", "BACK"):      # 인쇄용: 판형 + 사방 도련 3mm
+        pg = svg.replace('width="1050" height="1425" viewBox="0 0 %d %d"' % (W, H), 'width="%dmm" height="%dmm" viewBox="-3 -3 %d %d"' % (W + 6, H + 6, W + 6, H + 6))
+        hp = os.path.join(out, "인쇄%s.html" % k); open(hp, "w", encoding="utf-8").write("<meta charset=utf-8><style>@page{size:%dmm %dmm;margin:0}%s</style>%s" % (W + 6, H + 6, CSS, pg))
+        jp = "const{chromium}=require('playwright');(async()=>{const b=await chromium.launch();const p=await b.newPage();await p.goto('file://'+process.argv[1]);await p.evaluate(()=>document.fonts.ready);await p.pdf({path:process.argv[2],preferCSSPageSize:true,printBackground:true,pageRanges:'1'});await b.close()})()"
+        subprocess.run(["node", "-e", jp, os.path.abspath(hp), os.path.abspath(os.path.join(out, "인쇄_rgb_%s.pdf" % k))], check=True)
