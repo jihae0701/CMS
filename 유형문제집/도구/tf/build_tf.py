@@ -12,6 +12,8 @@ from PIL import Image
 HERE = os.path.dirname(os.path.abspath(__file__)); TOOL = os.path.join(HERE, "..")
 sys.path.insert(0, TOOL)
 from eqmeasure import measure           # noqa: E402
+sys.path.insert(0, HERE)
+from sup_it import fix as sup_fix       # noqa: E402  {a_{n}}^{2} → {a_{n}}it^{2}
 
 TPL, TXT, FX, SRC, OUT = sys.argv[1:6]
 sp = importlib.util.spec_from_file_location("fx", FX); fx = importlib.util.module_from_spec(sp); sp.loader.exec_module(fx)
@@ -96,7 +98,7 @@ def parts(s):
     out = []
     for i, a in enumerate(s.split("$")):
         if i % 2:
-            out.append(("e", a.strip()))
+            out.append(("e", sup_fix(a.strip())))
         else:
             for j, b in enumerate(re.split(r"(⏎|\[보기\])", a)):
                 if b == "⏎":
@@ -239,7 +241,7 @@ allsc = set()
 for src in [open(TXT, encoding="utf-8").read()] + [c[1] for c in fx.CONCEPT]:
     for l in src.split("\n"):
         assert l.count("$") % 2 == 0, l
-        allsc |= {a.strip() for a in l.split("$")[1::2]}
+        allsc |= {sup_fix(a.strip()) for a in l.split("$")[1::2]}
 sizes(allsc)
 
 
@@ -318,15 +320,27 @@ def brk(p, page=0, col=0):
 REPORT = []
 
 
+MINGAP = 10          # 문항마다 남길 풀이 줄(사용자 2단원: 11~23줄)
+
+
+def split(ps, lead, most, full=False):
+    """한 단 most문항까지, 앞 단부터 적게(사용자 2단원: 7·8 | 9·10·11). 풀이 자리가 모자라면 단을 늘림. full: 앞 단부터 채움(STEP 3)"""
+    for nc in range(-(-len(ps) // most), len(ps) + 1):
+        a, b = divmod(len(ps), nc); cols, i = [], 0
+        for k in range(nc):
+            m = a + (k < b if full else k >= nc - b); cols.append(ps[i:i + m]); i += m
+        if all(COLH - (0 if k else lead) - sum(q[2] for q in c) >= len(c) * MINGAP * BLH for k, c in enumerate(cols)):
+            return cols
+    raise AssertionError(ps[0][0])
+
+
 def columns(nos, lead, title):
-    """lead: 첫 단에 이미 쓴 높이. 한 단에 2문항, 첫 단은 부르는 쪽에서 나눔"""
-    ps = [(n,) + problem(n) for n in nos]; cols = []
-    for q in ps:
-        used = lead if len(cols) <= 1 else 0
-        if cols and len(cols[-1]) < 2 and used + sum(c[2] for c in cols[-1]) + q[2] <= COLH - 14000:
-            cols[-1].append(q)
-        else:
-            cols.append([q])
+    """lead: 첫 단에 이미 쓴 높이. 유형은 한 단에 3문항까지, STEP 3은 2문항. fx.COLS가 있으면 {첫 문항: [단별 문항 수]} 그대로"""
+    ps = [(n,) + problem(n) for n in nos]; man = getattr(fx, "COLS", {}).get(nos[0])
+    if man:
+        assert sum(man) == len(ps); it = iter(ps); cols = [[next(it) for _ in range(m)] for m in man]
+    else:
+        cols = split(ps, lead, 2, True) if title == "STEP 3" else split(ps, lead, 3)
     out = []
     for ci, c in enumerate(cols):
         top = lead if ci == 0 else 0

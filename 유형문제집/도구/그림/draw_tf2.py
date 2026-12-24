@@ -84,4 +84,6 @@ if __name__ == "__main__":
     for n in sys.argv[1:] or FIGS:
         fn, w, _, chk = FIGS[n]
         W[n] = M.fit_shoot(n, fn, w, HERE, fix=chk)
+        if n != "tf2_q31.png":
+            W[n] = round(W[n] * 1.172)      # 사용자 2단원 완성본: 문제 그림을 원래 크기(100%)로 넣음
     json.dump(W, open(wf, "w"), indent=1, sort_keys=True)
