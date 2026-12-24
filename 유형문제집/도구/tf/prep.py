@@ -153,6 +153,7 @@ def bal(t):
 
 def pre_eq(e):
     f = "‼" if e.startswith("‼") else ""; e = e.lstrip("‼⁇")
+    e = e.replace("․", "·").replace("×", " times ").replace("TRIANGLE", "triangle"); e = re.sub(r"\bRoot(\d)\b", r"sqrt {\1}", e); e = re.sub(r"\bcdots\s+cdots\b(?=.*\S)(?<=\S)", "cdots", e) if re.search(r"\w.*cdots\s+cdots.*\w", e) else e; e = re.sub(r"\b(log)[\s`]+(?=_)", r"\1 ", e)
     if re.fullmatch(r"\s*[·⋅…`~ ]{6,}\s*", e) or re.fullmatch(r"\s*(cdots|CDOTS)[`~ ]*(cdots|CDOTS)\s*", e):
         return "§"
     e = re.sub(r"(·`*\s*){3,}|…+|⋯+", " cdots ", e); e = re.sub(r"\s*`*\s*[·⋅]\s*`*\s*", " cdot ", e)
@@ -167,7 +168,7 @@ def pre_eq(e):
         e = "therefore " + k.group(1)
     e = re.sub(r"(?<![A-Za-z])([A-Za-z])`+\(", r"\1(", e)
     e = re.sub(r"\bprime\b", "prime", e)
-    e = re.sub(r"\b(%s)\b\s*(?![_^])[`~ ]*(?=\S)" % FN, r"\1 ` ", e)
+    e = re.sub(r"\b(%s)\b(?![`~ ]*[_^])[`~ ]*(?=\S)" % FN, r"\1 ` ", e)
     e = re.sub(r"\b(log)\s*(_\{[^{}]*(?:\{[^{}]*\}[^{}]*)*\}|_\w)[`~ ]*(?=[^\s`~])", r"\1 \2 ` ", e)
     e = re.sub(r"\b(sin|cos|tan)\s*(\^\{[^{}]*\}|\^\w)[`~ ]*(?=[^\s`~])", r"\1 \2 ` ", e)
     ps = [q.strip(" ~`") for q in top_commas(e)]
@@ -182,7 +183,9 @@ def pre_all(t):
     t = re.sub(r"\$cdots cdots\$\s*(\$\s*)?([㉠-㉭①-⑤])(\$)?", r"$cdots cdots$ \2", t); t = re.sub(r"…{2,}\s*([㉠-㉭①-⑤])", r"$cdots cdots$ \1", t)
     t = re.sub(r",(?=[$가-힣])", ", ", t); t = re.sub(r"\$\(", "$(", t)
     t = re.sub(r"(?<=[가-힣])\$", " $", t) if 0 else t
-    t = t.replace("㈎", "(가)").replace("㈏", "(나)").replace("㈐", "(다)").replace("㈑", "(라)")
+    t = re.sub(r"\$([^$\n]*[^$\s`~‼][`~ ]*)\b(?:therefore|THEREFORE)\b([^$\n]+)\$", lambda m: "$" + m.group(1).strip("`~ ") + "$ ∴ $" + m.group(2).strip("`~ ") + "$", t)
+    t = re.sub(r"\$?\.{4,}\s*([㉠-㉭①-⑤➀])", lambda m: "$cdots cdots$ " + m.group(1).replace("➀", "㉠"), t); t = t.replace("ⅳ", "iv")
+    t = t.replace("$·$", "$cdot$").replace("$․$", "$cdot$"); t = t.replace("㈎", "(가)").replace("㈏", "(나)").replace("㈐", "(다)").replace("㈑", "(라)")
     return t
 
 
@@ -225,7 +228,7 @@ for m in re.finditer(r"\n#(\d+)\n(.*?)(?=\n#\d+\n|\Z)", raw, re.S):
     n, body = int(m.group(1)), m.group(2)
     a, b = body.index("▶"), body.index("◀")
     items[n] = [body[:a], body[a + 1:b], body[b + 1:]]
-fx.move(items)
+getattr(fx, 'move', lambda it: None)(items)
 
 out = []
 for n in sorted(items):
@@ -234,7 +237,7 @@ for n in sorted(items):
         stem = fx.STEM[n]; after = "\n".join(l for l in after.split("\n") if l.strip()[:1] in tuple(CIRC))
     if n in getattr(fx, "SOL", {}):                   # 풀이를 통째로 새로 씀(정답 줄은 원본 것)
         sol = sol.strip("\n").split("\n")[0] + "\n" + fx.SOL[n].strip("\n") + "\n"
-    for old, new in fx.FIX.get(n, []):                 # 원본 글에서 바로 고침(개수를 맞춰 봄)
+    for old, new in getattr(fx, 'FIX', {}).get(n, []):                 # 원본 글에서 바로 고침(개수를 맞춰 봄)
         c = sum(t.count(old) for t in (stem, sol, after))
         if not c:
             WARN.append("%d: 못 찾음 %r" % (n, old))
@@ -322,7 +325,7 @@ for n in sorted(items):
                         L.append(t)
                 out.append("[[%s" % b[0]); out.extend(L); out.append("]]")
             else:
-                out.append("[[grid %d" % fx.GRID.get(n, 3)); out.extend(line(t) for t in b[1]); out.append("]]")
+                out.append("[[grid %d" % getattr(fx, "GRID", {}).get(n, 3)); out.extend(line(t) for t in b[1]); out.append("]]")
     emit(q, "")
     out.append("▶ " + ans)
     emit(SO, "")
@@ -359,6 +362,8 @@ def post_eq(e):
 if getattr(fx, "V", 2) >= 3:
     txt = re.sub(r"\$([㉠-㉭])\s*[－-]\s*([㉠-㉭])\$", r"\1$-$\2", txt)
     txt = re.sub(r"\$([^$\n]*)\$", lambda m: "$" + post_eq(m.group(1)) + "$", txt)
+    txt = re.sub(r"(?<=[㉠-㉭])\s*([-+])\s*(?=[㉠-㉭])", r"$\1$", txt); txt = txt.replace("정수부분", "정수 부분").replace("소수부분", "소수 부분")
+    txt = re.sub(r"(?m)^▶ (-?[\d.]+)$", r"▶ $\1$", txt); txt = re.sub(r"\btriangle ([A-Z]{3})\b", r"triangle rm \1", txt)
     txt = re.sub(r"\$\(([ivx]+)\)\$", r"(\1)", txt)
     txt = re.sub(r"\$([^$\n]*?)\s*`*\(\s*(?:because|BECAUSE)\s*([^$\n]*)\)\$", r"$\1$ (∵ $\2$)", txt).replace("$$ (∵", "(∵")
     txt = re.sub(r"\s*\$cdots\$\s*([㉠-㉭])", r" …… \1", txt); txt = re.sub(r"개 ?이다|(?<=\$)개다", "개이다", txt)

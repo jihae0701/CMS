@@ -306,7 +306,7 @@ def problem(no):
         elif b[0] == "fig":
             x, ih = pic(b[1], b[2], b[3], True); xs.append(P(3, 2, 17, x)); h += ih + 600
         elif b[0] == "grid":
-            x, ih = grid(int(b[2][0]), ["" if c == "-" else c for c in b[1]], [4200 if int(b[2][0]) < 6 else 3300] * int(b[2][0]), 2800 if int(b[2][0]) < 6 else 2000, 17); xs.append(P(3, 2, 17, x)); h += ih + 600
+            x, ih = grid(int(b[2][0]), ["" if c == "-" else c for c in b[1]], [COLW - int(b[2][1]) * (int(b[2][0]) - 1)] + [int(b[2][1])] * (int(b[2][0]) - 1) if len(b[2]) > 1 else [4200 if int(b[2][0]) < 6 else 3300] * int(b[2][0]), 2800 if int(b[2][0]) < 6 else 2000, 17); xs.append(P(3, 2, 17, x)); h += ih + 600
         else:
             x, ih = box(b[0], b[1]); xs.append(x); h += ih
     return xs, h
