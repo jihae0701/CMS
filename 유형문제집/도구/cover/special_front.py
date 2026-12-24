@@ -1,0 +1,78 @@
+# -*- coding: utf-8 -*-
+"""방학특강 '대수 실전' 앞표지 시안 (2026-12-24).
+python 도구/cover/special_front.py <글꼴 폴더(Pretendard-Black.otf·anton woff2)> <출력 폴더> [A B C]
+판형 210x285mm(+도련 3mm). 단위는 mm, 재단선 왼쪽 위가 (0,0). 모양은 모두 대수 내용에서 계산해 그림:
+ A 사인 물결(y = sin x), B 지수·로그 잎(y = 1.2^x 과 y = log_1.2 x 로 둘러싸인 부분), C 등차수열 막대.
+"""
+import base64, io, math, os, subprocess, sys
+import numpy as np
+from PIL import Image
+HERE = os.path.dirname(os.path.abspath(__file__)); fdir, out = sys.argv[1:3]; which = sys.argv[3:] or ["A", "B", "C"]
+W, H, B = 210, 285, 3
+b64 = lambda p: base64.b64encode(open(p, "rb").read()).decode()
+
+
+def logo(main, sub, x, y, w):
+    """cms 고등부 로고: 짙은 곳 → main, 흰 곳 → sub 색으로 바꿔 넣음"""
+    a = np.asarray(Image.open(os.path.join(HERE, "../../표지/cms_고등부_로고.png")).convert("RGBA")).astype(float)
+    k = np.clip((a[..., :3].mean(axis=2) - 66) / (250 - 66), 0, 1)[..., None]; h = lambda c: np.array([int(c[i:i + 2], 16) for i in (1, 3, 5)], float)
+    o = np.dstack([h(main) * (1 - k) + h(sub) * k, a[..., 3]]).round().astype("uint8"); im = Image.fromarray(o); im = im.crop(im.getchannel("A").getbbox())
+    f = io.BytesIO(); im.save(f, "PNG"); return '<image href="data:image/png;base64,%s" x="%g" y="%g" width="%g" height="%g"/>' % (base64.b64encode(f.getvalue()).decode(), x, y, w, w * im.height / im.width)
+
+
+def path(P, close=True): return "M" + "L".join("%.3f %.3f" % p for p in P) + ("Z" if close else "")
+
+
+def grad(i, p, q, stops):
+    return '<linearGradient id="%s" gradientUnits="userSpaceOnUse" x1="%g" y1="%g" x2="%g" y2="%g">%s</linearGradient>' % ((i,) + p + q + ("".join('<stop offset="%g" stop-color="%s"/>' % s for s in stops),))
+
+
+def ko(x, y, s, t, fill, anchor="start", ls=-.04): return '<text x="%g" y="%g" font-family="Pre" font-size="%g" fill="%s" text-anchor="%s" letter-spacing="%gem">%s</text>' % (x, y, s, fill, anchor, ls, t)
+def vert(x, y, s, t, fill, ls=.02): return '<text transform="translate(%g %g) rotate(90)" font-family="Anton" font-size="%g" fill="%s" letter-spacing="%gem">%s</text>' % (x, y, s, fill, ls, t)
+def pill(x, y, w, h, t, bg, fg): return '<rect x="%g" y="%g" width="%g" height="%g" rx="%g" fill="%s"/>' % (x, y, w, h, h / 2, bg) + ko(x + w / 2, y + h * .71, h * .6, t, fg, "middle", -.01)
+
+
+def A():
+    bg = "#141C5E"; f = lambda x: 158 - 52 * math.sin((x - 18) / 188 * 2 * math.pi)
+    X = [-4 + i * .5 for i in range(437)]; top = [(x, f(x)) for x in X]
+    g = grad("g", (60, 80), (150, 285), [(0, "#19B5F1"), (.28, "#7ADCF7"), (.47, "#F7FEFF"), (.55, "#FFF6FB"), (.75, "#9D8BF0"), (1, "#3B2FA8")])
+    s = '<path d="%s" fill="url(#g)"/>' % path(top + [(220, 295), (-6, 295)])
+    s += ko(17, 72, 41, "대수 실전", "#FFFFFF") + pill(18, 20, 33, 10.4, "방학특강", "#19B5F1", bg)
+    return bg, g, s + vert(181, 19.5, 17, "ALGEBRA", "#7ADCF7") + logo("#FFFFFF", "#3B2FA8", 18, 260, 40)
+
+
+def B_():
+    bg = "#07433D"; a = 1.2; e = lambda x: a ** x; g_ = lambda x: math.log(x) / math.log(a)
+    def root(lo, hi):
+        for _ in range(80):
+            m = (lo + hi) / 2
+            if (e(lo) - lo) * (e(m) - m) <= 0: hi = m
+            else: lo = m
+        return lo
+    p, q = root(1.0, 2.5), root(10, 20); K = 12.1; M = lambda x, y: (6 + K * x, 200 - K * y)
+    T = [p + (q - p) * i / 300 for i in range(301)]; leaf = [M(t, e(t)) for t in T] + [M(e(t), t) for t in reversed(T)]
+    U = [i * .05 for i in range(-20, 420)]; c1, c2 = [M(t, e(t)) for t in U if t < 24], [M(e(t), t) for t in U if .2 < t < 24]
+    P1, P2 = M(8 - 4.3, 8 + 4.3), M(8 + 4.3, 8 - 4.3)
+    g = grad("g", P1, P2, [(0, "#B9F227"), (.30, "#DDFB8E"), (.47, "#FBFFF2"), (.54, "#F1FFFB"), (.74, "#38D6B4"), (1, "#0A8F86")])
+    s = '<path d="%s" fill="url(#g)"/>' % path(leaf) + "".join('<path d="%s" fill="none" stroke="#B9F227" stroke-width=".55"/>' % path(c, False) for c in (c1, c2))
+    s += ko(17, 243, 41, "대수 실전", "#FFFFFF") + pill(18, 20, 33, 10.4, "방학특강", "#B9F227", bg) + vert(179.5, 188, 17, "ALGEBRA", "#38D6B4") + logo("#FFFFFF", bg, 18, 260, 40)
+    return bg, g, s
+
+
+def C():
+    bg = "#F2412B"; n = 7; w = 20; gap = 34 / 6; x0 = 18; s = ""
+    g = grad("g", (30, 120), (190, 262), [(0, "#FFC21A"), (.30, "#FFE27A"), (.48, "#FFFDF4"), (.55, "#FFF5F8"), (.76, "#FF8FC0"), (1, "#C2186B")])
+    for k in range(n):
+        h = 22 + 24.5 * k; s += '<rect x="%g" y="%g" width="%g" height="%g" rx="%g" fill="url(#g)"/>' % (x0 + k * (w + gap), 245 - h, w, h, w / 2)
+    s += ko(17, 72, 41, "대수 실전", "#FFFFFF") + pill(18, 20, 33, 10.4, "방학특강", "#FFFFFF", bg) + vert(18.5, 93, 17, "ALGEBRA", "#FFC21A") + logo("#FFFFFF", bg, 18, 260, 40)
+    return bg, g, s
+
+
+CSS = "@font-face{font-family:Pre;src:url(data:font/otf;base64,%s)}@font-face{font-family:Anton;src:url(data:font/woff2;base64,%s)}*{margin:0}svg{display:block}" % (b64(os.path.join(fdir, "Pretendard-Black.otf")), b64(os.path.join(fdir, "anton-latin-400-normal.woff2")))
+os.makedirs(out, exist_ok=True)
+for k in which:
+    bg, g, s = {"A": A, "B": B_, "C": C}[k]()
+    svg = '<svg xmlns="http://www.w3.org/2000/svg" width="1050" height="1425" viewBox="0 0 %d %d"><defs>%s</defs><rect x="-5" y="-5" width="230" height="300" fill="%s"/>%s</svg>' % (W, H, g, bg, s)
+    h = os.path.join(out, "시안%s.html" % k); open(h, "w", encoding="utf-8").write("<meta charset=utf-8><style>%s</style>%s" % (CSS, svg))
+    js = "const{chromium}=require('playwright');(async()=>{const b=await chromium.launch();const p=await b.newPage({viewport:{width:1050,height:1425},deviceScaleFactor:2});await p.goto('file://'+process.argv[1]);await p.evaluate(()=>document.fonts.ready);await p.screenshot({path:process.argv[2]});await b.close()})()"
+    subprocess.run(["node", "-e", js, os.path.abspath(h), os.path.abspath(os.path.join(out, "방학특강_대수실전_앞표지_시안%s.png" % k))], check=True)
