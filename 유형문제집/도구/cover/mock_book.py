@@ -1,0 +1,91 @@
+#!/usr/bin/env python3
+"""문제지 + 해설지(B4) → 한 권(재단 210×285, 도련 3mm, 재단선).
+python3 mock_book.py <문제지.pdf> <해설지.pdf> <나올.pdf> <우리 책 PDF(쪽 번호 숫자 모양)> [책 이름]
+· 가운데 큰 CLIMATH 로고(그림 3조각)를 맨 뒤에 '곱하기'로 다시 그림 → 흰 바탕 그림에 가려 잘리던 곳이 없어짐. 로고가 없던 쪽에도 넣음
+· 해설이 오른쪽(홀수) 쪽에서 시작하도록 필요하면 틀만 있는 짝수 쪽을 끼움. 쪽 번호는 이어서 매기고 윤곽선으로 그림(원고의 Helvetica-Bold는 PDF에 들어 있지 않음)
+· 문제 첫머리의 1pt짜리 회색 점(한글 표시 그림)을 지움"""
+import os, re, sys
+import pypdf, pymupdf
+from fontTools.pens.recordingPen import RecordingPen
+from fontTools.ttLib import TTFont
+from pypdf.generic import ArrayObject, DecodedStreamObject, DictionaryObject, FloatObject, NameObject
+from foot_common import f, number, setup
+Q, A, OUT, REF = sys.argv[1:5]; BOOK = (sys.argv[5:6] or ["대수 모의고사 2027겨울특강"])[0]
+MM = 72 / 25.4; OFF, BL, TW, TH = 15 * MM, 3 * MM, 210 * MM, 285 * MM; MW, MH = TW + 2 * OFF, TH + 2 * OFF
+K = 728.504 / 595.22; G = (0, 0, 364.2, 36.76 + 16.86 * K, K)                      # 쪽 번호 자리(원고와 같음)
+FT = TTFont(os.path.join(os.path.dirname(os.path.abspath(__file__)), "fonts/Pretendard-Bold.otf")); GS, CM = FT.getGlyphSet(), FT.getBestCmap(); EM = FT["head"].unitsPerEm
+
+
+def text(x, y, s, t):
+    o = "q 0 0 0 1 k\n"; k = s / EM
+    for c in t:
+        g = GS[CM[ord(c)]]; p = RecordingPen(); g.draw(p)
+        for op, a in p.value: o += "h\n" if op == "closePath" else " ".join(f(v) for q in a for v in (x + q[0] * k, y + q[1] * k)) + {"moveTo": " m\n", "lineTo": " l\n", "curveTo": " c\n"}[op]
+        x += g.width * k
+    return o + "f Q\n"
+
+
+def marks():
+    o = "q .25 w 1 1 1 1 K\n"; L = 8 * MM
+    for x in (OFF, OFF + TW):
+        for a, b in ((OFF + TH + BL, L), (OFF - BL, -L)): o += "%s %s m %s %s l S\n" % tuple(map(f, (x, a, x, a + b)))
+    for y in (OFF, OFF + TH):
+        for a, b in ((OFF - BL, -L), (OFF + TW + BL, L)): o += "%s %s m %s %s l S\n" % tuple(map(f, (a, y, a + b, y)))
+    return o + "Q\n"
+
+
+setup(REF); w = pypdf.PdfWriter(); w.append(Q, import_outline=False); nq = len(w.pages)
+names = [p.get_text() for p in pymupdf.open(Q)]
+if nq % 2:                                                                          # 해설을 홀수 쪽에서 시작 → 원고의 빈 틀(짝수) 쪽을 한 번 더
+    blank = [i for i, t in enumerate(names) if i % 2 and len(t.split()) < 12]; assert len(blank) == 1, blank
+    w.append(Q, pages=(blank[0], blank[0] + 1), import_outline=False)
+na = len(w.pages); w.append(A, import_outline=False); N = len(w.pages)
+WM = {}; wm = dots = 0; seen = set()
+
+
+def clean(ref):
+    """폼 안의 큰 로고(폭 1766px)와 1pt 점 그림을 그리는 명령을 뺌"""
+    global wm, dots
+    o = ref.get_object()
+    if id(o) in seen: return
+    seen.add(id(o)); X = o.get("/Resources", {}).get_object().get("/XObject", {}).get_object(); c = c0 = o.get_data().decode("latin1")
+    for k, v in X.items():
+        g = v.get_object()
+        if g["/Subtype"] == "/Form": clean(v); continue
+        if g["/Width"] == 1766 or (g["/Width"] <= 12 and g["/Height"] <= 9):
+            def cut(m):
+                global wm, dots
+                a, d = float(m[1]), float(m[2])
+                if g["/Width"] == 1766 and abs(a - 565.12) < .01: WM.setdefault(round(-d, 2), X.raw_get(k)); wm += 1
+                elif g["/Width"] < 1766 and a < 1.7 and -d < 1.7: dots += 1
+                else: return m[0]
+                return m[0][:-len(m[3])]
+            c = re.sub(r"(\S+) \S+ \S+ (-\S+) \S+ \S+ cm\s(%s Do)(?=\s)" % re.escape(k), cut, c)
+    if c != c0: o._data = c.encode("latin1"); [o.pop(k, None) for k in ("/Filter", "/DecodeParms")]
+
+
+for pg in w.pages:
+    for v in list(pg["/Resources"]["/XObject"].values()): clean(v)
+assert sorted(WM) == [17.28, 23.04, 74.88], WM
+mul = w._add_object(DictionaryObject({NameObject("/Type"): NameObject("/ExtGState"), NameObject("/BM"): NameObject("/Multiply")}))
+LOGO = "q /GMul gs\n" + "".join("q 423.84 0 0 %s 152.4 %s cm /WM%d Do Q\n" % (f(h * .75), f(1031.811 - y), i) for i, (h, y) in enumerate(((17.28, 482.64), (74.88, 543.12), (23.04, 564.72)))) + "Q\n"
+box = lambda *v: ArrayObject([FloatObject(round(q, 4)) for q in v]); M = marks()
+for i, pg in enumerate(w.pages):
+    n = i + 1; c = pg.get_contents().get_data().decode("latin1"); c, m = re.subn(r"q\nBT\n1 0 0 1 \S+ 36\.76001 Tm\n/hebo 11\.8 Tf \[<[0-9a-f]+>\]TJ\nET\nQ", "", c); assert m == 1, n
+    R = DictionaryObject(pg["/Resources"].get_object()); X = DictionaryObject(R["/XObject"].get_object()); E = DictionaryObject(R.get("/ExtGState", DictionaryObject()).get_object()); F = DictionaryObject(R.get("/Font", DictionaryObject()).get_object())
+    F.pop("/hebo", None); E[NameObject("/GMul")] = mul
+    for j, h in enumerate((17.28, 74.88, 23.04)): X[NameObject("/WM%d" % j)] = WM[h]
+    for k, v in (("/XObject", X), ("/ExtGState", E), ("/Font", F)): R[NameObject(k)] = v
+    pg[NameObject("/Resources")] = R; pw, ph = float(pg.mediabox.width), float(pg.mediabox.height); k = TH / ph; assert abs(ph - 1031.811) < .1, ph
+    s = "q %s %s %s %s re W n\nq %s 0 0 %s %s %s cm\nq\n" % (tuple(map(f, (OFF - BL, OFF - BL, TW + 2 * BL, TH + 2 * BL))) + tuple(map(f, (k, k, OFF + (TW - pw * k) / 2, OFF)))) + c + "\nQ\n" + number(n, G) + LOGO + "Q\nQ\n" + M
+    s += text(OFF + 12 * MM, 5 * MM, 6, "%s  |  %d/%d  |  재단 210x285mm, 도련 3mm" % (BOOK, n, N))
+    st = DecodedStreamObject(); st.set_data(s.encode("latin1")); pg[NameObject("/Contents")] = w._add_object(st.flate_encode())
+    pg[NameObject("/MediaBox")] = pg[NameObject("/CropBox")] = box(0, 0, MW, MH); pg.pop("/ArtBox", None)
+    pg[NameObject("/TrimBox")] = box(OFF, OFF, OFF + TW, OFF + TH); pg[NameObject("/BleedBox")] = box(OFF - BL, OFF - BL, OFF + TW + BL, OFF + TH + BL)
+for i, t in enumerate(names):
+    m = re.search(r"제(\d+)회 \(([\d~]+)번\)", t)
+    if len(re.findall(r"제\d+회 \(", t)) > 2: w.add_outline_item("빠른 정답", i); break
+    if m: w.add_outline_item("제%s회 (%s번)" % m.groups(), i)
+w.add_outline_item("해설", na)
+w.compress_identical_objects(remove_duplicates=True, remove_unreferenced=True); w.write(OUT)
+print("저장", OUT, N, "쪽", os.path.getsize(OUT), "해설 시작", na + 1, "로고 지움", wm, "점 지움", dots)
