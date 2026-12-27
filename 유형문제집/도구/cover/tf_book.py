@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """대수실전(방학특강) 합본: 차례 + 간지 + 단원 1~10 + 빠른 정답 → 재단 210×285, 도련 3mm, 재단선이 있는 인쇄용 PDF.
 python3 tf_book.py <단원 PDF 폴더(1.pdf … 10.pdf, q.pdf)> <간지 바탕 폴더(간지.pdf, 차례.pdf)> <우리 책 PDF> <나올 PDF>
-간지 바탕은 special_front.py … 대수실전_간지 대수실전_차례 → special_print.py 로 만든다(확정 앞표지와 같은 바탕·타원·고리).
+간지 바탕은 special_front.py … 대수실전_간지 대수실전_차례 → special_print.py 로 만든다(확정 앞표지와 같은 바탕·타원; 간지는 로고·고리 없음).
 짝수 쪽 = 간지, 홀수 쪽 = 단원 시작. 차례와 간지에는 쪽 번호를 찍지 않는다."""
 import os, sys
 import pypdf
@@ -61,12 +61,26 @@ def divider(no, lines):
     return o
 
 
+PANEL = (18, 90, 174, 168, 6)            # 차례 판: 왼쪽, 위, 폭, 높이, 모서리(mm)
+TINT = float(os.environ.get("TINT", .2))  # 판 아래로 비치는 그림의 진하기(0 = 흰 판)
+
+
+def panel():
+    x, y, a, b, r = PANEL; x0, x1, y0, y1, r = X(x), X(x + a), Y(y + b), Y(y), r * MM; c = r * .4477
+    P = "%s %s m %s %s l %s %s %s %s %s %s c %s %s l %s %s %s %s %s %s c %s %s l %s %s %s %s %s %s c %s %s l %s %s %s %s %s %s c h\n"
+    return P % tuple(map(f, (x0 + r, y0, x1 - r, y0, x1 - c, y0, x1, y0 + c, x1, y0 + r, x1, y1 - r, x1, y1 - c, x1 - c, y1, x1 - r, y1, x0 + r, y1, x0 + c, y1, x0, y1 - c, x0, y1 - r, x0, y0 + r, x0, y0 + c, x0 + c, y0, x0 + r, y0)))
+
+
 def contents(start, last):
-    """차례: 위는 표지 바탕, 아래는 흰 바탕에 단원 이름과 시작 쪽"""
-    o = text(X(18), Y(66), 17 * MM, "차례", "0 0 0 0 k", "Black", ls=-.02)
-    y = 110; row = lambda y, no, t, p: (text(X(18), Y(y), 7.2 * MM, no, NAVY, "Black") if no else "") + text(X(34), Y(y), 5.4 * MM, t, "0 0 0 1 k", "Bold", ls=-.01) + text(X(192), Y(y), 5.4 * MM, str(p), NAVY, "Black", "r") + "q .5 w 0 0 0 .3 K %s %s m %s %s l S Q\n" % tuple(map(f, (X(18), Y(y + 5), X(192), Y(y + 5))))
-    for i, t in enumerate(UNIT): o += row(y, "%02d" % (i + 1), t, start[i]); y += 15.2
-    return o + row(y, "", "빠른 정답", last)
+    """차례: 쪽 전체가 표지 바탕, 목록 자리에는 같은 그림을 옅게(잉크 TINT배) 깐 둥근 판. 투명 효과를 쓰지 않아 인쇄에 안전함"""
+    o = "q %sW n 1 0 0 1 %s %s cm /Lt Do Q\n" % (panel(), f(OFF - BL), f(OFF - BL)) + text(X(18), Y(66), 17 * MM, "차례", "0 0 0 0 k", "Black", ls=-.02)
+    y, dy = 103.4, 14.6
+    for i, (t, p) in enumerate(list(zip(UNIT, start)) + [("빠른 정답", last)]):
+        if i < 10: o += text(X(27), Y(y), 7.2 * MM, "%02d" % (i + 1), NAVY, "Black")
+        o += text(X(43), Y(y), 5.4 * MM, t, INK, "Bold", ls=-.01) + text(X(183), Y(y), 5.4 * MM, str(p), NAVY, "Black", "r")
+        if i < 10: o += "q .5 w .45 .35 0 .15 K %s %s m %s %s l S Q\n" % tuple(map(f, (X(27), Y(y + 4.9), X(183), Y(y + 4.9))))
+        y += dy
+    return o
 
 
 w = pypdf.PdfWriter(); M = marks(); foot_common.setup(REF)
@@ -75,13 +89,18 @@ box = lambda *v: ArrayObject([FloatObject(round(q, 4)) for q in v])
 BLEED = "q %s %s %s %s re W n\n" % tuple(map(f, (OFF - BL, OFF - BL, TW + 2 * BL, TH + 2 * BL)))
 
 
-def form(pdf):
-    p = pypdf.PdfReader(pdf).pages[0]; st = DecodedStreamObject(); st.set_data(p.get_contents().get_data())
+def form(pdf, tint=None):
+    p = pypdf.PdfReader(pdf).pages[0]; st = DecodedStreamObject(); c = p.get_contents().get_data()
+    if tint is not None:                                            # 바탕색과 그러데이션만 남기고 잉크를 tint배로
+        c = c[:c.index(b"Q\n", c.index(b"/Sh0 sh")) + 2] + b"Q\n"; a = c.split(b"\n"); k = next(i for i, l in enumerate(a) if l.endswith(b" k"))
+        a[k] = b" ".join(b"%.4f" % (float(v) * tint) for v in a[k].split()[:4]) + b" k"; c = b"\n".join(a)
+        p["/Resources"]["/Shading"]["/Sh0"]["/Function"].get_object()[NameObject("/Decode")] = box(*[0, tint] * 4)
+    st.set_data(c)
     st.update({NameObject("/Type"): NameObject("/XObject"), NameObject("/Subtype"): NameObject("/Form"), NameObject("/BBox"): box(*map(float, p.mediabox)), NameObject("/Resources"): p["/Resources"].clone(w)})
     return w._add_object(st.flate_encode())
 
 
-BASE = {k: form(os.path.join(DV, k + ".pdf")) for k in ("간지", "차례")}
+BASE = {k: form(os.path.join(DV, k + ".pdf")) for k in ("간지", "차례")}; LIGHT = form(os.path.join(DV, "차례.pdf"), TINT)
 plan = [("차례", None)]; start = []
 for u in list(range(1, 11)) + ["q"]:
     plan.append(("간지", u)); assert len(plan) % 2 == 0, u          # 간지는 왼쪽(짝수) 쪽
@@ -89,8 +108,8 @@ for u in list(range(1, 11)) + ["q"]:
 N = len(plan); log = []
 for n, (k, a) in enumerate(plan, 1):
     if k in BASE:
-        pg = w.add_blank_page(MW, MH); pg[NameObject("/Resources")] = DictionaryObject({NameObject("/XObject"): DictionaryObject({NameObject("/Bg"): BASE[k]})})
-        s = BLEED + "q\n" + ("%s %s %s %s re W n\n" % tuple(map(f, (0, Y(88), MW, MH))) if k == "차례" else "") + "1 0 0 1 %s %s cm /Bg Do Q\n" % (f(OFF - BL), f(OFF - BL))
+        pg = w.add_blank_page(MW, MH); pg[NameObject("/Resources")] = DictionaryObject({NameObject("/XObject"): DictionaryObject({NameObject("/Bg"): BASE[k], **({NameObject("/Lt"): LIGHT} if k == "차례" else {})})})
+        s = BLEED + "q 1 0 0 1 %s %s cm /Bg Do Q\n" % (f(OFF - BL), f(OFF - BL))
         s += (contents(start[:10], start[10]) if k == "차례" else divider(0, ("빠른 정답",)) if a == "q" else divider(a, TWO.get(a, (UNIT[a - 1],)))) + "Q\n" + M
     else:
         pg = w.add_page(R[k].pages[a]); c, msg = tf_patch.fix(k, a + 1, pg.get_contents().get_data())

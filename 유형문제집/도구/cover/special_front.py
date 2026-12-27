@@ -165,17 +165,18 @@ def spine(name):
     c = 19 * 22 / 34.3 * k; return bg, g, s + logo("#FFFFFF", "#FFFFFF", m - c * 171 / 632 / 2, 269.7 - c, c * 171 / 632, True, True)
 
 
-def divider(name, ringed=True):
-    """간지·차례 바탕: 앞표지에서 책 이름만 뺌. 알약에는 책 이름. 번호·단원 이름은 tf_book.py 가 얹음"""
+def divider(name, logos=False):
+    """간지·차례 바탕: 앞표지에서 책 이름과 고리를 뺌. 간지는 로고도 뺌(2026-12-27 "중간 간지에는 로고들은 빼자"), 차례만 로고 있음. 알약에는 책 이름. 번호·단원 이름은 tf_book.py 가 얹음"""
     bg = BOOKS[name][1]; _, g, s = series(name, False); i, j = s.index('<text x="175.5"'), s.index('<rect x="159"')
     s = (s[:i] + s[j:]).replace(">방학특강</text>", ">%s</text>" % name)
-    return bg, g, s if ringed else re.sub(r'<path id="rg".*?stroke-width="[\d.]+"/>', "", s)
+    s = re.sub(r'<path id="rg".*?stroke-width="[\d.]+"/>', "", s)                     # 고리
+    return bg, g, s if logos else re.sub(r'<image [^>]*/>|<path class="cl"[^>]*/>', "", s)   # cms·CLIMATH 로고
 
 
 CSS = "@font-face{font-family:PreM;src:url(data:font/otf;base64,%s)}@font-face{font-family:Pre;src:url(data:font/otf;base64,%s)}@font-face{font-family:Anton;src:url(data:font/woff2;base64,%s)}*{margin:0}svg{display:block}" % (b64(os.path.join(fdir, "Pretendard-Medium.otf")), b64(os.path.join(fdir, "Pretendard-Black.otf")), b64(os.path.join(fdir, "anton-latin-400-normal.woff2")))
 os.makedirs(out, exist_ok=True)
 for k in which:
-    bg, g, s = {"A": A, "B": B_, "C": C, "D": D, "D2": lambda: D(True), "BACK": lambda: D(back=SP, side="back"), **{n + v: (lambda n=n, v=v: series(n, v == "_나안")) for n in BOOKS for v in ("_가안", "_나안")}, **{n + "_책등": (lambda n=n: spine(n)) for n in BOOKS}, **{n + "_뒤표지": (lambda n=n: back(n)) for n in BOOKS}, **{n + "_간지": (lambda n=n: divider(n)) for n in BOOKS}, **{n + "_차례": (lambda n=n: divider(n, False)) for n in BOOKS}}[k]()
+    bg, g, s = {"A": A, "B": B_, "C": C, "D": D, "D2": lambda: D(True), "BACK": lambda: D(back=SP, side="back"), **{n + v: (lambda n=n, v=v: series(n, v == "_나안")) for n in BOOKS for v in ("_가안", "_나안")}, **{n + "_책등": (lambda n=n: spine(n)) for n in BOOKS}, **{n + "_뒤표지": (lambda n=n: back(n)) for n in BOOKS}, **{n + "_간지": (lambda n=n: divider(n)) for n in BOOKS}, **{n + "_차례": (lambda n=n: divider(n, True)) for n in BOOKS}}[k]()
     PW = SP if k.endswith("_책등") else W; PX = round(PW * 5); SC = 4 if PW < W else 2
     svg = '<svg xmlns="http://www.w3.org/2000/svg" width="%d" height="1425" viewBox="0 0 %g %d"><defs>%s</defs><rect x="-5" y="-5" width="230" height="300" fill="%s"/>%s</svg>' % (PX, PW, H, g, bg, s)
     h = os.path.join(out, "시안%s.html" % k); open(h, "w", encoding="utf-8").write("<meta charset=utf-8><style>%s</style>%s" % (CSS, svg))
