@@ -1,8 +1,9 @@
 # -*- coding: utf-8 -*-
-"""대수 실전 사용자 완료본 고침(2026-12-27): python3 fix_1227.py <1|4|5|7> <들어온.hwpx> <나갈.hwpx>
+"""대수 실전 사용자 완료본 고침(2026-12-27): python3 fix_1227.py <1|4|5|7|8> <들어온.hwpx> <나갈.hwpx>
 1단원 66번 외분 → 내분(답 8 → 7), 4단원 1·41·43~46번과 유형 번호,
 5단원 1번 답·풀이와 새로 넣은 43·46·48·49·50번(수식 표기, 정답 표시, 해설, 49번 그림),
-7단원 25번 집합 기호(글로 끊긴 중괄호: LEFT {·RIGHT } → lbrace·rbrace). $…$ = 수식, ⏎ = 줄바꿈."""
+7단원 25번 집합 기호(글로 끊긴 중괄호: LEFT {·RIGHT } → lbrace·rbrace),
+8단원 유형 번호 06~10 → 05~09(유형 05가 빠짐, 줄 자리는 그대로 둠). $…$ = 수식, ⏎ = 줄바꿈."""
 import sys, os, re, zipfile, copy
 from lxml import etree
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
@@ -260,6 +261,10 @@ elif U == "7":
         t = e.findtext(HP + "script")
         if t in BR: q = eq(BR[t]); q.tail = e.tail; e.getparent().replace(e, q); k += 1
     assert k == 6, k
+elif U == "8":
+    h = [t for t in root.iter(HP + "t") if re.fullmatch(r"\s*\d\d\s*", t.text or "")]; h = h[-9:]
+    assert [t.text.strip() for t in h] == ["01", "02", "03", "04", "06", "07", "08", "09", "10"]
+    for t in h[4:]: t.text = t.text.replace(t.text.strip(), "%02d" % (int(t.text) - 1))
 else:
     # 66번 문제: 셋째 조건
     k = PS.index(host[66]); h = [p for p in PS[k + 1].iter(HP + "p") if "외분" in "".join(p.itertext()) and p.find(".//" + HP + "p") is None]; assert len(h) == 1
@@ -279,7 +284,8 @@ else:
     t = next(t for t in ps[j + 3].iter(HP + "t") if (t.text or "").startswith("(1) ")); t.text = t.text[4:]
     for p in ps[j + 5:]: sub.remove(p)
 
-for a in list(root.iter(HP + "linesegarray")): a.getparent().remove(a)   # 줄 자리는 한글이 열 때 새로 잡음
+if U != "8":
+    for a in list(root.iter(HP + "linesegarray")): a.getparent().remove(a)   # 줄 자리는 한글이 열 때 새로 잡음
 xml = etree.tostring(root, xml_declaration=True, encoding="UTF-8", standalone=True)
 F = {i.filename: z.read(i.filename) for i in z.infolist()}; F["Contents/section0.xml"] = xml
 if U == "5":
