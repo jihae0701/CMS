@@ -8,7 +8,7 @@ import os, re, sys
 import pypdf, pymupdf
 from fontTools.pens.recordingPen import RecordingPen
 from fontTools.ttLib import TTFont
-from pypdf.generic import ArrayObject, DecodedStreamObject, DictionaryObject, FloatObject, NameObject
+from pypdf.generic import ArrayObject, DecodedStreamObject, DictionaryObject, FloatObject, NameObject, NumberObject
 from foot_common import f, number, setup
 Q, A, OUT, REF = sys.argv[1:5]; BOOK = (sys.argv[5:6] or ["대수 모의고사 2027겨울특강"])[0]
 MM = 72 / 25.4; OFF, BL, TW, TH = 15 * MM, 3 * MM, 210 * MM, 285 * MM; MW, MH = TW + 2 * OFF, TH + 2 * OFF
@@ -71,20 +71,47 @@ mul = w._add_object(DictionaryObject({NameObject("/Type"): NameObject("/ExtGStat
 LOGO = "q /GMul gs\n" + "".join("q 423.84 0 0 %s 152.4 %s cm /WM%d Do Q\n" % (f(h * .75), f(1031.811 - y), i) for i, (h, y) in enumerate(((17.28, 482.64), (74.88, 543.12), (23.04, 564.72)))) + "Q\n"
 
 
-def fix127(pg, c):
-    """67쪽 127번: 보기 ③의 값이 다음 줄로 내려간 것 → ③ 옆으로 옮기고 ④⑤ 줄을 한 줄(34.92pt) 올림. 폼을 세 창으로 나눠 그림(좌표는 원고 위에서부터)"""
-    k = [k for k, v in pg["/Resources"]["/XObject"].items() if [round(float(q), 1) for q in v["/BBox"]] == [366, 701.4, 691, 939.8]]; assert len(k) == 1, k
-    H = 1031.76; o = ""
-    for x0, y0, x1, y1, dx, dy in ((366, 92, 691, 263.6, 0, 0), (376, 263.6, 414, 298.5, 170.6, 34.92), (366, 298.5, 691, 330.3, 0, 34.92)):
-        o += "q 1 0 0 1 %s %s cm %s %s %s %s re W n %s Do Q\n" % (tuple(map(f, (dx, dy, x0, H - y1, x1 - x0, y1 - y0))) + (k[0],))
-    n = c.replace("q %s Do Q" % k[0], o); assert n != c
+def form(pg, bbox):
+    k = [k for k, v in pg["/Resources"]["/XObject"].items() if [round(float(q), 1) for q in v.get("/BBox", [])] == bbox]; assert len(k) == 1, k
+    return k[0]
+
+
+def windows(pg, c, bbox, W, more=""):
+    """폼 하나를 창(x0, y0, x1, y1, 옮길 dx, dy)으로 나눠 그림(좌표는 원고 위에서부터 잰 pt, dy>0 이면 위로)"""
+    k = form(pg, bbox); H = 1031.76
+    o = "".join("q 1 0 0 1 %s %s cm %s %s %s %s re W n %s Do Q\n" % (tuple(map(f, (dx, dy, x0, H - y1, x1 - x0, y1 - y0))) + (k,)) for x0, y0, x1, y1, dx, dy in W)
+    n = c.replace("q %s Do Q" % k, o + more); assert n != c
     return n
 
 
+def fix3(pg, c):
+    """3쪽 6번: 5번보다 한 줄(18.96pt) 내려가 있던 것을 올림(번호와 내용)"""
+    for b in ([366, 681.4, 691, 939.8], [379.5, 869.3, 398.7, 883.4]):
+        k = form(pg, b); n = c.replace("q %s Do Q" % k, "q 1 0 0 1 0 18.96 cm %s Do Q" % k); assert n != c; c = n
+    return c
+
+
+def fix40(pg, c):
+    """40쪽 76번: 누런 스캔 그림(383.76~669.24, 232.44~396.72) 자리만 비우고 새로 그린 그림(도구/그림/draw_mock.py)을 넣음"""
+    from PIL import Image
+    im = Image.open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "그림", "mock_076.png")).convert("L")
+    x = DecodedStreamObject(); x.set_data(im.tobytes()); x = x.flate_encode()
+    for a, b in (("/Type", NameObject("/XObject")), ("/Subtype", NameObject("/Image")), ("/Width", NumberObject(im.width)), ("/Height", NumberObject(im.height)), ("/ColorSpace", NameObject("/DeviceGray")), ("/BitsPerComponent", NumberObject(8))): x[NameObject(a)] = b
+    R = pg["/Resources"]; X = DictionaryObject(R["/XObject"].get_object()); X[NameObject("/P76")] = w._add_object(x); R[NameObject("/XObject")] = X
+    h = 162.; b = h * im.width / im.height; print("76번 그림", round(b, 1), h)
+    return windows(pg, c, [366, 568.4, 691, 939.8], ((366, 92, 691, 231.6, 0, 0), (366, 397.6, 691, 463.4, 0, 0)), "q %s 0 0 %s %s %s cm /P76 Do Q\n" % tuple(map(f, (b, h, 526.5 - b / 2, 1031.76 - 395.6))))
+
+
+def fix67(pg, c):
+    """67쪽 127번: 보기 ③의 값이 다음 줄로 내려간 것 → ③ 옆으로 옮기고 ④⑤ 줄을 한 줄(34.92pt) 올림"""
+    return windows(pg, c, [366, 701.4, 691, 939.8], ((366, 92, 691, 263.6, 0, 0), (376, 263.6, 414, 298.5, 170.6, 34.92), (366, 298.5, 691, 330.3, 0, 34.92)))
+
+
+FIX = {3: fix3, 40: fix40, 67: fix67}
 box = lambda *v: ArrayObject([FloatObject(round(q, 4)) for q in v]); M = marks()
 for i, pg in enumerate(w.pages):
     n = i + 1; c = pg.get_contents().get_data().decode("latin1"); c, m = re.subn(r"q\nBT\n1 0 0 1 \S+ 36\.76001 Tm\n/hebo 11\.8 Tf \[<[0-9a-f]+>\]TJ\nET\nQ", "", c); assert m == 1, n
-    if n == 67: c = fix127(pg, c)
+    if n in FIX: c = FIX[n](pg, c)
     R = DictionaryObject(pg["/Resources"].get_object()); X = DictionaryObject(R["/XObject"].get_object()); E = DictionaryObject(R.get("/ExtGState", DictionaryObject()).get_object()); F = DictionaryObject(R.get("/Font", DictionaryObject()).get_object())
     F.pop("/hebo", None); E[NameObject("/GMul")] = mul
     for j, h in enumerate((17.28, 74.88, 23.04)): X[NameObject("/WM%d" % j)] = WM[h]
