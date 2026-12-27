@@ -1,6 +1,7 @@
 # -*- coding: utf-8 -*-
 """빠른 정답 — 목록 형태(CLIMATH(c) 공통수학1) (2026-11-19).
-python quickans_list.py [c1c|c1w|m1w|c2c] <출력.hwpx> [시작 쪽 번호]   (책을 빼면 c1c)
+python quickans_list.py [c1c|c1w|m1w|c2c|ma|maw|tf] <출력.hwpx> [시작 쪽 번호]   (책을 빼면 c1c)
+- tf(2026-12-27): 방학특강 대수실전 10단원. TFDIR=<완료본 폴더> python quickans_list.py tf <출력>
 - c2c(2026-12-06 사용자 '공수2(c)빠른정답 파일 올려줘'): CLIMATH(c) 공통수학2 11단원(CLIMATH_c/공통수학2/N. 단원명.hwpx), c1c와 같은 틀·형태.
 - c1w(2026-11-19 워크북): 사용자 'CLIMATH(c) 워크북도 만들어 줘. 연보라 페이지 필요 없음. 목차와 빠른 정답만 있으면 됨' + 워크북 한 파일
   (CLIMATH_c/공통수학1_워크북/CLIMATH(c)_공통수학1_워크북.hwpx: 구역 14개 = 단원, 미주 번호 1~364가 단원을 넘어 이어짐, 정답 표시 '정답'/'[정답]').
@@ -24,7 +25,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 DIR = os.path.join(ROOT, "CLIMATH_c", "공통수학1")
 ARGS = sys.argv[1:]
-BOOK = ARGS.pop(0) if ARGS and ARGS[0] in ("c1c", "c1w", "m1w", "c2c", "c2w", "ma", "maw") else "c1c"
+BOOK = ARGS.pop(0) if ARGS and ARGS[0] in ("c1c", "c1w", "m1w", "c2c", "c2w", "ma", "maw", "tf") else "c1c"
 OUT = ARGS[0]
 START = int(ARGS[1]) if len(ARGS) > 1 else None
 WB = os.path.join(ROOT, "CLIMATH_c", "공통수학1_워크북", "CLIMATH(c)_공통수학1_워크북.hwpx")
@@ -40,7 +41,12 @@ if BOOK in ("ma", "maw"):   # 2026-12-13 CLIMATH(m) 대수(사용자 '빠른정�
     DIR = os.path.join(ROOT, "CLIMATH_m", "대수")
     WB = os.path.join(DIR, "워크북", "CLIMATH(m)_대수_워크북.hwpx")
     UNITS = ["지수", "로그", "지수함수", "로그함수", "삼각함수", "삼각함수의 그래프", "삼각함수의 활용", "등차수열과 등비수열", "수열의 합", "수학적 귀납법"]
-MAINB = ("c1c", "c2c", "ma")                                # 본책 단원 파일(단원마다 미주 번호 1부터)
+TF = BOOK == "tf"
+if TF:   # 2026-12-27 방학특강 대수실전(사용자 '대수실전 빠른 정답 만들기'): 확정 완료본 폴더(환경 변수 TFDIR, 1.hwpx … 10.hwpx — 저장소에는 없음), 단원마다 번호 1부터
+    DIR = os.environ["TFDIR"]
+    UNITS = ["등차수열과 등비수열", "수열의 합", "수학적 귀납법", "지수", "로그", "지수함수와 로그함수", "지수·로그 방정식과 부등식",
+             "삼각함수", "삼각함수의 그래프", "삼각형과 삼각함수"]
+MAINB = ("c1c", "c2c", "ma", "tf")                                # 본책 단원 파일(단원마다 미주 번호 1부터)
 WBB = ("c1w", "m1w", "c2w", "maw")                          # 워크북(한 파일 여러 구역, 미주 번호 이어짐)
 C_UNIT1 = UNITS[0]                                         # 본책 1단원 파일 이름(단원 띠·본책 틀)
 if BOOK == "m1w":   # 2026-11-20 CLIMATH(m) 공통수학1 워크북(사용자 '빠른 정답 만들어 줘'): 12단원, 미주 번호 1~158 이어짐, 정답 표시 '정답'
@@ -276,7 +282,7 @@ OVERRIDE = {}       # c2w 222번은 워크북을 고쳐서(fix_c2w_workbook.py) 
 data = []
 for u, name in enumerate(UNITS, 1):
     if BOOK in MAINB:
-        x = zipfile.ZipFile(os.path.join(DIR, "%d. %s.hwpx" % (u, name))).read("Contents/section0.xml").decode("utf-8")
+        x = zipfile.ZipFile(os.path.join(DIR, "%d.hwpx" % u if TF else "%d. %s.hwpx" % (u, name))).read("Contents/section0.xml").decode("utf-8")
     else:
         x = zipfile.ZipFile(WB).read("Contents/section%d.xml" % (u - 1)).decode("utf-8")
     ens = re.findall(r"<hp:endNote .*?</hp:endNote>", x, re.S)
@@ -292,6 +298,9 @@ assert allnums == (list(range(1, len(allnums) + 1)) if BOOK in WBB else allnums)
 # ---------------------------------------------------------------- 틀
 MAIN1 = os.path.join(DIR, "1. %s.hwpx" % C_UNIT1)
 TPL = MAIN1 if BOOK in MAINB else WB
+if TF:                                                    # 틀은 대수실전 1단원, 단원 띠만 CLIMATH(m) 대수 본책 1단원에서(색은 대수실전 STEP 띠의 보라)
+    TPL = os.path.join(DIR, "1.hwpx")
+    MAIN1 = os.path.join(ROOT, "CLIMATH_m", "대수", "1. 지수.hwpx")
 z = zipfile.ZipFile(TPL)
 files = {n: z.read(n) for n in z.namelist()}
 NAMES = list(z.namelist())
@@ -355,10 +364,12 @@ head = re.sub(r'<hh:tabProperties itemCnt="(\d+)"', lambda m: '<hh:tabProperties
 src_pp = re.search(r'<hp:endNote .*?<hp:p [^>]*paraPrIDRef="(\d+)"', sec, re.S).group(1)      # 원래 미주 정답 문단 모양
 head, PP_A = add_item(head, "paraPr", "paraProperties", src_pp,
                       lambda x: re.sub(r'tabPrIDRef="\d+"', 'tabPrIDRef="%d"' % TP_A,
-                                       margins(re.sub(r'horizontal="[A-Z_]+"', 'horizontal="LEFT"', x), -HANG, 0, 250), count=1))
+                                       margins(re.sub(r'horizontal="[A-Z_]+"', 'horizontal="LEFT"', x), -HANG, 0, 180 if TF else 250), count=1))   # 대수실전은 단원마다 한 쪽에 들어가게 180%
 # 단원 띠
 band_rect = re.search(r"<hp:rect\b(?:(?!<hp:rect\b).)*?faceColor=\"#008000\".*?</hp:rect>", msec, re.S).group(0)
-if BOOK in MAINB:
+if TF:
+    band_rect = band_rect.replace("#008000", "#9166A5")
+if BOOK in MAINB and not TF:
     band_run_cp = re.search(r'<hp:run charPrIDRef="(\d+)">(?:(?!<hp:run ).)*?faceColor="#008000"', sec, re.S).group(1)
     inner_pp = re.search(r'<hp:drawText\b.*?<hp:p [^>]*paraPrIDRef="(\d+)"', band_rect, re.S).group(1)
     head, PP_BT = add_item(head, "paraPr", "paraProperties", inner_pp,
@@ -401,6 +412,7 @@ for n in list(files):
         mx = files[n].decode("utf-8")
         mx = mx.replace("<hp:t>%s</hp:t>" % UNITS[0], "<hp:t>빠른 정답</hp:t>").replace("<hp:t>1.</hp:t>", "<hp:t></hp:t>")
         mx = mx.replace("<hp:t>1. %s</hp:t>" % UNITS[0], "<hp:t>빠른 정답</hp:t>")
+        mx = mx.replace("<hp:t>1.<hp:fwSpace/>%s</hp:t>" % UNITS[0].replace(" ", "<hp:fwSpace/>"), "<hp:t>빠른 정답</hp:t>")   # 대수실전 바탕쪽
         if BOOK == "c2w":   # 공통수학2 워크북 홀수 쪽 바탕쪽이 'CLIMATH ⓒ … 공통수학 1'로 잘못돼 있음(원본 11곳 모두) → 빠른 정답에선 2로
             mx = re.sub(r"(<hp:t>공통수학</hp:t>(?:(?!<hp:t>).)*<hp:t> </hp:t>(?:(?!<hp:t>).)*<hp:t>)1(</hp:t>)", r"\g<1>2\2", mx, flags=re.S)          # 워크북 바탕쪽은 '1. 다항식의 연산' 한 덩어리
         # 워크북 짝수 쪽 바탕쪽 제목은 문단 번호 매기기('1.' 자동) → '1. 빠른 정답'으로 나왔음(사용자 PDF 2026-11-19) → 번호 없는 문단 모양으로
@@ -512,9 +524,18 @@ for k, (u, name, ans) in enumerate(data):
     for n, ls in ans:
         body.append(ans_para(n, ls))
     total += len(ans)
+if TF:                                                    # 1단원 문제 그림(바탕쪽·머리에서 안 쓰는 것)은 뺌
+    used = "".join(files[n].decode("utf-8") for n in NAMES if n.startswith("Contents/") and n.endswith(".xml") and "section" not in n) + "".join(body)
+    hpf = files["Contents/content.hpf"].decode("utf-8")
+    for n in [n for n in NAMES if n.startswith("BinData/")]:
+        iid = os.path.basename(n).rsplit(".", 1)[0]
+        if 'binaryItemIDRef="%s"' % iid not in used:
+            NAMES.remove(n)
+            hpf = re.sub(r'<opf:item id="%s" [^>]*/>' % iid, "", hpf)
+    files["Contents/content.hpf"] = hpf.encode("utf-8")
 files["Contents/section0.xml"] = ("".join(body) + "</hs:sec>").encode("utf-8")
 if "Preview/PrvText.txt" in files:
-    files["Preview/PrvText.txt"] = ("CLIMATH(%s) %s %s빠른 정답" % ("m" if BOOK in ("m1w", "ma", "maw") else "c", "대수" if BOOK in ("ma", "maw") else "공통수학2" if BOOK in ("c2c", "c2w") else "공통수학1",
+    files["Preview/PrvText.txt"] = "대수실전 빠른 정답".encode("utf-8") if TF else ("CLIMATH(%s) %s %s빠른 정답" % ("m" if BOOK in ("m1w", "ma", "maw") else "c", "대수" if BOOK in ("ma", "maw") else "공통수학2" if BOOK in ("c2c", "c2w") else "공통수학1",
                                                                      "워크북 " if BOOK in WBB else "")).encode("utf-8")
 with zipfile.ZipFile(OUT, "w") as w:
     for n in NAMES:
