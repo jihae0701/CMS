@@ -7,6 +7,7 @@ import pypdf
 from fontTools.pens.recordingPen import RecordingPen
 from fontTools.ttLib import TTFont
 from pypdf.generic import ArrayObject, DecodedStreamObject, DictionaryObject, FloatObject, NameObject, NumberObject
+import foot_common
 from foot_common import f, foot, setup
 SRC, OUT, REF = sys.argv[1:4]; BOOK = (sys.argv[4:5] or ["기하 2027겨울특강"])[0]; SUBJ = (sys.argv[5:6] or ["기하"])[0]
 HERE = os.path.dirname(os.path.abspath(__file__)); MM = 72 / 25.4
@@ -37,7 +38,8 @@ def marks():
     return o + "Q\n"
 
 
-setup(REF); w = pypdf.PdfWriter(clone_from=SRC); N = len(w.pages); M = marks()
+setup(REF); foot_common.NUM = ".502 .4196 0"                                    # 쪽 번호는 원고의 황토색
+w = pypdf.PdfWriter(clone_from=SRC); N = len(w.pages); M = marks()
 TXT = re.compile(r"q\n0\.119935 [^\n]*cm\n(?:[^\n]* (?:G|RG|g|rg)\n){2}BT\n/F\d+ [^\n]*Tf\n(?:2 Tr [^\n]*w\n)?1\.0+ 0\.0+ 0\.0+ -1\.0+ \S+ (?:6759|6816)\.0+ Tm\n[^\n]*TJ\nET\nQ\n")
 IMG = re.compile(r"q\n64\.285000 0\.0+ 0\.0+ 20\.857000 482\.141000 17\.621000 cm\n/Im\d+ Do\nQ\n")
 RULE = "0.3765 0.3922 0.3765 RG\n1.919000 w\n[] 0 d\n0 J\n0 j\n10.000000 M\n46.175000 45.670000 m 549.664000 45.670000 l \nS\n"

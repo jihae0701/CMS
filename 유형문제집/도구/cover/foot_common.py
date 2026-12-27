@@ -4,6 +4,7 @@ import html, os, re
 import pymupdf
 HERE = os.path.dirname(os.path.abspath(__file__))
 DARK, LINE, EVEN = ".184 .184 .192", ".153 .153 .165", ".376 .392 .376"
+NUM = "0 0 0"                       # 쪽 번호 색(쓰는 쪽에서 바꿀 수 있음)
 
 
 def f(v): return ("%.4f" % v).rstrip("0").rstrip(".")
@@ -77,7 +78,7 @@ def climath(x, top, w, col):
 
 
 def number(n, G):
-    L, R, MID, Y0, K = G; s = 9.78 * K; w = sum(DG[c][1] for c in str(n)) * s; x = MID - w / 2; y = Y0 - (788.82 - 771.96) * K; o = "q 0 0 0 rg\n"
+    L, R, MID, Y0, K = G; s = 9.78 * K; w = sum(DG[c][1] for c in str(n)) * s; x = MID - w / 2; y = Y0 - (788.82 - 771.96) * K; o = "q %s rg\n" % NUM
     for c in str(n): o += svgpath(DG[c][0], lambda p: (x + p[0] * s, y + p[1] * s)) + "\n"; x += DG[c][1] * s
     return o + "f Q\n"
 
