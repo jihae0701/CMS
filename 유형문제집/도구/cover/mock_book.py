@@ -52,12 +52,12 @@ def clean(ref):
     for k, v in X.items():
         g = v.get_object()
         if g["/Subtype"] == "/Form": clean(v); continue
-        if g["/Width"] == 1766 or (g["/Width"] <= 12 and g["/Height"] <= 9):
+        if g["/Width"] == 1766 or (g["/Width"] <= 20 and g["/Height"] <= 9):
             def cut(m):
                 global wm, dots
                 a, d = float(m[1]), float(m[2])
                 if g["/Width"] == 1766 and abs(a - 565.12) < .01: WM.setdefault(round(-d, 2), X.raw_get(k)); wm += 1
-                elif g["/Width"] < 1766 and a < 1.7 and -d < 1.7: dots += 1
+                elif g["/Width"] < 1766 and a < 2.6 and -d < 1.7: dots += 1
                 else: return m[0]
                 return m[0][:-len(m[3])]
             c = re.sub(r"(\S+) \S+ \S+ (-\S+) \S+ \S+ cm\s(%s Do)(?=\s)" % re.escape(k), cut, c)
@@ -69,9 +69,22 @@ for pg in w.pages:
 assert sorted(WM) == [17.28, 23.04, 74.88], WM
 mul = w._add_object(DictionaryObject({NameObject("/Type"): NameObject("/ExtGState"), NameObject("/BM"): NameObject("/Multiply")}))
 LOGO = "q /GMul gs\n" + "".join("q 423.84 0 0 %s 152.4 %s cm /WM%d Do Q\n" % (f(h * .75), f(1031.811 - y), i) for i, (h, y) in enumerate(((17.28, 482.64), (74.88, 543.12), (23.04, 564.72)))) + "Q\n"
+
+
+def fix127(pg, c):
+    """67쪽 127번: 보기 ③의 값이 다음 줄로 내려간 것 → ③ 옆으로 옮기고 ④⑤ 줄을 한 줄(34.92pt) 올림. 폼을 세 창으로 나눠 그림(좌표는 원고 위에서부터)"""
+    k = [k for k, v in pg["/Resources"]["/XObject"].items() if [round(float(q), 1) for q in v["/BBox"]] == [366, 701.4, 691, 939.8]]; assert len(k) == 1, k
+    H = 1031.76; o = ""
+    for x0, y0, x1, y1, dx, dy in ((366, 92, 691, 263.6, 0, 0), (376, 263.6, 414, 298.5, 170.6, 34.92), (366, 298.5, 691, 330.3, 0, 34.92)):
+        o += "q 1 0 0 1 %s %s cm %s %s %s %s re W n %s Do Q\n" % (tuple(map(f, (dx, dy, x0, H - y1, x1 - x0, y1 - y0))) + (k[0],))
+    n = c.replace("q %s Do Q" % k[0], o); assert n != c
+    return n
+
+
 box = lambda *v: ArrayObject([FloatObject(round(q, 4)) for q in v]); M = marks()
 for i, pg in enumerate(w.pages):
     n = i + 1; c = pg.get_contents().get_data().decode("latin1"); c, m = re.subn(r"q\nBT\n1 0 0 1 \S+ 36\.76001 Tm\n/hebo 11\.8 Tf \[<[0-9a-f]+>\]TJ\nET\nQ", "", c); assert m == 1, n
+    if n == 67: c = fix127(pg, c)
     R = DictionaryObject(pg["/Resources"].get_object()); X = DictionaryObject(R["/XObject"].get_object()); E = DictionaryObject(R.get("/ExtGState", DictionaryObject()).get_object()); F = DictionaryObject(R.get("/Font", DictionaryObject()).get_object())
     F.pop("/hebo", None); E[NameObject("/GMul")] = mul
     for j, h in enumerate((17.28, 74.88, 23.04)): X[NameObject("/WM%d" % j)] = WM[h]
