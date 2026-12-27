@@ -108,6 +108,8 @@ def convert(script):
     s = re.sub(r"(?<![A-Za-z\\])under(?=\s*\{)", lambda m: r"\underline", s)      # 세로셈의 밑줄
     s = re.sub(r"(?<![A-Za-z\\])(alpha|beta|gamma|theta|omega|delta)(?=_)", lambda m: "\\" + m.group(1), s)      # alpha_{n}
     s = re.sub(r"\b(" + "|".join(sorted(WORDS, key=len, reverse=True)) + r")\b", lambda m: WORDS[m.group(1)], s)
+    s = re.sub(r"\b(left|right)\s*([lr])brace\b", lambda m: m.group(1) + ("{" if m.group(2) == "l" else "}"), s)
+    s = re.sub(r"(?<!\\)\b([lr]brace)\b", lambda m: "\\" + m.group(1) + " ", s)     # 글로 끊긴 집합의 중괄호 lbrace … rbrace
     # left/right 괄호
     s = re.sub(r"\bleft\s*\{", r"\\left\\{", s)
     s = re.sub(r"\bright\s*\}", r"\\right\\}", s)

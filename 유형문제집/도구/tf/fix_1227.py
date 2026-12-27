@@ -1,7 +1,8 @@
 # -*- coding: utf-8 -*-
-"""대수 실전 사용자 완료본 고침(2026-12-27): python3 fix_1227.py <1|4|5> <들어온.hwpx> <나갈.hwpx>
+"""대수 실전 사용자 완료본 고침(2026-12-27): python3 fix_1227.py <1|4|5|7> <들어온.hwpx> <나갈.hwpx>
 1단원 66번 외분 → 내분(답 8 → 7), 4단원 1·41·43~46번과 유형 번호,
-5단원 1번 답·풀이와 새로 넣은 43·46·48·49·50번(수식 표기, 정답 표시, 해설, 49번 그림). $…$ = 수식, ⏎ = 줄바꿈."""
+5단원 1번 답·풀이와 새로 넣은 43·46·48·49·50번(수식 표기, 정답 표시, 해설, 49번 그림),
+7단원 25번 집합 기호(글로 끊긴 중괄호: LEFT {·RIGHT } → lbrace·rbrace). $…$ = 수식, ⏎ = 줄바꿈."""
 import sys, os, re, zipfile, copy
 from lxml import etree
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
@@ -145,6 +146,9 @@ $log _{2} ` k=12$ ∴ $k=2^{12}$
 def scr(s): return re.findall(r"\$(.*?)\$", s, re.S)
 
 
+BR = {"A= LEFT { x left| 2^{x+ left| x right|} =1,~x": "A= lbrace x`|`2^{x+ left| x right|} =1,~x",
+      "B= LEFT { x left| 3^{x^{2} +1} le 27 times 3^{x} ,~x": "B= lbrace x`|`3^{x^{2} +1} le 27 times 3^{x} ,~x",
+      "A= LEFT { x left| x le 0,~x": "A= lbrace x`|`x le 0,~x", "ITRIGHT }": "rbrace", "RIGHT }": "rbrace"}
 EQ = {}
 def eqs(all_):
     t = sorted(set(all_))
@@ -174,7 +178,7 @@ def para(s):
     fill(etree.SubElement(p, HP + "run", charPrIDRef="30"), s); return p
 
 
-eqs([s for v in list(PROB.values()) + list(SOL.values()) for s in scr(v)] + [s for v in BOX.values() for l in v for s in scr(l)] + (scr(TAIL) if U == "5" else []) + ["r:1", "rm AD", "rm B", "2:1", "r=2", "7", "p+q+r=3+2+2=7", "rm AB: rm BC=3:1", "rm BC: rm CD=2:1", "rm AB: rm BC: rm CD=6:2:1", "rm AB: rm BD=6:3=2:1"])
+eqs([s for v in list(PROB.values()) + list(SOL.values()) for s in scr(v)] + [s for v in BOX.values() for l in v for s in scr(l)] + (list(BR.values()) if U == "7" else []) + (scr(TAIL) if U == "5" else []) + ["r:1", "rm AD", "rm B", "2:1", "r=2", "7", "p+q+r=3+2+2=7", "rm AB: rm BC=3:1", "rm BC: rm CD=2:1", "rm AB: rm BC: rm CD=6:2:1", "rm AB: rm BD=6:3=2:1"])
 
 def put():
     """PROB·SOL 넣기"""
@@ -250,6 +254,12 @@ elif U == "5":
         for t in p.iter(HP + "t"):
             for x in list(t): assert x.tag == HP + "tab"; t.remove(x)
         p.set("paraPrIDRef", "3")
+elif U == "7":
+    k = 0
+    for e in list(host[25].iter(HP + "equation")):
+        t = e.findtext(HP + "script")
+        if t in BR: q = eq(BR[t]); q.tail = e.tail; e.getparent().replace(e, q); k += 1
+    assert k == 6, k
 else:
     # 66번 문제: 셋째 조건
     k = PS.index(host[66]); h = [p for p in PS[k + 1].iter(HP + "p") if "외분" in "".join(p.itertext()) and p.find(".//" + HP + "p") is None]; assert len(h) == 1
