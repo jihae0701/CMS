@@ -1,6 +1,7 @@
 # -*- coding: utf-8 -*-
-"""대수 실전 사용자 완료본 고침(2026-12-27): python3 fix_1227.py <1|4> <들어온.hwpx> <나갈.hwpx>
-1단원 66번 외분 → 내분(답 8 → 7), 4단원 1·41·43~46번과 유형 번호. $…$ = 수식, ⏎ = 줄바꿈."""
+"""대수 실전 사용자 완료본 고침(2026-12-27): python3 fix_1227.py <1|4|5> <들어온.hwpx> <나갈.hwpx>
+1단원 66번 외분 → 내분(답 8 → 7), 4단원 1·41·43~46번과 유형 번호,
+5단원 1번 답·풀이와 새로 넣은 43·46·48·49·50번(수식 표기, 정답 표시, 해설, 49번 그림). $…$ = 수식, ⏎ = 줄바꿈."""
 import sys, os, re, zipfile, copy
 from lxml import etree
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
@@ -70,6 +71,76 @@ $6p+3q+2r=6p+6k+6l=60$
 $1+2+10=13$""",
 } if U == "4" else {}
 
+BOX = {}      # 조건 상자: 문항 → 상자 안 글 줄
+if U == "5":
+    PROB = {
+ 43: "$log _{x-3} ` (-x^{2} +8x-12)$의 값이 존재하도록 하는 자연수 $x$에 대하여 $log _{2} ` x$의 정수 부분을 $a$, 소수 부분을 $b$라 할 때, $2^{a-b}$의 값을 구하시오.",
+ 46: "이차방정식 $2x^{2} -12x+9=0$의 두 근을 $alpha$, $beta$라 할 때, $log _{alpha^{2} + beta^{2}} ` 2 alpha + log _{alpha^{2} + beta^{2}} ` beta$의 값을 구하시오.",
+ 48: "$1$보다 큰 서로 다른 두 자연수 $m$, $n$이 다음 조건을 모두 만족시킬 때, 순서쌍 $(m,~n)$의 개수를 구하시오.",
+ 49: "다음 그림과 같이 점 $rm O$로부터 거리가 $log ` x$인 곳에 눈금 $x$를 새긴 자를 로그자라 한다.",
+ 50: "$log _{2} ` n$이 자연수가 되도록 하는 자연수 $n$에 대하여 다음 조건을 만족시키는 양수 $a$의 개수를 $f(n)$이라 하자.",
+    }
+    BOX = {48: ["(가) $mn<200$", "(나) $log _{m} ` n$은 유리수이다."],
+           50: ["(가) $log _{2} ` a$는 정수이다.", "(나) $log _{a} ` n times log _{n} ` (n times a^{2} )$은 자연수이다."]}
+    TAIL = "$f(n)=7$을 만족시키는 자연수 $n$의 최솟값을 $k$라 할 때, $log _{4} ` k$의 값을 구하시오. (단, $a!=1$)"
+    SOL = {
+ 1: """$4$
+$x= log _{2} ` (2+ sqrt {3} )$에서 $2^{x} =2+ sqrt {3}$
+$2^{-x} = {1} over {2^{x}} = {1} over {2+ sqrt {3}} =2- sqrt {3}$
+∴ $2^{x} +2^{-x} =(2+ sqrt {3} )+(2- sqrt {3} )=4$""",
+ 43: """${16} over {5}$
+밑의 조건에서 $x-3>0$, $x-3!=1$이므로 $x>3$, $x!=4$
+∴ $3<x<4$ 또는 $x>4$ …… ㉠
+진수의 조건에서 $-x^{2} +8x-12>0$
+$x^{2} -8x+12<0$, $(x-2)(x-6)<0$
+∴ $2<x<6$ …… ㉡
+㉠, ㉡의 공통 범위를 구하면 $3<x<4$ 또는 $4<x<6$
+이므로 자연수 $x$의 값은 $5$이다.
+$log _{2} ` 4=2$, $log _{2} ` 8=3$이므로 $2< log _{2} ` 5<3$
+즉, $log _{2} ` 5$의 정수 부분이 $2$이므로 $a=2$, $b= log _{2} ` 5-2$
+$a-b=4- log _{2} ` 5= log _{2} ` {16} over {5}$이므로
+$2^{a-b} =2^{log _{2} ` {16} over {5}} = {16} over {5}$""",
+ 46: """${2} over {3}$
+이차방정식의 근과 계수의 관계에 의하여 $alpha + beta =6$, $alpha beta = {9} over {2}$
+∴ $alpha^{2} + beta^{2} =( alpha + beta )^{2} -2 alpha beta =6^{2} -2 times {9} over {2} =27$
+∴ $log _{alpha^{2} + beta^{2}} ` 2 alpha + log _{alpha^{2} + beta^{2}} ` beta = log _{alpha^{2} + beta^{2}} ` 2 alpha beta$
+$= log _{27} ` LEFT ( 2 times {9} over {2} RIGHT ) = log _{3^{3}} ` 3^{2} = {2} over {3}$""",
+ 48: """$24$
+조건 (나)에 의하여 $log _{m} ` n= {q} over {p}$ ($p$, $q$는 서로 다른 자연수)라 하면
+로그의 정의에 의하여 $n=m^{{q} over {p}}$ ∴ $n^{p} =m^{q}$ …… ㉠
+$m$, $n$이 자연수이므로 ㉠을 만족시키는 $m$, $n$은 $m=l^{p}$, $n=l^{q}$ ($l$은 $1$보다 큰 자연수) 꼴이다.
+이때 조건 (가)에서 $mn<200$이므로 $l^{p} l^{q} =l^{p+q} <200$
+(i) $l=2$일 때, $3 le p+q le 7$
+$p+q=3$이면 순서쌍 $(p,~q)$는 $(1,~2)$, $(2,~1)$
+$p+q=4$이면 순서쌍 $(p,~q)$는 $(1,~3)$, $(3,~1)$
+$p+q=5$이면 순서쌍 $(p,~q)$는 $(1,~4)$, $(2,~3)$, $(3,~2)$, $(4,~1)$
+$p+q=6$이면 순서쌍 $(p,~q)$는 $(1,~5)$, $(2,~4)$, $(4,~2)$, $(5,~1)$
+$p+q=7$이면 순서쌍 $(p,~q)$는 $(1,~6)$, $(2,~5)$, $(3,~4)$, $(4,~3)$, $(5,~2)$, $(6,~1)$
+따라서 순서쌍 $(p,~q)$의 개수는 $2+2+4+4+6=18$
+(ii) $l=3$일 때, $3 le p+q le 4$이므로 순서쌍 $(p,~q)$의 개수는 $2+2=4$
+(iii) $l=4$일 때, $4=2^{2}$이므로 (i)의 경우에 포함된다.
+(iv) $l=5$일 때, $p+q=3$이므로 순서쌍 $(p,~q)$의 개수는 $2$
+(v) $l ge 6$일 때, 조건 (가)를 만족시키는 $p$, $q$는 존재하지 않는다.
+(i)~(v)에서 구하는 순서쌍 $(m,~n)$의 개수는 $18+4+2=24$""",
+ 49: """$8$
+$log ` 8- log ` 4= log ` 4- log ` y$에서 $log ` {8} over {4} = log ` {4} over {y}$
+$2= {4} over {y}$ ∴ $y=2$
+$log ` 8- log ` x= log ` 4- log ` 3$에서 $log ` {8} over {x} = log ` {4} over {3}$
+${8} over {x} = {4} over {3}$ ∴ $x=6$
+∴ $x+y=6+2=8$""",
+ 50: """$6$
+조건 (나)에서
+$log _{a} ` n times log _{n} ` (n times a^{2} )= log _{a} ` n times {log _{a} ` (n times a^{2} )} over {log _{a} ` n}$
+$= log _{a} ` (n times a^{2} )= log _{a} ` n+ log _{a} ` a^{2}$
+$= {log _{2} ` n} over {log _{2} ` a} +2$
+이 값이 자연수이므로 ${log _{2} ` n} over {log _{2} ` a}$은 $-1$ 이상인 정수이어야 한다.
+한편, $log _{2} ` n$은 자연수이므로 조건 (가)에서 $log _{2} ` a$는 $- log _{2} ` n$이거나 $log _{2} ` n$의 양의 약수이어야 한다.
+그러므로 $f(n)=7$이면 $log _{2} ` n$은 양의 약수의 개수가 $6$인 수이다.
+이때 양의 약수의 개수가 $6$인 자연수 중에서 가장 작은 자연수는 $2^{2} times 3=12$이므로
+$log _{2} ` k=12$ ∴ $k=2^{12}$
+따라서 $log _{4} ` k= log _{2^{2}} ` 2^{12} = {12} over {2} =6$""",
+    }
+
 
 def scr(s): return re.findall(r"\$(.*?)\$", s, re.S)
 
@@ -103,7 +174,22 @@ def para(s):
     fill(etree.SubElement(p, HP + "run", charPrIDRef="30"), s); return p
 
 
-eqs([s for v in list(PROB.values()) + list(SOL.values()) for s in scr(v)] + ["r:1", "rm AD", "rm B", "2:1", "r=2", "7", "p+q+r=3+2+2=7", "rm AB: rm BC=3:1", "rm BC: rm CD=2:1", "rm AB: rm BC: rm CD=6:2:1", "rm AB: rm BD=6:3=2:1"])
+eqs([s for v in list(PROB.values()) + list(SOL.values()) for s in scr(v)] + [s for v in BOX.values() for l in v for s in scr(l)] + (scr(TAIL) if U == "5" else []) + ["r:1", "rm AD", "rm B", "2:1", "r=2", "7", "p+q+r=3+2+2=7", "rm AB: rm BC=3:1", "rm BC: rm CD=2:1", "rm AB: rm BC: rm CD=6:2:1", "rm AB: rm BD=6:3=2:1"])
+
+def put():
+    """PROB·SOL 넣기"""
+    for n, s in PROB.items():
+        p = host[n]; rs = p.findall(HP + "run"); assert rs[0].find(HP + "ctrl/" + HP + "endNote") is not None and not "".join(t.text or "" for t in rs[0].findall(HP + "t")).strip() and rs[0].find(HP + "equation") is None
+        for r in rs[1:]: p.remove(r)
+        r = etree.Element(HP + "run", charPrIDRef="17"); rs[0].addnext(r); fill(r, s); p.set("paraPrIDRef", {"4": "35", "5": "34"}[U])
+    for n, s in SOL.items():
+        L = s.split("\n"); sub = note[n].find(HP + "subList"); ps = sub.findall(HP + "p"); num = copy.deepcopy(ps[0].find(".//" + HP + "ctrl")); num.tail = None
+        for p in ps: sub.remove(p)
+        a = para(""); r = a.find(HP + "run")
+        for c in list(r): r.remove(c)
+        r.append(num); fill(r, " \U000f00bc " + L[0]); sub.append(a)
+        for l in L[1:]: sub.append(para(l))
+
 
 if U == "4":
     # 단이 밀리지 않게: 고친 문항 다음 단의 첫 문단에 단 나눔
@@ -115,17 +201,7 @@ if U == "4":
         if q.get("pageBreak") != "1": q.set("columnBreak", "1")
         # 줄 수가 달라질 수 있으므로 단 끝 빈 줄 하나를 덜어 여유를 둠
         assert not "".join(PS[k].itertext()).strip(); root.remove(PS[k]); PS.pop(k)
-    for n, s in PROB.items():
-        p = host[n]; rs = p.findall(HP + "run"); assert rs[0].find(HP + "ctrl/" + HP + "endNote") is not None and not "".join(t.text or "" for t in rs[0].findall(HP + "t")).strip() and rs[0].find(HP + "equation") is None
-        for r in rs[1:]: p.remove(r)
-        r = etree.Element(HP + "run", charPrIDRef="17"); rs[0].addnext(r); fill(r, s); p.set("paraPrIDRef", "35")
-    for n, s in SOL.items():
-        L = s.split("\n"); sub = note[n].find(HP + "subList"); ps = sub.findall(HP + "p"); num = copy.deepcopy(ps[0].find(".//" + HP + "ctrl")); num.tail = None
-        for p in ps: sub.remove(p)
-        a = para(""); r = a.find(HP + "run")
-        for c in list(r): r.remove(c)
-        r.append(num); fill(r, " \U000f00bc " + L[0]); sub.append(a)
-        for l in L[1:]: sub.append(para(l))
+    put()
     # 41번: 굵은 수식 → 보통, 빈 끝 문단
     k = 0
     for e in host[41].iter(HP + "script"):
@@ -138,6 +214,42 @@ if U == "4":
     if not "".join(q.itertext()).strip(): sub.remove(q)
     print("41 굵은 수식", k)
     h = [t for t in root.iter(HP + "t") if (t.text or "").strip() == "08"]; assert len(h) == 1; h[0].text = h[0].text.replace("08", "07")
+elif U == "5":
+    # 46·49번이 단 첫머리: 단 나눔을 넣고 앞 단 끝 빈 줄 하나를 뺌
+    for n in (46, 49):
+        k = PS.index(host[n]); assert not "".join(PS[k - 1].itertext()).strip() and PS[k - 1].find(".//" + HP + "secPr") is None
+        host[n].set("columnBreak", "1"); root.remove(PS[k - 1]); PS.pop(k - 1)
+    put()
+    for n, L in BOX.items():
+        q = [p for p in PS[PS.index(host[n]) + 1].iter(HP + "p") if re.match(r"\s*\([가나]\)", "".join(p.itertext())) and p.find(".//" + HP + "p") is None]; assert len(q) == 2
+        for p, l in zip(q, L):
+            rs = p.findall(HP + "run")
+            for x in rs[1:]: p.remove(x)
+            for c in list(rs[0]): rs[0].remove(c)
+            fill(rs[0], l); rs[0].set("charPrIDRef", "14"); p.set("paraPrIDRef", "38")
+    p = PS[PS.index(host[50]) + 2]; rs = p.findall(HP + "run"); assert "단," in "".join(p.itertext())
+    for x in rs: p.remove(x)
+    r = etree.Element(HP + "run", charPrIDRef="17"); p.insert(0, r); fill(r, TAIL)
+    # 49번 그림 두 개
+    FIG = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "그림"); import json
+    W = json.load(open(os.path.join(FIG, "tf5_widths.json"))); NEWPIC = {}
+    k = PS.index(host[49])
+    for p, name in ((PS[k + 1], "tf5_q49a.png"), (PS[k + 3], "tf5_q49b.png")):
+        d = open(os.path.join(FIG, name), "rb").read(); pw, ph = int.from_bytes(d[16:20], "big"), int.from_bytes(d[20:24], "big")
+        w = W[name]; h = round(w * ph / pw); g = p.find(".//" + HP + "pic"); HC = "{http://www.hancom.co.kr/hwpml/2011/core}"
+        NEWPIC[g.find(HC + "img").get("binaryItemIDRef")] = d
+        def st(tag, **kw):
+            for a, b in kw.items(): g.find(tag).set(a, str(b))
+        st(HP + "orgSz", width=pw * 75, height=ph * 75); st(HP + "curSz", width=w, height=h); st(HP + "sz", width=w, height=h)
+        st(HP + "rotationInfo", centerX=w // 2, centerY=h // 2); st(HP + "imgDim", dimwidth=pw * 75, dimheight=ph * 75)
+        st(HP + "imgClip", left=0, top=0, right=pw * 75, bottom=ph * 75); st(HP + "renderingInfo/" + HC + "scaMatrix", e1="%.6f" % (w / pw / 75), e5="%.6f" % (h / ph / 75))
+        for t, x, y in (("pt0", 0, 0), ("pt1", pw * 75, 0), ("pt2", pw * 75, ph * 75), ("pt3", 0, ph * 75)): st(HP + "imgRect/" + HC + t, x=x, y=y)
+        st(HP + "outMargin", left=0); st(HP + "pos", horzAlign="LEFT")
+        c = g.find(HP + "shapeComment")
+        if c is not None: c.text = "그림입니다."
+        for t in p.iter(HP + "t"):
+            for x in list(t): assert x.tag == HP + "tab"; t.remove(x)
+        p.set("paraPrIDRef", "3")
 else:
     # 66번 문제: 셋째 조건
     k = PS.index(host[66]); h = [p for p in PS[k + 1].iter(HP + "p") if "외분" in "".join(p.itertext()) and p.find(".//" + HP + "p") is None]; assert len(h) == 1
@@ -160,6 +272,12 @@ else:
 for a in list(root.iter(HP + "linesegarray")): a.getparent().remove(a)   # 줄 자리는 한글이 열 때 새로 잡음
 xml = etree.tostring(root, xml_declaration=True, encoding="UTF-8", standalone=True)
 F = {i.filename: z.read(i.filename) for i in z.infolist()}; F["Contents/section0.xml"] = xml
+if U == "5":
+    hp5 = F["Contents/content.hpf"].decode()
+    for i, d in NEWPIC.items():
+        assert '"BinData/%s.bmp" media-type="image/bmp"' % i in hp5
+        hp5 = hp5.replace('"BinData/%s.bmp" media-type="image/bmp"' % i, '"BinData/%s.png" media-type="image/png"' % i); F.pop("BinData/%s.bmp" % i); F["BinData/%s.png" % i] = d
+    F["Contents/content.hpf"] = hp5.encode()
 used = set(re.findall(r'binaryItemIDRef="([^"]+)"', "".join(d.decode("utf8") for n, d in F.items() if n.endswith(".xml")))); hpf = F["Contents/content.hpf"].decode()
 for i, h in re.findall(r'<opf:item id="([^"]+)" href="(BinData/[^"]+)"', hpf):
     if i not in used:
@@ -168,4 +286,6 @@ F["Contents/content.hpf"] = hpf.encode()
 with zipfile.ZipFile(OUT, "w", zipfile.ZIP_DEFLATED) as o:
     for i in z.infolist():
         if i.filename in F: o.writestr(i, F[i.filename], zipfile.ZIP_STORED if i.filename == "mimetype" else zipfile.ZIP_DEFLATED)
+    for n in F:
+        if n not in z.namelist(): o.writestr(n, F[n])
 print("저장", OUT)
