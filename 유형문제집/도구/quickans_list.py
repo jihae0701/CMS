@@ -486,6 +486,11 @@ def eqfix(e):
         e = re.sub(r'baseUnit="\d+"', 'baseUnit="1000"', e, count=1)
         e = re.sub(r'<hp:sz width="(\d+)" widthRelTo="ABSOLUTE" height="(\d+)"',
                    lambda q: '<hp:sz width="%d" widthRelTo="ABSOLUTE" height="%d"' % (int(int(q.group(1)) * k0), int(int(q.group(2)) * k0)), e, count=1)
+    # 2026-12-27 받은 단원 파일(대수실전 4·5단원)에 분수 수식의 높이가 한 줄 높이로 들어 있어, 정답 줄이 다음 줄과 겹쳐 인쇄됨 → 분수 한 개짜리 정답은 제 크기로
+    fr = re.search(r"<hp:script[^>]*>\s*(?:-|it-)?\s*\{(\w+)\} over \{(\w+)\}\s*</hp:script>", e); sz = re.search(r'<hp:sz width="(\d+)" widthRelTo="ABSOLUTE" height="(\d+)"', e)
+    if fr and int(sz.group(2)) < 1900:
+        w0 = int(sz.group(1)) + 360 * max(map(len, fr.groups())) ** .4
+        e = e.replace(sz.group(0), '<hp:sz width="%d" widthRelTo="ABSOLUTE" height="2345"' % w0, 1); e = re.sub(r'baseLine="\d+"', 'baseLine="65"', e, count=1)
     m = re.search(r'<hp:sz width="(\d+)" widthRelTo="ABSOLUTE" height="(\d+)"', e)
     avail = W_COL - HANG - 600
     if m and int(m.group(1)) > avail:              # 단보다 넓은 수식은 줄여서 맞춤

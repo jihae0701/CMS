@@ -165,16 +165,23 @@ def spine(name):
     c = 19 * 22 / 34.3 * k; return bg, g, s + logo("#FFFFFF", "#FFFFFF", m - c * 171 / 632 / 2, 269.7 - c, c * 171 / 632, True, True)
 
 
+def divider(name, ringed=True):
+    """간지·차례 바탕: 앞표지에서 책 이름만 뺌. 알약에는 책 이름. 번호·단원 이름은 tf_book.py 가 얹음"""
+    bg = BOOKS[name][1]; _, g, s = series(name, False); i, j = s.index('<text x="175.5"'), s.index('<rect x="159"')
+    s = (s[:i] + s[j:]).replace(">방학특강</text>", ">%s</text>" % name)
+    return bg, g, s if ringed else re.sub(r'<path id="rg".*?stroke-width="[\d.]+"/>', "", s)
+
+
 CSS = "@font-face{font-family:PreM;src:url(data:font/otf;base64,%s)}@font-face{font-family:Pre;src:url(data:font/otf;base64,%s)}@font-face{font-family:Anton;src:url(data:font/woff2;base64,%s)}*{margin:0}svg{display:block}" % (b64(os.path.join(fdir, "Pretendard-Medium.otf")), b64(os.path.join(fdir, "Pretendard-Black.otf")), b64(os.path.join(fdir, "anton-latin-400-normal.woff2")))
 os.makedirs(out, exist_ok=True)
 for k in which:
-    bg, g, s = {"A": A, "B": B_, "C": C, "D": D, "D2": lambda: D(True), "BACK": lambda: D(back=SP, side="back"), **{n + v: (lambda n=n, v=v: series(n, v == "_나안")) for n in BOOKS for v in ("_가안", "_나안")}, **{n + "_책등": (lambda n=n: spine(n)) for n in BOOKS}, **{n + "_뒤표지": (lambda n=n: back(n)) for n in BOOKS}}[k]()
+    bg, g, s = {"A": A, "B": B_, "C": C, "D": D, "D2": lambda: D(True), "BACK": lambda: D(back=SP, side="back"), **{n + v: (lambda n=n, v=v: series(n, v == "_나안")) for n in BOOKS for v in ("_가안", "_나안")}, **{n + "_책등": (lambda n=n: spine(n)) for n in BOOKS}, **{n + "_뒤표지": (lambda n=n: back(n)) for n in BOOKS}, **{n + "_간지": (lambda n=n: divider(n)) for n in BOOKS}, **{n + "_차례": (lambda n=n: divider(n, False)) for n in BOOKS}}[k]()
     PW = SP if k.endswith("_책등") else W; PX = round(PW * 5); SC = 4 if PW < W else 2
     svg = '<svg xmlns="http://www.w3.org/2000/svg" width="%d" height="1425" viewBox="0 0 %g %d"><defs>%s</defs><rect x="-5" y="-5" width="230" height="300" fill="%s"/>%s</svg>' % (PX, PW, H, g, bg, s)
     h = os.path.join(out, "시안%s.html" % k); open(h, "w", encoding="utf-8").write("<meta charset=utf-8><style>%s</style>%s" % (CSS, svg))
     js = "const{chromium}=require('playwright');(async()=>{const b=await chromium.launch();const p=await b.newPage({viewport:{width:%d,height:1425},deviceScaleFactor:%d});await p.goto('file://'+process.argv[1]);await p.evaluate(()=>document.fonts.ready);await p.screenshot({path:process.argv[2]});await b.close()})()" % (PX, SC)
     subprocess.run(["node", "-e", js, os.path.abspath(h), os.path.abspath(os.path.join(out, "방학특강_%s.png" % k if "_" in k else "방학특강_대수실전_앞표지_시안%s.png" % k))], check=True)
-    if k in ("D2", "BACK") or k.endswith(("_가안", "_책등", "_뒤표지")):      # 인쇄용: 판형 + 사방 도련 3mm
+    if k in ("D2", "BACK") or k.endswith(("_가안", "_책등", "_뒤표지", "_간지", "_차례")):      # 인쇄용: 판형 + 사방 도련 3mm
         pg = svg.replace('width="%d" height="1425" viewBox="0 0 %g %d"' % (PX, PW, H), 'width="%gmm" height="%dmm" viewBox="-3 -3 %g %d"' % (PW + 6, H + 6, PW + 6, H + 6))
         hp = os.path.join(out, "인쇄%s.html" % k); open(hp, "w", encoding="utf-8").write("<meta charset=utf-8><style>@page{size:%gmm %dmm;margin:0}%s</style>%s" % (PW + 6, H + 6, CSS, pg))
         jp = "const{chromium}=require('playwright');(async()=>{const b=await chromium.launch();const p=await b.newPage();await p.goto('file://'+process.argv[1]);await p.evaluate(()=>document.fonts.ready);await p.pdf({path:process.argv[2],preferCSSPageSize:true,printBackground:true,pageRanges:'1'});await b.close()})()"
