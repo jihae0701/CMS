@@ -55,7 +55,7 @@ Y = lambda mm: OFF + TH - mm * MM                    # 재단선 위 끝에서 �
 def divider(no, lines):
     """번호는 크게, 단원 이름은 타원의 밝은 띠 위에 오른쪽 맞춤"""
     s, top = 14.5 * MM, 176 if len(lines) == 1 else 176 - 18.5
-    if no: o = text(X(192), Y(152 if len(lines) == 1 else 152 - 18.5), 62 * MM, "%02d" % no, INK, "Black", "r", -.03)
+    if no: o = text(X(192), Y(top - 21), 32 * MM, "%02d" % no, INK, "Black", "r", -.03)
     else: o = ""
     for i, l in enumerate(lines): o += text(X(192), Y(top + 18.5 * i), s, l, INK, "Black", "r", -.03)
     return o
