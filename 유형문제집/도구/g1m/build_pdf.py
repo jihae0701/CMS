@@ -37,7 +37,7 @@ def rich(s):
 
 
 def problem(no, src, ls, k):
-    o = ['<div class="lb">%s</div><div class="src">%s</div>' % (("원래 문제", "변형 문제")[k], html.escape(src))]; first = True; i = 0
+    o = ['<div class="ls"><span class="lb">%s</span><span class="src">%s</span></div>' % (("원래 문제", "변형 문제")[k], html.escape(src))]; first = True; i = 0
     while i < len(ls):
         l = ls[i]
         if l in ("[[", "[[보기"):
@@ -90,7 +90,7 @@ CSS = "".join("@font-face{font-family:Pre;font-weight:%d;src:url(data:font/ttf;b
 section{position:relative;width:%gpt;height:%gpt;overflow:hidden;break-after:page}section:last-of-type{break-after:auto}.hd{position:absolute;left:%gpt;top:%gpt}
 .cols{position:absolute;left:%gpt;top:%gpt;width:%gpt;height:%gpt}.cols:before{content:"";position:absolute;left:245.25pt;top:0;bottom:0;border-left:.7pt solid #2b2b2b;transform:translateX(-.35pt)}
 .col{position:absolute;top:0;width:245.25pt;height:100%%;padding:1.5pt 11pt 0 7pt;font-size:9.4pt;line-height:16pt;text-align:justify}.col:nth-child(2){left:245.25pt;padding:1.5pt 7pt 0 11pt}
-.lb{font-weight:700;font-size:8.6pt;line-height:12pt;color:%s}.src{text-align:right;font-size:6.9pt;line-height:9pt;margin:8pt 0 5pt;color:#333}
+.lb{font-weight:700;font-size:8.6pt;line-height:12pt;color:%s}.src{font-size:6.9pt;line-height:12pt;color:#333}.ls{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8pt}
 p b{font-size:11.4pt;color:%s;margin-right:4pt}.nb{white-space:nowrap}i{font-style:normal}u{text-decoration:none;font-size:10.4pt;margin-right:3.5pt}
 .bx{border:.8pt solid #333;padding:5pt 8pt 5pt 7pt;margin:5pt 0 6pt}.bx p.c{padding-left:15.4pt;text-indent:-15.4pt}.bx p.k{padding-left:14pt;text-indent:-14pt}.bt{font-weight:700;font-size:8.8pt;line-height:13pt;text-align:center;color:%s;margin-bottom:2pt}
 .an{position:absolute;left:%gpt;top:%gpt;width:%gpt;display:flex;gap:10pt}.an table{flex:1;border-collapse:collapse;align-self:flex-start;font-size:9.4pt;text-align:center;table-layout:fixed}.an th{background:%s;color:#fff;font-size:8.6pt;height:18pt}.an td{border-bottom:.4pt solid #b9cfc6;height:18.2pt;line-height:12pt}.an .m{display:inline-block;height:12pt;vertical-align:middle}.an td b{color:%s}.an tr:last-child td{border-bottom:.9pt solid %s}
