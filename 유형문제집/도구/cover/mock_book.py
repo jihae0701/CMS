@@ -3,16 +3,17 @@
 python3 mock_book.py <문제지.pdf> <해설지.pdf> <나올.pdf> <우리 책 PDF(쪽 번호 숫자 모양)> [책 이름]
 · 가운데 큰 CLIMATH 로고(그림 3조각)를 맨 뒤에 '곱하기'로 다시 그림 → 흰 바탕 그림에 가려 잘리던 곳이 없어짐. 로고가 없던 쪽에도 넣음
 · 해설이 오른쪽(홀수) 쪽에서 시작하도록 필요하면 틀만 있는 짝수 쪽을 끼움. 쪽 번호는 이어서 매기고 윤곽선으로 그림(원고의 Helvetica-Bold는 PDF에 들어 있지 않음)
+· 바닥글은 원고 것을 빼고 CLIMATH(m)과 똑같이 다시 그림(foot_common.place): 짝수 쪽 왼쪽에 '대수', 가운데 세로 선은 바닥 선까지 늘임
 · 문제 첫머리의 1pt짜리 회색 점(한글 표시 그림)을 지움"""
 import os, re, sys
 import pypdf, pymupdf
 from fontTools.pens.recordingPen import RecordingPen
 from fontTools.ttLib import TTFont
 from pypdf.generic import ArrayObject, DecodedStreamObject, DictionaryObject, FloatObject, NameObject, NumberObject
-from foot_common import f, number, setup
+from foot_common import f, place, setup
 Q, A, OUT, REF = sys.argv[1:5]; BOOK = (sys.argv[5:6] or ["대수 모의고사 2027겨울특강"])[0]
 MM = 72 / 25.4; OFF, BL, TW, TH = 15 * MM, 3 * MM, 210 * MM, 285 * MM; MW, MH = TW + 2 * OFF, TH + 2 * OFF
-K = 728.504 / 595.22; G = (0, 0, 364.2, 36.76 + 16.86 * K, K)                      # 쪽 번호 자리(원고와 같음)
+K = 728.504 / 595.22; ENDS = ((56.4, 670.3), (62.3, 676.2)); MID = 364.2                                  # 바닥 선 좌우 끝(짝수·홀수 쪽)·가운데 선(B4 원고)
 FT = TTFont(os.path.join(os.path.dirname(os.path.abspath(__file__)), "fonts/Pretendard-Bold.otf")); GS, CM = FT.getGlyphSet(), FT.getBestCmap(); EM = FT["head"].unitsPerEm
 
 
@@ -108,16 +109,28 @@ def fix67(pg, c):
 
 
 FIX = {3: fix3, 40: fix40, 67: fix67}
+def vline(pdf, i):
+    """원고 쪽의 가운데 세로 선이 아래까지 있는가(그림으로 확인)"""
+    p = pdf[i].get_pixmap(matrix=pymupdf.Matrix(4, 4), clip=pymupdf.Rect(361, 925, 368, 939), colorspace=pymupdf.csGRAY, alpha=False); a = p.samples; w_ = p.stride
+    return all(min(a[y * w_:(y + 1) * w_]) < 200 for y in range(p.height))
+
+
+_q, _a = pymupdf.open(Q), pymupdf.open(A); VL = {i + 1 for i in range(len(_q)) if vline(_q, i)} | {na + 1 + i for i in range(len(_a)) if vline(_a, i)}
+if na > nq and blank[0] + 1 in VL: VL.add(na)
+print("세로 선 없는 쪽", sorted(set(range(1, N + 1)) - VL))
 box = lambda *v: ArrayObject([FloatObject(round(q, 4)) for q in v]); M = marks()
 for i, pg in enumerate(w.pages):
     n = i + 1; c = pg.get_contents().get_data().decode("latin1"); c, m = re.subn(r"q\nBT\n1 0 0 1 \S+ 36\.76001 Tm\n/hebo 11\.8 Tf \[<[0-9a-f]+>\]TJ\nET\nQ", "", c); assert m == 1, n
     if n in FIX: c = FIX[n](pg, c)
+    q = "q %s Do Q" % form(pg, [0.0, 0.0, 728.5, 69.8]); assert c.count(q) == 1, n; c = c.replace(q, "")      # 원고 바닥글
     R = DictionaryObject(pg["/Resources"].get_object()); X = DictionaryObject(R["/XObject"].get_object()); E = DictionaryObject(R.get("/ExtGState", DictionaryObject()).get_object()); F = DictionaryObject(R.get("/Font", DictionaryObject()).get_object())
     F.pop("/hebo", None); E[NameObject("/GMul")] = mul
     for j, h in enumerate((17.28, 74.88, 23.04)): X[NameObject("/WM%d" % j)] = WM[h]
     for k, v in (("/XObject", X), ("/ExtGState", E), ("/Font", F)): R[NameObject(k)] = v
     pg[NameObject("/Resources")] = R; pw, ph = float(pg.mediabox.width), float(pg.mediabox.height); k = TH / ph; assert abs(ph - 1031.811) < .1, ph
-    s = "q %s %s %s %s re W n\nq %s 0 0 %s %s %s cm\nq\n" % (tuple(map(f, (OFF - BL, OFF - BL, TW + 2 * BL, TH + 2 * BL))) + tuple(map(f, (k, k, OFF + (TW - pw * k) / 2, OFF)))) + c + "\nQ\n" + number(n, G) + LOGO + "Q\nQ\n" + M
+    X0 = OFF + (TW - pw * k) / 2; Lx, Rx = ENDS[n % 2]; mid = X0 + MID * k; base = OFF + (35.91 if n % 2 else 35.49)
+    ft = place(n, X0 + Lx * k, X0 + Rx * k, mid, OFF, "대수") + ("q 0 0 0 RG %s w %s %s m %s %s l S Q\n" % (f(.36 * k), f(mid), f(OFF + 92 * k), f(mid), f(base)) if n in VL else "")
+    s = "q %s %s %s %s re W n\nq %s 0 0 %s %s %s cm\nq\n" % (tuple(map(f, (OFF - BL, OFF - BL, TW + 2 * BL, TH + 2 * BL))) + tuple(map(f, (k, k, OFF + (TW - pw * k) / 2, OFF)))) + c + "\nQ\n" + LOGO + "Q\n" + ft + "Q\n" + M
     s += text(OFF + 12 * MM, 5 * MM, 6, "%s  |  %d/%d  |  재단 210x285mm, 도련 3mm" % (BOOK, n, N))
     st = DecodedStreamObject(); st.set_data(s.encode("latin1")); pg[NameObject("/Contents")] = w._add_object(st.flate_encode())
     pg[NameObject("/MediaBox")] = pg[NameObject("/CropBox")] = box(0, 0, MW, MH); pg.pop("/ArtBox", None)

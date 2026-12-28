@@ -1,9 +1,14 @@
 """우리 책 바탕쪽 바닥글(대수 실전·CLIMATH와 같은 모양)을 PDF 명령으로 그리는 공통 도구.
-쓰는 쪽에서 setup(우리 책 PDF) → foot(n, 자리, name). 자리 G = (왼쪽 끝, 오른쪽 끝, 가운데, 바닥 선 높이, 배율 K). 배율 1 = 우리 책 A4 인쇄본."""
+쓰는 쪽에서 setup(우리 책 PDF) → foot(n, 자리, name). 자리 G = (왼쪽 끝, 오른쪽 끝, 가운데, 바닥 선 높이, 배율 K). 배율 1 = 우리 책 A4 인쇄본.
+방학특강 네 권은 place(n, 왼쪽 끝, 오른쪽 끝, 가운데, 재단 아래 끝, 이름)으로 CLIMATH(m)과 똑같이 그린다(2026-12-28 '기준 climath m'):
+바닥 선은 재단 끝에서 짝수 쪽 35.49pt·홀수 쪽 35.91pt(12.5mm), 이름은 배달의민족 주아 9pt, 쪽 번호는 검정."""
 import html, os, re
 import pymupdf
+from fontTools.pens.recordingPen import DecomposingRecordingPen
+from fontTools.ttLib import TTFont
 HERE = os.path.dirname(os.path.abspath(__file__))
 DARK, LINE, EVEN = ".184 .184 .192", ".153 .153 .165", ".376 .392 .376"
+LW, CW = 2.28, 1.98                  # 바닥 선·로고 위 모서리 선 굵기(place 는 CLIMATH(m) 실측값을 씀)
 NUM = "0 0 0"                       # 쪽 번호 색(쓰는 쪽에서 바꿀 수 있음)
 
 
@@ -78,7 +83,7 @@ def climath(x, top, w, col):
 
 
 def number(n, G):
-    L, R, MID, Y0, K = G; s = 9.78 * K; w = sum(DG[c][1] for c in str(n)) * s; x = MID - w / 2; y = Y0 - (788.82 - 771.96) * K; o = "q %s rg\n" % NUM
+    L, R, MID, Y0, K = G; s = 9.78 * K; w = sum(DG[c][1] for c in str(n)) * s; x = MID - w / 2; y = Y0 - (16.8 if n % 2 else 15.66) * K; o = "q %s rg\n" % NUM
     for c in str(n): o += svgpath(DG[c][0], lambda p: (x + p[0] * s, y + p[1] * s)) + "\n"; x += DG[c][1] * s
     return o + "f Q\n"
 
@@ -86,15 +91,42 @@ def number(n, G):
 def foot(n, G, name):
     L, R, MID, Y0, K = G
     if n % 2 == 0:
-        return "q 2.28 w %s RG %s %s m %s %s l S Q\n" % (EVEN, f(L), f(Y0), f(R), f(Y0)) + name(L + 1.56 * K, Y0 - (784.14 - 772.44) * K, 11) + number(n, G)
+        return "q %s w %s RG %s %s m %s %s l S Q\n" % (f(LW), EVEN, f(L), f(Y0), f(R), f(Y0)) + name(L + 1.56 * K, Y0 - (784.14 - 772.44) * K, 11) + number(n, G)
     X = lambda a: R - (557.3 - a) * K; Y = lambda b: Y0 - (b - 771.96) * K; T = lambda p: (X(p[0]), Y(p[1])); q = .5523
-    o = "q 2.28 w %s RG %s %s m %s %s l S\n" % (LINE, f(L), f(Y0), f(X(491.76)), f(Y0))
+    o = "q %s w %s RG %s %s m %s %s l S\n" % (f(LW), LINE, f(L), f(Y0), f(X(491.76)), f(Y0))
     a, b, c, d = 491.22, 497.34, 767.22, 772.8                                  # 왼쪽 위 둥근 모서리
-    o += "1.98 w %s RG %s %s m %s c S\n" % (DARK, f(X(a)), f(Y(d)), " ".join(f(v) for p in ((a, d - (d - c) * q), (b - (b - a) * q, c), (b, c)) for v in T(p)))
+    o += "%s w %s RG %s %s m %s c S\n" % (f(CW), DARK, f(X(a)), f(Y(d)), " ".join(f(v) for p in ((a, d - (d - c) * q), (b - (b - a) * q, c), (b, c)) for v in T(p)))
     o += "%s %s m %s %s l %s %s l S Q\n" % tuple(f(v) for p in ((496.56, 767.22), (521.64, 767.34), (519.44, 772.62)) for v in T(p))
     o += climath(X(491), Y0 + 1.3, 66.3 * K, DARK) + "q %s rg\n" % DARK
     for d, m, t in CMS: o += svgpath(d, lambda p: T((m[0] * p[0] + m[2] * p[1] + m[4], m[1] * p[0] + m[3] * p[1] + m[5]))) + "\n"
     return o + "f Q\n" + number(n, G)
+
+
+def jua(x, y, s, size=9.0, ls=.12):
+    """이름: CLIMATH(m) 바탕쪽과 같은 배달의민족 주아 9pt(한글 11pt), 짙은 회색, 윤곽선"""
+    t = TTFont(os.path.join(HERE, "fonts/BMJUA.ttf")); g, c = t.getGlyphSet(), t.getBestCmap(); k = size / t["head"].unitsPerEm; o = "q %s rg\n" % DARK
+    for ch in s:
+        p = DecomposingRecordingPen(g); g[c[ord(ch)]].draw(p); P = lambda q: "%s %s" % (f(x + q[0] * k), f(y + q[1] * k))
+        for op, a in p.value:
+            if op == "closePath": o += "h\n"
+            elif op in ("moveTo", "lineTo"): o += P(a[0]) + (" m\n" if op == "moveTo" else " l\n"); cur = a[0]
+            elif op == "curveTo": o += " ".join(map(P, a)) + " c\n"; cur = a[-1]
+            else:
+                assert op == "qCurveTo" and a[-1] is not None, op
+                Q = list(a)
+                for i in range(len(Q) - 1):
+                    e = Q[-1] if i == len(Q) - 2 else tuple((Q[i][j] + Q[i + 1][j]) / 2 for j in (0, 1)); q = Q[i]
+                    o += " ".join(map(P, (tuple(cur[j] + 2 / 3 * (q[j] - cur[j]) for j in (0, 1)), tuple(e[j] + 2 / 3 * (q[j] - e[j]) for j in (0, 1)), e))) + " c\n"; cur = e
+        x += g[c[ord(ch)]].width * k + ls
+    return o + "f Q\n"
+
+
+def place(n, L, R, MID, B, name):
+    """CLIMATH(m)과 똑같은 바닥글. 좌표는 나올 PDF 그대로(pt, 아래가 0), B = 재단 아래 끝"""
+    global LW, CW
+    old = LW, CW; LW, CW = 1.86, 1.62
+    o = foot(n, (L, R, MID, B + (35.91 if n % 2 else 35.49), 1), lambda x, y, s: jua(L + 1.56, B + 23.79, name)); LW, CW = old
+    return o
 
 
 def setup(ref):

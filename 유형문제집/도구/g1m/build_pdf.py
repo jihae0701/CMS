@@ -14,7 +14,7 @@ CP = os.path.join(HERE, "../cover/special_front.py"); G = {"__file__": CP}; _a, 
 exec(open(CP, encoding="utf-8").read().split("\nCSS = ")[0], G); sys.argv = _a          # 로고·글자·그러데이션 함수만
 climath, grad, ko = G["climath"], G["grad"], G["ko"]
 PW, PH, T0 = 680.315, 892.913, 42.52                       # 종이(pt), 재단선 자리
-X0, W, YH, HH, YF = 94.9, 490.5, 71.4, 43.94, 806.2        # 본문 왼쪽·폭, 머리띠 위·높이(15.5mm), 바닥 선(재단 끝에서 15.5mm, 대수 모의고사와 같은 높이)
+X0, W, YH, HH, YF = 94.9, 490.5, 71.4, 43.94, 814.9        # 본문 왼쪽·폭, 머리띠 위·높이(15.5mm), 바닥 선(재단 끝에서 12.5mm, CLIMATH(m)·방학특강 모두 같음)
 UP = 77.4 - HH                                             # 머리띠가 처음(77.4pt)보다 줄어든 만큼 아래 것을 올림
 DEEP, INK = "#23594F", "#062A22"
 COVER = [(0, "#2DBE8D"), (.18, "#4CCB9C"), (.36, "#8EDFBE"), (.52, "#D2F3E3"), (.66, "#F8FDFB"), (.8, "#FBFCEF"), (.92, "#E6EDB4"), (1, "#C9DC95")]
@@ -23,7 +23,7 @@ COVER = [(0, "#2DBE8D"), (.18, "#4CCB9C"), (.36, "#8EDFBE"), (.52, "#D2F3E3"), (
 def head(unit):
     return ('<svg class="hd" width="%gpt" height="%gpt" viewBox="0 0 %g %g"><defs>%s</defs><rect width="%g" height="%g" fill="url(#g)"/>' % (W, 116 - UP, W, 116 - UP, grad("g", (0, 0), (W, 30), COVER), W, HH)
             + climath(14.85, HH / 2 - .2, 101.8, "#FFFFFF") + '<rect y="%g" width="%g" height="1.6" fill="%s"/>' % (HH - .8, W, DEEP)
-            + ko(W / 2, HH / 2 + 7.5, 22, "고1 모의고사 대비", INK, "middle", -.01) + ko(W - 9, HH / 2 + 7.5, 7, "원문과 숫자 변형 · 학생용", INK, "end", 0)
+            + ko(W / 2, HH / 2 + 7.5, 22, "고1 모의고사 특강", INK, "middle", -.01) + ko(W - 9, HH / 2 + 7.5, 7, "원문과 숫자 변형 · 학생용", INK, "end", 0)
             + '<rect x="6.3" y="%g" width="477.9" height="25.8" fill="#FFFFFF" stroke="%s" stroke-width="1.2"/>' % (88.6 - UP, DEEP) + ko(W / 2, 105.7 - UP, 11.7, unit, INK, "middle", 0) + "</svg>")
 
 
@@ -84,7 +84,7 @@ for f in SRC:
 mark = lambda: "".join('<div style="position:absolute;background:#000;left:%gpt;top:%gpt;width:%gpt;height:%gpt"></div>' % r for x in (T0, PW - T0) for r in ((x - .13, 11.3, .25, 22.7), (x - .13, PH - 34, .25, 22.7))) + "".join(
     '<div style="position:absolute;background:#000;left:%gpt;top:%gpt;width:%gpt;height:%gpt"></div>' % r for y in (T0, PH - T0) for r in ((11.3, y - .13, 22.7, .25), (PW - 34, y - .13, 22.7, .25)))
 body = "".join('<section>%s%s%s%s<div class="slug">고1 모의고사 방학특강 &nbsp;|&nbsp; %d/%s &nbsp;|&nbsp; 재단 210x285mm, 도련 3mm</div></section>' % (
-    mark(), head(u), '<div class="cols">%s%s</div>' % (problem(*a, 0), problem(*b, 1)) if a else answers(), '<div class="fn">고1 모의고사 대비</div>' if (P1 + i) % 2 == 0 else "", P1 + i, TOT) for i, (u, a, b) in enumerate(pages))
+    mark(), head(u), '<div class="cols">%s%s</div>' % (problem(*a, 0), problem(*b, 1)) if a else answers(), '', P1 + i, TOT) for i, (u, a, b) in enumerate(pages))
 K = os.path.join(HERE, "../npmk/node_modules/katex/dist")
 CSS = "".join("@font-face{font-family:Pre;font-weight:%d;src:url(data:font/ttf;base64,%s)}" % (w, b64(os.path.join(FD, "Pretendard-%s.ttf" % n))) for w, n in ((400, "Regular"), (700, "Bold"))) + """
 @page{size:%gpt %gpt;margin:0}*{margin:0;padding:0;box-sizing:border-box}body{font-family:Pre;color:#000}svg text{font-weight:700}
@@ -94,9 +94,9 @@ section{position:relative;width:%gpt;height:%gpt;overflow:hidden;break-after:pag
 .lb{font-weight:700;font-size:8.6pt;line-height:12pt;color:%s}.src{font-size:6.9pt;line-height:12pt;color:#333}.ls{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8pt}
 p b{font-size:11.4pt;color:%s;margin-right:4pt}.nb{white-space:nowrap}i{font-style:normal}u{text-decoration:none;font-size:10.4pt;margin-right:3.5pt}
 .bx{border:.8pt solid #333;padding:5pt 8pt 5pt 7pt;margin:5pt 0 6pt}.bx p.c{padding-left:15.4pt;text-indent:-15.4pt}.bx p.k{padding-left:14pt;text-indent:-14pt}.bt{font-weight:700;font-size:8.8pt;line-height:13pt;text-align:center;color:%s;margin-bottom:2pt}
-.an{position:absolute;left:%gpt;top:%gpt;width:%gpt;display:flex;gap:10pt}.an table{flex:1;border-collapse:collapse;align-self:flex-start;font-size:9.4pt;text-align:center;table-layout:fixed}.an th{background:%s;color:#fff;font-size:8.6pt;height:18pt}.an td{border-bottom:.4pt solid #b9cfc6;height:20pt;line-height:12pt}.an .m{display:inline-block;height:12pt;vertical-align:middle}.an td b{color:%s}.an tr:last-child td{border-bottom:.9pt solid %s}
+.an{position:absolute;left:%gpt;top:%gpt;width:%gpt;display:flex;gap:10pt}.an table{flex:1;border-collapse:collapse;align-self:flex-start;font-size:9.4pt;text-align:center;table-layout:fixed}.an th{background:%s;color:#fff;font-size:8.6pt;height:18pt}.an td{border-bottom:.4pt solid #b9cfc6;height:20.25pt;line-height:12pt}.an .m{display:inline-block;height:12pt;vertical-align:middle}.an td b{color:%s}.an tr:last-child td{border-bottom:.9pt solid %s}
 .eq{padding-left:18pt;margin:2pt 0;text-align:left}.fig{text-align:center;margin:9pt 0 5pt}.fig img{display:inline-block}
-.ch{display:grid;grid-template-columns:repeat(3,1fr);margin-top:8pt;row-gap:5pt;text-align:left}.slug{position:absolute;left:76.5pt;top:872pt;font-size:6pt;line-height:8pt}.fn{position:absolute;left:96.4pt;top:808.4pt;font-weight:700;font-size:8.6pt;line-height:12pt}
+.ch{display:grid;grid-template-columns:repeat(3,1fr);margin-top:8pt;row-gap:5pt;text-align:left}.slug{position:absolute;left:76.5pt;top:872pt;font-size:6pt;line-height:8pt}
 .katex{font-size:1.09em!important;line-height:1!important}.katex .mspace[style*="0.2222em"]{margin-right:.13em!important}.katex .mspace[style*="0.2778em"]{margin-right:.2em!important}""" % (PW, PH, PW, PH, X0, YH, X0, 193.6 - UP, W, YF - 193.6 + UP, DEEP, DEEP, DEEP, X0, 200 - UP, W, DEEP, DEEP, DEEP)
 HTML = '<!doctype html><meta charset="utf-8"><link rel="stylesheet" href="file://%s/katex.min.css"><script src="file://%s/katex.min.js"></script><style>%s</style>%s<script>document.querySelectorAll(".m").forEach(e=>katex.render(e.textContent,e,{throwOnError:true,macros:{"\\\\s":"\\\\overline{\\\\mathrm{#1}}","\\\\p":"\\\\mathrm{#1}"}}))</script>' % (K, K, CSS, body)
 with tempfile.TemporaryDirectory() as td, sync_playwright() as p:
@@ -118,9 +118,9 @@ with tempfile.TemporaryDirectory() as td, sync_playwright() as p:
     g.pdf(path=os.path.join(td, "b.pdf"), prefer_css_page_size=True, print_background=True); b.close()
     w = pypdf.PdfWriter(clone_from=os.path.join(td, "b.pdf"))
 assert len(w.pages) == len(pages), (len(w.pages), len(pages))
-FC.setup(REF); s = W / (677.48037 - 51.02362); L, R, MID, Y0, KK = 51.02362, 677.48037, 364.252, 1031.811 - 946.77, 728.504 / 595.22
+FC.setup(REF)
 for i, pg in enumerate(w.pages):
-    c = "q %.6f 0 0 %.6f %.4f %.4f cm\n%s\nQ\n" % (s, s, X0 - L * s, (PH - YF) - Y0 * s, FC.foot(P1 + i, (L, R, MID, Y0, KK), lambda *a: ""))
+    c = FC.place(P1 + i, X0, X0 + W, X0 + 245.25, T0, "고1 모의고사 특강")      # 바닥글은 CLIMATH(m)과 똑같이
     pg.merge_page(pypdf.PageObject.create_blank_page(None, PW, PH)); st = DecodedStreamObject(); st.set_data(b"q\n" + pg.get_contents().get_data() + b"\nQ\n" + c.encode("latin1"))
     pg[NameObject("/Contents")] = w._add_object(st.flate_encode())
     pg.mediabox = pg.cropbox = RectangleObject((0, 0, PW, PH)); pg.trimbox = RectangleObject((T0, T0, PW - T0, PH - T0)); pg.bleedbox = RectangleObject((T0 - 8.504, T0 - 8.504, PW - T0 + 8.504, PH - T0 + 8.504))
