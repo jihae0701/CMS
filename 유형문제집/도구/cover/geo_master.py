@@ -38,7 +38,7 @@ def marks():
     return o + "Q\n"
 
 
-setup(REF)
+setup(REF); foot_common.NUM = ".502 .4196 0"                                    # 쪽 번호 색만 원고의 황토색(사용자), 나머지 바닥글은 CLIMATH(m)과 같게
 w = pypdf.PdfWriter(clone_from=SRC); N = len(w.pages); M = marks()
 TXT = re.compile(r"q\n0\.119935 [^\n]*cm\n(?:[^\n]* (?:G|RG|g|rg)\n){2}BT\n/F\d+ [^\n]*Tf\n(?:2 Tr [^\n]*w\n)?1\.0+ 0\.0+ 0\.0+ -1\.0+ \S+ (?:6759|6816)\.0+ Tm\n[^\n]*TJ\nET\nQ\n")
 IMG = re.compile(r"q\n64\.285000 0\.0+ 0\.0+ 20\.857000 482\.141000 17\.621000 cm\n/Im\d+ Do\nQ\n")
