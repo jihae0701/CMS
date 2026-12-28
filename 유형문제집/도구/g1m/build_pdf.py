@@ -1,7 +1,8 @@
 # -*- coding: utf-8 -*-
 """방학특강 '고1 모의고사' 본문 PDF (2026-12-28): 글 파일(uNN.txt) → 재단 210×285 + 도련 3mm, 재단선 표시.
 python3 도구/g1m/build_pdf.py <Pretendard ttf 폴더(otf는 인쇄용 PDF에 Type 3으로 들어가 쓰지 않음)> <우리 책 PDF(바닥글 글자 모양)> <출력.pdf> <첫 쪽 번호> <전체 쪽수> uNN.txt …
-글 표시: '!' 단원 이름, '#번호 출처', '=' 가운데 식, '[[ … ]]' 조건 상자, '{fig 이름 폭pt}', '@' 선지 5개(|), '▶' 정답(인쇄 안 함). 수식은 $LaTeX$.
+글 표시: '!' 단원 이름, '#번호 출처', '=' 가운데 식, '[[ … ]]' 조건 상자, '{fig 이름 [폭pt]}'(폭이 없으면 그림 글씨가 7.5pt가 되는 크기), '@' 선지 5개(|), '▶' 정답(인쇄 안 함). 수식은 $LaTeX$.
+'[[보기' 는 [보기] 상자(ㄱ. ㄴ. ㄷ.). '##번호 출처' 묶음은 <<원래||변형>> 자리만 바꿔 두 문항으로 펼침(출처 끝에 ' 변형', 출처를 모르면 '##번호 '로 두어 빈칸). \s{AB}=선분, \p{A}=점. 글 파일 이름 자리에 '빠른정답'을 쓰면 정답 쪽을 붙임.
 한 쪽 = 왼쪽 원래 문제 N, 오른쪽 변형 문제 N-1. 머리띠: 표지 그러데이션 + 흰 로고(칸 없음), 제목 위 글 없음."""
 import base64, html, os, re, sys, tempfile
 import pypdf
@@ -28,25 +29,26 @@ def head(unit):
 def rich(s):
     """글+수식: 빈칸 없이 이어진 덩어리(수식+조사)는 줄이 나뉘지 않게 묶음"""
     keep = []
-    s = re.sub(r"\$(.+?)\$", lambda m: keep.append(m.group(1)) or "\0%d\0" % (len(keep) - 1), s); assert "$" not in s, s
+    s = re.sub(r"\$(.+?)\$", lambda m: keep.append(m.group(1)) or ("\3" if m.group(1).startswith("\\}") else "") + "\0%d\0" % (len(keep) - 1), s); assert "$" not in s, s
     # 앞 괄호·따옴표 + 수식 + 바로 뒤 한 글자(조사 첫 글자·문장 부호)는 붙여 둠. 나머지 한글은 우리 책처럼 글자 단위로 줄이 나뉨
-    s = re.sub("([(]?(?:\0\\d+\0)+[,.)?]*[가-힣]?[,.)?]*)", "\1\\1\2", html.escape(s, False))
+    s = re.sub("((?:[가-힣]\3)?[(]?(?:\0\\d+\0)+[,.)?]*[가-힣]?[,.)?]*)", "\1\\1\2", html.escape(s, False))
     s = re.sub("\0(\\d+)\0", lambda m: '<i class="m">%s</i>' % html.escape(keep[int(m.group(1))]), s)
-    return s.replace("\1", '<span class="nb">').replace("\2", "</span>").replace("⏎", "<br>")
+    return s.replace("\3", "").replace("\1", '<span class="nb">').replace("\2", "</span>").replace("⏎", "<br>")
 
 
 def problem(no, src, ls, k):
     o = ['<div class="lb">%s</div><div class="src">%s</div>' % (("원래 문제", "변형 문제")[k], html.escape(src))]; first = True; i = 0
     while i < len(ls):
         l = ls[i]
-        if l == "[[":
-            j = ls.index("]]", i); o.append('<div class="bx">%s</div>' % "".join('<p%s>%s</p>' % (' class="c"' if re.match(r"\([가-힣]\) ", x) else "", rich(x)) for x in ls[i + 1:j])); i = j
+        if l in ("[[", "[[보기"):
+            j = ls.index("]]", i); o.append('<div class="bx%s">%s%s</div>' % (" bg" if l != "[[" else "", '<div class="bt">[보기]</div>' if l != "[[" else "", "".join('<p%s>%s</p>' % (' class="c"' if re.match(r"\([가-힣]\) ", x) else ' class="k"' if re.match("[ㄱㄴㄷ]\\. ", x) else "", rich(x)) for x in ls[i + 1:j]))); i = j
         elif l.startswith("{fig "):
-            _, n, w = l.strip("{}").split(); o.append('<div class="fig"><img style="width:%spt" src="data:image/png;base64,%s"></div>' % (w, b64(os.path.join(HERE, "../그림", n + ".png"))))
+            n, *w = l.strip("{}").split()[1:]; w = w[0] if w else "%.1f" % (int.from_bytes(open(os.path.join(HERE, "../그림", n + ".png"), "rb").read(20)[16:], "big") / 3 * .3033)
+            o.append('<div class="fig"><img style="width:%spt" src="data:image/png;base64,%s"></div>' % (w, b64(os.path.join(HERE, "../그림", n + ".png"))))
         elif l.startswith("= "): o.append('<div class="eq"><i class="m">%s</i></div>' % html.escape(l[2:]))
         elif l.startswith("@ "):
             c = [x.strip() for x in l[2:].split("|")]; assert len(c) == 5, l
-            o.append('<div class="ch">%s</div>' % "".join('<span><u>%s</u><i class="m">%s</i></span>' % ("①②③④⑤"[a], html.escape(x)) for a, x in enumerate(c)))
+            o.append('<div class="ch">%s</div>' % "".join('<span><u>%s</u><i%s>%s</i></span>' % ("①②③④⑤"[a], "" if re.search("[ㄱ-ㄷ]", x) else ' class="m"', html.escape(x)) for a, x in enumerate(c)))
         elif l.startswith("▶"): pass
         else: o.append("<p%s>%s%s</p>" % (' class="f"' if first else "", "<b>%s.</b>" % no if first else "", rich(l))); first = False
         i += 1
@@ -54,17 +56,34 @@ def problem(no, src, ls, k):
 
 
 b64 = lambda p: base64.b64encode(open(p, "rb").read()).decode()
-pages = []
+pages, ANS = [], []
+
+
+def expand(t):
+    def two(m):
+        no, src, b = m.groups(); src = src.strip(); pick = lambda k: re.sub(r"<<(.*?)\|\|(.*?)>>", lambda x: x.group(k), b, flags=re.S)
+        return "#%s %s\n%s#%s-1 %s\n%s" % (no, src, pick(1), no, src and src + " 변형", pick(2))
+    return re.sub(r"^##(\S+) ([^\n]*)\n(.*?)(?=^##|\Z)", two, t if t.endswith("\n") else t + "\n", flags=re.S | re.M)
+
+
+def answers():
+    """빠른 정답: 30문항씩 네 묶음(번호 | 원래 | 변형)"""
+    n = -(-len(ANS) // 4); cell = lambda v: v if v in "①②③④⑤" else '<i class="m">%s</i>' % html.escape(v.replace("\\dfrac", "\\tfrac"))
+    return '<div class="an">%s</div>' % "".join("<table><tr><th>번호</th><th>원래</th><th>변형</th></tr>%s</table>" % "".join(
+        "<tr><td><b>%s</b></td><td>%s</td><td>%s</td></tr>" % (a, cell(x), cell(y)) for a, x, y in ANS[k:k + n]) for k in range(0, len(ANS), n))
+
+
 for f in SRC:
-    t = open(f if os.path.exists(f) else os.path.join(HERE, f), encoding="utf-8").read(); unit = re.match(r"!(.*)\n", t).group(1)
+    if f == "빠른정답": pages.append(("빠른 정답", None, None)); continue
+    t = open(f if os.path.exists(f) else os.path.join(HERE, f), encoding="utf-8").read(); t = expand(t); unit = re.match(r"!(.*)\n", t).group(1)
     q = [(m.group(1), m.group(2), m.group(3).strip("\n").split("\n")) for m in re.finditer(r"^#(\S+) ([^\n]*)\n(.*?)(?=^#\S+ |\Z)", t, re.S | re.M)]
     for a, b in zip(q[::2], q[1::2]):
         assert b[0] == a[0] + "-1" and all(any(l.startswith("▶ ") for l in x[2]) for x in (a, b)), a[0]
-        pages.append((unit, a, b))
+        pages.append((unit, a, b)); ANS.append((a[0], *(next(l[2:].strip() for l in x[2] if l.startswith("▶ ")) for x in (a, b))))
 mark = lambda: "".join('<div style="position:absolute;background:#000;left:%gpt;top:%gpt;width:%gpt;height:%gpt"></div>' % r for x in (T0, PW - T0) for r in ((x - .13, 11.3, .25, 22.7), (x - .13, PH - 34, .25, 22.7))) + "".join(
     '<div style="position:absolute;background:#000;left:%gpt;top:%gpt;width:%gpt;height:%gpt"></div>' % r for y in (T0, PH - T0) for r in ((11.3, y - .13, 22.7, .25), (PW - 34, y - .13, 22.7, .25)))
-body = "".join('<section>%s%s<div class="cols">%s%s</div>%s<div class="slug">고1 모의고사 방학특강 &nbsp;|&nbsp; %d/%s &nbsp;|&nbsp; 재단 210x285mm, 도련 3mm</div></section>' % (
-    mark(), head(u), problem(*a, 0), problem(*b, 1), '<div class="fn">고1 모의고사 대비</div>' if (P1 + i) % 2 == 0 else "", P1 + i, TOT) for i, (u, a, b) in enumerate(pages))
+body = "".join('<section>%s%s%s%s<div class="slug">고1 모의고사 방학특강 &nbsp;|&nbsp; %d/%s &nbsp;|&nbsp; 재단 210x285mm, 도련 3mm</div></section>' % (
+    mark(), head(u), '<div class="cols">%s%s</div>' % (problem(*a, 0), problem(*b, 1)) if a else answers(), '<div class="fn">고1 모의고사 대비</div>' if (P1 + i) % 2 == 0 else "", P1 + i, TOT) for i, (u, a, b) in enumerate(pages))
 K = os.path.join(HERE, "../npmk/node_modules/katex/dist")
 CSS = "".join("@font-face{font-family:Pre;font-weight:%d;src:url(data:font/ttf;base64,%s)}" % (w, b64(os.path.join(FD, "Pretendard-%s.ttf" % n))) for w, n in ((400, "Regular"), (700, "Bold"))) + """
 @page{size:%gpt %gpt;margin:0}*{margin:0;padding:0;box-sizing:border-box}body{font-family:Pre;color:#000}svg text{font-weight:700}
@@ -73,10 +92,12 @@ section{position:relative;width:%gpt;height:%gpt;overflow:hidden;break-after:pag
 .col{position:absolute;top:0;width:245.25pt;height:100%%;padding:1.5pt 11pt 0 7pt;font-size:9.4pt;line-height:16pt;text-align:justify}.col:nth-child(2){left:245.25pt;padding:1.5pt 7pt 0 11pt}
 .lb{font-weight:700;font-size:8.6pt;line-height:12pt;color:%s}.src{text-align:right;font-size:6.9pt;line-height:9pt;margin:8pt 0 5pt;color:#333}
 p b{font-size:11.4pt;color:%s;margin-right:4pt}.nb{white-space:nowrap}i{font-style:normal}u{text-decoration:none;font-size:10.4pt;margin-right:3.5pt}
-.bx{border:.8pt solid #333;padding:5pt 8pt 5pt 7pt;margin:5pt 0 6pt}.bx p.c{padding-left:15.4pt;text-indent:-15.4pt}.eq{padding-left:18pt;margin:2pt 0;text-align:left}.fig{text-align:center;margin:9pt 0 5pt}.fig img{display:inline-block}
+.bx{border:.8pt solid #333;padding:5pt 8pt 5pt 7pt;margin:5pt 0 6pt}.bx p.c{padding-left:15.4pt;text-indent:-15.4pt}.bx p.k{padding-left:14pt;text-indent:-14pt}.bt{font-weight:700;font-size:8.8pt;line-height:13pt;text-align:center;color:%s;margin-bottom:2pt}
+.an{position:absolute;left:%gpt;top:%gpt;width:%gpt;display:flex;gap:10pt}.an table{flex:1;border-collapse:collapse;align-self:flex-start;font-size:9.4pt;text-align:center;table-layout:fixed}.an th{background:%s;color:#fff;font-size:8.6pt;height:18pt}.an td{border-bottom:.4pt solid #b9cfc6;height:18.2pt;line-height:12pt}.an .m{display:inline-block;height:12pt;vertical-align:middle}.an td b{color:%s}.an tr:last-child td{border-bottom:.9pt solid %s}
+.eq{padding-left:18pt;margin:2pt 0;text-align:left}.fig{text-align:center;margin:9pt 0 5pt}.fig img{display:inline-block}
 .ch{display:grid;grid-template-columns:repeat(3,1fr);margin-top:8pt;row-gap:5pt;text-align:left}.slug{position:absolute;left:76.5pt;top:872pt;font-size:6pt;line-height:8pt}.fn{position:absolute;left:96.4pt;top:786pt;font-weight:700;font-size:8.6pt;line-height:12pt}
-.katex{font-size:1.09em!important;line-height:1!important}.katex .mspace[style*="0.2222em"]{margin-right:.13em!important}.katex .mspace[style*="0.2778em"]{margin-right:.2em!important}""" % (PW, PH, PW, PH, X0, YH, X0, 193.6, W, YF - 193.6, DEEP, DEEP)
-HTML = '<!doctype html><meta charset="utf-8"><link rel="stylesheet" href="file://%s/katex.min.css"><script src="file://%s/katex.min.js"></script><style>%s</style>%s<script>document.querySelectorAll(".m").forEach(e=>katex.render(e.textContent,e,{throwOnError:true}))</script>' % (K, K, CSS, body)
+.katex{font-size:1.09em!important;line-height:1!important}.katex .mspace[style*="0.2222em"]{margin-right:.13em!important}.katex .mspace[style*="0.2778em"]{margin-right:.2em!important}""" % (PW, PH, PW, PH, X0, YH, X0, 193.6, W, YF - 193.6, DEEP, DEEP, DEEP, X0, 200, W, DEEP, DEEP, DEEP)
+HTML = '<!doctype html><meta charset="utf-8"><link rel="stylesheet" href="file://%s/katex.min.css"><script src="file://%s/katex.min.js"></script><style>%s</style>%s<script>document.querySelectorAll(".m").forEach(e=>katex.render(e.textContent,e,{throwOnError:true,macros:{"\\\\s":"\\\\overline{\\\\mathrm{#1}}","\\\\p":"\\\\mathrm{#1}"}}))</script>' % (K, K, CSS, body)
 with tempfile.TemporaryDirectory() as td, sync_playwright() as p:
     h = os.path.join(td, "b.html"); open(h, "w", encoding="utf-8").write(HTML)
     b = p.chromium.launch(executable_path=os.environ.get("CHROME", "/opt/pw-browsers/chromium")); g = b.new_page(); err = []; g.on("pageerror", lambda e: err.append(str(e)))
