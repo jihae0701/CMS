@@ -2,7 +2,7 @@
 """방학특강 '고1 모의고사' 본문 PDF (2026-12-28): 글 파일(uNN.txt) → 재단 210×285 + 도련 3mm, 재단선 표시.
 python3 도구/g1m/build_pdf.py <Pretendard ttf 폴더(otf는 인쇄용 PDF에 Type 3으로 들어가 쓰지 않음)> <우리 책 PDF(바닥글 글자 모양)> <출력.pdf> <첫 쪽 번호> <전체 쪽수> uNN.txt …
 글 표시: '!' 단원 이름, '#번호 출처', '=' 가운데 식, '[[ … ]]' 조건 상자, '{fig 이름 폭pt}', '@' 선지 5개(|), '▶' 정답(인쇄 안 함). 수식은 $LaTeX$.
-한 쪽 = 왼쪽 원래 문제 N, 오른쪽 변형 문제 N-1. 머리띠: 표지 그러데이션 + 흰 로고(칸 없음) + '방학특강'."""
+한 쪽 = 왼쪽 원래 문제 N, 오른쪽 변형 문제 N-1. 머리띠: 표지 그러데이션 + 흰 로고(칸 없음), 제목 위 글 없음."""
 import base64, html, os, re, sys, tempfile
 import pypdf
 from pypdf.generic import DecodedStreamObject, NameObject, RectangleObject
@@ -21,7 +21,7 @@ COVER = [(0, "#2DBE8D"), (.18, "#4CCB9C"), (.36, "#8EDFBE"), (.52, "#D2F3E3"), (
 def head(unit):
     return ('<svg class="hd" width="%gpt" height="116pt" viewBox="0 0 %g 116"><defs>%s</defs><rect width="%g" height="%g" fill="url(#g)"/>' % (W, W, grad("g", (0, 0), (W, 30), COVER), W, HH)
             + climath(14.85, 40.3, 101.8, "#FFFFFF") + '<rect y="%g" width="%g" height="1.6" fill="%s"/>' % (HH - .8, W, DEEP)
-            + ko(W / 2, 14.6, 10, "방학특강", INK, "middle", 0) + ko(W / 2, 48, 22, "고1 모의고사 대비", INK, "middle", -.01) + ko(W - 9, 60.5, 7, "원문과 숫자 변형 · 학생용", INK, "end", 0)
+            + ko(W / 2, 48, 22, "고1 모의고사 대비", INK, "middle", -.01) + ko(W - 9, 60.5, 7, "원문과 숫자 변형 · 학생용", INK, "end", 0)
             + '<rect x="6.3" y="88.6" width="477.9" height="25.8" fill="#FFFFFF" stroke="%s" stroke-width="1.2"/>' % DEEP + ko(W / 2, 105.7, 11.7, unit, INK, "middle", 0) + "</svg>")
 
 
