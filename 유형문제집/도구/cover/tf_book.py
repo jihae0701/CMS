@@ -115,8 +115,8 @@ for n, (k, a) in enumerate(plan, 1):
         pg = w.add_page(R[k].pages[a]); c, msg = tf_patch.fix(k, a + 1, pg.get_contents().get_data())
         if msg: log.append((n, k, a + 1, msg))
         x0, y0, x1, y1 = map(float, pg.mediabox); assert x0 == y0 == 0 and not pg.get("/Rotate", 0) and (a % 2 == 0) == (n % 2 == 1)
-        G = (55.5, 557.3, 306.3, 70.04, 1) if n % 2 else (37.02, 537.9, 287.76, 69.62, 1); z = TH / y1; x = OFF + (TW - x1 * z) / 2
-        s = (BLEED + "q %s 0 0 %s %s %s cm\nq\n" % tuple(map(f, (z, z, x, OFF)))).encode() + c + ("\nQ\n%sQ\nQ\n%s" % (foot_common.number(n, G), M)).encode()
+        G = (55.5, 557.3, 306.3, 70.04, 1) if n % 2 else (37.02, 537.9, 287.76, 69.62, 1); z = 1.0; x = OFF + (TW - x1 * z) / 2          # CLIMATH(m)처럼 A4를 100%로 위에 맞춤(아래 빈 12mm는 재단)
+        s = (BLEED + "q %s 0 0 %s %s %s cm\nq\n" % tuple(map(f, (z, z, x, OFF + TH - y1 * z)))).encode() + c + ("\nQ\n%sQ\nQ\n%s" % (foot_common.number(n, G), M)).encode()
     s = s if isinstance(s, bytes) else s.encode()
     s += text(OFF + 12 * MM, 5 * MM, 6, "%s  |  %d/%d  |  재단 210x285mm, 도련 3mm" % (BOOK, n, N)).encode()
     st = DecodedStreamObject(); st.set_data(s); pg[NameObject("/Contents")] = w._add_object(st.flate_encode())
