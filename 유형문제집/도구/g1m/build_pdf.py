@@ -14,7 +14,7 @@ CP = os.path.join(HERE, "../cover/special_front.py"); G = {"__file__": CP}; _a, 
 exec(open(CP, encoding="utf-8").read().split("\nCSS = ")[0], G); sys.argv = _a          # 로고·글자·그러데이션 함수만
 climath, grad, ko = G["climath"], G["grad"], G["ko"]
 PW, PH, T0 = 680.315, 892.913, 42.52                       # 종이(pt), 재단선 자리
-X0, W, YH, HH, YF = 94.9, 490.5, 71.4, 77.4, 783.8         # 본문 왼쪽·폭, 머리띠 위·높이, 바닥 선
+X0, W, YH, HH, YF = 94.9, 490.5, 71.4, 77.4, 809.9         # 본문 왼쪽·폭, 머리띠 위·높이, 바닥 선(재단 끝에서 14.2mm, 기하 특강과 같은 높이)
 DEEP, INK = "#23594F", "#062A22"
 COVER = [(0, "#2DBE8D"), (.18, "#4CCB9C"), (.36, "#8EDFBE"), (.52, "#D2F3E3"), (.66, "#F8FDFB"), (.8, "#FBFCEF"), (.92, "#E6EDB4"), (1, "#C9DC95")]
 
@@ -93,9 +93,9 @@ section{position:relative;width:%gpt;height:%gpt;overflow:hidden;break-after:pag
 .lb{font-weight:700;font-size:8.6pt;line-height:12pt;color:%s}.src{font-size:6.9pt;line-height:12pt;color:#333}.ls{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8pt}
 p b{font-size:11.4pt;color:%s;margin-right:4pt}.nb{white-space:nowrap}i{font-style:normal}u{text-decoration:none;font-size:10.4pt;margin-right:3.5pt}
 .bx{border:.8pt solid #333;padding:5pt 8pt 5pt 7pt;margin:5pt 0 6pt}.bx p.c{padding-left:15.4pt;text-indent:-15.4pt}.bx p.k{padding-left:14pt;text-indent:-14pt}.bt{font-weight:700;font-size:8.8pt;line-height:13pt;text-align:center;color:%s;margin-bottom:2pt}
-.an{position:absolute;left:%gpt;top:%gpt;width:%gpt;display:flex;gap:10pt}.an table{flex:1;border-collapse:collapse;align-self:flex-start;font-size:9.4pt;text-align:center;table-layout:fixed}.an th{background:%s;color:#fff;font-size:8.6pt;height:18pt}.an td{border-bottom:.4pt solid #b9cfc6;height:18.2pt;line-height:12pt}.an .m{display:inline-block;height:12pt;vertical-align:middle}.an td b{color:%s}.an tr:last-child td{border-bottom:.9pt solid %s}
+.an{position:absolute;left:%gpt;top:%gpt;width:%gpt;display:flex;gap:10pt}.an table{flex:1;border-collapse:collapse;align-self:flex-start;font-size:9.4pt;text-align:center;table-layout:fixed}.an th{background:%s;color:#fff;font-size:8.6pt;height:18pt}.an td{border-bottom:.4pt solid #b9cfc6;height:19pt;line-height:12pt}.an .m{display:inline-block;height:12pt;vertical-align:middle}.an td b{color:%s}.an tr:last-child td{border-bottom:.9pt solid %s}
 .eq{padding-left:18pt;margin:2pt 0;text-align:left}.fig{text-align:center;margin:9pt 0 5pt}.fig img{display:inline-block}
-.ch{display:grid;grid-template-columns:repeat(3,1fr);margin-top:8pt;row-gap:5pt;text-align:left}.slug{position:absolute;left:76.5pt;top:872pt;font-size:6pt;line-height:8pt}.fn{position:absolute;left:96.4pt;top:786pt;font-weight:700;font-size:8.6pt;line-height:12pt}
+.ch{display:grid;grid-template-columns:repeat(3,1fr);margin-top:8pt;row-gap:5pt;text-align:left}.slug{position:absolute;left:76.5pt;top:872pt;font-size:6pt;line-height:8pt}.fn{position:absolute;left:96.4pt;top:812.1pt;font-weight:700;font-size:8.6pt;line-height:12pt}
 .katex{font-size:1.09em!important;line-height:1!important}.katex .mspace[style*="0.2222em"]{margin-right:.13em!important}.katex .mspace[style*="0.2778em"]{margin-right:.2em!important}""" % (PW, PH, PW, PH, X0, YH, X0, 193.6, W, YF - 193.6, DEEP, DEEP, DEEP, X0, 200, W, DEEP, DEEP, DEEP)
 HTML = '<!doctype html><meta charset="utf-8"><link rel="stylesheet" href="file://%s/katex.min.css"><script src="file://%s/katex.min.js"></script><style>%s</style>%s<script>document.querySelectorAll(".m").forEach(e=>katex.render(e.textContent,e,{throwOnError:true,macros:{"\\\\s":"\\\\overline{\\\\mathrm{#1}}","\\\\p":"\\\\mathrm{#1}"}}))</script>' % (K, K, CSS, body)
 with tempfile.TemporaryDirectory() as td, sync_playwright() as p:
