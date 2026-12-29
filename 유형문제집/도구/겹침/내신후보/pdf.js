@@ -1,0 +1,4 @@
+const fs=require('fs'),k=require('./katex/katex.js'),{chromium}=require('playwright');(async()=>{let bad=0;
+let h=fs.readFileSync('c.html','utf8').replace(/\$([^$]+)\$/g,(m,e)=>{try{return k.renderToString(e.replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/\\frac/g,'\\dfrac'),{throwOnError:true})}catch(x){bad++;console.log(e,x.message);return m}});
+fs.writeFileSync('r.html',h);console.log('bad',bad,'남은$',(h.replace(/<annotation[\s\S]*?<\/annotation>/g,'').match(/\$/g)||[]).length);
+const b=await chromium.launch();const p=await b.newPage();await p.goto('file://'+process.cwd()+'/r.html');await p.evaluate(()=>document.fonts.ready);await p.pdf({path:'c.pdf',format:'A4',printBackground:true,displayHeaderFooter:true,headerTemplate:'<i></i>',footerTemplate:'<div style="font-size:9px;width:100%;text-align:center"><span class=pageNumber></span> / <span class=totalPages></span></div>',margin:{top:'12mm',bottom:'14mm',left:'13mm',right:'13mm'}});await b.close()})()
