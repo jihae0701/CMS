@@ -5,11 +5,12 @@ python3 -I naesin.py 글폴더 출력.json "설명"
 import re, glob, json, os, sys, collections
 HEAD = re.compile(r'^\[20\d\d년 [^\]]*고사 [^\]]*\]$')
 WR = re.compile(r'^\s*[\[<(〈【]?\s*(논술형|서답형|서술형|주관식|단답형)[^\n]{0,12}')
-JUNK = re.compile(r'^(\[그림\]|\[표\]|20\d\d|1학기|기말|중간|\d\.\d점|이 름|점 수|성명|과목코드|\s)+$')
+JUNK = re.compile(r'^(--|\S*고등학교|1학년|공통|공통수학 ?1|선택형.*점|서답형.*점|\*지문\*|\[그림\]|\[표\]|20\d\d년?|1학기|중간고사|기말고사|다항식\S* ~ .*|기말|중간|\d\.\d점|이 름|점 수|성명|과목코드|\s)+$')
 CH = str.maketrans('➀➁➂➃➄❶❷❸❹❺', '①②③④⑤①②③④⑤')
 
 def norm(l):
-    return re.sub(r'\$\s*([①-⑤])\s*\$', r'\1', l.translate(CH))
+    l = l.translate(CH)
+    return re.sub(r'\$\s*([①-⑤])\s*\$', r'\1', l) if '정답' in l else l      # 보기 줄은 '$..$ ② $..$'라 건드리지 않는다
 
 def split(t):
     L = [norm(l) for l in t.split('\n') if l.strip()]

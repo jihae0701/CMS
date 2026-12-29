@@ -16,189 +16,189 @@
    "id": "2024_1-2_기말_성문고-1",
    "src": "2024_1-2_기말_성문고",
    "unit": "경우의 수·순열과 조합",
-   "q": "2024년 2학기 기말고사\n성문고 1학년\n고등수학(하) / 함수 ~ 조합\n두 함수  $f LEFT ( x  RIGHT ) =2x +3$ ,  $g LEFT ( x  RIGHT ) = 5x- 2$ 가  $LEFT (  f circ g  RIGHT ) LEFT ( a RIGHT ) = 9$ 를 만족시킬 때, 상수  $a$ 의 값은? [4.2점]\n$f LEFT ( g LEFT ( a RIGHT ) RIGHT )=f LEFT ( 5a-2 RIGHT )=2 LEFT ( 5a-2 RIGHT )+3  =10a-1 =9 `,$   $a=1$\n①  $1②2③3$\n④  $4⑤5$",
+   "q": "2024년 2학기 기말고사\n성문고 1학년\n고등수학(하) / 함수 ~ 조합\n두 함수  $f LEFT ( x  RIGHT ) =2x +3$ ,  $g LEFT ( x  RIGHT ) = 5x- 2$ 가  $LEFT (  f circ g  RIGHT ) LEFT ( a RIGHT ) = 9$ 를 만족시킬 때, 상수  $a$ 의 값은? [4.2점]\n$f LEFT ( g LEFT ( a RIGHT ) RIGHT )=f LEFT ( 5a-2 RIGHT )=2 LEFT ( 5a-2 RIGHT )+3  =10a-1 =9 `,$   $a=1$\n①  $1$ ②  $2$ ③  $3$\n④  $4$ ⑤  $5$",
    "ans": "①"
   },
   {
    "id": "2024_1-2_기말_성문고-2",
    "src": "2024_1-2_기말_성문고",
    "unit": "다항식의 연산(?)",
-   "q": "$x =root2$ 일 때,  ${root x+1 + root x-1 }  over {  rootx+1 - root x-1 }$ 의 값은? [4.2점]\n${sqrtx+1 + sqrtx-1} over {sqrtx+1 - sqrtx-1} times {sqrtx+1 + sqrtx-1} over {sqrtx+1 + sqrtx-1}$\n$= { LEFT ( x+1 RIGHT )+ LEFT ( x-1 RIGHT )+2 sqrt{ LEFT ( x+1 RIGHT ) LEFT ( x-1 RIGHT )}} over { LEFT ( x+1 RIGHT )- LEFT ( x-1 RIGHT )}$\n$= {2x+2 sqrt{x^2 -1}} over 2$  $=x+ sqrt{x^2 -1}$  $=sqrt2 +1$\n①  $root3 +1②root3 -1③root 2 +1$\n④  $root 2 -1⑤root3 +2$",
+   "q": "$x =root2$ 일 때,  ${root x+1 + root x-1 }  over {  rootx+1 - root x-1 }$ 의 값은? [4.2점]\n${sqrtx+1 + sqrtx-1} over {sqrtx+1 - sqrtx-1} times {sqrtx+1 + sqrtx-1} over {sqrtx+1 + sqrtx-1}$\n$= { LEFT ( x+1 RIGHT )+ LEFT ( x-1 RIGHT )+2 sqrt{ LEFT ( x+1 RIGHT ) LEFT ( x-1 RIGHT )}} over { LEFT ( x+1 RIGHT )- LEFT ( x-1 RIGHT )}$\n$= {2x+2 sqrt{x^2 -1}} over 2$  $=x+ sqrt{x^2 -1}$  $=sqrt2 +1$\n①  $root3 +1$ ②  $root3 -1$ ③  $root 2 +1$\n④  $root 2 -1$ ⑤  $root3 +2$",
    "ans": "③"
   },
   {
    "id": "2024_1-2_기말_성문고-3",
    "src": "2024_1-2_기말_성문고",
    "unit": "공통수학2(집합·명제·함수)",
-   "q": "함수  $f LEFT ( x  RIGHT ) =ax +b$ 가  $f LEFT ( 1  RIGHT ) =3$ ,  $f `^-1 LEFT ( -1  RIGHT ) =3$ 을 만족시킬 때,  $f LEFT (  -1 RIGHT )$ 의 값은? [4.3점]\n$f^-1 LEFT ( -1 RIGHT )=3$ 이므로  $f LEFT ( 3 RIGHT )=-1$ 이고  $cases{` f LEFT ( 1 RIGHT )=a+b=3 #` f LEFT ( 3 RIGHT )=3a+b=-1}$\n두 조건을 연립하면  $a=-2 `,$   $b=5 `,$   $f LEFT ( -1 RIGHT )=-a+b=7$\n①  $1②3③5$ \n④  $7⑤9$",
+   "q": "함수  $f LEFT ( x  RIGHT ) =ax +b$ 가  $f LEFT ( 1  RIGHT ) =3$ ,  $f `^-1 LEFT ( -1  RIGHT ) =3$ 을 만족시킬 때,  $f LEFT (  -1 RIGHT )$ 의 값은? [4.3점]\n$f^-1 LEFT ( -1 RIGHT )=3$ 이므로  $f LEFT ( 3 RIGHT )=-1$ 이고  $cases{` f LEFT ( 1 RIGHT )=a+b=3 #` f LEFT ( 3 RIGHT )=3a+b=-1}$\n두 조건을 연립하면  $a=-2 `,$   $b=5 `,$   $f LEFT ( -1 RIGHT )=-a+b=7$\n①  $1$ ②  $3$ ③  $5$ \n④  $7$ ⑤  $9$",
    "ans": "④"
   },
   {
    "id": "2024_1-2_기말_성문고-4",
    "src": "2024_1-2_기말_성문고",
    "unit": "부등식",
-   "q": "모든 실수  $x$ 에 대하여  $root { x^2 -kx +4 k }$ 의 값이 실수가 되도록 하는 정수  $k$ 의 개수는? [4.4점]\n부등식  $x^2 -kx+4k ge0$ 의 해가 모든 실수이므로\n방정식  $x^2 -kx+4k =0$ 의 판별식  $D le0$\n$D= k^2 -16k =k LEFT ( k-16 RIGHT )le0 `,$   $0 le k le 16$\n따라서 정수  $k$ 의 개수는  $LEFT ( 16-0 RIGHT )+1 = 17$\n①  $15②17③19$\n④  $21⑤23$",
+   "q": "모든 실수  $x$ 에 대하여  $root { x^2 -kx +4 k }$ 의 값이 실수가 되도록 하는 정수  $k$ 의 개수는? [4.4점]\n부등식  $x^2 -kx+4k ge0$ 의 해가 모든 실수이므로\n방정식  $x^2 -kx+4k =0$ 의 판별식  $D le0$\n$D= k^2 -16k =k LEFT ( k-16 RIGHT )le0 `,$   $0 le k le 16$\n따라서 정수  $k$ 의 개수는  $LEFT ( 16-0 RIGHT )+1 = 17$\n①  $15$ ②  $17$ ③  $19$\n④  $21$ ⑤  $23$",
    "ans": "②"
   },
   {
    "id": "2024_1-2_기말_성문고-5",
    "src": "2024_1-2_기말_성문고",
    "unit": "다항식의 연산(?)",
-   "q": "$LEFT ( a+b+c RIGHT ) LEFT ( p+q RIGHT ) LEFT ( x+y+z RIGHT )$ 를 전개하였을 때, 모든 항의 개수는? [4.4점]\n$3 times2 times3 =18$\n①  $6②9③12$\n④  $15⑤18$",
+   "q": "$LEFT ( a+b+c RIGHT ) LEFT ( p+q RIGHT ) LEFT ( x+y+z RIGHT )$ 를 전개하였을 때, 모든 항의 개수는? [4.4점]\n$3 times2 times3 =18$\n①  $6$ ②  $9$ ③  $12$\n④  $15$ ⑤  $18$",
    "ans": "⑤"
   },
   {
    "id": "2024_1-2_기말_성문고-6",
    "src": "2024_1-2_기말_성문고",
    "unit": "경우의 수·순열과 조합",
-   "q": "여학생  $3$ 명과 남학생  $3$ 명을 일렬로 세울 때, 맨 앞에는 남학생이 서고 남학생끼리는 서로 이웃하지 않는 경우의 수는? [4.5점]\n여학색  $3$ 명을 일렬로 세우고, 남학생 중 맨 앞에 설 한 명을 고른 뒤,\n첫 번째 여학생 이후 사이사이 및 맨 끝 중 두 자리에 나머지 두 명을 배치\n$3! times _3 C_1 times _3 P_2 = 6 times3 times6 = 108$\n①  $36②72③108$\n④  $144⑤180$",
+   "q": "여학생  $3$ 명과 남학생  $3$ 명을 일렬로 세울 때, 맨 앞에는 남학생이 서고 남학생끼리는 서로 이웃하지 않는 경우의 수는? [4.5점]\n여학색  $3$ 명을 일렬로 세우고, 남학생 중 맨 앞에 설 한 명을 고른 뒤,\n첫 번째 여학생 이후 사이사이 및 맨 끝 중 두 자리에 나머지 두 명을 배치\n$3! times _3 C_1 times _3 P_2 = 6 times3 times6 = 108$\n①  $36$ ②  $72$ ③  $108$\n④  $144$ ⑤  $180$",
    "ans": "③"
   },
   {
    "id": "2024_1-2_기말_성문고-7",
    "src": "2024_1-2_기말_성문고",
    "unit": "이차함수",
-   "q": "$2 le x le 5$ 인 임의의 실수  $x$ 에 대하여  $ax+2 le 2x over x-1 le bx +2$ 가 항상 성립할 때,  $a$ 의 최댓값과  $b$ 의 최솟값의 합은? [4.6점]\n$ax+2 le 2 over x-1 +2 le bx+2 `,$   $ax le 2 over x-1 le bx$\n$y= 2 overx-1$ 의 그래프는  $x ne1$ 인 각 정의역에서 감소하고\n$x=2$ 일 때  $y=2 `,$   $x=5$ 일 때  $1 over2$ 이므로\n$y=ax$ 가 점  $LEFT ( 5 `,`` 1 over2 RIGHT )$ 을 지날 때  $a$ 의 최댓값  $1 over 10$\n$y=bx$ 가 점  $LEFT ( 2 `,``2 RIGHT )$ 를 지날 때  $b$ 의 최솟값  $1$\n따라서  $a$ 의 최댓값과  $b$ 의 최솟값의 합은  $11 over10$\n[그림]\n①  $3 over 5②4 over 5③7 over 10$\n④  $9 over 10⑤11 over 10$",
+   "q": "$2 le x le 5$ 인 임의의 실수  $x$ 에 대하여  $ax+2 le 2x over x-1 le bx +2$ 가 항상 성립할 때,  $a$ 의 최댓값과  $b$ 의 최솟값의 합은? [4.6점]\n$ax+2 le 2 over x-1 +2 le bx+2 `,$   $ax le 2 over x-1 le bx$\n$y= 2 overx-1$ 의 그래프는  $x ne1$ 인 각 정의역에서 감소하고\n$x=2$ 일 때  $y=2 `,$   $x=5$ 일 때  $1 over2$ 이므로\n$y=ax$ 가 점  $LEFT ( 5 `,`` 1 over2 RIGHT )$ 을 지날 때  $a$ 의 최댓값  $1 over 10$\n$y=bx$ 가 점  $LEFT ( 2 `,``2 RIGHT )$ 를 지날 때  $b$ 의 최솟값  $1$\n따라서  $a$ 의 최댓값과  $b$ 의 최솟값의 합은  $11 over10$\n[그림]\n①  $3 over 5$ ②  $4 over 5$ ③  $7 over 10$\n④  $9 over 10$ ⑤  $11 over 10$",
    "ans": "⑤"
   },
   {
    "id": "2024_1-2_기말_성문고-8",
    "src": "2024_1-2_기말_성문고",
    "unit": "공통수학2(집합·명제·함수)",
-   "q": "두 유리함수  $y= 2x-1 over x-k$ ,  $y= -kx+1 over x-1$ 의 그래프의 점근선으로 둘러싸인 부분의 넓이가  $40$ 일 때, 양수  $k$ 의 값은? [4.7점]\n두 곡선의 점근선은 각각  $cases{` x=k #` y=2}$  그리고  $cases{` x=1 #` y=-k}$ 이고 사각형의 넓이는,\n$left|k-1 right|times left|2- LEFT ( -k RIGHT )right|$  $= left|k-1 right|left|k+2 right|$  $=left| LEFT ( k-1 RIGHT ) LEFT ( k+2 RIGHT )right|$\n$= left|k^2 +k-2 right|$  $=40$ 에서\n$k^2 +k-2=-40$ 은 실근을 갖지 않고,\n$k^2 +k-2 =40 `,$   $k^2 +k-42= LEFT ( k+7 RIGHT ) LEFT ( k-6 RIGHT )=0 `,$   $k=6$\n①  $6②7③8$\n④  $9⑤10$",
+   "q": "두 유리함수  $y= 2x-1 over x-k$ ,  $y= -kx+1 over x-1$ 의 그래프의 점근선으로 둘러싸인 부분의 넓이가  $40$ 일 때, 양수  $k$ 의 값은? [4.7점]\n두 곡선의 점근선은 각각  $cases{` x=k #` y=2}$  그리고  $cases{` x=1 #` y=-k}$ 이고 사각형의 넓이는,\n$left|k-1 right|times left|2- LEFT ( -k RIGHT )right|$  $= left|k-1 right|left|k+2 right|$  $=left| LEFT ( k-1 RIGHT ) LEFT ( k+2 RIGHT )right|$\n$= left|k^2 +k-2 right|$  $=40$ 에서\n$k^2 +k-2=-40$ 은 실근을 갖지 않고,\n$k^2 +k-2 =40 `,$   $k^2 +k-42= LEFT ( k+7 RIGHT ) LEFT ( k-6 RIGHT )=0 `,$   $k=6$\n①  $6$ ②  $7$ ③  $8$\n④  $9$ ⑤  $10$",
    "ans": "①"
   },
   {
    "id": "2024_1-2_기말_성문고-9",
    "src": "2024_1-2_기말_성문고",
    "unit": "공통수학2(집합·명제·함수)",
-   "q": "두 유리함수  $y= 6x+1 over ax+6$ ,  $y= bx+1 over 5x-6$ 의 그래프가 직선  $y=x$ 에 대하여 대칭일 때,  $a-b$ 의 값은? (단,  $a$ ,  $b$ 는 상수) [4.7점]\n$y= 6x+1 over ax+6$ 을  $y=x$  대칭시키면  $y= -6x+1 over ax-6$ 이므로\n$a=5 `,$   $b=-6$ 이고  $a-b=11$\n①  $11②12③13$\n④  $14⑤15$",
+   "q": "두 유리함수  $y= 6x+1 over ax+6$ ,  $y= bx+1 over 5x-6$ 의 그래프가 직선  $y=x$ 에 대하여 대칭일 때,  $a-b$ 의 값은? (단,  $a$ ,  $b$ 는 상수) [4.7점]\n$y= 6x+1 over ax+6$ 을  $y=x$  대칭시키면  $y= -6x+1 over ax-6$ 이므로\n$a=5 `,$   $b=-6$ 이고  $a-b=11$\n①  $11$ ②  $12$ ③  $13$\n④  $14$ ⑤  $15$",
    "ans": "①"
   },
   {
    "id": "2024_1-2_기말_성문고-10",
    "src": "2024_1-2_기말_성문고",
    "unit": "경우의 수·순열과 조합",
-   "q": "서로 다른 상자  $6$ 개에 서로 다른 공  $5$ 개를 넣을 때, 빈 상자가  $4$ 개가 되도록 공을 넣는 모든 방법의 수는? [4.7점]\n공이 하나라도 들어갈 상자 둘을 고른 뒤,\n두 상자에는 빈 상자가 안생기도록 공을 넣는다.\n${}_6 C_2 times LEFT ( 2^5 -2 RIGHT )= 15 times30 =450$\n①  $410②420③430$\n④  $440⑤450$",
+   "q": "서로 다른 상자  $6$ 개에 서로 다른 공  $5$ 개를 넣을 때, 빈 상자가  $4$ 개가 되도록 공을 넣는 모든 방법의 수는? [4.7점]\n공이 하나라도 들어갈 상자 둘을 고른 뒤,\n두 상자에는 빈 상자가 안생기도록 공을 넣는다.\n${}_6 C_2 times LEFT ( 2^5 -2 RIGHT )= 15 times30 =450$\n①  $410$ ②  $420$ ③  $430$\n④  $440$ ⑤  $450$",
    "ans": "⑤"
   },
   {
    "id": "2024_1-2_기말_성문고-11",
    "src": "2024_1-2_기말_성문고",
    "unit": "경우의 수·순열과 조합",
-   "q": "서로 다른 연필  $7$ 개를 두 사람  $A$ ,  $B`$ 가 각각 적어도 한 개씩 받도록 나누어 주려고 할 때,  $B`$ 가 받은 연필의 개수가  $A$ 가 받은 연필의 개수의  $2$ 배가 되도록 나누어 주는 경우의 수는? (단, 나누어 주고 남는 연필이 있어도 된다.) [4.8점]\n$A`,$   $B$ 가 갖는 연필 개수를  $a `,$   $b$ 라 하면  $LEFT ( a `,``b RIGHT )$ 는  $LEFT ( 1 `,``2 RIGHT )`,$   $LEFT ( 2 `,``4 RIGHT )$\n${}_7 C_1 times _6 C_2 + _7 C_2 times _5 C_4 = 105+105=210$\n①  $200②205③210$\n④  $215⑤220$",
+   "q": "서로 다른 연필  $7$ 개를 두 사람  $A$ ,  $B`$ 가 각각 적어도 한 개씩 받도록 나누어 주려고 할 때,  $B`$ 가 받은 연필의 개수가  $A$ 가 받은 연필의 개수의  $2$ 배가 되도록 나누어 주는 경우의 수는? (단, 나누어 주고 남는 연필이 있어도 된다.) [4.8점]\n$A`,$   $B$ 가 갖는 연필 개수를  $a `,$   $b$ 라 하면  $LEFT ( a `,``b RIGHT )$ 는  $LEFT ( 1 `,``2 RIGHT )`,$   $LEFT ( 2 `,``4 RIGHT )$\n${}_7 C_1 times _6 C_2 + _7 C_2 times _5 C_4 = 105+105=210$\n①  $200$ ②  $205$ ③  $210$\n④  $215$ ⑤  $220$",
    "ans": "③"
   },
   {
    "id": "2024_1-2_기말_성문고-12",
    "src": "2024_1-2_기말_성문고",
    "unit": "공통수학2(집합·명제·함수)",
-   "q": "집합  $A= left{`x` left| x le a right$ 에 대하여  $A$ 에서  $A`$ 로의 함수  $f(x)=`-x^2 +3x+3$ 의 역함수가 존재할 때, 실수  $a$ 의 값은? [4.9점]\n$y=f LEFT ( x RIGHT )$ 의 축의 방정식  $x= 3 over2$ 이므로\n$x le a$ 에서  $y=f LEFT ( x RIGHT )$ 가 일대일대응이 되려면  $a le 3 over 2$ 이고\n$f LEFT ( a RIGHT )=a$ 이므로  $-a^2 +3a+3=a `,$\n$a^2 -2a-3= LEFT ( a+1 RIGHT ) LEFT ( a-3 RIGHT )=0$ 이고  $a=-1$\n①  $-1②0③1$\n④  $2⑤3$",
+   "q": "집합  $A= left{`x` left| x le a right$ 에 대하여  $A$ 에서  $A`$ 로의 함수  $f(x)=`-x^2 +3x+3$ 의 역함수가 존재할 때, 실수  $a$ 의 값은? [4.9점]\n$y=f LEFT ( x RIGHT )$ 의 축의 방정식  $x= 3 over2$ 이므로\n$x le a$ 에서  $y=f LEFT ( x RIGHT )$ 가 일대일대응이 되려면  $a le 3 over 2$ 이고\n$f LEFT ( a RIGHT )=a$ 이므로  $-a^2 +3a+3=a `,$\n$a^2 -2a-3= LEFT ( a+1 RIGHT ) LEFT ( a-3 RIGHT )=0$ 이고  $a=-1$\n①  $-1$ ②  $0$ ③  $1$\n④  $2$ ⑤  $3$",
    "ans": "①"
   },
   {
    "id": "2024_1-2_기말_성문고-13",
    "src": "2024_1-2_기말_성문고",
    "unit": "공통수학2(집합·명제·함수)",
-   "q": "정의역이  $left{`x` left| `0 le x le 4 right$ 인 유리함수  $y= 3x+k overx+1$ 의 최댓값이  $2$ 일 때, 상수  $k$ 의 값은? [4.9점]\n$y= 3x+k over x+1 = k-3 over x+1 +3$\nⅰ)  $k-3=0$ 일 때 최댓값은  $3$ 이고 부적절\nⅱ)  $k-3>0 `,$   $k>3$ 일 때 감소함수.  $f LEFT ( 0 RIGHT )=k=2$ 이고 부적절\nⅲ)  $k-3<0 `,$   $k<3$ 일 때 증가함수.  $f LEFT ( 4 RIGHT )= 12+k over 5 =2 `,$   $k=-2$\n①  $-1②-2③-3$\n④  $-4⑤-5$",
+   "q": "정의역이  $left{`x` left| `0 le x le 4 right$ 인 유리함수  $y= 3x+k overx+1$ 의 최댓값이  $2$ 일 때, 상수  $k$ 의 값은? [4.9점]\n$y= 3x+k over x+1 = k-3 over x+1 +3$\nⅰ)  $k-3=0$ 일 때 최댓값은  $3$ 이고 부적절\nⅱ)  $k-3>0 `,$   $k>3$ 일 때 감소함수.  $f LEFT ( 0 RIGHT )=k=2$ 이고 부적절\nⅲ)  $k-3<0 `,$   $k<3$ 일 때 증가함수.  $f LEFT ( 4 RIGHT )= 12+k over 5 =2 `,$   $k=-2$\n①  $-1$ ②  $-2$ ③  $-3$\n④  $-4$ ⑤  $-5$",
    "ans": "②"
   },
   {
    "id": "2024_1-2_기말_성문고-14",
    "src": "2024_1-2_기말_성문고",
    "unit": "공통수학2(집합·명제·함수)",
-   "q": "실수 전체의 집합에서 정의된 두 함수  $f(x)=`-2x+6$ ,  $g(x)=x+6$ 가  $left( g`^-1 circ f right)(x)= (f circh)(x)$ 를 만족시키게 하는 함수  $h(x)$ 에 대하여  $h(4)$ 의 값은? [5점]\n$LEFT ( g circf RIGHT ) LEFT ( x RIGHT )=g LEFT ( f LEFT ( x RIGHT ) RIGHT )=g LEFT ( -2x+6 RIGHT )=-2x+12$\n$g LEFT ( LEFT ( g^-1 circf RIGHT ) LEFT ( x RIGHT ) RIGHT )=g LEFT ( LEFT ( f circh RIGHT ) LEFT ( x RIGHT ) RIGHT ) `,$   $f LEFT ( x RIGHT )= LEFT ( g circf RIGHT ) LEFT ( h LEFT ( x RIGHT ) RIGHT )`,$\n$-2x+6=-2h LEFT ( x RIGHT )+12 `,$   $2h LEFT ( x RIGHT )=2x+6 `,$   $h LEFT ( x RIGHT )=x+3 `,$   $h LEFT ( 4 RIGHT )=7$\n①  $1②3③5$\n④  $7⑤9$",
+   "q": "실수 전체의 집합에서 정의된 두 함수  $f(x)=`-2x+6$ ,  $g(x)=x+6$ 가  $left( g`^-1 circ f right)(x)= (f circh)(x)$ 를 만족시키게 하는 함수  $h(x)$ 에 대하여  $h(4)$ 의 값은? [5점]\n$LEFT ( g circf RIGHT ) LEFT ( x RIGHT )=g LEFT ( f LEFT ( x RIGHT ) RIGHT )=g LEFT ( -2x+6 RIGHT )=-2x+12$\n$g LEFT ( LEFT ( g^-1 circf RIGHT ) LEFT ( x RIGHT ) RIGHT )=g LEFT ( LEFT ( f circh RIGHT ) LEFT ( x RIGHT ) RIGHT ) `,$   $f LEFT ( x RIGHT )= LEFT ( g circf RIGHT ) LEFT ( h LEFT ( x RIGHT ) RIGHT )`,$\n$-2x+6=-2h LEFT ( x RIGHT )+12 `,$   $2h LEFT ( x RIGHT )=2x+6 `,$   $h LEFT ( x RIGHT )=x+3 `,$   $h LEFT ( 4 RIGHT )=7$\n①  $1$ ②  $3$ ③  $5$\n④  $7$ ⑤  $9$",
    "ans": "④"
   },
   {
    "id": "2024_1-2_기말_성문고-15",
    "src": "2024_1-2_기말_성문고",
    "unit": "공통수학2(집합·명제·함수)",
-   "q": "실수 전체의 집합에서 정의된 함수\n$x>3$ 일 때  $f LEFT ( x RIGHT )= a-x over x-1 = a-1 over x-1 -1$\n$x le3 `,$   $f LEFT ( x RIGHT )=-sqrt{- LEFT ( x-3 RIGHT )}-2$ 는 출발점  $LEFT ( 3 `,``-2 RIGHT )$ 인 좌하향곡선.\n따라서  $y=f LEFT ( x RIGHT )$ 의 치역이  $left{y left|y < -1 right}$ 이려면,\n함수  $y=f LEFT ( x RIGHT )$ 의 그래프가  $x=3$ 에서 이어져야 하고,\n$a-3 over2 =-2 `,$   $a=-1$\n$x>3 `,$   $f LEFT ( x RIGHT )= -x-1 over x-1 `,$   $f LEFT ( 5 RIGHT )= -6 over4 = - 3 over2$\n[그림]\n$f(x)= cases{` a-x over x-1 ~~~~~~~~~(x>3)#` -root3-x -2 ~~~(x le3)$\n가 다음을 모두 만족시킬 때,  $f(5)$ 는? (단,  $a$ 는 상수) [5.0점]\n(가) 치역은  $left{`y` left| ` y< -1 right$ 이다.\n(나) 함수  $f`$ 는 일대일함수이다.\n①  $- 1over2②- 1over3③- 1over4$\n④  $- 3over2⑤- 3 over4$",
+   "q": "실수 전체의 집합에서 정의된 함수\n$x>3$ 일 때  $f LEFT ( x RIGHT )= a-x over x-1 = a-1 over x-1 -1$\n$x le3 `,$   $f LEFT ( x RIGHT )=-sqrt{- LEFT ( x-3 RIGHT )}-2$ 는 출발점  $LEFT ( 3 `,``-2 RIGHT )$ 인 좌하향곡선.\n따라서  $y=f LEFT ( x RIGHT )$ 의 치역이  $left{y left|y < -1 right}$ 이려면,\n함수  $y=f LEFT ( x RIGHT )$ 의 그래프가  $x=3$ 에서 이어져야 하고,\n$a-3 over2 =-2 `,$   $a=-1$\n$x>3 `,$   $f LEFT ( x RIGHT )= -x-1 over x-1 `,$   $f LEFT ( 5 RIGHT )= -6 over4 = - 3 over2$\n[그림]\n$f(x)= cases{` a-x over x-1 ~~~~~~~~~(x>3)#` -root3-x -2 ~~~(x le3)$\n가 다음을 모두 만족시킬 때,  $f(5)$ 는? (단,  $a$ 는 상수) [5.0점]\n(가) 치역은  $left{`y` left| ` y< -1 right$ 이다.\n(나) 함수  $f`$ 는 일대일함수이다.\n①  $- 1over2$ ②  $- 1over3$ ③  $- 1over4$\n④  $- 3over2$ ⑤  $- 3 over4$",
    "ans": "④"
   },
   {
    "id": "2024_1-2_기말_성문고-16",
    "src": "2024_1-2_기말_성문고",
    "unit": "경우의 수·순열과 조합",
-   "q": "집합  $S= left{1,``2,``3,``cdots,``10 right$ 에 대하여 집합  $A$ ,  $B`$ 가 다음 조건을 만족한다. 집합  $A$ 가  $A= left{2,``3 right$ 일 때, 조건 (가)와 (나)를 동시에 성립시키는 집합  $B`$ 의 개수는? (단,  $n(X)$ 는 집합  $X`$ 의 원소의 개수이다.) [5.0점]\n$A^c$ 의 원소  $8$ 개 중  $3$ 개 이상  $8$ 개 이하가  $B$ 로 가는 경우의 수\n${}_8 C_3 + _8 C_4 + _8 C_5 + _8 C_6 + _8 C_7 + _8 C_8$\n$=56+70+56+28+8+1$  $=219$\n(가)  $A subsetS$ ,  $B subsetS$ ,  $A smallinterB= emptyset$\n(나)  $n(A) < n(B)$\n①  $196②219③237$\n④  $256⑤283$",
+   "q": "집합  $S= left{1,``2,``3,``cdots,``10 right$ 에 대하여 집합  $A$ ,  $B`$ 가 다음 조건을 만족한다. 집합  $A$ 가  $A= left{2,``3 right$ 일 때, 조건 (가)와 (나)를 동시에 성립시키는 집합  $B`$ 의 개수는? (단,  $n(X)$ 는 집합  $X`$ 의 원소의 개수이다.) [5.0점]\n$A^c$ 의 원소  $8$ 개 중  $3$ 개 이상  $8$ 개 이하가  $B$ 로 가는 경우의 수\n${}_8 C_3 + _8 C_4 + _8 C_5 + _8 C_6 + _8 C_7 + _8 C_8$\n$=56+70+56+28+8+1$  $=219$\n(가)  $A subsetS$ ,  $B subsetS$ ,  $A smallinterB= emptyset$\n(나)  $n(A) < n(B)$\n①  $196$ ②  $219$ ③  $237$\n④  $256$ ⑤  $283$",
    "ans": "②  $A=left{2 `,``3 right}$ 이고  $A cap B = emptyset$ 이므로"
   },
   {
    "id": "2024_1-2_기말_성문고-17",
    "src": "2024_1-2_기말_성문고",
    "unit": "경우의 수·순열과 조합",
-   "q": "그림과 같이 가로, 세로의 간격이 각각  $1$ 이 되도록  $16$ 개의 점이 일정한 간격으로 놓여 있다. 이  $16$ 개의 점 중 임의로 택한 두 점을 양 끝점으로 하는 선분을 만들 때, 선분의 길이가  $3$  이하인 모든 경우의 수는? [5점]\n전체 선분 가짓수는  ${}_16 C_2 = 16times15 over2 = 120$\n제일 왼쪽 아래의 점을 원점으로 생각하면 각 점들은 격자점이고,\n$x$ 좌표,  $y$ 좌표가 모두 정수이므로, 그림의 임의의 두 점 사이의 거리는\n두 정수의 제곱합의 제곱근과 같다.(점과 점 사이 거리)\n거리 제곱합이  $10$  이상이 되는 경우는,\n$1^2 +3^2 =10$ 인 경우가 총  $12$ 개,\n$2^2 +3^2 =13$ 인 경우가 총  $8$ 개.\n$3^3 +3^3 =18$ 인 경우가 총  $2$ 개.\n따라서 구하려는 경우의 수는  $120-22 = 98$\n$bullet$\n$bullet$\n$bullet$\n$bullet$\n$bullet$\n$bullet$\n$bullet$\n$bullet$\n$bullet$\n$bullet$\n$bullet$\n$bullet$\n$bullet$\n$bullet$\n$bullet$\n$bullet$\n①  $92②94③96$\n④  $98⑤100$",
+   "q": "그림과 같이 가로, 세로의 간격이 각각  $1$ 이 되도록  $16$ 개의 점이 일정한 간격으로 놓여 있다. 이  $16$ 개의 점 중 임의로 택한 두 점을 양 끝점으로 하는 선분을 만들 때, 선분의 길이가  $3$  이하인 모든 경우의 수는? [5점]\n전체 선분 가짓수는  ${}_16 C_2 = 16times15 over2 = 120$\n제일 왼쪽 아래의 점을 원점으로 생각하면 각 점들은 격자점이고,\n$x$ 좌표,  $y$ 좌표가 모두 정수이므로, 그림의 임의의 두 점 사이의 거리는\n두 정수의 제곱합의 제곱근과 같다.(점과 점 사이 거리)\n거리 제곱합이  $10$  이상이 되는 경우는,\n$1^2 +3^2 =10$ 인 경우가 총  $12$ 개,\n$2^2 +3^2 =13$ 인 경우가 총  $8$ 개.\n$3^3 +3^3 =18$ 인 경우가 총  $2$ 개.\n따라서 구하려는 경우의 수는  $120-22 = 98$\n$bullet$\n$bullet$\n$bullet$\n$bullet$\n$bullet$\n$bullet$\n$bullet$\n$bullet$\n$bullet$\n$bullet$\n$bullet$\n$bullet$\n$bullet$\n$bullet$\n$bullet$\n$bullet$\n①  $92$ ②  $94$ ③  $96$\n④  $98$ ⑤  $100$",
    "ans": "④"
   },
   {
    "id": "2024_1-2_기말_성문고-18",
    "src": "2024_1-2_기말_성문고",
    "unit": "공통수학2(집합·명제·함수)",
-   "q": "정의역이  $left{ `x` left|`0 le x  le 3 right$ 인 함수  $y=f(x)$ 의 그래프가 아래 그림과 같을 때, 방정식  $ (f circ f circ f)(x)=0$ 의 서로 다른 모든 실근의 총합은? [5,1점]\n$f LEFT ( LEFT ( f circf RIGHT ) LEFT ( x RIGHT ) RIGHT )=0$ 에서  $LEFT ( f circf RIGHT ) LEFT ( x RIGHT )=1$\n$f LEFT ( f LEFT ( x RIGHT ) RIGHT )=1$ 에서  $f LEFT ( x RIGHT )=t$ 로 두면  $f LEFT ( t RIGHT )=1$\n방정식  $f LEFT ( x RIGHT )=1$ 의 근  $x=t$  즉  $y=f LEFT ( x RIGHT )$ 와  $y=1$ 의 교점  $x$ 좌표가  $t$\n$t= 1 over2$ 이고 최종 방정식은  $f LEFT ( x RIGHT )= 1 over2$\n즉  $y=f LEFT ( x RIGHT )$ 와  $y= 1 over2$ 의 교점  $x$ 좌표가 진짜 근이고,\n$f LEFT ( x RIGHT )= cases{` -2x+2 ````` LEFT ( 0 le x <1 RIGHT ) #` 1 over2 x - 1 over 2 ````` LEFT ( 1 le x le3 RIGHT )}$ 이므로\n$0 le x <1$ 에서  $-2x+2 = 1 over2 `,$   $2x= 3 over2 `,$   $x= 3 over4$\n$1 le x le3$ 에서  $1 over2 x - 1 over2 = 1 over2 `,$   $x=2$\n따라서 주어진 방정식의 모든 실근의 총합은  $11 over4$\n[그림]\n①  $3over4②1③7over4$\n④  $11over4⑤15over4$",
+   "q": "정의역이  $left{ `x` left|`0 le x  le 3 right$ 인 함수  $y=f(x)$ 의 그래프가 아래 그림과 같을 때, 방정식  $ (f circ f circ f)(x)=0$ 의 서로 다른 모든 실근의 총합은? [5,1점]\n$f LEFT ( LEFT ( f circf RIGHT ) LEFT ( x RIGHT ) RIGHT )=0$ 에서  $LEFT ( f circf RIGHT ) LEFT ( x RIGHT )=1$\n$f LEFT ( f LEFT ( x RIGHT ) RIGHT )=1$ 에서  $f LEFT ( x RIGHT )=t$ 로 두면  $f LEFT ( t RIGHT )=1$\n방정식  $f LEFT ( x RIGHT )=1$ 의 근  $x=t$  즉  $y=f LEFT ( x RIGHT )$ 와  $y=1$ 의 교점  $x$ 좌표가  $t$\n$t= 1 over2$ 이고 최종 방정식은  $f LEFT ( x RIGHT )= 1 over2$\n즉  $y=f LEFT ( x RIGHT )$ 와  $y= 1 over2$ 의 교점  $x$ 좌표가 진짜 근이고,\n$f LEFT ( x RIGHT )= cases{` -2x+2 ````` LEFT ( 0 le x <1 RIGHT ) #` 1 over2 x - 1 over 2 ````` LEFT ( 1 le x le3 RIGHT )}$ 이므로\n$0 le x <1$ 에서  $-2x+2 = 1 over2 `,$   $2x= 3 over2 `,$   $x= 3 over4$\n$1 le x le3$ 에서  $1 over2 x - 1 over2 = 1 over2 `,$   $x=2$\n따라서 주어진 방정식의 모든 실근의 총합은  $11 over4$\n[그림]\n①  $3over4$ ②  $1$ ③  $7over4$\n④  $11over4$ ⑤  $15over4$",
    "ans": "④"
   },
   {
    "id": "2024_1-2_기말_성문고-19",
    "src": "2024_1-2_기말_성문고",
    "unit": "공통수학2(집합·명제·함수)",
-   "q": "집합  $X= left{-2,``-1,``0,``1,``2 right$ 에 대하여 함수  $f`:` X``->``X$ 가 역함수가 존재하고 다음 조건을 만족시킨다.\n(나)\n$k=0 `,$   $left|f LEFT ( 0 RIGHT )-f LEFT ( 1 RIGHT )right|=1 `,$   $k=1 `,$   $left|f LEFT ( 1 RIGHT )-f LEFT ( 2 RIGHT ) right|=1$\n(가)\nⅰ)  $cases{`f LEFT ( f LEFT ( -1 RIGHT ) RIGHT )=2 #` f^-1 LEFT ( 1 RIGHT )=1}$ 일 때,  $f LEFT ( 1 RIGHT )=1$ 이고,\n(나)에서  $f LEFT ( 2 RIGHT )=0$ 이면  $f LEFT ( 0 RIGHT )=2 `,$   $f LEFT ( -1 RIGHT )=0$ 이고 부적절.\n(나)에서  $f LEFT ( 2 RIGHT )=2 `,$   $f LEFT ( 0 RIGHT )=0$ 이면  $f^-1 LEFT ( -1 RIGHT )=2$ 이고 부적절.\nⅱ)  $cases{` f LEFT ( f LEFT ( -1 RIGHT ) RIGHT )=1 #` f^-1 LEFT ( 1 RIGHT )=2}$ 일 때,  $f LEFT ( 2 RIGHT )=1$ 이고  $f LEFT ( -1 RIGHT )=2 `,$   $f LEFT ( 1 RIGHT )=0$\n자연히  $f LEFT ( 0 RIGHT )=-1$ 이므로  $f LEFT ( -2 RIGHT )=-2$\n따라서  $f LEFT ( -2 RIGHT )+3f LEFT ( 0 RIGHT )+5f LEFT ( 2 RIGHT )= -2-3+5 =0$\n(가)  $(f circ f)(-1) + f`^-1 (1)=3$\n(나)  $k=0,``1$ 일 때,  $left|`f(k)- f(k+1)`right|=1$\n$f(-2)+3f(0)+5f(2)$ 의 값은? [5.1점]\n①  $-5②-3③0$\n④  $3⑤5$",
+   "q": "집합  $X= left{-2,``-1,``0,``1,``2 right$ 에 대하여 함수  $f`:` X``->``X$ 가 역함수가 존재하고 다음 조건을 만족시킨다.\n(나)\n$k=0 `,$   $left|f LEFT ( 0 RIGHT )-f LEFT ( 1 RIGHT )right|=1 `,$   $k=1 `,$   $left|f LEFT ( 1 RIGHT )-f LEFT ( 2 RIGHT ) right|=1$\n(가)\nⅰ)  $cases{`f LEFT ( f LEFT ( -1 RIGHT ) RIGHT )=2 #` f^-1 LEFT ( 1 RIGHT )=1}$ 일 때,  $f LEFT ( 1 RIGHT )=1$ 이고,\n(나)에서  $f LEFT ( 2 RIGHT )=0$ 이면  $f LEFT ( 0 RIGHT )=2 `,$   $f LEFT ( -1 RIGHT )=0$ 이고 부적절.\n(나)에서  $f LEFT ( 2 RIGHT )=2 `,$   $f LEFT ( 0 RIGHT )=0$ 이면  $f^-1 LEFT ( -1 RIGHT )=2$ 이고 부적절.\nⅱ)  $cases{` f LEFT ( f LEFT ( -1 RIGHT ) RIGHT )=1 #` f^-1 LEFT ( 1 RIGHT )=2}$ 일 때,  $f LEFT ( 2 RIGHT )=1$ 이고  $f LEFT ( -1 RIGHT )=2 `,$   $f LEFT ( 1 RIGHT )=0$\n자연히  $f LEFT ( 0 RIGHT )=-1$ 이므로  $f LEFT ( -2 RIGHT )=-2$\n따라서  $f LEFT ( -2 RIGHT )+3f LEFT ( 0 RIGHT )+5f LEFT ( 2 RIGHT )= -2-3+5 =0$\n(가)  $(f circ f)(-1) + f`^-1 (1)=3$\n(나)  $k=0,``1$ 일 때,  $left|`f(k)- f(k+1)`right|=1$\n$f(-2)+3f(0)+5f(2)$ 의 값은? [5.1점]\n①  $-5$ ②  $-3$ ③  $0$\n④  $3$ ⑤  $5$",
    "ans": "③"
   },
   {
    "id": "2024_1-2_기말_성문고-20",
    "src": "2024_1-2_기말_성문고",
    "unit": "이차함수",
-   "q": "이차함수  $f(x)= x^  2 -2x+5$ ,  $g(x)= x^ 2 +8x+a$ 가 있다.  $x$ 에 대한 방정식  $f(g(x))= 8-f(x)$ 의 서로 다른 실근의 개수가  $1$ 이 되도록 하는 실수  $a$ 의 값은? [5.2점]\n$g LEFT ( x RIGHT )`,$   $f LEFT ( x RIGHT )$ 를 양변에 대입하면,\n$left{g LEFT ( x RIGHT ) right}^2 -2 g LEFT ( x RIGHT )+5=8- LEFT ( x^2 -2x+5 RIGHT )$\n$left{g LEFT ( x RIGHT ) right}^2 -2 g LEFT ( x RIGHT )+x^2 -2x+2=0$\n$left{g LEFT ( x RIGHT )right}^2 -2 g LEFT ( x RIGHT )+1+ x^2 -2x+1=0$\n$left{g LEFT ( x RIGHT )-1 right}^2 + LEFT ( x-1 RIGHT )^2 =0$ 이므로  $cases{` g LEFT ( x RIGHT )=1 #` x=1}$\n$g LEFT ( x RIGHT )=1$ 을 만족시키는  $x$ 의 값이  $1$ 이어야 하므로\n$g LEFT ( 1 RIGHT )=1=9+a `,$   $a=-8$\n①  $-10②-8③-6$\n④  $-4⑤-2$",
+   "q": "이차함수  $f(x)= x^  2 -2x+5$ ,  $g(x)= x^ 2 +8x+a$ 가 있다.  $x$ 에 대한 방정식  $f(g(x))= 8-f(x)$ 의 서로 다른 실근의 개수가  $1$ 이 되도록 하는 실수  $a$ 의 값은? [5.2점]\n$g LEFT ( x RIGHT )`,$   $f LEFT ( x RIGHT )$ 를 양변에 대입하면,\n$left{g LEFT ( x RIGHT ) right}^2 -2 g LEFT ( x RIGHT )+5=8- LEFT ( x^2 -2x+5 RIGHT )$\n$left{g LEFT ( x RIGHT ) right}^2 -2 g LEFT ( x RIGHT )+x^2 -2x+2=0$\n$left{g LEFT ( x RIGHT )right}^2 -2 g LEFT ( x RIGHT )+1+ x^2 -2x+1=0$\n$left{g LEFT ( x RIGHT )-1 right}^2 + LEFT ( x-1 RIGHT )^2 =0$ 이므로  $cases{` g LEFT ( x RIGHT )=1 #` x=1}$\n$g LEFT ( x RIGHT )=1$ 을 만족시키는  $x$ 의 값이  $1$ 이어야 하므로\n$g LEFT ( 1 RIGHT )=1=9+a `,$   $a=-8$\n①  $-10$ ②  $-8$ ③  $-6$\n④  $-4$ ⑤  $-2$",
    "ans": "②"
   },
   {
    "id": "2024_1-2_기말_성문고-21",
    "src": "2024_1-2_기말_성문고",
    "unit": "?",
-   "q": "그림과 같이 크기가 같은  $8$ 개의 정사각형에  $1$ 부터  $8$ 까지의 자연수가 하나씩 적혀 있다.\n$LEFT ( 1 `,``8 RIGHT )$ 에 같은 색,  $LEFT ( 2 `,``7 RIGHT )$ 에 같은 색,  $LEFT ( 3 `,``6 RIGHT )$ 에 같은 색\n$LEFT ( 1 `,``2 RIGHT )$ 가 이웃하므로 서로 다른 색.\n$LEFT ( 1 `,``6 RIGHT )$ 이 같은 색일 경우와  $LEFT ( 1 `,``6 RIGHT )$ 이 다른 색인 경우로 나눠 푼다.\nⅰ)  $LEFT ( 1 `,``6 RIGHT )$ 이 같은 색일 때,\n$LEFT ( 1 `,``3`,``6`,``8 RIGHT )$   $->$   $LEFT ( 2 `,``7 RIGHT )$   $->$   $LEFT ( 4  RIGHT )$   $->$   $LEFT ( 5 RIGHT )$ 순으로 칠한다면\n$5 times4 times4 times4 =320$\nⅱ)  $LEFT ( 1 `,``6 RIGHT )$ 이 다른 색일 때,\n$LEFT ( 1 `,``8 RIGHT )$   $->$   $LEFT ( 3 `,``6 RIGHT )$   $->$   $LEFT ( 2 `,``7 RIGHT )$   $->$   $LEFT ( 4 RIGHT )$   $->$   $LEFT ( 5 RIGHT )$  순으로 칠한다면\n$5 times4 times3 times3 times3 = 540$\nⅰ), ⅱ)에서 전체 경우의 수는  $320+540 = $  $=860$\n$1$\n$2$\n$3$\n$4$\n$5$\n$6$\n$7$\n$8$\n서로 다른  $5$ 가지 색의 일부 또는 전부를 사용하여 다음 조건을 만족시키도록  $8$ 개의 정사각형을 칠하는 경우의 수는? (단, 한 정사각형에 한 가지 색만 칠한다.) [5.3점]\n(가)  $1$ 이 적힌 정사각형과  $8$ 이 적힌 정사각형에는 같은 색을 칠한다.\n(나)  $2$ 가 적힌 정사각형과  $7$ 이 적힌 정사각형에는 같은 색을 칠한다.\n(다)  $3$ 이 적힌 정사각형과  $6$ 이 적힌 정사각형에는 같은 색을 칠한다.\n(라) 변을 공유하는 두 정사각형에는 서로 다른 색을 칠한다.\n①  $320②480\t\t③540$\n④  $700⑤860$",
+   "q": "그림과 같이 크기가 같은  $8$ 개의 정사각형에  $1$ 부터  $8$ 까지의 자연수가 하나씩 적혀 있다.\n$LEFT ( 1 `,``8 RIGHT )$ 에 같은 색,  $LEFT ( 2 `,``7 RIGHT )$ 에 같은 색,  $LEFT ( 3 `,``6 RIGHT )$ 에 같은 색\n$LEFT ( 1 `,``2 RIGHT )$ 가 이웃하므로 서로 다른 색.\n$LEFT ( 1 `,``6 RIGHT )$ 이 같은 색일 경우와  $LEFT ( 1 `,``6 RIGHT )$ 이 다른 색인 경우로 나눠 푼다.\nⅰ)  $LEFT ( 1 `,``6 RIGHT )$ 이 같은 색일 때,\n$LEFT ( 1 `,``3`,``6`,``8 RIGHT )$   $->$   $LEFT ( 2 `,``7 RIGHT )$   $->$   $LEFT ( 4  RIGHT )$   $->$   $LEFT ( 5 RIGHT )$ 순으로 칠한다면\n$5 times4 times4 times4 =320$\nⅱ)  $LEFT ( 1 `,``6 RIGHT )$ 이 다른 색일 때,\n$LEFT ( 1 `,``8 RIGHT )$   $->$   $LEFT ( 3 `,``6 RIGHT )$   $->$   $LEFT ( 2 `,``7 RIGHT )$   $->$   $LEFT ( 4 RIGHT )$   $->$   $LEFT ( 5 RIGHT )$  순으로 칠한다면\n$5 times4 times3 times3 times3 = 540$\nⅰ), ⅱ)에서 전체 경우의 수는  $320+540 = $  $=860$\n$1$\n$2$\n$3$\n$4$\n$5$\n$6$\n$7$\n$8$\n서로 다른  $5$ 가지 색의 일부 또는 전부를 사용하여 다음 조건을 만족시키도록  $8$ 개의 정사각형을 칠하는 경우의 수는? (단, 한 정사각형에 한 가지 색만 칠한다.) [5.3점]\n(가)  $1$ 이 적힌 정사각형과  $8$ 이 적힌 정사각형에는 같은 색을 칠한다.\n(나)  $2$ 가 적힌 정사각형과  $7$ 이 적힌 정사각형에는 같은 색을 칠한다.\n(다)  $3$ 이 적힌 정사각형과  $6$ 이 적힌 정사각형에는 같은 색을 칠한다.\n(라) 변을 공유하는 두 정사각형에는 서로 다른 색을 칠한다.\n①  $320$ ②  $480\t\t$ ③  $540$\n④  $700$ ⑤  $860$",
    "ans": "⑤"
   },
   {
    "id": "2024_1-2_기말_신성고-1",
    "src": "2024_1-2_기말_신성고",
    "unit": "?",
-   "q": "내신기출문제 (2024년)\n[그림]\n신성고1\n수학(하)  2학기 기말\n$48$ 의 양의 약수의 개수는? [4.1점]\n$48=2^4 times 3$ 에서 양의 약수의 개수는  $5times2=10$\n①  $2②4③6$\n④  $8⑤10$",
+   "q": "내신기출문제 (2024년)\n[그림]\n신성고1\n수학(하)  2학기 기말\n$48$ 의 양의 약수의 개수는? [4.1점]\n$48=2^4 times 3$ 에서 양의 약수의 개수는  $5times2=10$\n①  $2$ ②  $4$ ③  $6$\n④  $8$ ⑤  $10$",
    "ans": "⑤"
   },
   {
    "id": "2024_1-2_기말_신성고-2",
    "src": "2024_1-2_기말_신성고",
    "unit": "경우의 수·순열과 조합",
-   "q": "${}_{5} rmP _{2}$ 의 값은? [4.1점]\n$5times4=20$\n①  $10②15③20$\n④  $25⑤30$",
+   "q": "${}_{5} rmP _{2}$ 의 값은? [4.1점]\n$5times4=20$\n①  $10$ ②  $15$ ③  $20$\n④  $25$ ⑤  $30$",
    "ans": "③"
   },
   {
    "id": "2024_1-2_기말_신성고-3",
    "src": "2024_1-2_기말_신성고",
    "unit": "다항식의 연산(?)",
-   "q": "다음 식의 값이 실수로 정의되도록 하는 자연수  $n$ 의 값은? [4.1점]\n$2-n ge 0 ,~n!=1$ 이므로  $n le 2,~n!=1$ 을 만족하는하는 자연수는  $2$ 뿐이다.\n$sqrt {2-n} + {1} over {n-1}$\n①  $1②2③3$\n④  $4⑤5$",
+   "q": "다음 식의 값이 실수로 정의되도록 하는 자연수  $n$ 의 값은? [4.1점]\n$2-n ge 0 ,~n!=1$ 이므로  $n le 2,~n!=1$ 을 만족하는하는 자연수는  $2$ 뿐이다.\n$sqrt {2-n} + {1} over {n-1}$\n①  $1$ ②  $2$ ③  $3$\n④  $4$ ⑤  $5$",
    "ans": "②"
   },
   {
    "id": "2024_1-2_기말_신성고-4",
    "src": "2024_1-2_기말_신성고",
    "unit": "공통수학2(집합·명제·함수)",
-   "q": "유리함수  $y= {2} over {x}$ 의 그래프를  $x$ 축의 방향으로  $2$ 만큼  $y$ 축의 방향으로  $1$ 만큼 평행이동한 그래프의 식은? [4.1점]\n$y= { 2} over { x-2}+1 = { 2+x-2} over { x-2}= { x} over { x-2}$\n①  $y= {x} over {x-2}②y= {x+1} over {x-1}③y= {x+2} over {x}$\n④  $y= {x+3} over {x+1}⑤y= {x+4} over {x+2}$",
+   "q": "유리함수  $y= {2} over {x}$ 의 그래프를  $x$ 축의 방향으로  $2$ 만큼  $y$ 축의 방향으로  $1$ 만큼 평행이동한 그래프의 식은? [4.1점]\n$y= { 2} over { x-2}+1 = { 2+x-2} over { x-2}= { x} over { x-2}$\n①  $y= {x} over {x-2}$ ②  $y= {x+1} over {x-1}$ ③  $y= {x+2} over {x}$\n④  $y= {x+3} over {x+1}$ ⑤  $y= {x+4} over {x+2}$",
    "ans": "①"
   },
   {
    "id": "2024_1-2_기말_신성고-5",
    "src": "2024_1-2_기말_신성고",
    "unit": "공통수학2(집합·명제·함수)",
-   "q": "무리함수  $y=it- sqrt {ax+12} +1$ 의 그래프가 그림과 같을 때, 상수  $a$ 의 값은? [4.1점]\n$y=- sqrt { a LEFT ( x+3 RIGHT ) }+1$ 에서  $LEFT ( 1,~-3 RIGHT )$ 을 지나므로  $a=4$ 이다.\n[그림]\n①  $1②2③3$\n④  $4⑤5$",
+   "q": "무리함수  $y=it- sqrt {ax+12} +1$ 의 그래프가 그림과 같을 때, 상수  $a$ 의 값은? [4.1점]\n$y=- sqrt { a LEFT ( x+3 RIGHT ) }+1$ 에서  $LEFT ( 1,~-3 RIGHT )$ 을 지나므로  $a=4$ 이다.\n[그림]\n①  $1$ ②  $2$ ③  $3$\n④  $4$ ⑤  $5$",
    "ans": "④"
   },
   {
    "id": "2024_1-2_기말_신성고-6",
    "src": "2024_1-2_기말_신성고",
    "unit": "부등식",
-   "q": "부등식  $x+2y+3z<12$ 을 만족시키는 세 자연수  $x$ ,  $y$ ,  $z$ 의 순서쌍  $LEFT ( x,~y,~z RIGHT )$ 의 개수는? [4.5점]\n$x=2$ 인 경우  $x+2y<6$ 에서\n$y=2$ 이면  $1$ 개,  $y=1$ 이면  $3$ 개이다.\n$z=1$ 인 경우  $x+2y<0$ 에서\n$y=3$ 이면  $2$ 개,  $y=2$ 이면  $4$ 개,  $y=1$ 이면  $6$ 개이다.\n따라서  $LEFT ( 1+3 RIGHT )+ LEFT ( 2+4+6 RIGHT )=16$\n①  $16②17③18$\n④  $19⑤20$",
+   "q": "부등식  $x+2y+3z<12$ 을 만족시키는 세 자연수  $x$ ,  $y$ ,  $z$ 의 순서쌍  $LEFT ( x,~y,~z RIGHT )$ 의 개수는? [4.5점]\n$x=2$ 인 경우  $x+2y<6$ 에서\n$y=2$ 이면  $1$ 개,  $y=1$ 이면  $3$ 개이다.\n$z=1$ 인 경우  $x+2y<0$ 에서\n$y=3$ 이면  $2$ 개,  $y=2$ 이면  $4$ 개,  $y=1$ 이면  $6$ 개이다.\n따라서  $LEFT ( 1+3 RIGHT )+ LEFT ( 2+4+6 RIGHT )=16$\n①  $16$ ②  $17$ ③  $18$\n④  $19$ ⑤  $20$",
    "ans": "①"
   },
   {
@@ -212,56 +212,56 @@
    "id": "2024_1-2_기말_신성고-8",
    "src": "2024_1-2_기말_신성고",
    "unit": "공통수학2(집합·명제·함수)",
-   "q": "유리함수  $f LEFT ( x RIGHT ) = {4x-7} over {x+1}$ 의 그래프를  $x$ 축의 방향으로  $a$ 만큼,  $y$ 축의 방향으로  $b$ 만큼 평행이동한 그래프의 함수를  $g LEFT ( x RIGHT )$ 라 하면 합성함수  $f CIRC  g$ 의 정의역의 모든 원소  $x$ 에 대하여  $LEFT ( f CIRC  g RIGHT ) LEFT ( x RIGHT ) =x$ 가 성립한다. 두 상수  $a$ ,  $b$ 에 대하여  $ab$ 의 값은? [4.7점]\n$LEFT ( f CIRC  g RIGHT ) LEFT ( x RIGHT ) =x$ 이면  $f LEFT ( x RIGHT ),~g LEFT ( x RIGHT )$ 는 서로 역함수 관계이므로  $y=x$  대칭이다.\n$f LEFT ( x RIGHT )$ 의 점근선의 교점의 좌표가  $LEFT ( -1,~4 RIGHT )$ 이므로 이를 평행이동한  $g LEFT ( x RIGHT )$ 의 점근선의 교점의 좌표는  $LEFT ( -1+a,~4+b RIGHT )$ 인데, 이 두 점이  $y=x$  대칭이어야 하므로  $a-1=4,~b+4=-1$ 에서  $a=5,~b=-5$ 이다. 따라서  $ab=-25$ 이다.\n①  $-25②-16③-9$\n④  $-4⑤-1$",
+   "q": "유리함수  $f LEFT ( x RIGHT ) = {4x-7} over {x+1}$ 의 그래프를  $x$ 축의 방향으로  $a$ 만큼,  $y$ 축의 방향으로  $b$ 만큼 평행이동한 그래프의 함수를  $g LEFT ( x RIGHT )$ 라 하면 합성함수  $f CIRC  g$ 의 정의역의 모든 원소  $x$ 에 대하여  $LEFT ( f CIRC  g RIGHT ) LEFT ( x RIGHT ) =x$ 가 성립한다. 두 상수  $a$ ,  $b$ 에 대하여  $ab$ 의 값은? [4.7점]\n$LEFT ( f CIRC  g RIGHT ) LEFT ( x RIGHT ) =x$ 이면  $f LEFT ( x RIGHT ),~g LEFT ( x RIGHT )$ 는 서로 역함수 관계이므로  $y=x$  대칭이다.\n$f LEFT ( x RIGHT )$ 의 점근선의 교점의 좌표가  $LEFT ( -1,~4 RIGHT )$ 이므로 이를 평행이동한  $g LEFT ( x RIGHT )$ 의 점근선의 교점의 좌표는  $LEFT ( -1+a,~4+b RIGHT )$ 인데, 이 두 점이  $y=x$  대칭이어야 하므로  $a-1=4,~b+4=-1$ 에서  $a=5,~b=-5$ 이다. 따라서  $ab=-25$ 이다.\n①  $-25$ ②  $-16$ ③  $-9$\n④  $-4$ ⑤  $-1$",
    "ans": "①"
   },
   {
    "id": "2024_1-2_기말_신성고-9",
    "src": "2024_1-2_기말_신성고",
    "unit": "이차함수",
-   "q": "정의역이  $LEFT { x` vert `3 LEQ  x LEQ  8 RIGHT }$ 인 두 함수  $y= {-3x+7} over {x-2}$ ,  $y= sqrt {3x} +k$ 의 그래프가 한 점에서 만날 때, 상수  $k$ 의 최댓값은? [4.8점]\n$y= f LEFT ( x RIGHT )$ 의 그래프는 아래와 같고,  $3 le x le 8$ 은 부분은 굵게 표시해두었다.\n[그림]\n이때,  $k$ 는  $y= sqrt {3x} +k$ 의  $y$ 절편이므로 이 그래프가  $y= sqrt {3x} +k$ 와 한 점에서 만나면서  $y$ 절편이 가능한 크면 된다. 즉,  $LEFT ( 3,~-2 RIGHT )$ 를 지날 때 이므로  $-2=3+k$ 에서  $k=-5$ 이다.\n①  $-9②-7③-5$\n④  $-3⑤-1$",
+   "q": "정의역이  $LEFT { x` vert `3 LEQ  x LEQ  8 RIGHT }$ 인 두 함수  $y= {-3x+7} over {x-2}$ ,  $y= sqrt {3x} +k$ 의 그래프가 한 점에서 만날 때, 상수  $k$ 의 최댓값은? [4.8점]\n$y= f LEFT ( x RIGHT )$ 의 그래프는 아래와 같고,  $3 le x le 8$ 은 부분은 굵게 표시해두었다.\n[그림]\n이때,  $k$ 는  $y= sqrt {3x} +k$ 의  $y$ 절편이므로 이 그래프가  $y= sqrt {3x} +k$ 와 한 점에서 만나면서  $y$ 절편이 가능한 크면 된다. 즉,  $LEFT ( 3,~-2 RIGHT )$ 를 지날 때 이므로  $-2=3+k$ 에서  $k=-5$ 이다.\n①  $-9$ ②  $-7$ ③  $-5$\n④  $-3$ ⑤  $-1$",
    "ans": "③"
   },
   {
    "id": "2024_1-2_기말_신성고-10",
    "src": "2024_1-2_기말_신성고",
    "unit": "도형(공통수학2)",
-   "q": "함수  $y= sqrt {2x-8}$ 의 그래프와  $0$ 이 아닌 실수  $k$ 에 대하여 점  $LEFT ( 0,~-1 RIGHT )$ 을 지나고 기울기가  ${1} over {k}$ 인 직선이 두 점에서 만나도록 하기 위한 모든 정수  $k$ 의 합은? [4.9점]\n$y= sqrt {2x-8}$ 의 그래프는 아래와 같다.\n[그림]\n직선  $y= { 1} over { k}x-1$ 과 두 점에서 만나려면 위 그림과 같이 한 점에서 만날 때의 경계를 구한 후, 그 사이를 구하면 된다.\n$y= sqrt {2x-8}$ 의  $x$ 절편이  $4$ 이므로  $y= { 1} over { k}x-1$ 이  $LEFT ( 4,~0 RIGHT )$ 을 지날 때,  ${ 1} over { k}$ 의 값은  ${ 1} over { 4}$ 이다.  $sqrt { 2x-8}= { 1} over { k}x-1$ 에서  $2x-8 = { 1} over { k^2}x^2 - { 2} over {k }x+1$\n${ 1} over { k}x^2 - LEFT ( { 2} over { k}+2 RIGHT )x+9=0$ 에서  $D/4 = LEFT ( { 1} over { k}+1 RIGHT )^2 - { 9} over { k^2}=0$ 에서  ${ 1} over { k}+1= { 3} over { k}$  또는  ${ 1} over { k}+1=- { 3} over { k}$ 인데,  ${ 1} over { k}$ 는 위 그림에서 양수이어야 하므로  ${ 2} over { k}=1$ 이므로  ${ 1} over { k}= { 1} over { 2}$ 이다. 따라서  ${ 1} over { 4}le { 1} over { k}< { 1} over { 2}$ 에서  $2<k le 4$ 를 만족하는 정수는  $3,~4$ 이고 그 합은  $7$ 이다.\n①  $6②7③8$\n④  $9⑤10$",
+   "q": "함수  $y= sqrt {2x-8}$ 의 그래프와  $0$ 이 아닌 실수  $k$ 에 대하여 점  $LEFT ( 0,~-1 RIGHT )$ 을 지나고 기울기가  ${1} over {k}$ 인 직선이 두 점에서 만나도록 하기 위한 모든 정수  $k$ 의 합은? [4.9점]\n$y= sqrt {2x-8}$ 의 그래프는 아래와 같다.\n[그림]\n직선  $y= { 1} over { k}x-1$ 과 두 점에서 만나려면 위 그림과 같이 한 점에서 만날 때의 경계를 구한 후, 그 사이를 구하면 된다.\n$y= sqrt {2x-8}$ 의  $x$ 절편이  $4$ 이므로  $y= { 1} over { k}x-1$ 이  $LEFT ( 4,~0 RIGHT )$ 을 지날 때,  ${ 1} over { k}$ 의 값은  ${ 1} over { 4}$ 이다.  $sqrt { 2x-8}= { 1} over { k}x-1$ 에서  $2x-8 = { 1} over { k^2}x^2 - { 2} over {k }x+1$\n${ 1} over { k}x^2 - LEFT ( { 2} over { k}+2 RIGHT )x+9=0$ 에서  $D/4 = LEFT ( { 1} over { k}+1 RIGHT )^2 - { 9} over { k^2}=0$ 에서  ${ 1} over { k}+1= { 3} over { k}$  또는  ${ 1} over { k}+1=- { 3} over { k}$ 인데,  ${ 1} over { k}$ 는 위 그림에서 양수이어야 하므로  ${ 2} over { k}=1$ 이므로  ${ 1} over { k}= { 1} over { 2}$ 이다. 따라서  ${ 1} over { 4}le { 1} over { k}< { 1} over { 2}$ 에서  $2<k le 4$ 를 만족하는 정수는  $3,~4$ 이고 그 합은  $7$ 이다.\n①  $6$ ②  $7$ ③  $8$\n④  $9$ ⑤  $10$",
    "ans": "②"
   },
   {
    "id": "2024_1-2_기말_신성고-11",
    "src": "2024_1-2_기말_신성고",
    "unit": "경우의 수·순열과 조합",
-   "q": "장미  $8$ 송이, 카네이션  $6$ 송이, 백합  $9$ 송이가 있다. 이 중  $2$ 송이를 골라 꽃병  $rmA$ 에 꽂고, 이  $2$ 송이의 꽃과 다른 종류의 꽃만으로 꽃병  $rmB$ 에 꽂을 꽃  $8$ 송이를 고르는 경우의 수는?\n$A$ 에 장미  $2$ 송이를 고르면\n꽃병  $B$ 에 에  $8$ 송이의 꽃을 고르는 경우는\n(카네이션의 수, 백합의 수)\n$LEFT ( 6,~2 RIGHT ),~ LEFT ( 5,~3 RIGHT ),~cdots,~ LEFT ( 0,~8 RIGHT )$ 로  $7$ 개이고\n$A$ 에 카네이션을  $2$ 송이 고르면\n꽃병  $B$ 에 에  $8$ 송이의 꽃을 고르는 경우는\n(장미의 수, 백합의 수)\n$LEFT ( 8,~0 RIGHT ),~ LEFT ( 7,~1 RIGHT ),~cdots,~ LEFT ( 0,~8 RIGHT )$ 로  $9$ 개이고\n$A$ 에 백합  $2$ 송이 고르면\n꽃병  $B$ 에 에  $8$ 송이의 꽃을 고르는 경우는\n(장미의 수, 카네이션의 수)\n$LEFT ( 8,~0 RIGHT ),~ LEFT ( 7,~1 RIGHT ),~cdots,~ LEFT ( 2,~6 RIGHT )$ 로  $7$ 개이다.\n$A$ 에 장미  $1$ 송이, 카네이션  $1$ 송이 고르면\n꽃병  $B$ 에 장미  $8$ 송이를 꽂아야 하므로  $1$ 가지\n$A$ 에 카네이션  $1$ 송이, 백합  $1$ 송이 고르면\n꽃병  $B$ 에 장미  $8$ 송이를 꽂아야 하므로  $1$ 가지\n따라서  $7+9+7+1+1=25$\n(단, 같은 종류의 꽃은 서로 구분하지 않는다.) [5.0점]\n①  $21②22③23$\n④  $24⑤25$",
+   "q": "장미  $8$ 송이, 카네이션  $6$ 송이, 백합  $9$ 송이가 있다. 이 중  $2$ 송이를 골라 꽃병  $rmA$ 에 꽂고, 이  $2$ 송이의 꽃과 다른 종류의 꽃만으로 꽃병  $rmB$ 에 꽂을 꽃  $8$ 송이를 고르는 경우의 수는?\n$A$ 에 장미  $2$ 송이를 고르면\n꽃병  $B$ 에 에  $8$ 송이의 꽃을 고르는 경우는\n(카네이션의 수, 백합의 수)\n$LEFT ( 6,~2 RIGHT ),~ LEFT ( 5,~3 RIGHT ),~cdots,~ LEFT ( 0,~8 RIGHT )$ 로  $7$ 개이고\n$A$ 에 카네이션을  $2$ 송이 고르면\n꽃병  $B$ 에 에  $8$ 송이의 꽃을 고르는 경우는\n(장미의 수, 백합의 수)\n$LEFT ( 8,~0 RIGHT ),~ LEFT ( 7,~1 RIGHT ),~cdots,~ LEFT ( 0,~8 RIGHT )$ 로  $9$ 개이고\n$A$ 에 백합  $2$ 송이 고르면\n꽃병  $B$ 에 에  $8$ 송이의 꽃을 고르는 경우는\n(장미의 수, 카네이션의 수)\n$LEFT ( 8,~0 RIGHT ),~ LEFT ( 7,~1 RIGHT ),~cdots,~ LEFT ( 2,~6 RIGHT )$ 로  $7$ 개이다.\n$A$ 에 장미  $1$ 송이, 카네이션  $1$ 송이 고르면\n꽃병  $B$ 에 장미  $8$ 송이를 꽂아야 하므로  $1$ 가지\n$A$ 에 카네이션  $1$ 송이, 백합  $1$ 송이 고르면\n꽃병  $B$ 에 장미  $8$ 송이를 꽂아야 하므로  $1$ 가지\n따라서  $7+9+7+1+1=25$\n(단, 같은 종류의 꽃은 서로 구분하지 않는다.) [5.0점]\n①  $21$ ②  $22$ ③  $23$\n④  $24$ ⑤  $25$",
    "ans": "⑤"
   },
   {
    "id": "2024_1-2_기말_신성고-12",
    "src": "2024_1-2_기말_신성고",
    "unit": "경우의 수·순열과 조합",
-   "q": "그림과 같이 모두 합동인 직사각형 모양으로 연결된 도로망이 있다. 이 도로망을 따라  $rmA$  지점에서 출발하여  $rmC$  지점을 지나지 않고,  $rmD$  지점도 지나지 않으면서  $rmB$  지점까지 최단거리로 가는 경우의 수는? [5.1점]\n[그림]\n위 그림에서 합의 법칙에 의하여 이 도로망을 따라  $rmA$  지점에서 출발하여  $rmC$  지점을 지나지 않고,  $rmD$  지점도 지나지 않으면서  $rmB$  지점까지 최단거리로 가는 경우의 수는  $144$ 가지이다.\n[그림]\n①  $72②90③108$\n④  $126⑤144$",
+   "q": "그림과 같이 모두 합동인 직사각형 모양으로 연결된 도로망이 있다. 이 도로망을 따라  $rmA$  지점에서 출발하여  $rmC$  지점을 지나지 않고,  $rmD$  지점도 지나지 않으면서  $rmB$  지점까지 최단거리로 가는 경우의 수는? [5.1점]\n[그림]\n위 그림에서 합의 법칙에 의하여 이 도로망을 따라  $rmA$  지점에서 출발하여  $rmC$  지점을 지나지 않고,  $rmD$  지점도 지나지 않으면서  $rmB$  지점까지 최단거리로 가는 경우의 수는  $144$ 가지이다.\n[그림]\n①  $72$ ②  $90$ ③  $108$\n④  $126$ ⑤  $144$",
    "ans": "⑤"
   },
   {
    "id": "2024_1-2_기말_신성고-13",
    "src": "2024_1-2_기말_신성고",
    "unit": "경우의 수·순열과 조합",
-   "q": "여섯 개의 숫자  $1$ ,  $2$ ,  $3$ ,  $4$ .,  $5$ ,  $6$ 을 일렬로 나열할 때, 다음 조건을 만족하도록 나열하는 방법의 수는? [5.2점]\n$1,~2$ 를 한 묶음으로 만드는 경우의 수는  $2$ 가지이므로 아래 그림과 같이\n$[1,2],~4,~6$ 을 배열하는 방법은  $2! times 3!$ 이다.\n이때, 소수가 들어갈 수 있는 자리는 위의 배치된 수들의 양 끝 혹은 사이에 들어가되,  $2$ 의 오른쪽으로는 들어가는 경우를 제외해야 소수끼리 이웃하지 않는다. 따라서  $3,~5$ 를 배치하는 방법이  $3times2$ 이므로  $2times3!times LEFT ( 3times2 RIGHT )=72$\n(가)  $1$ 과  $2$ 는 서로 이웃한다.\n(나) 소수끼리 이웃하는 경우가 없다.\n①  $36②72③108$\n④  $144⑤180$",
+   "q": "여섯 개의 숫자  $1$ ,  $2$ ,  $3$ ,  $4$ .,  $5$ ,  $6$ 을 일렬로 나열할 때, 다음 조건을 만족하도록 나열하는 방법의 수는? [5.2점]\n$1,~2$ 를 한 묶음으로 만드는 경우의 수는  $2$ 가지이므로 아래 그림과 같이\n$[1,2],~4,~6$ 을 배열하는 방법은  $2! times 3!$ 이다.\n이때, 소수가 들어갈 수 있는 자리는 위의 배치된 수들의 양 끝 혹은 사이에 들어가되,  $2$ 의 오른쪽으로는 들어가는 경우를 제외해야 소수끼리 이웃하지 않는다. 따라서  $3,~5$ 를 배치하는 방법이  $3times2$ 이므로  $2times3!times LEFT ( 3times2 RIGHT )=72$\n(가)  $1$ 과  $2$ 는 서로 이웃한다.\n(나) 소수끼리 이웃하는 경우가 없다.\n①  $36$ ②  $72$ ③  $108$\n④  $144$ ⑤  $180$",
    "ans": "②"
   },
   {
    "id": "2024_1-2_기말_신성고-14",
    "src": "2024_1-2_기말_신성고",
    "unit": "경우의 수·순열과 조합",
-   "q": "오른쪽 그림과 같은  $9$ 개의 [그림]빈 칸이 있다. 각각의 빈칸에  $3$ 부터  $11$ 까지의 자연수를 하나씩 써넣을 때, 다음 조건을 만족시키도록 빈칸을 채우는 경우의 수는? [5.3점]\n(ⅰ)\n$A=left{3,~6,~9 right},~B=left{4,~7,~10 right},~C=left{5,~8,~11 right$ 이라 하면\n$A=left{3times1,~3times2,~3times3 right},~B=left{3times1+1,~3times2+1,~3times3+1 right$ ,  $C=left{3times1+2,~3times2+2,~3times3+3 right$ 이므로\n$A,~B,~C$ 의 각 집합의 원소를 세로로 배치하면 (가), (나), (다) 조건을 모두 만족한다.  $3! times LEFT ( 3!  RIGHT )^3 = 6^4 = 1296$\n(ⅱ)\n$A=left{3,~4,~5 right},~B=left{6,~7,~8 right},~C=left{9,~10,~11 right$ 이라 하면\n(ⅰ)과가 같은 방법으로 집합  $A,~B,~C$ 각 세로줄에 배치하는 방법이  $3! =6$ 이고, 첫번째 세로줄에서 놓인 세 숫자를 배열하는 방법이  $3! =6$ 이다.\n예)\n$3times1$\n$3times2$\n$3times3$\n$3times1+1$\n$3times2+1$\n$3times3+1$\n$3times1+2$\n$3times2+2$\n$3times3+2$\n음영이 없는 부분까지 결정하는 경우가  $3! times 3!$ 이고, 보라색 음영 부분을 결정하면 나머지 녹색 음영 부분은 자동으로 정해진다.\n위의 예시에서 보라색 음영에 들어갈 수 있는 경우는\n$3times2,~3times2+1,~3times2+2$ 로  $3$ 가지이다.\n따라서  $3! times 3! times LEFT ( 1+1+1 RIGHT )=108$ 이다.\n(ⅲ)  $A=left{3,~7,~11 right},~B=left{6,~10,~5 right},~C=left{9,~4,~8 right$ 인 경우 (ⅱ)와 대칭구조로  $108$ 가지\n(ⅳ)  $A=left{3,~10,~8 right},~B=left{6,~4,~11 right},~C=left{9,~7,~5 right$ 인 경우 (ⅱ)와 대칭구조로  $108$ 가지\n따라서  $1296+180times3=1620$\n(가) 각 가로줄에 나열된 세 수의 합은 모두  $3$ 의 배수이다.\n(나) 각 세로줄에 나열된 세 수의 합은 모두  $3$ 의 배수이다.\n(다) 각 세로줄에 나열된 세 수를 각각  $3$ 으로 나눈 몫의 합은 모두  $3$ 의 배수이다.\n①  $540②900③1260$\n④  $1620⑤1980$",
+   "q": "오른쪽 그림과 같은  $9$ 개의 [그림]빈 칸이 있다. 각각의 빈칸에  $3$ 부터  $11$ 까지의 자연수를 하나씩 써넣을 때, 다음 조건을 만족시키도록 빈칸을 채우는 경우의 수는? [5.3점]\n(ⅰ)\n$A=left{3,~6,~9 right},~B=left{4,~7,~10 right},~C=left{5,~8,~11 right$ 이라 하면\n$A=left{3times1,~3times2,~3times3 right},~B=left{3times1+1,~3times2+1,~3times3+1 right$ ,  $C=left{3times1+2,~3times2+2,~3times3+3 right$ 이므로\n$A,~B,~C$ 의 각 집합의 원소를 세로로 배치하면 (가), (나), (다) 조건을 모두 만족한다.  $3! times LEFT ( 3!  RIGHT )^3 = 6^4 = 1296$\n(ⅱ)\n$A=left{3,~4,~5 right},~B=left{6,~7,~8 right},~C=left{9,~10,~11 right$ 이라 하면\n(ⅰ)과가 같은 방법으로 집합  $A,~B,~C$ 각 세로줄에 배치하는 방법이  $3! =6$ 이고, 첫번째 세로줄에서 놓인 세 숫자를 배열하는 방법이  $3! =6$ 이다.\n예)\n$3times1$\n$3times2$\n$3times3$\n$3times1+1$\n$3times2+1$\n$3times3+1$\n$3times1+2$\n$3times2+2$\n$3times3+2$\n음영이 없는 부분까지 결정하는 경우가  $3! times 3!$ 이고, 보라색 음영 부분을 결정하면 나머지 녹색 음영 부분은 자동으로 정해진다.\n위의 예시에서 보라색 음영에 들어갈 수 있는 경우는\n$3times2,~3times2+1,~3times2+2$ 로  $3$ 가지이다.\n따라서  $3! times 3! times LEFT ( 1+1+1 RIGHT )=108$ 이다.\n(ⅲ)  $A=left{3,~7,~11 right},~B=left{6,~10,~5 right},~C=left{9,~4,~8 right$ 인 경우 (ⅱ)와 대칭구조로  $108$ 가지\n(ⅳ)  $A=left{3,~10,~8 right},~B=left{6,~4,~11 right},~C=left{9,~7,~5 right$ 인 경우 (ⅱ)와 대칭구조로  $108$ 가지\n따라서  $1296+180times3=1620$\n(가) 각 가로줄에 나열된 세 수의 합은 모두  $3$ 의 배수이다.\n(나) 각 세로줄에 나열된 세 수의 합은 모두  $3$ 의 배수이다.\n(다) 각 세로줄에 나열된 세 수를 각각  $3$ 으로 나눈 몫의 합은 모두  $3$ 의 배수이다.\n①  $540$ ②  $900$ ③  $1260$\n④  $1620$ ⑤  $1980$",
    "ans": "④"
   },
   {
    "id": "2024_1-2_기말_신성고-15",
    "src": "2024_1-2_기말_신성고",
    "unit": "다항식의 연산(?)",
-   "q": "함수  $f LEFT ( x RIGHT ) = {cases{- sqrt {-x+a} +b&~ LEFT ( x LEQ  a RIGHT )#&#~- LEFT ( x-a RIGHT ) ^{2} +b&~ LEFT ( x>a RIGHT )}}$ 와 서로 다른 실수  $alpha$ ,  $beta$ ,  $gamma$   $LEFT ( alpha<beta RIGHT )$ 가 다음 조건을 만족시킨다.\n(가) 방정식  $LEFT { 4f LEFT ( x RIGHT ) - alpha  RIGHT } LEFT { 4f LEFT ( x RIGHT ) -beta RIGHT } =0$ 을 만족시키는 실수  $x$ 의 값은  $alpha$ ,  $beta$ ,  $gamma$  뿐이다.\n(나)  $4f LEFT ( alpha RIGHT ) =alpha$ ,  $4f LEFT ( beta RIGHT ) =beta$\n$alpha+beta+gamma=46$ 일 때,  $f LEFT ( alpha+15 RIGHT )$ 의 값은? (단,  $a$ ,  $b$ 는 상수이다.) [5.4점]\n$y=f LEFT ( x RIGHT )$ 의 그래프는 아래와 같다.\n[그림]\n$a=beta,~b= { beta} over { 4}$ 이고,\n$f LEFT ( x RIGHT ) = {cases{- sqrt {-x+beta} + { beta} over { 4} &~ LEFT ( x LEQ  beta RIGHT )#&#~- LEFT ( x-beta RIGHT ) ^{2} + { beta} over { 4} &~ LEFT ( x>beta RIGHT )}}$\n$y= sqrt { -x+beta}+ { beta} over { 4}$ 는  $LEFT ( alpha,~ { 1} over { 4}alpha right)$ 를 지난다.\n${ 1} over { 4}alpha=- sqrt { -alpha+beta}+ { beta} over { 4}$ 에서\n$sqrt { beta-alpha}= { 1} over { 4} LEFT ( beta-alpha RIGHT )$\n$beta-alpha= { 1} over { 16} LEFT ( beta-alpha RIGHT )^2$ 에서  $beta-alpha=16$   $cdots$  ①이다.\n$y=- LEFT ( x-beta RIGHT )^2 + { beta} over { 4}$ 이  $LEFT ( gamma.~ { alpha} over { 4} RIGHT )$ 를 지나므로\n${ alpha} over { 4}=- LEFT ( gamma-beta RIGHT )^2 + { beta} over { 4}$\n${ alpha} over { 4}= - LEFT ( gamma-beta RIGHT )^2 + { beta} over { 4}$\n$LEFT ( gamma-beta RIGHT )^2 = { 1} over { 4} LEFT ( beta-alpha RIGHT )=4$\n$therefore~gamma-beta=2~ LEFT ( because~gamma>beta RIGHT )$   $cdots$  ②\n$beta-alpha=16,~gamma-beta=2,~alpha+beta+gamma=46$ 이므로\n$therefore~beta=20,~alpha=4,~gamma=22$ 이다.\n$THEREFORE  ~f LEFT ( x RIGHT ) = {cases{- sqrt {-x+20} + 5&~ LEFT ( x LEQ  20RIGHT )#&#~- LEFT ( x- 20  RIGHT ) ^{2} + 5&~ LEFT ( x> 20RIGHT )}}$\n$therefore~f LEFT ( alpha+15 RIGHT )=f LEFT ( 19 RIGHT )=- sqrt { -19+20}+5=-1+5=4$\n①  $1②2③3$\n④  $4⑤5$",
+   "q": "함수  $f LEFT ( x RIGHT ) = {cases{- sqrt {-x+a} +b&~ LEFT ( x LEQ  a RIGHT )#&#~- LEFT ( x-a RIGHT ) ^{2} +b&~ LEFT ( x>a RIGHT )}}$ 와 서로 다른 실수  $alpha$ ,  $beta$ ,  $gamma$   $LEFT ( alpha<beta RIGHT )$ 가 다음 조건을 만족시킨다.\n(가) 방정식  $LEFT { 4f LEFT ( x RIGHT ) - alpha  RIGHT } LEFT { 4f LEFT ( x RIGHT ) -beta RIGHT } =0$ 을 만족시키는 실수  $x$ 의 값은  $alpha$ ,  $beta$ ,  $gamma$  뿐이다.\n(나)  $4f LEFT ( alpha RIGHT ) =alpha$ ,  $4f LEFT ( beta RIGHT ) =beta$\n$alpha+beta+gamma=46$ 일 때,  $f LEFT ( alpha+15 RIGHT )$ 의 값은? (단,  $a$ ,  $b$ 는 상수이다.) [5.4점]\n$y=f LEFT ( x RIGHT )$ 의 그래프는 아래와 같다.\n[그림]\n$a=beta,~b= { beta} over { 4}$ 이고,\n$f LEFT ( x RIGHT ) = {cases{- sqrt {-x+beta} + { beta} over { 4} &~ LEFT ( x LEQ  beta RIGHT )#&#~- LEFT ( x-beta RIGHT ) ^{2} + { beta} over { 4} &~ LEFT ( x>beta RIGHT )}}$\n$y= sqrt { -x+beta}+ { beta} over { 4}$ 는  $LEFT ( alpha,~ { 1} over { 4}alpha right)$ 를 지난다.\n${ 1} over { 4}alpha=- sqrt { -alpha+beta}+ { beta} over { 4}$ 에서\n$sqrt { beta-alpha}= { 1} over { 4} LEFT ( beta-alpha RIGHT )$\n$beta-alpha= { 1} over { 16} LEFT ( beta-alpha RIGHT )^2$ 에서  $beta-alpha=16$   $cdots$  ①이다.\n$y=- LEFT ( x-beta RIGHT )^2 + { beta} over { 4}$ 이  $LEFT ( gamma.~ { alpha} over { 4} RIGHT )$ 를 지나므로\n${ alpha} over { 4}=- LEFT ( gamma-beta RIGHT )^2 + { beta} over { 4}$\n${ alpha} over { 4}= - LEFT ( gamma-beta RIGHT )^2 + { beta} over { 4}$\n$LEFT ( gamma-beta RIGHT )^2 = { 1} over { 4} LEFT ( beta-alpha RIGHT )=4$\n$therefore~gamma-beta=2~ LEFT ( because~gamma>beta RIGHT )$   $cdots$  ②\n$beta-alpha=16,~gamma-beta=2,~alpha+beta+gamma=46$ 이므로\n$therefore~beta=20,~alpha=4,~gamma=22$ 이다.\n$THEREFORE  ~f LEFT ( x RIGHT ) = {cases{- sqrt {-x+20} + 5&~ LEFT ( x LEQ  20RIGHT )#&#~- LEFT ( x- 20  RIGHT ) ^{2} + 5&~ LEFT ( x> 20RIGHT )}}$\n$therefore~f LEFT ( alpha+15 RIGHT )=f LEFT ( 19 RIGHT )=- sqrt { -19+20}+5=-1+5=4$\n①  $1$ ②  $2$ ③  $3$\n④  $4$ ⑤  $5$",
    "ans": "④"
   },
   {
@@ -303,7 +303,7 @@
    "id": "2025_1-1_기말_가운고-1",
    "src": "2025_1-1_기말_가운고",
    "unit": "?",
-   "q": "남양주시\n2025학년도 1학년 1학기 기말고사\n공통수학 1\n점수\n가운고\n$($ 범위: 여러 가지 방정식 ~ 행렬 $)$\n이름\n삼차방정식  $4 LEFT ( x-2 RIGHT ) LEFT ( x+1 RIGHT ) LEFT ( x+3 RIGHT ) =0$ 의 근이 될 수 있는 것은? [3.9점]\n삼차방정식  $4 LEFT ( x-2 RIGHT ) LEFT ( x+1 RIGHT ) LEFT ( x+3 RIGHT ) =0$ 의 근이 될 수 있는 것은\n④  $2$ 이다.\n①  $-4$\n②  $-2$\n③  $0$\n④  $2$\n⑤  $4$",
+   "q": "남양주시\n2025학년도 1학년 1학기 기말고사\n점수\n가운고\n$($ 범위: 여러 가지 방정식 ~ 행렬 $)$\n이름\n삼차방정식  $4 LEFT ( x-2 RIGHT ) LEFT ( x+1 RIGHT ) LEFT ( x+3 RIGHT ) =0$ 의 근이 될 수 있는 것은? [3.9점]\n삼차방정식  $4 LEFT ( x-2 RIGHT ) LEFT ( x+1 RIGHT ) LEFT ( x+3 RIGHT ) =0$ 의 근이 될 수 있는 것은\n④  $2$ 이다.\n①  $-4$\n②  $-2$\n③  $0$\n④  $2$\n⑤  $4$",
    "ans": "④"
   },
   {
@@ -436,77 +436,77 @@
    "id": "2025_1-1_기말_경희고-1",
    "src": "2025_1-1_기말_경희고",
    "unit": "경우의 수·순열과 조합",
-   "q": "[그림][그림]\n[그림]\n2025년 서울 경희고 1-1 기말고사 공통수학1\n$rm { {}_{5} C _{2} + _{6} C _{3} }$ 의 값은? [ $3`$ . $0`$ 점]\n$rm { {}_{5} C _{2} + _{6} C _{3} }$  $= 10+20 = 30$\n①  $25②30③35④40⑤45$",
+   "q": "[그림][그림]\n[그림]\n2025년 서울 경희고 1-1 기말고사 공통수학1\n$rm { {}_{5} C _{2} + _{6} C _{3} }$ 의 값은? [ $3`$ . $0`$ 점]\n$rm { {}_{5} C _{2} + _{6} C _{3} }$  $= 10+20 = 30$\n①  $25$ ②  $30$ ③  $35$ ④  $40$ ⑤  $45$",
    "ans": "②"
   },
   {
    "id": "2025_1-1_기말_경희고-2",
    "src": "2025_1-1_기말_경희고",
    "unit": "경우의 수·순열과 조합",
-   "q": "$1400$ 의 약수의 개수는? [ $3`$ . $1`$ 점]\n$1400=2 ^{3} TIMES  5 ^{2} TIMES  7 ^{1}$\n소인수분해한 결과의 각 지수에  $1$ 을 더한 값들을 모두 곱하여 약수의 개수를 구합니다.\n$(3+1) TIMES (2+1) TIMES (1+1)=4 TIMES 3 TIMES 2=24$\n따라서 정답은 ④  $24$\n①  $6②12③18④24⑤30$",
+   "q": "$1400$ 의 약수의 개수는? [ $3`$ . $1`$ 점]\n$1400=2 ^{3} TIMES  5 ^{2} TIMES  7 ^{1}$\n소인수분해한 결과의 각 지수에  $1$ 을 더한 값들을 모두 곱하여 약수의 개수를 구합니다.\n$(3+1) TIMES (2+1) TIMES (1+1)=4 TIMES 3 TIMES 2=24$\n따라서 정답은 ④  $24$\n①  $6$ ②  $12$ ③  $18$ ④  $24$ ⑤  $30$",
    "ans": "④"
   },
   {
    "id": "2025_1-1_기말_경희고-3",
    "src": "2025_1-1_기말_경희고",
    "unit": "행렬",
-   "q": "두 행렬  $A= LEFT ( pile{2#3} ~ pile{1#2} RIGHT )$ ,  $B= LEFT ( pile{4#1} ~ pile{1#2} RIGHT )$ 에 대하여 행렬  $A+B$ 는? [ $3`$ . $1`$ 점]\n$A+B$  $=$  $LEFT ( pile{6#4} ~ pile{2#4} RIGHT )$\n①  $LEFT ( pile{6#4} ~ pile{2#4} RIGHT )②LEFT ( pile{6#4} ~ pile{3#4} RIGHT )③LEFT ( pile{6#5} ~ pile{2#4} RIGHT )④LEFT ( pile{8#3} ~ pile{1#4} RIGHT )⑤LEFT ( pile{8#4} ~ pile{1#4} RIGHT )$",
+   "q": "두 행렬  $A= LEFT ( pile{2#3} ~ pile{1#2} RIGHT )$ ,  $B= LEFT ( pile{4#1} ~ pile{1#2} RIGHT )$ 에 대하여 행렬  $A+B$ 는? [ $3`$ . $1`$ 점]\n$A+B$  $=$  $LEFT ( pile{6#4} ~ pile{2#4} RIGHT )$\n①  $LEFT ( pile{6#4} ~ pile{2#4} RIGHT )$ ②  $LEFT ( pile{6#4} ~ pile{3#4} RIGHT )$ ③  $LEFT ( pile{6#5} ~ pile{2#4} RIGHT )$ ④  $LEFT ( pile{8#3} ~ pile{1#4} RIGHT )$ ⑤  $LEFT ( pile{8#4} ~ pile{1#4} RIGHT )$",
    "ans": "①"
   },
   {
    "id": "2025_1-1_기말_경희고-4",
    "src": "2025_1-1_기말_경희고",
    "unit": "경우의 수·순열과 조합",
-   "q": "아래 그림과 같이 원 위에 서로 다른  $9$ 개의 점이 있을 때,  $3$ 개의 점을 연결하여 만들 수 있는 삼각형의 개수는? [ $3`$ . $2`$ 점]\n삼각형을 만들기 위해서는 서로 다른  $3`$ 개의 점을 선택해야 합니다.\n원 위의 점들은 어느 세 점도 한 직선 위에 있지 않으므로,  $3`$ 개의 점을 선택하면 항상 하나의 삼각형이 만들어집니다.\n이는  $9`$ 개에서  $3`$ 개를 선택하는 조합의 수와 같습니다.\n따라서 만들 수 있는 삼각형의 개수는  $84`$ 개이며, 정답은 ④  $84`$\n[그림]\n①  $62②68③76④84⑤106$",
+   "q": "아래 그림과 같이 원 위에 서로 다른  $9$ 개의 점이 있을 때,  $3$ 개의 점을 연결하여 만들 수 있는 삼각형의 개수는? [ $3`$ . $2`$ 점]\n삼각형을 만들기 위해서는 서로 다른  $3`$ 개의 점을 선택해야 합니다.\n원 위의 점들은 어느 세 점도 한 직선 위에 있지 않으므로,  $3`$ 개의 점을 선택하면 항상 하나의 삼각형이 만들어집니다.\n이는  $9`$ 개에서  $3`$ 개를 선택하는 조합의 수와 같습니다.\n따라서 만들 수 있는 삼각형의 개수는  $84`$ 개이며, 정답은 ④  $84`$\n[그림]\n①  $62$ ②  $68$ ③  $76$ ④  $84$ ⑤  $106$",
    "ans": "④"
   },
   {
    "id": "2025_1-1_기말_경희고-5",
    "src": "2025_1-1_기말_경희고",
    "unit": "부등식",
-   "q": "이차부등식  $x ^{2} +kx+2k>0$ 의 해가 모든 실수가 되도록 하는 자연수  $k$ 의 값이 아닌 것은? [ $3`$ . $2`$ 점]\n이차부등식  $x  ^{2} +kx+2k>0$ 의 해가 모든 실수가 되려면, 이차함수  $y=x  ^{2} +kx+2k$ 의 그래프가 x축보다 항상 위에 있어야 합니다. 이를 만족시키기 위한 조건은 판별식  $D<0$  입니다.\n$D=k  ^{2} -4(1)(2k)=k  ^{2} -8k$\n$D<0$  조건을 풀어줍니다.\n$k  ^{2} -8k<0$\n$k(k-8)<0$\n따라서  $k$ 의 범위는  $0<k<8$  입니다.\n문제는 이 조건을 만족하지 않는 자연수  $k$ 를 찾는 것입니다. 보기의 자연수 중  $0<k<8$  범위에 포함되지 않는 것은  $8`$ 입니다.\n정답은 ⑤  $8`$\n①  $4②5③6④7⑤8$",
+   "q": "이차부등식  $x ^{2} +kx+2k>0$ 의 해가 모든 실수가 되도록 하는 자연수  $k$ 의 값이 아닌 것은? [ $3`$ . $2`$ 점]\n이차부등식  $x  ^{2} +kx+2k>0$ 의 해가 모든 실수가 되려면, 이차함수  $y=x  ^{2} +kx+2k$ 의 그래프가 x축보다 항상 위에 있어야 합니다. 이를 만족시키기 위한 조건은 판별식  $D<0$  입니다.\n$D=k  ^{2} -4(1)(2k)=k  ^{2} -8k$\n$D<0$  조건을 풀어줍니다.\n$k  ^{2} -8k<0$\n$k(k-8)<0$\n따라서  $k$ 의 범위는  $0<k<8$  입니다.\n문제는 이 조건을 만족하지 않는 자연수  $k$ 를 찾는 것입니다. 보기의 자연수 중  $0<k<8$  범위에 포함되지 않는 것은  $8`$ 입니다.\n정답은 ⑤  $8`$\n①  $4$ ②  $5$ ③  $6$ ④  $7$ ⑤  $8$",
    "ans": "⑤"
   },
   {
    "id": "2025_1-1_기말_경희고-6",
    "src": "2025_1-1_기말_경희고",
    "unit": "여러 가지 방정식",
-   "q": "연립이차방정식  ${cases{x-y=2&#x ^{2} -2y ^{2} =&7}}$ 의 해가  ${cases{x=a&#y=b&}}$ 또는  ${cases{x=c&#y=d&}}$ 일 때,  $ab+cd$ 의 값은? (단,  $a,``b,``c,``d$ 는 상수이다.) [ $3`$ . $2`$ 점]\n연립방정식에서 첫 번째 식을  $x$ 에 관하여 정리합니다.\n$x=y+2$\n위 식을 두 번째 식에 대입합니다.\n$(y+2)  ^{2} -2y  ^{2} =7$\n$y  ^{2} +4y+4-2y  ^{2} =7$\n$-y  ^{2} +4y-3=0$\n$y  ^{2} -4y+3=0$\n$y$ 에 대한 이차방정식을 풉니다.\n$(y-1)(y-3)=0$\n따라서  $y=1$  또는  $y=3$  입니다.\n각  $y$  값에 해당하는  $x$  값을 구합니다.\n* $y=1$ 일 때,  $x=1+2=3$ . 해는  $(3,1)$  입니다.\n* $y=3$ 일 때,  $x=3+2=5$ . 해는  $(5,3)$  입니다.\n두 해가  $x=a,y=b$  와  $x=c,y=d$  이므로,  $(a,b)=(3,1)$  이고  $(c,d)=(5,3)$  이라고 할 수 있습니다.\n$ab+cd=(3)(1)+(5)(3)=3+15=18$\n정답은 ⑤  $18`$\n①  $6②9③12④15⑤18$",
+   "q": "연립이차방정식  ${cases{x-y=2&#x ^{2} -2y ^{2} =&7}}$ 의 해가  ${cases{x=a&#y=b&}}$ 또는  ${cases{x=c&#y=d&}}$ 일 때,  $ab+cd$ 의 값은? (단,  $a,``b,``c,``d$ 는 상수이다.) [ $3`$ . $2`$ 점]\n연립방정식에서 첫 번째 식을  $x$ 에 관하여 정리합니다.\n$x=y+2$\n위 식을 두 번째 식에 대입합니다.\n$(y+2)  ^{2} -2y  ^{2} =7$\n$y  ^{2} +4y+4-2y  ^{2} =7$\n$-y  ^{2} +4y-3=0$\n$y  ^{2} -4y+3=0$\n$y$ 에 대한 이차방정식을 풉니다.\n$(y-1)(y-3)=0$\n따라서  $y=1$  또는  $y=3$  입니다.\n각  $y$  값에 해당하는  $x$  값을 구합니다.\n* $y=1$ 일 때,  $x=1+2=3$ . 해는  $(3,1)$  입니다.\n* $y=3$ 일 때,  $x=3+2=5$ . 해는  $(5,3)$  입니다.\n두 해가  $x=a,y=b$  와  $x=c,y=d$  이므로,  $(a,b)=(3,1)$  이고  $(c,d)=(5,3)$  이라고 할 수 있습니다.\n$ab+cd=(3)(1)+(5)(3)=3+15=18$\n정답은 ⑤  $18`$\n①  $6$ ②  $9$ ③  $12$ ④  $15$ ⑤  $18$",
    "ans": "⑤"
   },
   {
    "id": "2025_1-1_기말_경희고-7",
    "src": "2025_1-1_기말_경희고",
    "unit": "부등식",
-   "q": "연립일차부등식  ${cases{2x-1 GEQ  5&#x-6< -2x+11&}}$ 의 해가  $a<=x<b$ 일 때,  $ab$ 의 값은? (단,  $a,``b$ 는 상수이다.) [ $3`$ . $4`$ 점]\n첫 번째 부등식  $2x-1 GEQ 5$ 를 풉니다.\n$2x GEQ 6$\n$x GEQ 3$\n두 번째 부등식  $x-6<`-2x+11$ 을 풉니다.\n$3x<17$\n$x< {17} over {3}$\n두 부등식의 해의 공통 범위를 구합니다.\n$3 LEQ x< {17} over {3}$\n따라서  $a=3,b= {17} over {3}$  입니다.\n$ab=3 TIMES  {17} over {3} =17$\n정답은 ⑤  $17`$\n①  $9②11③13④15⑤17$",
+   "q": "연립일차부등식  ${cases{2x-1 GEQ  5&#x-6< -2x+11&}}$ 의 해가  $a<=x<b$ 일 때,  $ab$ 의 값은? (단,  $a,``b$ 는 상수이다.) [ $3`$ . $4`$ 점]\n첫 번째 부등식  $2x-1 GEQ 5$ 를 풉니다.\n$2x GEQ 6$\n$x GEQ 3$\n두 번째 부등식  $x-6<`-2x+11$ 을 풉니다.\n$3x<17$\n$x< {17} over {3}$\n두 부등식의 해의 공통 범위를 구합니다.\n$3 LEQ x< {17} over {3}$\n따라서  $a=3,b= {17} over {3}$  입니다.\n$ab=3 TIMES  {17} over {3} =17$\n정답은 ⑤  $17`$\n①  $9$ ②  $11$ ③  $13$ ④  $15$ ⑤  $17$",
    "ans": "⑤"
   },
   {
    "id": "2025_1-1_기말_경희고-8",
    "src": "2025_1-1_기말_경희고",
    "unit": "행렬",
-   "q": "삼차방정식  $x ^{3} -1=0$ 의 한 허근을  $alpha$ 라 할 때, 행렬  $A= LEFT ( pile{alpha#-1} ~ pile{2#alpha} RIGHT )$ 에 대하여 행렬  $A ^{2}$ 의 모든 성분의 합은? [ $3`$ . $5`$ 점]\n삼차방정식  $x  ^{3} -1=0$ 을 인수분해합니다.\n$(x-1)(x  ^{2} +x+1)=0$\n한 허근을  $alpha $ 라 했으므로,  $alpha $ 는 이차방정식  $x  ^{2} +x+1=0$ 의 근입니다. 따라서 다음 두 식이 성립합니다.\n$alpha   ^{3} =1,~ alpha   ^{2} + alpha +1=0$\n$A^2  = pmatrix { alpha^2 -2 & 4alpha  # -2alpha & alpha^2 -2 }$\n행렬  $A  ^{2}$ 의 모든 성분의 합을 구합니다.\n$( alpha   ^{2} -2)+4 alpha +(-2 alpha )+( alpha   ^{2} -2)=2 alpha   ^{2} +2 alpha -4$\n$alpha   ^{2} + alpha +1=0$  에서  $alpha   ^{2} + alpha =-1$  이므로, 이 값을 합에 대입하여 계산합니다.\n$2( alpha   ^{2} + alpha )-4=2(-1)-4=-2-4=-6$\n정답은 ②  $-6`$\n①  $-4②-6③-8④-10⑤-12$",
+   "q": "삼차방정식  $x ^{3} -1=0$ 의 한 허근을  $alpha$ 라 할 때, 행렬  $A= LEFT ( pile{alpha#-1} ~ pile{2#alpha} RIGHT )$ 에 대하여 행렬  $A ^{2}$ 의 모든 성분의 합은? [ $3`$ . $5`$ 점]\n삼차방정식  $x  ^{3} -1=0$ 을 인수분해합니다.\n$(x-1)(x  ^{2} +x+1)=0$\n한 허근을  $alpha $ 라 했으므로,  $alpha $ 는 이차방정식  $x  ^{2} +x+1=0$ 의 근입니다. 따라서 다음 두 식이 성립합니다.\n$alpha   ^{3} =1,~ alpha   ^{2} + alpha +1=0$\n$A^2  = pmatrix { alpha^2 -2 & 4alpha  # -2alpha & alpha^2 -2 }$\n행렬  $A  ^{2}$ 의 모든 성분의 합을 구합니다.\n$( alpha   ^{2} -2)+4 alpha +(-2 alpha )+( alpha   ^{2} -2)=2 alpha   ^{2} +2 alpha -4$\n$alpha   ^{2} + alpha +1=0$  에서  $alpha   ^{2} + alpha =-1$  이므로, 이 값을 합에 대입하여 계산합니다.\n$2( alpha   ^{2} + alpha )-4=2(-1)-4=-2-4=-6$\n정답은 ②  $-6`$\n①  $-4$ ②  $-6$ ③  $-8$ ④  $-10$ ⑤  $-12$",
    "ans": "②"
   },
   {
    "id": "2025_1-1_기말_경희고-9",
    "src": "2025_1-1_기말_경희고",
    "unit": "이차함수",
-   "q": "연립방정식  ${cases{xy+x+y=-1&#x ^{2} +y ^{2} =26&}}$ 을 만족시키는 실수  $x,``y$ 에 대하여  $x-y$ 의 최댓값과 최솟값을 각각  $M,``m$ 이라 할 때,  $3M+2m$ 의 값은? [ $3`$ . $6`$ 점]\n주어진 연립방정식을  $x+y=u$ ,  $xy=v$ 로 치환합니다.\n$xy+x+y=-1 RARROW v+u=-1$\n$x  ^{2} +y  ^{2} =26 RARROW (x+y)  ^{2} -2xy=26 RARROW u  ^{2} -2v=26$\n두 식을 연립하여  $u$ 의 값을 구합니다.\n$v=-u-1$ 을  $u  ^{2} -2v=26$ 에 대입합니다.\n$u  ^{2} -2(-u-1)=26$\n$u  ^{2} +2u-24=0$\n$(u+6)(u-4)=0$\n따라서  $u=4$  또는  $u=-6$ 입니다.\n각  $u$ 의 값에 대해  $x,y$ 를 구합니다.\n***경우  $1`$ :  $u=x+y=4$\n$v=xy=-4-1=-5$ 입니다.  $x,y$ 는 이차방정식  $t  ^{2} -4t-5=0$ 의 두 근입니다.\n$(t-5)(t+1)=0$ 이므로, 해는  $(x,y)=(5,-1)$  또는  $(-1,5)$ 입니다.\n이때  $x-y$ 의 값은  $5-(-1)=6$  또는  $-1-5=-6$ 입니다.\n***경우  $2`$ :  $u=x+y=-6$\n$v=xy=-(-6)-1=5$ 입니다.  $x,y$ 는 이차방정식  $t  ^{2} +6t+5=0$ 의 두 근입니다.\n$(t+5)(t+1)=0$ 이므로, 해는  $(x,y)=(-5,-1)$  또는  $(-1,-5)$ 입니다.\n이때  $x-y$ 의 값은  $-5-(-1)=-4$  또는  $-1-(-5)=4$ 입니다.\n가능한  $x-y$ 의 값은  $6,-6,-4,4$ 입니다.\n따라서 최댓값  $M=6$ , 최솟값  $m=-6$ 입니다.\n$3M+2m=3(6)+2(-6)=18-12=6$\n정답은 ③번\n①  $-4②-1③6④8⑤11$",
+   "q": "연립방정식  ${cases{xy+x+y=-1&#x ^{2} +y ^{2} =26&}}$ 을 만족시키는 실수  $x,``y$ 에 대하여  $x-y$ 의 최댓값과 최솟값을 각각  $M,``m$ 이라 할 때,  $3M+2m$ 의 값은? [ $3`$ . $6`$ 점]\n주어진 연립방정식을  $x+y=u$ ,  $xy=v$ 로 치환합니다.\n$xy+x+y=-1 RARROW v+u=-1$\n$x  ^{2} +y  ^{2} =26 RARROW (x+y)  ^{2} -2xy=26 RARROW u  ^{2} -2v=26$\n두 식을 연립하여  $u$ 의 값을 구합니다.\n$v=-u-1$ 을  $u  ^{2} -2v=26$ 에 대입합니다.\n$u  ^{2} -2(-u-1)=26$\n$u  ^{2} +2u-24=0$\n$(u+6)(u-4)=0$\n따라서  $u=4$  또는  $u=-6$ 입니다.\n각  $u$ 의 값에 대해  $x,y$ 를 구합니다.\n***경우  $1`$ :  $u=x+y=4$\n$v=xy=-4-1=-5$ 입니다.  $x,y$ 는 이차방정식  $t  ^{2} -4t-5=0$ 의 두 근입니다.\n$(t-5)(t+1)=0$ 이므로, 해는  $(x,y)=(5,-1)$  또는  $(-1,5)$ 입니다.\n이때  $x-y$ 의 값은  $5-(-1)=6$  또는  $-1-5=-6$ 입니다.\n***경우  $2`$ :  $u=x+y=-6$\n$v=xy=-(-6)-1=5$ 입니다.  $x,y$ 는 이차방정식  $t  ^{2} +6t+5=0$ 의 두 근입니다.\n$(t+5)(t+1)=0$ 이므로, 해는  $(x,y)=(-5,-1)$  또는  $(-1,-5)$ 입니다.\n이때  $x-y$ 의 값은  $-5-(-1)=-4$  또는  $-1-(-5)=4$ 입니다.\n가능한  $x-y$ 의 값은  $6,-6,-4,4$ 입니다.\n따라서 최댓값  $M=6$ , 최솟값  $m=-6$ 입니다.\n$3M+2m=3(6)+2(-6)=18-12=6$\n정답은 ③번\n①  $-4$ ②  $-1$ ③  $6$ ④  $8$ ⑤  $11$",
    "ans": "③"
   },
   {
    "id": "2025_1-1_기말_경희고-10",
    "src": "2025_1-1_기말_경희고",
    "unit": "부등식",
-   "q": "두 이차함수  $f(x),``g(x)$ 를\n        $f(x)=x ^{2} -4x-a ^{2} +22,``g(x)=-x ^{2} +3x-3a- {9} over {4}$ \n라 하자. 임의의 실수  $x _{1} ,``x _{2}$ 에 대하여  $f(x _{1} )>g(x _{2} )$ 가 성립하도록 하는 모든 정수  $a$ 의 값의 합은? [ $3`$ . $7`$ 점]\n임의의 실수  $x  _{1} ,x  _{2}$ 에 대하여 부등식  $f(x  _{1} )>g(x  _{2} )$ 가 성립하려면, ( $f(x)$ 의 최솟값) > ( $g(x)$ 의 최댓값) 이어야 합니다.\n$f(x)=x ^{2} -4x-a ^{2} +22=(x-2) ^{2} -4-a ^{2} +22# =(x-2) ^{2} -a ^{2} +18$\n$f(x)$ 의 최솟값은  $-a  ^{2} +18$ 입니다.\n$g(x)=-x  ^{2} +3x-3a- {9} over {4} =-(x  ^{2} -3x)-3a- {9} over {4}$\n$=- LEFT ( x- {3} over {2} RIGHT )  ^{2} + {9} over {4} -3a- {9} over {4} =- LEFT ( x- {3} over {2} RIGHT )  ^{2} -3a$\n$g(x)$ 의 최댓값은  $-3a$ 입니다.\n따라서,  $-a  ^{2} +18>-3a$\n$a  ^{2} -3a-18<0$\n$(a-6)(a+3)<0$\n따라서  $-3<a<6$ 입니다.\n위 범위를 만족하는 모든 정수  $a$ 의 값의 합을 구합니다.\n해당 정수  $a$ 는  $-2,-1,0,1,2,3,4,5$ 입니다.\n합은  $(-2)+(-1)+0+1+2+3+4+5=12$ 입니다.\n정답은 ①번\n①  $12②14③16④18⑤19$",
+   "q": "두 이차함수  $f(x),``g(x)$ 를\n        $f(x)=x ^{2} -4x-a ^{2} +22,``g(x)=-x ^{2} +3x-3a- {9} over {4}$ \n라 하자. 임의의 실수  $x _{1} ,``x _{2}$ 에 대하여  $f(x _{1} )>g(x _{2} )$ 가 성립하도록 하는 모든 정수  $a$ 의 값의 합은? [ $3`$ . $7`$ 점]\n임의의 실수  $x  _{1} ,x  _{2}$ 에 대하여 부등식  $f(x  _{1} )>g(x  _{2} )$ 가 성립하려면, ( $f(x)$ 의 최솟값) > ( $g(x)$ 의 최댓값) 이어야 합니다.\n$f(x)=x ^{2} -4x-a ^{2} +22=(x-2) ^{2} -4-a ^{2} +22# =(x-2) ^{2} -a ^{2} +18$\n$f(x)$ 의 최솟값은  $-a  ^{2} +18$ 입니다.\n$g(x)=-x  ^{2} +3x-3a- {9} over {4} =-(x  ^{2} -3x)-3a- {9} over {4}$\n$=- LEFT ( x- {3} over {2} RIGHT )  ^{2} + {9} over {4} -3a- {9} over {4} =- LEFT ( x- {3} over {2} RIGHT )  ^{2} -3a$\n$g(x)$ 의 최댓값은  $-3a$ 입니다.\n따라서,  $-a  ^{2} +18>-3a$\n$a  ^{2} -3a-18<0$\n$(a-6)(a+3)<0$\n따라서  $-3<a<6$ 입니다.\n위 범위를 만족하는 모든 정수  $a$ 의 값의 합을 구합니다.\n해당 정수  $a$ 는  $-2,-1,0,1,2,3,4,5$ 입니다.\n합은  $(-2)+(-1)+0+1+2+3+4+5=12$ 입니다.\n정답은 ①번\n①  $12$ ②  $14$ ③  $16$ ④  $18$ ⑤  $19$",
    "ans": "①"
   },
   {
    "id": "2025_1-1_기말_경희고-11",
    "src": "2025_1-1_기말_경희고",
    "unit": "여러 가지 방정식",
-   "q": "두 실수  $x,``y$ 중 작지 않은 수를  $M$ , 크지 않은 수를  $m$ 이라 하자. 연립방정식  ${cases{M=x ^{2} +y ^{2}&#m=x+2y-2&}}$ 의 해를  $x=a,``y=b$ 라 할 때,  $a-b$ 의 값은? \n(단,  $a,``b$ 는 실수) [ $3`$ . $9`$ 점]\n**경우  $1`$ :  $x GEQ y$\n이 경우  $M=x,m=y$ 이므로 연립방정식은 다음과 같습니다.\n${cases{x=x ^{2} +y ^{2} #y=x+2y-2}}$\n두 번째 식을 정리하면  $y=x-2$ 입니다.\n이것을 첫 번째 식에 대입합니다.\n$x=x  ^{2} +(x-2)  ^{2}$\n$2x  ^{2} -5x+4=0$\n이 이차방정식의 판별식  $D=(-5)  ^{2} -4(2)(4)=25-32=-7<0$ 이므로, 실근이 존재하지 않습니다.\n**경우  $2`$ :  $x<y$\n이 경우  $M=y,m=x$ 이므로 연립방정식은 다음과 같습니다.\n${cases{y=x  ^{2} +y  ^{2} #x=x+2y-2}}$\n두 번째 식을 정리하면  $2y-2=0$ , 즉  $y=1$ 입니다.\n이것을 첫 번째 식에 대입합니다.\n$1=x  ^{2} +1  ^{2}$\n$x  ^{2} =0$\n따라서  $x=0$ 입니다.\n해는  $(x,y)=(0,1)$ 이며, 이는  $x<y$  ( $0<1$ ) 조건을 만족합니다.\n따라서 연립방정식의 해는  $a=0,b=1$ 입니다.\n$a-b=0-1=-1$\n정답은 ②번\n①  $-4②-1③0④2⑤3$",
+   "q": "두 실수  $x,``y$ 중 작지 않은 수를  $M$ , 크지 않은 수를  $m$ 이라 하자. 연립방정식  ${cases{M=x ^{2} +y ^{2}&#m=x+2y-2&}}$ 의 해를  $x=a,``y=b$ 라 할 때,  $a-b$ 의 값은? \n(단,  $a,``b$ 는 실수) [ $3`$ . $9`$ 점]\n**경우  $1`$ :  $x GEQ y$\n이 경우  $M=x,m=y$ 이므로 연립방정식은 다음과 같습니다.\n${cases{x=x ^{2} +y ^{2} #y=x+2y-2}}$\n두 번째 식을 정리하면  $y=x-2$ 입니다.\n이것을 첫 번째 식에 대입합니다.\n$x=x  ^{2} +(x-2)  ^{2}$\n$2x  ^{2} -5x+4=0$\n이 이차방정식의 판별식  $D=(-5)  ^{2} -4(2)(4)=25-32=-7<0$ 이므로, 실근이 존재하지 않습니다.\n**경우  $2`$ :  $x<y$\n이 경우  $M=y,m=x$ 이므로 연립방정식은 다음과 같습니다.\n${cases{y=x  ^{2} +y  ^{2} #x=x+2y-2}}$\n두 번째 식을 정리하면  $2y-2=0$ , 즉  $y=1$ 입니다.\n이것을 첫 번째 식에 대입합니다.\n$1=x  ^{2} +1  ^{2}$\n$x  ^{2} =0$\n따라서  $x=0$ 입니다.\n해는  $(x,y)=(0,1)$ 이며, 이는  $x<y$  ( $0<1$ ) 조건을 만족합니다.\n따라서 연립방정식의 해는  $a=0,b=1$ 입니다.\n$a-b=0-1=-1$\n정답은 ②번\n①  $-4$ ②  $-1$ ③  $0$ ④  $2$ ⑤  $3$",
    "ans": "②"
   },
   {
@@ -520,7 +520,7 @@
    "id": "2025_1-1_기말_경희고-13",
    "src": "2025_1-1_기말_경희고",
    "unit": "경우의 수·순열과 조합",
-   "q": "$1$ 부터  $n$ 까지의 자연수가 하나씩 적혀있는  $n$ 개의 공이 들어간 상자가 있다. 이 상자에서 임의로  $3$ 개의 공을 동시에 꺼낼 때, 꺼낸 공에 적혀있는 세 수 중 어느 두 수도 연속되지 않는 경우의 수를  $f(n)$ 이라 하자. \n이때,  $f(10)+f(14)$ 의 값은? (단,  $n>=5$ ) [ $4`$ . $1`$ 점]\n$n$ 개의 공에서  $3`$ 개를 뽑을 때, 어느 두 수도 연속되지 않는 경우의 수는 조합을 이용하여 구할 수 있습니다. 이 경우의 수를  $f(n)$ 이라고 하면\n뽑은 세 수를  $x  _{1} ,x  _{2} ,x  _{3}$  ( $1 LEQ x  _{1} <x  _{2} <x  _{3}  LEQ n$ )라고 하면, 조건은  $x  _{2} -x  _{1} >1$ 이고  $x  _{3} -x  _{2} >1$ 입니다.\n이는  $1 LEQ x  _{1} <x  _{2} -1<x  _{3} -2$ 를 만족하는 세 자연수  $x  _{1} ,x  _{2} -1,x  _{3} -2$ 를 뽑는 것과 같습니다.  $x  _{3}  LEQ n$ 이므로  $x  _{3} -2 LEQ n-2$ 입니다.\n따라서  $1$ 부터  $n-2$ 까지의 자연수 중에서 서로 다른  $3`$ 개의 수를 뽑는 경우의 수와 같으므로,  $f(n)= _n-2 rm C _3$ 입니다.\n따라서  $f(10)+f(14)=56+220=276$ 입니다.\n정답은 ④번\n①  $204②228③252④276⑤300$",
+   "q": "$1$ 부터  $n$ 까지의 자연수가 하나씩 적혀있는  $n$ 개의 공이 들어간 상자가 있다. 이 상자에서 임의로  $3$ 개의 공을 동시에 꺼낼 때, 꺼낸 공에 적혀있는 세 수 중 어느 두 수도 연속되지 않는 경우의 수를  $f(n)$ 이라 하자. \n이때,  $f(10)+f(14)$ 의 값은? (단,  $n>=5$ ) [ $4`$ . $1`$ 점]\n$n$ 개의 공에서  $3`$ 개를 뽑을 때, 어느 두 수도 연속되지 않는 경우의 수는 조합을 이용하여 구할 수 있습니다. 이 경우의 수를  $f(n)$ 이라고 하면\n뽑은 세 수를  $x  _{1} ,x  _{2} ,x  _{3}$  ( $1 LEQ x  _{1} <x  _{2} <x  _{3}  LEQ n$ )라고 하면, 조건은  $x  _{2} -x  _{1} >1$ 이고  $x  _{3} -x  _{2} >1$ 입니다.\n이는  $1 LEQ x  _{1} <x  _{2} -1<x  _{3} -2$ 를 만족하는 세 자연수  $x  _{1} ,x  _{2} -1,x  _{3} -2$ 를 뽑는 것과 같습니다.  $x  _{3}  LEQ n$ 이므로  $x  _{3} -2 LEQ n-2$ 입니다.\n따라서  $1$ 부터  $n-2$ 까지의 자연수 중에서 서로 다른  $3`$ 개의 수를 뽑는 경우의 수와 같으므로,  $f(n)= _n-2 rm C _3$ 입니다.\n따라서  $f(10)+f(14)=56+220=276$ 입니다.\n정답은 ④번\n①  $204$ ②  $228$ ③  $252$ ④  $276$ ⑤  $300$",
    "ans": "④"
   },
   {
@@ -569,119 +569,119 @@
    "id": "2025_1-1_기말_고양국제고-1",
    "src": "2025_1-1_기말_고양국제고",
    "unit": "행렬",
-   "q": "[그림][그림]\n[그림]\n2025년 고양시 고양국제고 1-1 기말고사 공통수학1\n$2×2$ 행렬  $A$ 의  $(i,~j)$ 성분  $a_ij$ 가\n$a  _{ij} =3i+j-1$ 에서  $(1,2)$ 성분은  $i=1,j=2$ 를 대입하여 구합니다.\n$a  _{12} =3(1)+2-1=3+2-1=4$\n따라서 행렬  $A$ 의  $(1,2)$ 성분은  $4$ 입니다. 정답은 ②입니다.\n$a_ij = 3i+j -1 $   ( $i=1,~2, ~j=1,~2$ )\n일 때, 행렬  $A$ 의  $(1,~2)$ 성분은? [ $3.5$ 점]\n①  $3②4③5$\n④  $6⑤7$",
+   "q": "[그림][그림]\n[그림]\n2025년 고양시 고양국제고 1-1 기말고사 공통수학1\n$2×2$ 행렬  $A$ 의  $(i,~j)$ 성분  $a_ij$ 가\n$a  _{ij} =3i+j-1$ 에서  $(1,2)$ 성분은  $i=1,j=2$ 를 대입하여 구합니다.\n$a  _{12} =3(1)+2-1=3+2-1=4$\n따라서 행렬  $A$ 의  $(1,2)$ 성분은  $4$ 입니다. 정답은 ②입니다.\n$a_ij = 3i+j -1 $   ( $i=1,~2, ~j=1,~2$ )\n일 때, 행렬  $A$ 의  $(1,~2)$ 성분은? [ $3.5$ 점]\n①  $3$ ②  $4$ ③  $5$\n④  $6$ ⑤  $7$",
    "ans": "②"
   },
   {
    "id": "2025_1-1_기말_고양국제고-2",
    "src": "2025_1-1_기말_고양국제고",
    "unit": "경우의 수·순열과 조합",
-   "q": "다음 순열과 조합의 수 중 가장 큰 수는? [ $3.5$ 점]\n순서대로  $14,182,364,91,1$  중에서 가장 큰 수는  $364$ 입니다.\n따라서 정답은 ③입니다.\n①  $`_14 rm P_1②`_14 rm P_2③`_14 rm C_3$\n④  $`_14 rm C_2⑤`_14 rm C_14$",
+   "q": "다음 순열과 조합의 수 중 가장 큰 수는? [ $3.5$ 점]\n순서대로  $14,182,364,91,1$  중에서 가장 큰 수는  $364$ 입니다.\n따라서 정답은 ③입니다.\n①  $`_14 rm P_1$ ②  $`_14 rm P_2$ ③  $`_14 rm C_3$\n④  $`_14 rm C_2$ ⑤  $`_14 rm C_14$",
    "ans": "③"
   },
   {
    "id": "2025_1-1_기말_고양국제고-3",
    "src": "2025_1-1_기말_고양국제고",
    "unit": "행렬",
-   "q": "이차정사각행렬  $A$ 에 대하여  $A pmatrix { 1 #0 } = pmatrix { 2 #-1 }, ~ A pmatrix {0 #1 } = pmatrix { 3 #5 }$ 이다.  $A pmatrix { 2 #1 } = pmatrix { p #q }$ 일 때,  $p+q$ 의 값은? [ $3.8$ 점]\n$A pmatrix { 1 #0 } = pmatrix { 2 #-1 }~~cdots ①# A pmatrix {0 #1 } = pmatrix { 3 #5 } ~~~~cdots②$\n이라 했을 때,\n① $times 2 + $ ②을 계산하면 됩니다.\n$A pmatrix { 2 #1 } = pmatrix { 7 #3 }$\n$p+q=7+3=10$ 입니다.\n따라서 정답은 ⑤입니다.\n①  $6②7③8$\n④  $9⑤10$",
+   "q": "이차정사각행렬  $A$ 에 대하여  $A pmatrix { 1 #0 } = pmatrix { 2 #-1 }, ~ A pmatrix {0 #1 } = pmatrix { 3 #5 }$ 이다.  $A pmatrix { 2 #1 } = pmatrix { p #q }$ 일 때,  $p+q$ 의 값은? [ $3.8$ 점]\n$A pmatrix { 1 #0 } = pmatrix { 2 #-1 }~~cdots ①# A pmatrix {0 #1 } = pmatrix { 3 #5 } ~~~~cdots②$\n이라 했을 때,\n① $times 2 + $ ②을 계산하면 됩니다.\n$A pmatrix { 2 #1 } = pmatrix { 7 #3 }$\n$p+q=7+3=10$ 입니다.\n따라서 정답은 ⑤입니다.\n①  $6$ ②  $7$ ③  $8$\n④  $9$ ⑤  $10$",
    "ans": "⑤"
   },
   {
    "id": "2025_1-1_기말_고양국제고-4",
    "src": "2025_1-1_기말_고양국제고",
    "unit": "부등식",
-   "q": "부등식  $vert` x+3 `vert + vert`x-5`vert le 10$ 을 만족시키는 정수  $x$ 의 개수는?\n$x$ 의 범위를 나누어 부등식  $vert x+3 vert + vert x-5 vert  LEQ 10$ 을 풉니다.\n** $x<`-3$ 일 때:\n$-(x+3)-(x-5) LEQ 10$\n$-2x+2 LEQ 10 RARROW -2x LEQ 8 RARROW x GEQ -4$\n따라서 해의 범위는  $-4 LEQ x<`-3$ 입니다.\n** $-3 LEQ x<5$ 일 때:\n$(x+3)-(x-5) LEQ 10$\n$8 LEQ 10$\n이 부등식은 항상 성립하므로, 해의 범위는  $-3 LEQ x<5$ 입니다.\n** $x GEQ 5$ 일 때:\n$(x+3)+(x-5) LEQ 10$\n$2x-2 LEQ 10 RARROW 2x LEQ 12 RARROW x LEQ 6$\n따라서 해의 범위는  $5 LEQ x LEQ 6$ 입니다.\n세 경우의 해를 합치면 전체 해의 범위는  $-4 LEQ x LEQ 6$ 입니다.\n이 범위를 만족시키는 정수  $x$ 는  $-4,-3,-2,-1,0,1,2,3,4,5,6$ 으로 총  $11$ 개입니다.\n따라서 정답은 ③입니다.\n[ $3.8$ 점]\n①  $9②10③11$\n④  $12⑤13$",
+   "q": "부등식  $vert` x+3 `vert + vert`x-5`vert le 10$ 을 만족시키는 정수  $x$ 의 개수는?\n$x$ 의 범위를 나누어 부등식  $vert x+3 vert + vert x-5 vert  LEQ 10$ 을 풉니다.\n** $x<`-3$ 일 때:\n$-(x+3)-(x-5) LEQ 10$\n$-2x+2 LEQ 10 RARROW -2x LEQ 8 RARROW x GEQ -4$\n따라서 해의 범위는  $-4 LEQ x<`-3$ 입니다.\n** $-3 LEQ x<5$ 일 때:\n$(x+3)-(x-5) LEQ 10$\n$8 LEQ 10$\n이 부등식은 항상 성립하므로, 해의 범위는  $-3 LEQ x<5$ 입니다.\n** $x GEQ 5$ 일 때:\n$(x+3)+(x-5) LEQ 10$\n$2x-2 LEQ 10 RARROW 2x LEQ 12 RARROW x LEQ 6$\n따라서 해의 범위는  $5 LEQ x LEQ 6$ 입니다.\n세 경우의 해를 합치면 전체 해의 범위는  $-4 LEQ x LEQ 6$ 입니다.\n이 범위를 만족시키는 정수  $x$ 는  $-4,-3,-2,-1,0,1,2,3,4,5,6$ 으로 총  $11$ 개입니다.\n따라서 정답은 ③입니다.\n[ $3.8$ 점]\n①  $9$ ②  $10$ ③  $11$\n④  $12$ ⑤  $13$",
    "ans": "③"
   },
   {
    "id": "2025_1-1_기말_고양국제고-5",
    "src": "2025_1-1_기말_고양국제고",
    "unit": "부등식",
-   "q": "모든 실수  $x$ 에 대하여 이차부등식  $x^2 -4kx +3k^2 +9 ge 0$ 이 항상 성립하도록 하는 정수  $k$ 의 최솟값은? [ $3.8$ 점]\n주어진 이차부등식  $x  ^{2} -4kx+3k  ^{2} +9 GEQ 0$ 이 모든 실수  $x$ 에 대해 항상 성립하려면, 이차함수의 그래프가  $x$ 축에 접하거나 위에 있어야 하므로 판별식  $D LEQ 0$ 이어야 합니다.\n$x$ 의 계수가 짝수이므로 짝수 공식을 사용하여 판별식을 계산합니다:  $D/4=(-2k)  ^{2} -1 BULLET (3k  ^{2} +9) LEQ 0$\n부등식을 간단히 정리합니다:  $4k  ^{2} -3k  ^{2} -9 LEQ 0$ , 즉  $k  ^{2} -9 LEQ 0$ .\n$k$ 에 대한 부등식을 풀면  $(k-3)(k+3) LEQ 0$ 이므로,  $k$ 의 범위는  $-3 LEQ k LEQ 3$ 입니다.\n따라서 이 범위를 만족하는 정수  $k$ 의 최솟값은  $-3$ 입니다.\n①  $-3②-2③-1$\n④  $0⑤1$",
+   "q": "모든 실수  $x$ 에 대하여 이차부등식  $x^2 -4kx +3k^2 +9 ge 0$ 이 항상 성립하도록 하는 정수  $k$ 의 최솟값은? [ $3.8$ 점]\n주어진 이차부등식  $x  ^{2} -4kx+3k  ^{2} +9 GEQ 0$ 이 모든 실수  $x$ 에 대해 항상 성립하려면, 이차함수의 그래프가  $x$ 축에 접하거나 위에 있어야 하므로 판별식  $D LEQ 0$ 이어야 합니다.\n$x$ 의 계수가 짝수이므로 짝수 공식을 사용하여 판별식을 계산합니다:  $D/4=(-2k)  ^{2} -1 BULLET (3k  ^{2} +9) LEQ 0$\n부등식을 간단히 정리합니다:  $4k  ^{2} -3k  ^{2} -9 LEQ 0$ , 즉  $k  ^{2} -9 LEQ 0$ .\n$k$ 에 대한 부등식을 풀면  $(k-3)(k+3) LEQ 0$ 이므로,  $k$ 의 범위는  $-3 LEQ k LEQ 3$ 입니다.\n따라서 이 범위를 만족하는 정수  $k$ 의 최솟값은  $-3$ 입니다.\n①  $-3$ ②  $-2$ ③  $-1$\n④  $0$ ⑤  $1$",
    "ans": "①"
   },
   {
    "id": "2025_1-1_기말_고양국제고-6",
    "src": "2025_1-1_기말_고양국제고",
    "unit": "여러 가지 방정식",
-   "q": "$x$ 에 대한 삼차방정식  $x^3 +4x^2 +x-6=0$ 의 세 근을  $alpha,~beta,~gamma$ 라 할 때,  $1over{alpha} + 1over{beta} + 1over{gamma}$ 의 값은? [ $4.1$ 점]\n삼차방정식  $x  ^{3} +4x  ^{2} +x-6=0$ 의 세 근을  $alpha , beta , gamma $ 라 할 때, 근과 계수의 관계에 의해 다음이 성립합니다:\n$alpha + beta + gamma =-4$\n$alpha  beta + beta  gamma + gamma  alpha =1$\n$alpha  beta  gamma =-(-6)=6$\n구하고자 하는 식  ${1} over {alpha } + {1} over {beta } + {1} over {gamma }$ 을 통분하여 정리합니다:\n${1} over {alpha } + {1} over {beta } + {1} over {gamma } = {beta  gamma + alpha  gamma + alpha  beta } over {alpha  beta  gamma }$\n위 식에 근과 계수의 관계에서 구한 값을 대입하여 계산합니다:\n${alpha  beta + beta  gamma + gamma  alpha } over {alpha  beta  gamma } = {1} over {6}$\n①  $1over6②1over3③1over2$\n④  $2over3⑤5over6$",
+   "q": "$x$ 에 대한 삼차방정식  $x^3 +4x^2 +x-6=0$ 의 세 근을  $alpha,~beta,~gamma$ 라 할 때,  $1over{alpha} + 1over{beta} + 1over{gamma}$ 의 값은? [ $4.1$ 점]\n삼차방정식  $x  ^{3} +4x  ^{2} +x-6=0$ 의 세 근을  $alpha , beta , gamma $ 라 할 때, 근과 계수의 관계에 의해 다음이 성립합니다:\n$alpha + beta + gamma =-4$\n$alpha  beta + beta  gamma + gamma  alpha =1$\n$alpha  beta  gamma =-(-6)=6$\n구하고자 하는 식  ${1} over {alpha } + {1} over {beta } + {1} over {gamma }$ 을 통분하여 정리합니다:\n${1} over {alpha } + {1} over {beta } + {1} over {gamma } = {beta  gamma + alpha  gamma + alpha  beta } over {alpha  beta  gamma }$\n위 식에 근과 계수의 관계에서 구한 값을 대입하여 계산합니다:\n${alpha  beta + beta  gamma + gamma  alpha } over {alpha  beta  gamma } = {1} over {6}$\n①  $1over6$ ②  $1over3$ ③  $1over2$\n④  $2over3$ ⑤  $5over6$",
    "ans": "①"
   },
   {
    "id": "2025_1-1_기말_고양국제고-7",
    "src": "2025_1-1_기말_고양국제고",
    "unit": "행렬",
-   "q": "두 실수  $x,~y$ 에 대하여 두 행렬  $A= pmatrix { 0&x # y& 8} ,~B= pmatrix { 6&3 # 0& 0}$ 이\n주어진 등식은  $(A+B)(A-B)=A  ^{2} -B  ^{2}$  입니다. 좌변을 전개하면  $A  ^{2} -AB+BA-B  ^{2}$ 입니다.\n따라서  $A  ^{2} -AB+BA-B  ^{2} =A  ^{2} -B  ^{2}$ 이 성립해야 하므로,  $BA-AB=O$  즉,  $AB=BA$ 가 성립해야 합니다.\n행렬 곱  $AB$ 를 계산합니다:\n$AB= {pmatrix{0&x#y&8}} {pmatrix{6&3#0&0}} = {pmatrix{0&0#6y&3y}}$\n행렬 곱  $BA$ 를 계산합니다:\n$BA= {pmatrix{6&3#0&0}} {pmatrix{0&x#y&8}} = {pmatrix{3y&6x+24#0&0}}$\n$AB=BA$ 이므로, 두 행렬의 각 성분을 비교하여 연립방정식을 세웁니다:\n$3y=0 RARROW y=0$\n$6x+24=0 RARROW 6x=-24 RARROW x=-4$\n따라서  $x+y$ 의 값은  $-4+0=-4$ 입니다.\n$(A+B)(A-B) =A^2 -B^2$\n을 만족시킬 때,  $x+y$ 의 값은? [ $4.1$ 점]\n①  $-5②-4③-3$\n④  $-2⑤-1$",
+   "q": "두 실수  $x,~y$ 에 대하여 두 행렬  $A= pmatrix { 0&x # y& 8} ,~B= pmatrix { 6&3 # 0& 0}$ 이\n주어진 등식은  $(A+B)(A-B)=A  ^{2} -B  ^{2}$  입니다. 좌변을 전개하면  $A  ^{2} -AB+BA-B  ^{2}$ 입니다.\n따라서  $A  ^{2} -AB+BA-B  ^{2} =A  ^{2} -B  ^{2}$ 이 성립해야 하므로,  $BA-AB=O$  즉,  $AB=BA$ 가 성립해야 합니다.\n행렬 곱  $AB$ 를 계산합니다:\n$AB= {pmatrix{0&x#y&8}} {pmatrix{6&3#0&0}} = {pmatrix{0&0#6y&3y}}$\n행렬 곱  $BA$ 를 계산합니다:\n$BA= {pmatrix{6&3#0&0}} {pmatrix{0&x#y&8}} = {pmatrix{3y&6x+24#0&0}}$\n$AB=BA$ 이므로, 두 행렬의 각 성분을 비교하여 연립방정식을 세웁니다:\n$3y=0 RARROW y=0$\n$6x+24=0 RARROW 6x=-24 RARROW x=-4$\n따라서  $x+y$ 의 값은  $-4+0=-4$ 입니다.\n$(A+B)(A-B) =A^2 -B^2$\n을 만족시킬 때,  $x+y$ 의 값은? [ $4.1$ 점]\n①  $-5$ ②  $-4$ ③  $-3$\n④  $-2$ ⑤  $-1$",
    "ans": "②"
   },
   {
    "id": "2025_1-1_기말_고양국제고-8",
    "src": "2025_1-1_기말_고양국제고",
    "unit": "경우의 수·순열과 조합",
-   "q": "그림과 같이 의자  $7$ 개가 나란히 설치되어 있다. 여학생  $2$ 명과 남학생  $4$ 명이 모두 의자에 앉을 때, 여학생이 이웃하지 않게 앉는 경우의 수는? (단, 두 학생 사이에 빈 의자가 있는 경우는 이웃하지 않는 것으로 한다.) [ $4.4$ 점]\n여학생  $2$ 명과 남학생  $4$ 명, 총  $6$ 명의 학생을  $7$ 개의 의자에 배열하는 전체 경우의 수는  $7$ 개의 자리 중  $6$ 개를 선택하여 배열하는 순열이므로  $P(7,6)= {7!} over {(7-6)!} =7! =5040$ 가지입니다.\n여학생  $2$ 명이 이웃하여 앉는 경우의 수를 계산합니다. 여학생  $2$ 명을 하나의 묶음으로 취급하면, 남학생  $4$ 명과 함께 총  $5$ 개의 '단위'가 됩니다. 이  $5$ 개의 단위와  $1$ 개의 빈 의자를 배열하는 경우의 수는  $6!$ 입니다.\n묶음 안에서 여학생  $2$ 명이 서로 자리를 바꾸는 경우의 수는  $2!$ 입니다.\n따라서 여학생  $2$ 명이 이웃하여 앉는 총 경우의 수는  $6! TIMES 2! =720 TIMES 2=1440$ 가지입니다.\n여학생이 이웃하지 않게 앉는 경우의 수는 전체 경우의 수에서 여학생이 이웃하여 앉는 경우의 수를 뺀 값이므로,  $5040-1440=3600$ 가지입니다.\n[그림]\n①  $3400②3600③3800$\n④  $4000⑤4200$",
+   "q": "그림과 같이 의자  $7$ 개가 나란히 설치되어 있다. 여학생  $2$ 명과 남학생  $4$ 명이 모두 의자에 앉을 때, 여학생이 이웃하지 않게 앉는 경우의 수는? (단, 두 학생 사이에 빈 의자가 있는 경우는 이웃하지 않는 것으로 한다.) [ $4.4$ 점]\n여학생  $2$ 명과 남학생  $4$ 명, 총  $6$ 명의 학생을  $7$ 개의 의자에 배열하는 전체 경우의 수는  $7$ 개의 자리 중  $6$ 개를 선택하여 배열하는 순열이므로  $P(7,6)= {7!} over {(7-6)!} =7! =5040$ 가지입니다.\n여학생  $2$ 명이 이웃하여 앉는 경우의 수를 계산합니다. 여학생  $2$ 명을 하나의 묶음으로 취급하면, 남학생  $4$ 명과 함께 총  $5$ 개의 '단위'가 됩니다. 이  $5$ 개의 단위와  $1$ 개의 빈 의자를 배열하는 경우의 수는  $6!$ 입니다.\n묶음 안에서 여학생  $2$ 명이 서로 자리를 바꾸는 경우의 수는  $2!$ 입니다.\n따라서 여학생  $2$ 명이 이웃하여 앉는 총 경우의 수는  $6! TIMES 2! =720 TIMES 2=1440$ 가지입니다.\n여학생이 이웃하지 않게 앉는 경우의 수는 전체 경우의 수에서 여학생이 이웃하여 앉는 경우의 수를 뺀 값이므로,  $5040-1440=3600$ 가지입니다.\n[그림]\n①  $3400$ ②  $3600$ ③  $3800$\n④  $4000$ ⑤  $4200$",
    "ans": "②"
   },
   {
    "id": "2025_1-1_기말_고양국제고-9",
    "src": "2025_1-1_기말_고양국제고",
    "unit": "여러 가지 방정식",
-   "q": "$x$ 에 대한 사차방정식  $x^4 +ax^3 +bx^2 -12x+8=0$ 의 한 근이  $2i$ 일 때,  $a+b$ 의 값은? (단,  $a,~b$ 는 실수이다.) [ $4.4$ 점]\n실수 계수 다항방정식의 한 근이 허수이면, 그 켤레복소수도 근이 됩니다. 따라서  $x=2i$ 가 근이므로  $x=-2i$ 도 근입니다.\n두 근  $2i$ 와  $-2i$ 를 갖는 이차식은  $(x-2i)(x+2i)=x  ^{2} +4$ 입니다.\n주어진 사차방정식  $x  ^{4} +ax  ^{3} +bx  ^{2} -12x+8=0$ 은  $x  ^{2} +4$ 를 인수로 가집니다.\n$x  ^{4} +ax  ^{3} +bx  ^{2} -12x+8=(x  ^{2} +4)(x  ^{2} +cx+d)$ 로 놓을 수 있습니다. 우변을 전개하면  $x  ^{4} +cx  ^{3} +(d+4)x  ^{2} +4cx+4d$ 가 됩니다.\n양변의 계수를 비교합니다.\n$x$ 의 계수:  $4c=-12 RARROW c=-3$\n상수항:  $4d=8 RARROW d=2$\n$a,b$ 를 구합니다.\n$x  ^{3}$ 의 계수:  $a=c=-3$\n$x  ^{2}$ 의 계수:  $b=d+4=2+4=6$\n$a+b$ 의 값을 계산합니다.\n$a+b=-3+6=3$\n따라서 정답은 ①번입니다.\n①  $ 3 ②4③ 5 $\n④  $ 6 ⑤ 7 $",
+   "q": "$x$ 에 대한 사차방정식  $x^4 +ax^3 +bx^2 -12x+8=0$ 의 한 근이  $2i$ 일 때,  $a+b$ 의 값은? (단,  $a,~b$ 는 실수이다.) [ $4.4$ 점]\n실수 계수 다항방정식의 한 근이 허수이면, 그 켤레복소수도 근이 됩니다. 따라서  $x=2i$ 가 근이므로  $x=-2i$ 도 근입니다.\n두 근  $2i$ 와  $-2i$ 를 갖는 이차식은  $(x-2i)(x+2i)=x  ^{2} +4$ 입니다.\n주어진 사차방정식  $x  ^{4} +ax  ^{3} +bx  ^{2} -12x+8=0$ 은  $x  ^{2} +4$ 를 인수로 가집니다.\n$x  ^{4} +ax  ^{3} +bx  ^{2} -12x+8=(x  ^{2} +4)(x  ^{2} +cx+d)$ 로 놓을 수 있습니다. 우변을 전개하면  $x  ^{4} +cx  ^{3} +(d+4)x  ^{2} +4cx+4d$ 가 됩니다.\n양변의 계수를 비교합니다.\n$x$ 의 계수:  $4c=-12 RARROW c=-3$\n상수항:  $4d=8 RARROW d=2$\n$a,b$ 를 구합니다.\n$x  ^{3}$ 의 계수:  $a=c=-3$\n$x  ^{2}$ 의 계수:  $b=d+4=2+4=6$\n$a+b$ 의 값을 계산합니다.\n$a+b=-3+6=3$\n따라서 정답은 ①번입니다.\n①  $ 3 $ ②  $4$ ③  $ 5 $\n④  $ 6 $ ⑤  $ 7 $",
    "ans": "①"
   },
   {
    "id": "2025_1-1_기말_고양국제고-10",
    "src": "2025_1-1_기말_고양국제고",
    "unit": "행렬",
-   "q": "행렬  $A= pmatrix { -2&5 # -1& 2} $ 에 대하여  $A^n +A = pmatrix {-1 & 5# -1& 3}$ 을 만족시키는 자연수  $n$ 의 최솟값은? [ $4.4$ 점]\n규칙을 찾아보면\n$A  ^{2} =-E= {pmatrix{-1&0#0&-1}}$\n$A$ 의 거듭제곱을 계산합니다.\n$A  ^{3} =A  ^{2}A =-EA=-A$\n$A  ^{4} =(A  ^{2} )  ^{2} =(-E)  ^{2} =E$\n주어진 등식  $A  ^{n} +A= {pmatrix{-1&5#-1&3}}$ 을 정리합니다.\n$A  ^{n} = {pmatrix{-1&5#-1&3}} -A= {pmatrix{-1&5#-1&3}} - {pmatrix{-2&5#-1&2}} = {pmatrix{1&0#0&1}} =E$\n$A  ^{n} =E$ 를 만족시키는 자연수  $n$ 은  $A  ^{4} =E$ 이므로  $4$ 의 배수입니다.\n$n=4,8,12, CDOTS $\n이 중 최솟값은  $4$ 입니다.\n따라서 정답은 ③번입니다.\n①  $ 2 ② 3 ③ 4 $\n④  $ 5 ⑤ 6 $",
+   "q": "행렬  $A= pmatrix { -2&5 # -1& 2} $ 에 대하여  $A^n +A = pmatrix {-1 & 5# -1& 3}$ 을 만족시키는 자연수  $n$ 의 최솟값은? [ $4.4$ 점]\n규칙을 찾아보면\n$A  ^{2} =-E= {pmatrix{-1&0#0&-1}}$\n$A$ 의 거듭제곱을 계산합니다.\n$A  ^{3} =A  ^{2}A =-EA=-A$\n$A  ^{4} =(A  ^{2} )  ^{2} =(-E)  ^{2} =E$\n주어진 등식  $A  ^{n} +A= {pmatrix{-1&5#-1&3}}$ 을 정리합니다.\n$A  ^{n} = {pmatrix{-1&5#-1&3}} -A= {pmatrix{-1&5#-1&3}} - {pmatrix{-2&5#-1&2}} = {pmatrix{1&0#0&1}} =E$\n$A  ^{n} =E$ 를 만족시키는 자연수  $n$ 은  $A  ^{4} =E$ 이므로  $4$ 의 배수입니다.\n$n=4,8,12, CDOTS $\n이 중 최솟값은  $4$ 입니다.\n따라서 정답은 ③번입니다.\n①  $ 2 $ ②  $ 3 $ ③  $ 4 $\n④  $ 5 $ ⑤  $ 6 $",
    "ans": "③"
   },
   {
    "id": "2025_1-1_기말_고양국제고-11",
    "src": "2025_1-1_기말_고양국제고",
    "unit": "여러 가지 방정식",
-   "q": "$x,~y$ 에 대한 연립방정식\n연립방정식  ${cases{2x+y=1#2kx+y  ^{2} =3k+4}}$ 에서 첫 번째 식을  $y$ 에 관해 정리합니다.\n$y=1-2x$\n위 식을 두 번째 식에 대입하여  $x$ 에 대한 이차방정식을 만듭니다.\n$2kx+(1-2x)  ^{2} =3k+4$\n$2kx+1-4x+4x  ^{2} =3k+4$\n$4x  ^{2} +(2k-4)x-3k-3=0$\n연립방정식이 오직 한 쌍의 해를 가지려면 위 이차방정식이 중근을 가져야 합니다. 따라서 판별식  $D=0$ 이어야 합니다.\n$D=(2k-4)  ^{2} -4(4)(-3k-3)=0$\n$k$ 에 대한 방정식을 풉니다.\n$4(k-2)  ^{2} +16(3k+3)=0$\n$(k-2)  ^{2} +4(3k+3)=0$\n$k  ^{2} -4k+4+12k+12=0$\n$k  ^{2} +8k+16=0$\n$(k+4)  ^{2} =0 RARROW k=-4$\n$k=-4$ 를 이차방정식에 대입하여 해  $alpha , beta $ 를 구합니다.\n$4x  ^{2} +(2(-4)-4)x-3(-4)-3=0$\n$4x  ^{2} -12x+9=0$\n$(2x-3)  ^{2} =0 RARROW x= {3} over {2}$\n$alpha = {3} over {2}$\n$y=1-2x=1-2( {3} over {2} )=1-3=-2$\n$beta =-2$\n$alpha  beta k$ 의 값을 계산합니다.\n$alpha  beta k=( {3} over {2} )(-2)(-4)=12$\n따라서 정답은 ⑤번입니다.\n$cases{2x+y=1 &# 2kx+y^2 =3k+4&}$\n가 오직 한 쌍의 해  $x= alpha,~y=beta$ 를 가질 때,  $alpha beta k$ 의 값은?\n(단,  $k$ 는 상수이다.) [ $4.7$ 점]\n①  $4②6③8$\n④  $10⑤12$",
+   "q": "$x,~y$ 에 대한 연립방정식\n연립방정식  ${cases{2x+y=1#2kx+y  ^{2} =3k+4}}$ 에서 첫 번째 식을  $y$ 에 관해 정리합니다.\n$y=1-2x$\n위 식을 두 번째 식에 대입하여  $x$ 에 대한 이차방정식을 만듭니다.\n$2kx+(1-2x)  ^{2} =3k+4$\n$2kx+1-4x+4x  ^{2} =3k+4$\n$4x  ^{2} +(2k-4)x-3k-3=0$\n연립방정식이 오직 한 쌍의 해를 가지려면 위 이차방정식이 중근을 가져야 합니다. 따라서 판별식  $D=0$ 이어야 합니다.\n$D=(2k-4)  ^{2} -4(4)(-3k-3)=0$\n$k$ 에 대한 방정식을 풉니다.\n$4(k-2)  ^{2} +16(3k+3)=0$\n$(k-2)  ^{2} +4(3k+3)=0$\n$k  ^{2} -4k+4+12k+12=0$\n$k  ^{2} +8k+16=0$\n$(k+4)  ^{2} =0 RARROW k=-4$\n$k=-4$ 를 이차방정식에 대입하여 해  $alpha , beta $ 를 구합니다.\n$4x  ^{2} +(2(-4)-4)x-3(-4)-3=0$\n$4x  ^{2} -12x+9=0$\n$(2x-3)  ^{2} =0 RARROW x= {3} over {2}$\n$alpha = {3} over {2}$\n$y=1-2x=1-2( {3} over {2} )=1-3=-2$\n$beta =-2$\n$alpha  beta k$ 의 값을 계산합니다.\n$alpha  beta k=( {3} over {2} )(-2)(-4)=12$\n따라서 정답은 ⑤번입니다.\n$cases{2x+y=1 &# 2kx+y^2 =3k+4&}$\n가 오직 한 쌍의 해  $x= alpha,~y=beta$ 를 가질 때,  $alpha beta k$ 의 값은?\n(단,  $k$ 는 상수이다.) [ $4.7$ 점]\n①  $4$ ②  $6$ ③  $8$\n④  $10$ ⑤  $12$",
    "ans": "⑤"
   },
   {
    "id": "2025_1-1_기말_고양국제고-12",
    "src": "2025_1-1_기말_고양국제고",
    "unit": "부등식",
-   "q": "$x$ 에 대한 연립부등식\n연립부등식  $3x LEQ 2x+9<4x+a$ 를 두 개의 부등식으로 나눕니다.\n(1)  $3x LEQ 2x+9$\n(2)  $2x+9<4x+a$\n각 부등식을 풉니다.\n(1)  $3x-2x LEQ 9 RARROW x LEQ 9$\n(2)  $9-a<4x-2x RARROW 9-a<2x RARROW  {9-a} over {2} <x$\n두 부등식의 해를 합치면  ${9-a} over {2} <x LEQ 9$  입니다.\n이 범위를 만족시키는 정수  $x$ 의 개수가 7개가 되어야 합니다.\n$x LEQ 9$  이므로 가능한 정수는  $9,8,7,6,5,4,3$  입니다.\n따라서 가장 작은 정수인  $3$ 이 부등식을 만족해야 하고,  $2$ 는 만족하지 않아야 합니다.\n즉,  $2 LEQ  {9-a} over {2} <3$  이어야 합니다.\n위 부등식을  $a$ 에 대해 풉니다.\n$4 LEQ 9-a<6$\n$4-9 LEQ -a<6-9$\n$-5 LEQ -a<-3$\n$3<a LEQ 5$\n이를 만족하는 자연수  $a$ 는  $4$ 와  $5$ 입니다.\n모든 자연수  $a$ 의 값의 합은  $4+5=9$  입니다.\n따라서 정답은 ④번입니다.\n$3x le 2x+9 < 4x+a$\n를 만족시키는 정수  $x$ 의 개수가  $7$ 이 되도록 하는 모든 자연수  $a$ 의 값의 합은? [ $4.7$ 점]\n①  $ 3 ② 5 ③ 7 $\n④  $ 9 ⑤ 11 $",
+   "q": "$x$ 에 대한 연립부등식\n연립부등식  $3x LEQ 2x+9<4x+a$ 를 두 개의 부등식으로 나눕니다.\n(1)  $3x LEQ 2x+9$\n(2)  $2x+9<4x+a$\n각 부등식을 풉니다.\n(1)  $3x-2x LEQ 9 RARROW x LEQ 9$\n(2)  $9-a<4x-2x RARROW 9-a<2x RARROW  {9-a} over {2} <x$\n두 부등식의 해를 합치면  ${9-a} over {2} <x LEQ 9$  입니다.\n이 범위를 만족시키는 정수  $x$ 의 개수가 7개가 되어야 합니다.\n$x LEQ 9$  이므로 가능한 정수는  $9,8,7,6,5,4,3$  입니다.\n따라서 가장 작은 정수인  $3$ 이 부등식을 만족해야 하고,  $2$ 는 만족하지 않아야 합니다.\n즉,  $2 LEQ  {9-a} over {2} <3$  이어야 합니다.\n위 부등식을  $a$ 에 대해 풉니다.\n$4 LEQ 9-a<6$\n$4-9 LEQ -a<6-9$\n$-5 LEQ -a<-3$\n$3<a LEQ 5$\n이를 만족하는 자연수  $a$ 는  $4$ 와  $5$ 입니다.\n모든 자연수  $a$ 의 값의 합은  $4+5=9$  입니다.\n따라서 정답은 ④번입니다.\n$3x le 2x+9 < 4x+a$\n를 만족시키는 정수  $x$ 의 개수가  $7$ 이 되도록 하는 모든 자연수  $a$ 의 값의 합은? [ $4.7$ 점]\n①  $ 3 $ ②  $ 5 $ ③  $ 7 $\n④  $ 9 $ ⑤  $ 11 $",
    "ans": "④"
   },
   {
    "id": "2025_1-1_기말_고양국제고-13",
    "src": "2025_1-1_기말_고양국제고",
    "unit": "경우의 수·순열과 조합",
-   "q": "두 자연수  $n$ 과  $r$ 에 대하여  $2<r le n$ 일 때, 조합의 수에 관한 등식을 설명하는 과정이다.\n방법 (ⅰ)는  $n$ 명 중 대표단  $r$ 명을 먼저 뽑고, 그  $r$ 명 중에서 대표  $1$ 명과 부대표  $1$ 명을 뽑는 경우의 수를 계산합니다.\n•  $n$ 명 중  $r$ 명을 뽑는 경우의 수:  ${} _{n} C  _{r}$\n•  $r$ 명 중 대표 1명, 부대표 1명을 뽑는 경우의 수:  ${} _{r} P  _{2} =r(r-1)$\n• 따라서 (가)에 들어갈 식  $f(r)$ 은  $r(r-1)$ 입니다.\n방법 (ⅱ)는  $n$ 명 중 대표  $1$ 명과 부대표  $1$ 명을 먼저 뽑고, 남은  $n-2$ 명 중에서 나머지 대표단  $r-2$ 명을 뽑는 경우의 수를 계산합니다.\n•  $n$ 명 중 대표  $1$ 명, 부대표  $1$ 명을 뽑는 경우의 수:  ${} _{n} P  _{2} =n(n-1)$\n• 남은  $n-2$ 명 중 나머지 대표단  $r-2$ 명을 뽑는 경우의 수:  $`_n-2 C _r-2$\n• 따라서 (나)에 들어갈 식  $g(n)$ 은  $n(n-1)$ 이고, (다)에 들어갈 식  $h(r)$ 은  $r-2$ 입니다.\n문제에서 요구하는 값을 계산합니다.\n•  $f(r)=r(r-1) RARROW f(10)=10 TIMES 9=90$\n•  $g(n)=n(n-1) RARROW g(9)=9 TIMES 8=72$\n•  $h(r)=r-2 RARROW h(8)=8-2=6$\n•  $f(10)+g(9)+h(8)=90+72+6=168$\n따라서 정답은 ④번 168입니다.\n[그림]\n$n$ 명으로 이루어진  $1$ 학년 학생들 중에서 대표  $1$ 명과 부대표  $1$ 명을 포함한 대표단  $r$ 명을 선출하는 경우의 수는 다음 두 가지 방법으로 구할 수 있다.\n(ⅰ)  $n$ 명 중에서 대표단  $r$ 명을 선출한 다음, 그 대표단  $r$ 명 중에서 대표  $1$ 명과 부대표  $1$ 명을 선출하면 되므로 그 경우의 수는 곱의 법칙에 의하여  $`_n rm C_{it r} × box{~~(가)~~}$ 이다.\n(ⅱ)  $n$ 명 중에서 먼저 대표  $1$ 명과 부대표  $1$ 명을 선출한 후, 선택한 대표와 부대표를 제외한  $(n-2)$ 명의 학생 중에서 남은 대표단  $box{~~(다)~~}$ 명을 선출하면 되므로 그 경우의 수는 곱의 법칙에 의하여  $box{~~(나)~~}× `_{n-2}rm C_{box{~~(다)~~}}$  이다.\n따라서, 등식  $`_n rm C_{it r} × box{~~(가)~~}=box{~~(나)~~} ×`_{n-2}rm C_ {box{~~(다)~~}}$  가 성립함을 확인할 수 있다.\n위에서 (가), (나), (다)에 들어갈 식을 각각  $f(r),~g(n),~h(r)$ 이라 할 때,  $f(10)+g(9) +h(8)$ 의 값은? [ $4.9$ 점]\n①  $165②166③167$\n④  $168⑤169$",
+   "q": "두 자연수  $n$ 과  $r$ 에 대하여  $2<r le n$ 일 때, 조합의 수에 관한 등식을 설명하는 과정이다.\n방법 (ⅰ)는  $n$ 명 중 대표단  $r$ 명을 먼저 뽑고, 그  $r$ 명 중에서 대표  $1$ 명과 부대표  $1$ 명을 뽑는 경우의 수를 계산합니다.\n•  $n$ 명 중  $r$ 명을 뽑는 경우의 수:  ${} _{n} C  _{r}$\n•  $r$ 명 중 대표 1명, 부대표 1명을 뽑는 경우의 수:  ${} _{r} P  _{2} =r(r-1)$\n• 따라서 (가)에 들어갈 식  $f(r)$ 은  $r(r-1)$ 입니다.\n방법 (ⅱ)는  $n$ 명 중 대표  $1$ 명과 부대표  $1$ 명을 먼저 뽑고, 남은  $n-2$ 명 중에서 나머지 대표단  $r-2$ 명을 뽑는 경우의 수를 계산합니다.\n•  $n$ 명 중 대표  $1$ 명, 부대표  $1$ 명을 뽑는 경우의 수:  ${} _{n} P  _{2} =n(n-1)$\n• 남은  $n-2$ 명 중 나머지 대표단  $r-2$ 명을 뽑는 경우의 수:  $`_n-2 C _r-2$\n• 따라서 (나)에 들어갈 식  $g(n)$ 은  $n(n-1)$ 이고, (다)에 들어갈 식  $h(r)$ 은  $r-2$ 입니다.\n문제에서 요구하는 값을 계산합니다.\n•  $f(r)=r(r-1) RARROW f(10)=10 TIMES 9=90$\n•  $g(n)=n(n-1) RARROW g(9)=9 TIMES 8=72$\n•  $h(r)=r-2 RARROW h(8)=8-2=6$\n•  $f(10)+g(9)+h(8)=90+72+6=168$\n따라서 정답은 ④번 168입니다.\n[그림]\n$n$ 명으로 이루어진  $1$ 학년 학생들 중에서 대표  $1$ 명과 부대표  $1$ 명을 포함한 대표단  $r$ 명을 선출하는 경우의 수는 다음 두 가지 방법으로 구할 수 있다.\n(ⅰ)  $n$ 명 중에서 대표단  $r$ 명을 선출한 다음, 그 대표단  $r$ 명 중에서 대표  $1$ 명과 부대표  $1$ 명을 선출하면 되므로 그 경우의 수는 곱의 법칙에 의하여  $`_n rm C_{it r} × box{~~(가)~~}$ 이다.\n(ⅱ)  $n$ 명 중에서 먼저 대표  $1$ 명과 부대표  $1$ 명을 선출한 후, 선택한 대표와 부대표를 제외한  $(n-2)$ 명의 학생 중에서 남은 대표단  $box{~~(다)~~}$ 명을 선출하면 되므로 그 경우의 수는 곱의 법칙에 의하여  $box{~~(나)~~}× `_{n-2}rm C_{box{~~(다)~~}}$  이다.\n따라서, 등식  $`_n rm C_{it r} × box{~~(가)~~}=box{~~(나)~~} ×`_{n-2}rm C_ {box{~~(다)~~}}$  가 성립함을 확인할 수 있다.\n위에서 (가), (나), (다)에 들어갈 식을 각각  $f(r),~g(n),~h(r)$ 이라 할 때,  $f(10)+g(9) +h(8)$ 의 값은? [ $4.9$ 점]\n①  $165$ ②  $166$ ③  $167$\n④  $168$ ⑤  $169$",
    "ans": "④"
   },
   {
    "id": "2025_1-1_기말_고양국제고-14",
    "src": "2025_1-1_기말_고양국제고",
    "unit": "여러 가지 방정식",
-   "q": "$x$ 에 대한 사차방정식  $x^4 - (a^2 -7a )x^2 -a^3 +6a^2 =0$ 이 서로 다른 두 실근과 서로 다른 두 허근을 가질 때, 정수  $a$ 의 최솟값은? [ $4.9$ 점]\n주어진 사차방정식  $x  ^{4} -(a  ^{2} -7a)x  ^{2} -a  ^{3} +6a  ^{2} =0$ 은 복이차방정식입니다.  $x  ^{2} =t$ 로 치환하면  $t$ 에 대한 이차방정식  $t  ^{2} -(a  ^{2} -7a)t-a  ^{3} +6a  ^{2} =0$ 을 얻습니다.\n사차방정식이 서로 다른 두 실근과 서로 다른 두 허근을 가지려면,  $t$ 에 대한 이차방정식은 양수인 근 하나와 음수인 근 하나를 가져야 합니다.\n•  $t  _{1} >0$ 일 때,  $x  ^{2} =t  _{1}$ 에서 서로 다른 두 실근  $x=± sqrt {t  _{1}}$ 이 나옵니다.\n•  $t  _{2} <0$ 일 때,  $x  ^{2} =t  _{2}$ 에서 서로 다른 두 허근  $x=±i sqrt {-t  _{2}}$ 가 나옵니다.\n이차방정식이 양근과 음근을 각각 하나씩 가지기 위한 조건은 두 근의 곱이 음수인 것입니다.\n• (두 근의 곱) =  $-a  ^{3} +6a  ^{2} <0$\n•  $a  ^{3} -6a  ^{2} >0$\n•  $a  ^{2(a} -6)>0$\n$a$ 는 정수이므로  $a != 0$ 일 때  $a  ^{2} >0$ 입니다. 만약  $a=0$ 이면  $x  ^{4} =0$ 이 되어 조건에 맞지 않습니다. 따라서  $a-6>0$ 이어야 합니다.\n•  $a>6$\n$a>6$ 을 만족하는 가장 작은 정수  $a$ 는  $7$ 입니다.\n따라서 정답은 ④번  $7$ 입니다.\n①  $-11②-5③1$\n④  $7⑤13$",
+   "q": "$x$ 에 대한 사차방정식  $x^4 - (a^2 -7a )x^2 -a^3 +6a^2 =0$ 이 서로 다른 두 실근과 서로 다른 두 허근을 가질 때, 정수  $a$ 의 최솟값은? [ $4.9$ 점]\n주어진 사차방정식  $x  ^{4} -(a  ^{2} -7a)x  ^{2} -a  ^{3} +6a  ^{2} =0$ 은 복이차방정식입니다.  $x  ^{2} =t$ 로 치환하면  $t$ 에 대한 이차방정식  $t  ^{2} -(a  ^{2} -7a)t-a  ^{3} +6a  ^{2} =0$ 을 얻습니다.\n사차방정식이 서로 다른 두 실근과 서로 다른 두 허근을 가지려면,  $t$ 에 대한 이차방정식은 양수인 근 하나와 음수인 근 하나를 가져야 합니다.\n•  $t  _{1} >0$ 일 때,  $x  ^{2} =t  _{1}$ 에서 서로 다른 두 실근  $x=± sqrt {t  _{1}}$ 이 나옵니다.\n•  $t  _{2} <0$ 일 때,  $x  ^{2} =t  _{2}$ 에서 서로 다른 두 허근  $x=±i sqrt {-t  _{2}}$ 가 나옵니다.\n이차방정식이 양근과 음근을 각각 하나씩 가지기 위한 조건은 두 근의 곱이 음수인 것입니다.\n• (두 근의 곱) =  $-a  ^{3} +6a  ^{2} <0$\n•  $a  ^{3} -6a  ^{2} >0$\n•  $a  ^{2(a} -6)>0$\n$a$ 는 정수이므로  $a != 0$ 일 때  $a  ^{2} >0$ 입니다. 만약  $a=0$ 이면  $x  ^{4} =0$ 이 되어 조건에 맞지 않습니다. 따라서  $a-6>0$ 이어야 합니다.\n•  $a>6$\n$a>6$ 을 만족하는 가장 작은 정수  $a$ 는  $7$ 입니다.\n따라서 정답은 ④번  $7$ 입니다.\n①  $-11$ ②  $-5$ ③  $1$\n④  $7$ ⑤  $13$",
    "ans": "④"
   },
   {
    "id": "2025_1-1_기말_고양국제고-15",
    "src": "2025_1-1_기말_고양국제고",
    "unit": "여러 가지 방정식",
-   "q": "$0$ 이 아닌 실수  $a$ 에 대하여  $x$ 에 대한 삼차방정식\n삼차방정식  $x  ^{3} -(a  ^{2} -1)x  ^{2} +(a  ^{2} +4a-12)x+6a=0$ 의 세 실근을  $alpha , beta , gamma $ 라 할 때, 근과 계수의 관계에 의해 다음이 성립합니다.\n•  $alpha + beta + gamma =a  ^{2} -1$\n•  $alpha  beta + beta  gamma + gamma  alpha =a  ^{2} +4a-12$\n•  $alpha  beta  gamma =-6a$\n주어진 조건  $alpha  gamma =-6$ 을  $alpha  beta  gamma =-6a$ 에 대입하면,  $(-6) beta =-6a$ , 즉  $beta =a$ 를 얻습니다.\n$beta =a$ 와  $alpha  gamma =-6$ 을 근과 계수의 관계식에 대입하여  $a$ 에 대한 방정식을 구합니다.\n•  $alpha + gamma =a  ^{2} -a-1$\n•  $a( alpha + gamma )+ alpha  gamma =a  ^{2} +4a-12$\n•  $a(a  ^{2} -a-1)-6=a  ^{2} +4a-12$\n•  $a  ^{3} -a  ^{2} -a-6=a  ^{2} +4a-12$\n•  $a  ^{3} -2a  ^{2} -5a+6=0$\n위  $a$ 에 대한 삼차방정식을 풀면  $(a-1)(a+2)(a-3)=0$ 이므로, 가능한  $a$ 의 값은  $1,-2,3$ 입니다.\n각  $a$ 의 값에 대해 원래 방정식의 근을 구하여 조건을 만족하는지 확인합니다.\n• ** $a=1$ 일 때: 방정식은  $x  ^{3} -7x+6=0$ , 근은  $LEFT { -3,1,2 RIGHT }$ 입니다. 정렬하면  $alpha =-3, beta =1, gamma =2$ 입니다.  $alpha  gamma =(-3)(2)=-6$ 이고  $beta =a=1$ 이므로 조건을 만족합니다.\n• ** $a=-2$ 일 때: 방정식은  $x  ^{3} -3x  ^{2} -16x-12=0$ , 근은  $LEFT { -2,-1,6 RIGHT }$ 입니다. 정렬하면  $alpha =-2, beta =-1, gamma =6$ 입니다.  $alpha  gamma =(-2)(6)=-12$ 이므로 조건( $alpha  gamma =-6$ )을 만족하지 않습니다.\n• ** $a=3$ 일 때: 방정식은  $x  ^{3} -8x  ^{2} +9x+18=0$ , 근은  $LEFT { -1,3,6 RIGHT }$ 입니다. 정렬하면  $alpha =-1, beta =3, gamma =6$ 입니다.  $alpha  gamma =(-1)(6)=-6$ 이고  $beta =a=3$ 이므로 조건을 만족합니다.\n따라서 가능한 모든 실수  $a$ 의 값은  $1$ 과  $3$ 입니다. 이들의 합은  $1+3=4$ 입니다.\n따라서 정답은 ⑤번  $4$ 입니다.\n$x^3 -(a^2 -1) x^2 +(a^2 +4a-12)x+6a=0$\n이 서로 다른 세 실근  $alpha,~beta,~gamma ~(alpha < beta <gamma)$ 를 가질 때,  $alpha gamma =-6$ 이 되도록 하는 모든 실수  $a$ 의 값의 합은? [ $5.1$ 점]\n①  $0②1③2$\n④  $3⑤4$",
+   "q": "$0$ 이 아닌 실수  $a$ 에 대하여  $x$ 에 대한 삼차방정식\n삼차방정식  $x  ^{3} -(a  ^{2} -1)x  ^{2} +(a  ^{2} +4a-12)x+6a=0$ 의 세 실근을  $alpha , beta , gamma $ 라 할 때, 근과 계수의 관계에 의해 다음이 성립합니다.\n•  $alpha + beta + gamma =a  ^{2} -1$\n•  $alpha  beta + beta  gamma + gamma  alpha =a  ^{2} +4a-12$\n•  $alpha  beta  gamma =-6a$\n주어진 조건  $alpha  gamma =-6$ 을  $alpha  beta  gamma =-6a$ 에 대입하면,  $(-6) beta =-6a$ , 즉  $beta =a$ 를 얻습니다.\n$beta =a$ 와  $alpha  gamma =-6$ 을 근과 계수의 관계식에 대입하여  $a$ 에 대한 방정식을 구합니다.\n•  $alpha + gamma =a  ^{2} -a-1$\n•  $a( alpha + gamma )+ alpha  gamma =a  ^{2} +4a-12$\n•  $a(a  ^{2} -a-1)-6=a  ^{2} +4a-12$\n•  $a  ^{3} -a  ^{2} -a-6=a  ^{2} +4a-12$\n•  $a  ^{3} -2a  ^{2} -5a+6=0$\n위  $a$ 에 대한 삼차방정식을 풀면  $(a-1)(a+2)(a-3)=0$ 이므로, 가능한  $a$ 의 값은  $1,-2,3$ 입니다.\n각  $a$ 의 값에 대해 원래 방정식의 근을 구하여 조건을 만족하는지 확인합니다.\n• ** $a=1$ 일 때: 방정식은  $x  ^{3} -7x+6=0$ , 근은  $LEFT { -3,1,2 RIGHT }$ 입니다. 정렬하면  $alpha =-3, beta =1, gamma =2$ 입니다.  $alpha  gamma =(-3)(2)=-6$ 이고  $beta =a=1$ 이므로 조건을 만족합니다.\n• ** $a=-2$ 일 때: 방정식은  $x  ^{3} -3x  ^{2} -16x-12=0$ , 근은  $LEFT { -2,-1,6 RIGHT }$ 입니다. 정렬하면  $alpha =-2, beta =-1, gamma =6$ 입니다.  $alpha  gamma =(-2)(6)=-12$ 이므로 조건( $alpha  gamma =-6$ )을 만족하지 않습니다.\n• ** $a=3$ 일 때: 방정식은  $x  ^{3} -8x  ^{2} +9x+18=0$ , 근은  $LEFT { -1,3,6 RIGHT }$ 입니다. 정렬하면  $alpha =-1, beta =3, gamma =6$ 입니다.  $alpha  gamma =(-1)(6)=-6$ 이고  $beta =a=3$ 이므로 조건을 만족합니다.\n따라서 가능한 모든 실수  $a$ 의 값은  $1$ 과  $3$ 입니다. 이들의 합은  $1+3=4$ 입니다.\n따라서 정답은 ⑤번  $4$ 입니다.\n$x^3 -(a^2 -1) x^2 +(a^2 +4a-12)x+6a=0$\n이 서로 다른 세 실근  $alpha,~beta,~gamma ~(alpha < beta <gamma)$ 를 가질 때,  $alpha gamma =-6$ 이 되도록 하는 모든 실수  $a$ 의 값의 합은? [ $5.1$ 점]\n①  $0$ ②  $1$ ③  $2$\n④  $3$ ⑤  $4$",
    "ans": "⑤"
   },
   {
    "id": "2025_1-1_기말_고양국제고-16",
    "src": "2025_1-1_기말_고양국제고",
    "unit": "여러 가지 방정식",
-   "q": "삼차방정식  $16x^3 -20x^2 +5x-1=0$ 의 한 허근을  $omega$ 라 할 때,\n주어진 삼차방정식  $16x  ^{3} -20x  ^{2} +5x-1=0$ 에  $x=1$ 을 대입하면  $16-20+5-1=0$ 이므로  $x=1$ 은 실근입니다.\n방정식을  $(x-1)$ 로 나누면  $(x-1)(16x  ^{2} -4x+1)=0$ 이 됩니다. 허근  $omega $ 는 이차방정식  $16x  ^{2} -4x+1=0$ 의 근입니다. 따라서  $16 omega   ^{2} -4 omega +1=0$ 입니다.\n이차방정식  $16x  ^{2} -4x+1=0$ 의 두 근은  $omega $ 와  ${bar{omega }}$ 이므로, 근과 계수의 관계에 의해 다음이 성립합니다.\n•  $omega + {bar{omega }} = {4} over {16} = {1} over {4}$\n•  $omega  {bar{omega }} = {1} over {16}$\n•  $bar omega ^3 =- 1 over 64$  $= -  1 over 2^ 6$\n주어진 식  $LEFT { omega (4 {bar{omega }} -1) RIGHT }  ^{n}$ 을 간단히 합니다.\n•  $omega (4 {bar{omega }} -1)=4 omega  {bar{omega }} - omega =4( {1} over {16} )- omega = {1} over {4} - omega $\n•  $omega + {bar{omega }} = {1} over {4}$ 에서  ${1} over {4} - omega = {bar{omega }}$ 입니다.\n• 따라서 주어진 식은  $( {bar{omega }} )  ^{n}$ 과 같습니다.\n$n$  값 구하기\n$( {bar{omega }} )  ^{n} =- {1} over {2  ^{18}}$ 을 만족하는  $n$ 을 찾아야 합니다.\n위에서 구한  ${bar{omega   ^{3}}} =- {1} over {2  ^{6}}$ 을 이용합니다. 양변을 세제곱 해봅시다.\n$( {bar{omega   ^{3)  ^{3}}}} = LEFT ( - {1} over {2  ^{6}} RIGHT )  ^{3}$\n${bar{omega   ^{9}}} =- {1} over {(2  ^{6} )  ^{3}} =- {1} over {2  ^{18}}$\n따라서  $n=9$ 일 때 등식이 성립합니다.  $3$ ,  $6$ 과 같은 더 작은 자연수에서는 이 값이 나오지 않으므로, 가장 작은 자연수  $n$ 은  $9$ 입니다.\n따라서 정답은 ②번  $9 $ 입니다.\n$left{ omega (4 bar omega -1) right} ^n = - 1over{2^18} $\n을 만족시키는 자연수  $n$ 의 값은? [ $5.4$ 점]\n①  $6②9③12$\n④  $15⑤18$",
+   "q": "삼차방정식  $16x^3 -20x^2 +5x-1=0$ 의 한 허근을  $omega$ 라 할 때,\n주어진 삼차방정식  $16x  ^{3} -20x  ^{2} +5x-1=0$ 에  $x=1$ 을 대입하면  $16-20+5-1=0$ 이므로  $x=1$ 은 실근입니다.\n방정식을  $(x-1)$ 로 나누면  $(x-1)(16x  ^{2} -4x+1)=0$ 이 됩니다. 허근  $omega $ 는 이차방정식  $16x  ^{2} -4x+1=0$ 의 근입니다. 따라서  $16 omega   ^{2} -4 omega +1=0$ 입니다.\n이차방정식  $16x  ^{2} -4x+1=0$ 의 두 근은  $omega $ 와  ${bar{omega }}$ 이므로, 근과 계수의 관계에 의해 다음이 성립합니다.\n•  $omega + {bar{omega }} = {4} over {16} = {1} over {4}$\n•  $omega  {bar{omega }} = {1} over {16}$\n•  $bar omega ^3 =- 1 over 64$  $= -  1 over 2^ 6$\n주어진 식  $LEFT { omega (4 {bar{omega }} -1) RIGHT }  ^{n}$ 을 간단히 합니다.\n•  $omega (4 {bar{omega }} -1)=4 omega  {bar{omega }} - omega =4( {1} over {16} )- omega = {1} over {4} - omega $\n•  $omega + {bar{omega }} = {1} over {4}$ 에서  ${1} over {4} - omega = {bar{omega }}$ 입니다.\n• 따라서 주어진 식은  $( {bar{omega }} )  ^{n}$ 과 같습니다.\n$n$  값 구하기\n$( {bar{omega }} )  ^{n} =- {1} over {2  ^{18}}$ 을 만족하는  $n$ 을 찾아야 합니다.\n위에서 구한  ${bar{omega   ^{3}}} =- {1} over {2  ^{6}}$ 을 이용합니다. 양변을 세제곱 해봅시다.\n$( {bar{omega   ^{3)  ^{3}}}} = LEFT ( - {1} over {2  ^{6}} RIGHT )  ^{3}$\n${bar{omega   ^{9}}} =- {1} over {(2  ^{6} )  ^{3}} =- {1} over {2  ^{18}}$\n따라서  $n=9$ 일 때 등식이 성립합니다.  $3$ ,  $6$ 과 같은 더 작은 자연수에서는 이 값이 나오지 않으므로, 가장 작은 자연수  $n$ 은  $9$ 입니다.\n따라서 정답은 ②번  $9 $ 입니다.\n$left{ omega (4 bar omega -1) right} ^n = - 1over{2^18} $\n을 만족시키는 자연수  $n$ 의 값은? [ $5.4$ 점]\n①  $6$ ②  $9$ ③  $12$\n④  $15$ ⑤  $18$",
    "ans": "②"
   },
   {
    "id": "2025_1-1_기말_고양국제고-17",
    "src": "2025_1-1_기말_고양국제고",
    "unit": "부등식",
-   "q": "$x$ 에 대한 연립부등식\n첫 번째 부등식  $vert x-t vert  GEQ t  ^{2}$ 을 풀면 다음과 같습니다.\n$x-t GEQ t  ^{2}$  또는  $x-t LEQ -t  ^{2}$\n따라서 해는  $x GEQ t+t  ^{2}$  또는  $x LEQ t-t  ^{2}$ 입니다.\n두 번째 부등식  $x(x-3 vert t vert )<0$ 을 풀면 다음과 같습니다. ( $t != 0$ 이므로  $3 vert t vert >0$ )\n따라서 해는  $0<x<3 vert t vert $ 입니다.\n연립부등식의 해가 존재하지 않으려면, 두 번째 부등식의 해의 범위인  $(0,3 vert t vert )$ 가 첫 번째 부등식의 해가 아닌 범위인  $(t-t  ^{2,} t+t  ^{2} )$ 에 완전히 포함되어야 합니다.\n따라서 다음 두 조건이 성립해야 합니다.\n$t-t  ^{2}  LEQ 0$  그리고  $3 vert t vert  LEQ t+t  ^{2}$\n위의 두 조건을 만족하는  $t$ 의 범위를 구합니다.\n$t>0$ 일 때:\n$t-t  ^{2}  LEQ 0 RARROW t(1-t) LEQ 0 RARROW t GEQ 1$\n$3t LEQ t+t  ^{2}  RARROW t  ^{2} -2t GEQ 0 RARROW t(t-2) GEQ 0 RARROW t GEQ 2$\n공통 범위는  $t GEQ 2$  입니다.\n$t<0$ 일 때:\n$t-t  ^{2}  LEQ 0 RARROW t(1-t) LEQ 0$ 은 항상 성립합니다.\n$-3t LEQ t+t  ^{2}  RARROW t  ^{2} +4t GEQ 0 RARROW t(t+4) GEQ 0 RARROW t LEQ -4$\n공통 범위는  $t LEQ -4$  입니다.\n따라서 해를 갖지 않도록 하는  $t$ 의 값의 범위는  $t LEQ -4$  또는  $t GEQ 2$ 입니다.\n문제의 형식에 따라  $alpha =-4$ ,  $beta =2$ 입니다.\n$alpha  beta $ 의 값을 계산하면 다음과 같습니다.\n$alpha  beta =(-4) TIMES 2=-8$\n따라서 정답은 ① 입니다.\n$cases{vert`x-t`vert geq t^2 &# x(x-3 `vert`t`vert`) <0 &}$\n이 해를 갖지 않도록 하는 실수  $t~(t!=0)$ 의 값의 범위는  $t le alpha $  또는  $t ge beta$ 이다.  $alpha beta$ 의 최댓값은? (단,  $alpha<beta$ ) [ $5.5$ 점]\n①  $-8②-7③-6$\n④  $-5⑤-4$",
+   "q": "$x$ 에 대한 연립부등식\n첫 번째 부등식  $vert x-t vert  GEQ t  ^{2}$ 을 풀면 다음과 같습니다.\n$x-t GEQ t  ^{2}$  또는  $x-t LEQ -t  ^{2}$\n따라서 해는  $x GEQ t+t  ^{2}$  또는  $x LEQ t-t  ^{2}$ 입니다.\n두 번째 부등식  $x(x-3 vert t vert )<0$ 을 풀면 다음과 같습니다. ( $t != 0$ 이므로  $3 vert t vert >0$ )\n따라서 해는  $0<x<3 vert t vert $ 입니다.\n연립부등식의 해가 존재하지 않으려면, 두 번째 부등식의 해의 범위인  $(0,3 vert t vert )$ 가 첫 번째 부등식의 해가 아닌 범위인  $(t-t  ^{2,} t+t  ^{2} )$ 에 완전히 포함되어야 합니다.\n따라서 다음 두 조건이 성립해야 합니다.\n$t-t  ^{2}  LEQ 0$  그리고  $3 vert t vert  LEQ t+t  ^{2}$\n위의 두 조건을 만족하는  $t$ 의 범위를 구합니다.\n$t>0$ 일 때:\n$t-t  ^{2}  LEQ 0 RARROW t(1-t) LEQ 0 RARROW t GEQ 1$\n$3t LEQ t+t  ^{2}  RARROW t  ^{2} -2t GEQ 0 RARROW t(t-2) GEQ 0 RARROW t GEQ 2$\n공통 범위는  $t GEQ 2$  입니다.\n$t<0$ 일 때:\n$t-t  ^{2}  LEQ 0 RARROW t(1-t) LEQ 0$ 은 항상 성립합니다.\n$-3t LEQ t+t  ^{2}  RARROW t  ^{2} +4t GEQ 0 RARROW t(t+4) GEQ 0 RARROW t LEQ -4$\n공통 범위는  $t LEQ -4$  입니다.\n따라서 해를 갖지 않도록 하는  $t$ 의 값의 범위는  $t LEQ -4$  또는  $t GEQ 2$ 입니다.\n문제의 형식에 따라  $alpha =-4$ ,  $beta =2$ 입니다.\n$alpha  beta $ 의 값을 계산하면 다음과 같습니다.\n$alpha  beta =(-4) TIMES 2=-8$\n따라서 정답은 ① 입니다.\n$cases{vert`x-t`vert geq t^2 &# x(x-3 `vert`t`vert`) <0 &}$\n이 해를 갖지 않도록 하는 실수  $t~(t!=0)$ 의 값의 범위는  $t le alpha $  또는  $t ge beta$ 이다.  $alpha beta$ 의 최댓값은? (단,  $alpha<beta$ ) [ $5.5$ 점]\n①  $-8$ ②  $-7$ ③  $-6$\n④  $-5$ ⑤  $-4$",
    "ans": "①"
   },
   {
@@ -723,56 +723,56 @@
    "id": "2025_1-1_기말_도당고-1",
    "src": "2025_1-1_기말_도당고",
    "unit": "행렬",
-   "q": "[그림][그림]\n[그림]\n2025년 부천시 도당고 1-1 기말고사 공통수학 1\n$rm { 2 TIMES 2 }$  행렬  $A$ 의  $LEFT ( i,~j RIGHT )$  성분  $a _{ij}$ 가  $a _{ij} =i+2j$ 일 때, 행렬  $A$ 의 제 $1$ 열의 성분의 합은? [4.2점]\n행렬  $A$ 는  $2 TIMES 2$  행렬이므로 다음과 같은 형태를 가집니다.\n$A= {pmatrix{a  _{11}&a  _{12} #a  _{21}&a  _{22}}}$\n문제의 조건  $a  _{ij} =i+2j$ 에 따라 제1열의 성분  $a  _{11}$ 과  $a  _{21}$ 을 구합니다.\n$a  _{11} =1+2(1)=3$\n$a  _{21} =2+2(1)=4$\n제1열의 모든 성분의 합은  $a  _{11} +a  _{21}$ 입니다.\n$3+4=7$\n정답: ⑤ 7\n①  $3②4③5$\n④  $6⑤7$",
+   "q": "[그림][그림]\n[그림]\n2025년 부천시 도당고 1-1 기말고사 공통수학 1\n$rm { 2 TIMES 2 }$  행렬  $A$ 의  $LEFT ( i,~j RIGHT )$  성분  $a _{ij}$ 가  $a _{ij} =i+2j$ 일 때, 행렬  $A$ 의 제 $1$ 열의 성분의 합은? [4.2점]\n행렬  $A$ 는  $2 TIMES 2$  행렬이므로 다음과 같은 형태를 가집니다.\n$A= {pmatrix{a  _{11}&a  _{12} #a  _{21}&a  _{22}}}$\n문제의 조건  $a  _{ij} =i+2j$ 에 따라 제1열의 성분  $a  _{11}$ 과  $a  _{21}$ 을 구합니다.\n$a  _{11} =1+2(1)=3$\n$a  _{21} =2+2(1)=4$\n제1열의 모든 성분의 합은  $a  _{11} +a  _{21}$ 입니다.\n$3+4=7$\n정답: ⑤ 7\n①  $3$ ②  $4$ ③  $5$\n④  $6$ ⑤  $7$",
    "ans": "⑤"
   },
   {
    "id": "2025_1-1_기말_도당고-2",
    "src": "2025_1-1_기말_도당고",
    "unit": "부등식",
-   "q": "부등식  $LEFT | `x-2` RIGHT | <3$ 을 만족시키는 정수  $x$ 의 합은? [4.3점]\n주어진 부등식  $vert x-2 vert <3$ 을 풉니다.\n$-3<x-2<3$\n부등식의 각 변에  $2$ 를 더하여  $x$ 의 범위를 구합니다.\n$-3+2<x<3+2$\n$-1<x<5$\n위 범위를 만족시키는 정수  $x$ 는  $0,1,2,3,4$ 입니다.\n이 정수들의 합을 구합니다.\n$0+1+2+3+4=10$\n정답: ⑤ 10\n①  $6②7③8$\n④  $9⑤10$",
+   "q": "부등식  $LEFT | `x-2` RIGHT | <3$ 을 만족시키는 정수  $x$ 의 합은? [4.3점]\n주어진 부등식  $vert x-2 vert <3$ 을 풉니다.\n$-3<x-2<3$\n부등식의 각 변에  $2$ 를 더하여  $x$ 의 범위를 구합니다.\n$-3+2<x<3+2$\n$-1<x<5$\n위 범위를 만족시키는 정수  $x$ 는  $0,1,2,3,4$ 입니다.\n이 정수들의 합을 구합니다.\n$0+1+2+3+4=10$\n정답: ⑤ 10\n①  $6$ ②  $7$ ③  $8$\n④  $9$ ⑤  $10$",
    "ans": "⑤"
   },
   {
    "id": "2025_1-1_기말_도당고-3",
    "src": "2025_1-1_기말_도당고",
    "unit": "이차함수",
-   "q": "연립방정식  ${cases{2x ^{2} -y ^{2} =7#x+y=1}}$ 의 해가  $x= alpha $ ,  $y= beta $ 일 때,  $alpha  beta $ 의 최댓값은? [4.3점]\n주어진 연립방정식은 다음과 같습니다.\n${cases{2x  ^{2} -y  ^{2} =7#x+y=1}}$\n두 번째 식을  $y$ 에 관해 정리합니다.\n$y=1-x$\n정리된 식을 첫 번째 식에 대입하여  $x$ 에 대한 이차방정식을 만듭니다.\n$2x  ^{2} -(1-x)  ^{2} =7$\n$2x  ^{2} -(1-2x+x  ^{2} )=7$\n$x  ^{2} +2x-8=0$\n이차방정식을 인수분해하여  $x$ 의 값을 구합니다.\n$(x+4)(x-2)=0$\n$x=-4 ~ 또는~x=2$\n각  $x$ 의 값에 해당하는  $y$ 의 값을 구하고,  $alpha  beta $ 의 값을 계산합니다.\n* $x= alpha =-4$ 일 때,  $y= beta =1-(-4)=5$ 이므로  $alpha  beta =(-4)(5)=-20$ 입니다.\n* $x= alpha =2$ 일 때,  $y= beta =1-2=-1$ 이므로  $alpha  beta =(2)(-1)=-2$ 입니다.\n두  $alpha  beta $  값 중 최댓값은  $-2$ 입니다.\n정답: ② -2\n①  $-5②-2③2$\n④  $4⑤5$",
+   "q": "연립방정식  ${cases{2x ^{2} -y ^{2} =7#x+y=1}}$ 의 해가  $x= alpha $ ,  $y= beta $ 일 때,  $alpha  beta $ 의 최댓값은? [4.3점]\n주어진 연립방정식은 다음과 같습니다.\n${cases{2x  ^{2} -y  ^{2} =7#x+y=1}}$\n두 번째 식을  $y$ 에 관해 정리합니다.\n$y=1-x$\n정리된 식을 첫 번째 식에 대입하여  $x$ 에 대한 이차방정식을 만듭니다.\n$2x  ^{2} -(1-x)  ^{2} =7$\n$2x  ^{2} -(1-2x+x  ^{2} )=7$\n$x  ^{2} +2x-8=0$\n이차방정식을 인수분해하여  $x$ 의 값을 구합니다.\n$(x+4)(x-2)=0$\n$x=-4 ~ 또는~x=2$\n각  $x$ 의 값에 해당하는  $y$ 의 값을 구하고,  $alpha  beta $ 의 값을 계산합니다.\n* $x= alpha =-4$ 일 때,  $y= beta =1-(-4)=5$ 이므로  $alpha  beta =(-4)(5)=-20$ 입니다.\n* $x= alpha =2$ 일 때,  $y= beta =1-2=-1$ 이므로  $alpha  beta =(2)(-1)=-2$ 입니다.\n두  $alpha  beta $  값 중 최댓값은  $-2$ 입니다.\n정답: ② -2\n①  $-5$ ②  $-2$ ③  $2$\n④  $4$ ⑤  $5$",
    "ans": "②"
   },
   {
    "id": "2025_1-1_기말_도당고-4",
    "src": "2025_1-1_기말_도당고",
    "unit": "부등식",
-   "q": "연립부등식  ${cases{3 LEFT ( x+4 RIGHT ) >6x#x-1>0}}$ 을 만족시키는 정수  $x$ 의 개수는?\n첫 번째 부등식:\n$3(x+4)>6x$\n$3x+12>6x$\n$12>3x$\n$4>x$\n두 번째 부등식:\n$x-1>0$\n$x>1$\n두 부등식의 해의 공통 범위를 구합니다.\n$1<x<4$\n공통 범위를 만족시키는 정수  $x$ 는  $2,3$ 입니다.\n따라서 정수  $x$ 의 개수는 2개입니다.\n정답: ① 2\n[4.3점]\n①  $2②3③4$\n④  $5⑤6$",
+   "q": "연립부등식  ${cases{3 LEFT ( x+4 RIGHT ) >6x#x-1>0}}$ 을 만족시키는 정수  $x$ 의 개수는?\n첫 번째 부등식:\n$3(x+4)>6x$\n$3x+12>6x$\n$12>3x$\n$4>x$\n두 번째 부등식:\n$x-1>0$\n$x>1$\n두 부등식의 해의 공통 범위를 구합니다.\n$1<x<4$\n공통 범위를 만족시키는 정수  $x$ 는  $2,3$ 입니다.\n따라서 정수  $x$ 의 개수는 2개입니다.\n정답: ① 2\n[4.3점]\n①  $2$ ②  $3$ ③  $4$\n④  $5$ ⑤  $6$",
    "ans": "①"
   },
   {
    "id": "2025_1-1_기말_도당고-5",
    "src": "2025_1-1_기말_도당고",
    "unit": "부등식",
-   "q": "연립부등식  ${cases{x ^{2} +x GEQ 6#x ^{2} +5<6x}}$ 를 만족시키는 정수  $x$ 의 개수는?\n첫 번째 부등식:\n$x  ^{2} +x GEQ 6$\n$x  ^{2} +x-6 GEQ 0$\n$(x+3)(x-2) GEQ 0$\n$x LEQ -3 ~ 또는~x GEQ 2$\n두 번째 부등식:\n$x  ^{2} +5<6x$\n$x  ^{2} -6x+5<0$\n$(x-1)(x-5)<0$\n$1<x<5$\n두 부등식의 해의 공통 범위를 구합니다.\n$2 LEQ x<5$\n공통 범위를 만족시키는 정수  $x$ 는  $2,3,4$ 입니다.\n따라서 정수  $x$ 의 개수는 3개입니다.\n정답: ③ 3\n[4.4점]\n①  $1②2③3$\n④  $4⑤5$",
+   "q": "연립부등식  ${cases{x ^{2} +x GEQ 6#x ^{2} +5<6x}}$ 를 만족시키는 정수  $x$ 의 개수는?\n첫 번째 부등식:\n$x  ^{2} +x GEQ 6$\n$x  ^{2} +x-6 GEQ 0$\n$(x+3)(x-2) GEQ 0$\n$x LEQ -3 ~ 또는~x GEQ 2$\n두 번째 부등식:\n$x  ^{2} +5<6x$\n$x  ^{2} -6x+5<0$\n$(x-1)(x-5)<0$\n$1<x<5$\n두 부등식의 해의 공통 범위를 구합니다.\n$2 LEQ x<5$\n공통 범위를 만족시키는 정수  $x$ 는  $2,3,4$ 입니다.\n따라서 정수  $x$ 의 개수는 3개입니다.\n정답: ③ 3\n[4.4점]\n①  $1$ ②  $2$ ③  $3$\n④  $4$ ⑤  $5$",
    "ans": "③"
   },
   {
    "id": "2025_1-1_기말_도당고-6",
    "src": "2025_1-1_기말_도당고",
    "unit": "행렬",
-   "q": "두 행렬  $A= {pmatrix{```````2&~1#-3&~4}}$ ,  $B= {pmatrix{1~&2#1~&3}}$ 에 대하여  $AB``$ 의 모든 성분의 합은? [4.4점]\n두 행렬  $A= {pmatrix{2&1#-3&4}}$ 와  $B= {pmatrix{1&2#1&3}}$ 의 곱  $AB$ 를 계산합니다.\n$AB= {pmatrix{3&7#1&6}}$\n행렬  $AB$ 의 모든 성분의 합을 구합니다.\n$3+7+1+6=17$\n정답: ② 17\n①  $36②17③13$\n④  $-6⑤-15$",
+   "q": "두 행렬  $A= {pmatrix{```````2&~1#-3&~4}}$ ,  $B= {pmatrix{1~&2#1~&3}}$ 에 대하여  $AB``$ 의 모든 성분의 합은? [4.4점]\n두 행렬  $A= {pmatrix{2&1#-3&4}}$ 와  $B= {pmatrix{1&2#1&3}}$ 의 곱  $AB$ 를 계산합니다.\n$AB= {pmatrix{3&7#1&6}}$\n행렬  $AB$ 의 모든 성분의 합을 구합니다.\n$3+7+1+6=17$\n정답: ② 17\n①  $36$ ②  $17$ ③  $13$\n④  $-6$ ⑤  $-15$",
    "ans": "②"
   },
   {
    "id": "2025_1-1_기말_도당고-7",
    "src": "2025_1-1_기말_도당고",
    "unit": "경우의 수·순열과 조합",
-   "q": "전체 회원이  $9$ 명인 어느 동아리에서 임원  $3$ 명을 뽑는 경우의 수는? [4.4점]\n전체  $9$ 명의 회원 중에서 순서에 상관없이  $3$ 명의 임원을 뽑는 조합의 수를 계산합니다.\n$`_9 rm C _3 = 84$\n①  $6②72③84$\n④  $128⑤504$",
+   "q": "전체 회원이  $9$ 명인 어느 동아리에서 임원  $3$ 명을 뽑는 경우의 수는? [4.4점]\n전체  $9$ 명의 회원 중에서 순서에 상관없이  $3$ 명의 임원을 뽑는 조합의 수를 계산합니다.\n$`_9 rm C _3 = 84$\n①  $6$ ②  $72$ ③  $84$\n④  $128$ ⑤  $504$",
    "ans": "③"
   },
   {
    "id": "2025_1-1_기말_도당고-8",
    "src": "2025_1-1_기말_도당고",
    "unit": "경우의 수·순열과 조합",
-   "q": "서로 다른 시집  $3$ 권과 서로 다른 소설책  $4$ 권을 책꽂이에 일렬로 꽂으려고 할 때, 양 끝에 시집이 꽂히도록 나열하는 경우의 수는? [4.4점]\n$3$ 권의 시집 중  $2$ 권을 선택하여 양 끝에 나열하는 경우의 수는  $6$ 입니다.\n$$\n양 끝에 놓인 시집  $2$ 권을 제외한 나머지  $5$ 권의 책(시집  $1$ 권, 소설책  $4$ 권)을 가운데에 일렬로 나열하는 경우의 수는  $5!$ 입니다.\n$5! =5 TIMES 4 TIMES 3 TIMES 2 TIMES 1=120$\n두 사건은 동시에 일어나므로, 전체 경우의 수는 두 경우의 수의 곱입니다.\n$6 TIMES 120=720$\n따라서 나열하는 경우의 수는  $720$ 가지입니다.\n①  $120②144③360$\n④  $720⑤2400$",
+   "q": "서로 다른 시집  $3$ 권과 서로 다른 소설책  $4$ 권을 책꽂이에 일렬로 꽂으려고 할 때, 양 끝에 시집이 꽂히도록 나열하는 경우의 수는? [4.4점]\n$3$ 권의 시집 중  $2$ 권을 선택하여 양 끝에 나열하는 경우의 수는  $6$ 입니다.\n$$\n양 끝에 놓인 시집  $2$ 권을 제외한 나머지  $5$ 권의 책(시집  $1$ 권, 소설책  $4$ 권)을 가운데에 일렬로 나열하는 경우의 수는  $5!$ 입니다.\n$5! =5 TIMES 4 TIMES 3 TIMES 2 TIMES 1=120$\n두 사건은 동시에 일어나므로, 전체 경우의 수는 두 경우의 수의 곱입니다.\n$6 TIMES 120=720$\n따라서 나열하는 경우의 수는  $720$ 가지입니다.\n①  $120$ ②  $144$ ③  $360$\n④  $720$ ⑤  $2400$",
    "ans": "④"
   },
   {
@@ -786,21 +786,21 @@
    "id": "2025_1-1_기말_도당고-10",
    "src": "2025_1-1_기말_도당고",
    "unit": "행렬",
-   "q": "두 행렬  $A= {pmatrix{1~&0#x~&2}}$ ,  $B= {pmatrix{x+a-2&~3x#2&~0}}$ 에 대하여 행렬  $AB``$ 의  $LEFT ( 2,~1 RIGHT )$  성분이 모든 실수  $x$ 에 대하여 양수가 되도록 하는 모든 정수  $a$ 의 값의 합은? [4.5점]\n두 행렬  $A,B$ 의 곱  $AB$ 를 계산합니다.\n$AB=  {pmatrix{x+a-2&3x#x  ^{2} +(a-2)x+4&3x  ^{2}}}$\n$AB$ 의  $(2,1)$  성분은  $x  ^{2} +(a-2)x+4$  입니다.\n이차식  $x  ^{2} +(a-2)x+4$ 가 모든 실수  $x$ 에 대해 양수( $>0$ )가 되려면, 판별식  $D$ 가 0보다 작아야 합니다.\n판별식을 계산하면 다음과 같습니다.\n$D=(a-2)  ^{2} -4(1)(4)<0$\n$a  ^{2} -4a-12<0$\n$(a-6)(a+2)<0$\n위 부등식을 풀면  $-2<a<6$  입니다.\n이 범위를 만족하는 정수  $a$ 는  $-1,0,1,2,3,4,5$  입니다.\n모든 정수  $a$ 의 값의 합은  $(-1)+0+1+2+3+4+5=14$  입니다.\n①  $0②3③5$\n④  $9⑤14$",
+   "q": "두 행렬  $A= {pmatrix{1~&0#x~&2}}$ ,  $B= {pmatrix{x+a-2&~3x#2&~0}}$ 에 대하여 행렬  $AB``$ 의  $LEFT ( 2,~1 RIGHT )$  성분이 모든 실수  $x$ 에 대하여 양수가 되도록 하는 모든 정수  $a$ 의 값의 합은? [4.5점]\n두 행렬  $A,B$ 의 곱  $AB$ 를 계산합니다.\n$AB=  {pmatrix{x+a-2&3x#x  ^{2} +(a-2)x+4&3x  ^{2}}}$\n$AB$ 의  $(2,1)$  성분은  $x  ^{2} +(a-2)x+4$  입니다.\n이차식  $x  ^{2} +(a-2)x+4$ 가 모든 실수  $x$ 에 대해 양수( $>0$ )가 되려면, 판별식  $D$ 가 0보다 작아야 합니다.\n판별식을 계산하면 다음과 같습니다.\n$D=(a-2)  ^{2} -4(1)(4)<0$\n$a  ^{2} -4a-12<0$\n$(a-6)(a+2)<0$\n위 부등식을 풀면  $-2<a<6$  입니다.\n이 범위를 만족하는 정수  $a$ 는  $-1,0,1,2,3,4,5$  입니다.\n모든 정수  $a$ 의 값의 합은  $(-1)+0+1+2+3+4+5=14$  입니다.\n①  $0$ ②  $3$ ③  $5$\n④  $9$ ⑤  $14$",
    "ans": "⑤"
   },
   {
    "id": "2025_1-1_기말_도당고-11",
    "src": "2025_1-1_기말_도당고",
    "unit": "부등식",
-   "q": "연립부등식  ${cases{3x+7 LEQ 5x-1#4x-3 GEQ 7x+m}}$ 이 해를 갖도록 하는 상수  $m$ 의 값의 범위는? [4.5점]\n첫 번째 부등식  $3x+7 LEQ 5x-1$ 을 정리합니다.\n$8 LEQ 2x$\n$x GEQ 4$\n두 번째 부등식  $4x-3 GEQ 7x+m$ 을 정리합니다.\n$-3x GEQ m+3$\n$x LEQ - {m+3} over {3}$\n연립부등식이 해를 가지려면 두 해의 공통 부분이 존재해야 합니다. 즉,  $4 LEQ - {m+3} over {3}$  이어야 합니다.\n부등식을  $m$ 에 대해 풉니다.\n$12 LEQ -(m+3)$\n$12 LEQ -m-3$\n$m LEQ -15$\n따라서 상수  $m$ 의 값의 범위는  $m LEQ -15$  입니다.\n①  $m LEQ it-15②-15 LEQ m LEQ 0$\n③  $0 LEQ m LEQ 5④5 LEQ m LEQ 15$\n⑤  $m GEQ 15$",
+   "q": "연립부등식  ${cases{3x+7 LEQ 5x-1#4x-3 GEQ 7x+m}}$ 이 해를 갖도록 하는 상수  $m$ 의 값의 범위는? [4.5점]\n첫 번째 부등식  $3x+7 LEQ 5x-1$ 을 정리합니다.\n$8 LEQ 2x$\n$x GEQ 4$\n두 번째 부등식  $4x-3 GEQ 7x+m$ 을 정리합니다.\n$-3x GEQ m+3$\n$x LEQ - {m+3} over {3}$\n연립부등식이 해를 가지려면 두 해의 공통 부분이 존재해야 합니다. 즉,  $4 LEQ - {m+3} over {3}$  이어야 합니다.\n부등식을  $m$ 에 대해 풉니다.\n$12 LEQ -(m+3)$\n$12 LEQ -m-3$\n$m LEQ -15$\n따라서 상수  $m$ 의 값의 범위는  $m LEQ -15$  입니다.\n①  $m LEQ it-15$ ②  $-15 LEQ m LEQ 0$\n③  $0 LEQ m LEQ 5$ ④  $5 LEQ m LEQ 15$\n⑤  $m GEQ 15$",
    "ans": "①"
   },
   {
    "id": "2025_1-1_기말_도당고-12",
    "src": "2025_1-1_기말_도당고",
    "unit": "행렬",
-   "q": "행과 열의 개수가 각각  $3$  이하인 세 행렬  $A$ ,  $B$ ,  $C$ 를 차례로 곱했더니  $1 TIMES 2$  행렬이 되었다. 행렬  $A$ ,  $B$ ,  $C$ 의 꼴로 가능한 경우의 수는? [4.5점]\n세 행렬 A, B, C의 크기를 각각  $r  _{A}  TIMES c  _{A}$ ,  $r  _{B}  TIMES c  _{B}$ ,  $r  _{C}  TIMES c  _{C}$  라고 하겠습니다. 행과 열의 개수는 각각  $3 $ 이하의 자연수입니다.\n행렬 곱 ABC가 정의되려면  $c  _{A} =r  _{B}$  이고  $c  _{B} =r  _{C}$  이어야 합니다.\n곱한 결과인 행렬 ABC의 크기는  $r  _{A}  TIMES c  _{C}$  입니다.\n문제에서 결과가  $1 TIMES 2$  행렬이라고 했으므로,  $r  _{A} =1$  이고  $c  _{C} =2$  입니다.\n행렬 A, B, C의 크기는 각각  $1 TIMES c  _{A}$ ,  $c  _{A}  TIMES c  _{B}$ ,  $c  _{B}  TIMES 2$  형태가 됩니다.\n$c  _{A}$ 와  $c  _{B}$ 는 각각  $3 $ 이하의 자연수( $1,2,3$ )가 될 수 있습니다.\n$c  _{A}$ 가 될 수 있는 경우의 수는  $3$ 가지입니다.\n$c  _{B}$ 가 될 수 있는 경우의 수도  $3$ 가지입니다.\n따라서 가능한 경우의 수는 두 경우의 수를 곱한  $3 TIMES 3=9$  가지입니다.\n①  $3②4③6$\n④  $9⑤27$",
+   "q": "행과 열의 개수가 각각  $3$  이하인 세 행렬  $A$ ,  $B$ ,  $C$ 를 차례로 곱했더니  $1 TIMES 2$  행렬이 되었다. 행렬  $A$ ,  $B$ ,  $C$ 의 꼴로 가능한 경우의 수는? [4.5점]\n세 행렬 A, B, C의 크기를 각각  $r  _{A}  TIMES c  _{A}$ ,  $r  _{B}  TIMES c  _{B}$ ,  $r  _{C}  TIMES c  _{C}$  라고 하겠습니다. 행과 열의 개수는 각각  $3 $ 이하의 자연수입니다.\n행렬 곱 ABC가 정의되려면  $c  _{A} =r  _{B}$  이고  $c  _{B} =r  _{C}$  이어야 합니다.\n곱한 결과인 행렬 ABC의 크기는  $r  _{A}  TIMES c  _{C}$  입니다.\n문제에서 결과가  $1 TIMES 2$  행렬이라고 했으므로,  $r  _{A} =1$  이고  $c  _{C} =2$  입니다.\n행렬 A, B, C의 크기는 각각  $1 TIMES c  _{A}$ ,  $c  _{A}  TIMES c  _{B}$ ,  $c  _{B}  TIMES 2$  형태가 됩니다.\n$c  _{A}$ 와  $c  _{B}$ 는 각각  $3 $ 이하의 자연수( $1,2,3$ )가 될 수 있습니다.\n$c  _{A}$ 가 될 수 있는 경우의 수는  $3$ 가지입니다.\n$c  _{B}$ 가 될 수 있는 경우의 수도  $3$ 가지입니다.\n따라서 가능한 경우의 수는 두 경우의 수를 곱한  $3 TIMES 3=9$  가지입니다.\n①  $3$ ②  $4$ ③  $6$\n④  $9$ ⑤  $27$",
    "ans": "④"
   },
   {
@@ -814,42 +814,42 @@
    "id": "2025_1-1_기말_도당고-14",
    "src": "2025_1-1_기말_도당고",
    "unit": "여러 가지 방정식",
-   "q": "연립방정식  ${cases{3x+y=2#x ^{2} +y ^{2} =k}}$ 가 오직 한 쌍의 해를 갖도록 하는 실수  $k$ 의 값은? [4.5점]\n연립방정식이 오직 한 쌍의 해를 갖기 위해서는, 두 방정식의 그래프가 한 점에서 만나야 합니다.\n$y=2-3x$ 를  $x  ^{2} +y  ^{2} =k$ 에 대입하여  $x$ 에 대한 이차방정식을 만듭니다.\n$x  ^{2} +(2-3x)  ^{2} =k$\n$x  ^{2} +4-12x+9x  ^{2} =k$\n$10x  ^{2} -12x+4-k=0$\n$x$ 값이 하나만 존재해야 하므로, 위 이차방정식의 판별식  $D$ 가 0이어야 합니다.\n$D/4=(-6)  ^{2} -10(4-k)=0$\n$36-40+10k=0$\n$-4+10k=0$\n$10k=4$\n따라서  $k= {4} over {10} = {2} over {5}$ 입니다.\n정답: ②\n①  ${1} over {5}②{2} over {5}③{3} over {5}$\n④  ${4} over {5}⑤1$",
+   "q": "연립방정식  ${cases{3x+y=2#x ^{2} +y ^{2} =k}}$ 가 오직 한 쌍의 해를 갖도록 하는 실수  $k$ 의 값은? [4.5점]\n연립방정식이 오직 한 쌍의 해를 갖기 위해서는, 두 방정식의 그래프가 한 점에서 만나야 합니다.\n$y=2-3x$ 를  $x  ^{2} +y  ^{2} =k$ 에 대입하여  $x$ 에 대한 이차방정식을 만듭니다.\n$x  ^{2} +(2-3x)  ^{2} =k$\n$x  ^{2} +4-12x+9x  ^{2} =k$\n$10x  ^{2} -12x+4-k=0$\n$x$ 값이 하나만 존재해야 하므로, 위 이차방정식의 판별식  $D$ 가 0이어야 합니다.\n$D/4=(-6)  ^{2} -10(4-k)=0$\n$36-40+10k=0$\n$-4+10k=0$\n$10k=4$\n따라서  $k= {4} over {10} = {2} over {5}$ 입니다.\n정답: ②\n①  ${1} over {5}$ ②  ${2} over {5}$ ③  ${3} over {5}$\n④  ${4} over {5}$ ⑤  $1$",
    "ans": "②"
   },
   {
    "id": "2025_1-1_기말_도당고-15",
    "src": "2025_1-1_기말_도당고",
    "unit": "부등식",
-   "q": "연립부등식  ${cases{x ^{2} -2x-24 LEQ 0#x ^{2} - LEFT ( k+1 RIGHT ) x+k LEQ 0}}$ 을 만족시키는 자연수  $x$ 가  $3$ 개만 존재하도록 하는 정수  $k$ 의 값은? [4.6점]\n첫 번째 부등식  $x  ^{2} -2x-24 LEQ 0$ 을 풀면  $(x-6)(x+4) LEQ 0$ 이므로, 해는  $-4 LEQ x LEQ 6$ 입니다.\n두 번째 부등식  $x  ^{2} -(k+1)x+k LEQ 0$ 을 풀면  $(x-1)(x-k) LEQ 0$ 입니다.\n두 부등식을 동시에 만족시키는 자연수  $x$ 가 3개 존재해야 합니다. 첫 번째 부등식을 만족하는 자연수  $x$ 는  $1,2,3,4,5,6$ 입니다.\n자연수 해가  $3$ 개가 되려면 공통 해가  $1,2,3$ 이어야 합니다.\n두 번째 부등식의 해는  $1 LEQ x LEQ k$  (단,  $k GEQ 1$ ) 형태가 되어야 합니다. 공통 범위는  $1 LEQ x LEQ  rm min(it k,6)$ 입니다.\n이 범위의 자연수가  $1,2,3$ 이 되려면,  $rm min(itk,6)$ 는  $3$ 이어야 합니다.  $k$ 는 정수이므로  $k=3$ 이어야 합니다.\n$k=3$ 일 때, 두 번째 부등식의 해는  $1 LEQ x LEQ 3$ 이고, 공통 범위의 자연수는  $1,2,3$ 으로  $3$ 개가 맞습니다.\n정답: ④\n①  $0②1③2$\n④  $3⑤4$",
+   "q": "연립부등식  ${cases{x ^{2} -2x-24 LEQ 0#x ^{2} - LEFT ( k+1 RIGHT ) x+k LEQ 0}}$ 을 만족시키는 자연수  $x$ 가  $3$ 개만 존재하도록 하는 정수  $k$ 의 값은? [4.6점]\n첫 번째 부등식  $x  ^{2} -2x-24 LEQ 0$ 을 풀면  $(x-6)(x+4) LEQ 0$ 이므로, 해는  $-4 LEQ x LEQ 6$ 입니다.\n두 번째 부등식  $x  ^{2} -(k+1)x+k LEQ 0$ 을 풀면  $(x-1)(x-k) LEQ 0$ 입니다.\n두 부등식을 동시에 만족시키는 자연수  $x$ 가 3개 존재해야 합니다. 첫 번째 부등식을 만족하는 자연수  $x$ 는  $1,2,3,4,5,6$ 입니다.\n자연수 해가  $3$ 개가 되려면 공통 해가  $1,2,3$ 이어야 합니다.\n두 번째 부등식의 해는  $1 LEQ x LEQ k$  (단,  $k GEQ 1$ ) 형태가 되어야 합니다. 공통 범위는  $1 LEQ x LEQ  rm min(it k,6)$ 입니다.\n이 범위의 자연수가  $1,2,3$ 이 되려면,  $rm min(itk,6)$ 는  $3$ 이어야 합니다.  $k$ 는 정수이므로  $k=3$ 이어야 합니다.\n$k=3$ 일 때, 두 번째 부등식의 해는  $1 LEQ x LEQ 3$ 이고, 공통 범위의 자연수는  $1,2,3$ 으로  $3$ 개가 맞습니다.\n정답: ④\n①  $0$ ②  $1$ ③  $2$\n④  $3$ ⑤  $4$",
    "ans": "④"
   },
   {
    "id": "2025_1-1_기말_도당고-16",
    "src": "2025_1-1_기말_도당고",
    "unit": "다항식의 연산(?)",
-   "q": "아래 그림과 같이 가로의 길이, 세로의 길이가 각각  $40rmcm$ ,  $30rmcm$ 인 직사각형 모양의 종이가 있다. 종이의 네 귀퉁이에서 한 변의 길이가  $x`rmcm$ 인 정사각형을 잘라 내고 점선을 따라 접었더니 부피가  $3000rmcm ^{3}$ 인 뚜껑 없는 상자가 되었다. 이때 자연수  $x$ 의 값은?\n네 귀퉁이에서 한 변의 길이가  $x$ cm인 정사각형을 잘라내면 만들어지는 상자의 밑면의 가로, 세로 길이는 각각  $(40-2x)$ cm,  $(30-2x)$ cm이고, 높이는  $x$ cm입니다.\n상자의 변의 길이는 양수여야 하므로  $x>0$ ,  $40-2x>0$ ,  $30-2x>0$ 에서  $0<x<15$ 입니다.\n상자의 부피는 (가로)  $TIMES $  (세로)  $TIMES $  (높이)이므로 다음 방정식을 세울 수 있습니다.\n$(40-2x)(30-2x)x=3000$\n방정식을 정리하면 다음과 같습니다.\n$4(20-x)(15-x)x=3000$\n$x(20-x)(15-x)=750$\n$x(x  ^{2} -35x+300)=750$\n$x  ^{3} -35x  ^{2} +300x-750=0$\n$x$ 는 자연수이므로,  $0<x<15$  범위의 정수해를 찾습니다.  $x=5$ 를 대입하면,\n$5 ^{3} -35(5 ^{2} )+300(5)-750# =125-875+1500-750=1625-1625=0$\n이므로  $x=5$ 가 해가 됩니다.\n방정식을  $(x-5)$ 로 나누면  $(x-5)(x  ^{2} -30x+150)=0$ 이 됩니다. 이차방정식  $x  ^{2} -30x+150=0$ 의 해는 근의 공식에 의해  $x=15± sqrt {225-150} =15± sqrt {75} =15±5 sqrt {3}$ 으로 자연수가 아닙니다.\n따라서 자연수  $x$ 의 값은  $5$ 입니다.\n정답: ②\n[4.6점]\n[그림]\n①  $4②5③6$\n④  $7⑤8$",
+   "q": "아래 그림과 같이 가로의 길이, 세로의 길이가 각각  $40rmcm$ ,  $30rmcm$ 인 직사각형 모양의 종이가 있다. 종이의 네 귀퉁이에서 한 변의 길이가  $x`rmcm$ 인 정사각형을 잘라 내고 점선을 따라 접었더니 부피가  $3000rmcm ^{3}$ 인 뚜껑 없는 상자가 되었다. 이때 자연수  $x$ 의 값은?\n네 귀퉁이에서 한 변의 길이가  $x$ cm인 정사각형을 잘라내면 만들어지는 상자의 밑면의 가로, 세로 길이는 각각  $(40-2x)$ cm,  $(30-2x)$ cm이고, 높이는  $x$ cm입니다.\n상자의 변의 길이는 양수여야 하므로  $x>0$ ,  $40-2x>0$ ,  $30-2x>0$ 에서  $0<x<15$ 입니다.\n상자의 부피는 (가로)  $TIMES $  (세로)  $TIMES $  (높이)이므로 다음 방정식을 세울 수 있습니다.\n$(40-2x)(30-2x)x=3000$\n방정식을 정리하면 다음과 같습니다.\n$4(20-x)(15-x)x=3000$\n$x(20-x)(15-x)=750$\n$x(x  ^{2} -35x+300)=750$\n$x  ^{3} -35x  ^{2} +300x-750=0$\n$x$ 는 자연수이므로,  $0<x<15$  범위의 정수해를 찾습니다.  $x=5$ 를 대입하면,\n$5 ^{3} -35(5 ^{2} )+300(5)-750# =125-875+1500-750=1625-1625=0$\n이므로  $x=5$ 가 해가 됩니다.\n방정식을  $(x-5)$ 로 나누면  $(x-5)(x  ^{2} -30x+150)=0$ 이 됩니다. 이차방정식  $x  ^{2} -30x+150=0$ 의 해는 근의 공식에 의해  $x=15± sqrt {225-150} =15± sqrt {75} =15±5 sqrt {3}$ 으로 자연수가 아닙니다.\n따라서 자연수  $x$ 의 값은  $5$ 입니다.\n정답: ②\n[4.6점]\n[그림]\n①  $4$ ②  $5$ ③  $6$\n④  $7$ ⑤  $8$",
    "ans": "②"
   },
   {
    "id": "2025_1-1_기말_도당고-17",
    "src": "2025_1-1_기말_도당고",
    "unit": "항등식·나머지정리",
-   "q": "$x$ 에 대한 방정식  $x ^{3} + LEFT ( 8-a RIGHT ) x ^{2} + LEFT ( a ^{2} -8a RIGHT ) x-a ^{3} =0$ 이 서로 다른 세 실근을 갖기 위한 정수  $a$ 의 개수는? [4.7점]\n주어진 삼차방정식  $P(x)=x  ^{3} +(8-a)x  ^{2} +(a  ^{2} -8a)x-a  ^{3} =0$ 에  $x=a$ 를 대입하면  $P(a)=a  ^{3} +(8-a)a  ^{2} +(a  ^{2} -8a)a-a  ^{3} =0$ 이므로,  $(x-a)$ 는  $P(x)$ 의 인수입니다.\n조립제법을 이용하여 인수분해하면 다음과 같습니다.\n$(x-a)(x  ^{2} +8x+a  ^{2} )=0$\n방정식이 서로 다른 세 실근을 가지려면, 이차방정식  $x  ^{2} +8x+a  ^{2} =0$ 이  $x=a$ 가 아닌 서로 다른 두 실근을 가져야 합니다.\n조건 1: $x  ^{2} +8x+a  ^{2} =0$ 이 서로 다른 두 실근을 가질 조건\n판별식  $D>0$ 이어야 합니다.\n$D/4=4  ^{2} -1 BULLET a  ^{2} =16-a  ^{2} >0$\n$a  ^{2} <16$\n$-4<a<4$\n조건 2: $x  ^{2} +8x+a  ^{2} =0$ 의 근이  $x=a$ 가 아닐 조건\n$x=a$ 를 대입했을 때 등식이 성립하지 않아야 합니다.\n$a  ^{2} +8a+a  ^{2}  != 0$\n$2a  ^{2} +8a != 0$\n$2a(a+4) != 0$\n따라서  $a != 0$ 이고  $a != -4$ 입니다.\n두 조건을 모두 만족하는 정수  $a$ 를 찾습니다.\n$-4<a<4$ 를 만족하는 정수는  $-3,-2,-1,0,1,2,3$ 입니다.\n이 중에서  $a != 0$ 이고  $a != -4$ 인 정수는  $-3,-2,-1,1,2,3$ 입니다.\n따라서 가능한 정수  $a$ 의 개수는 6개입니다.\n정답: ③\n①  $4②5③6$\n④  $7⑤8$",
+   "q": "$x$ 에 대한 방정식  $x ^{3} + LEFT ( 8-a RIGHT ) x ^{2} + LEFT ( a ^{2} -8a RIGHT ) x-a ^{3} =0$ 이 서로 다른 세 실근을 갖기 위한 정수  $a$ 의 개수는? [4.7점]\n주어진 삼차방정식  $P(x)=x  ^{3} +(8-a)x  ^{2} +(a  ^{2} -8a)x-a  ^{3} =0$ 에  $x=a$ 를 대입하면  $P(a)=a  ^{3} +(8-a)a  ^{2} +(a  ^{2} -8a)a-a  ^{3} =0$ 이므로,  $(x-a)$ 는  $P(x)$ 의 인수입니다.\n조립제법을 이용하여 인수분해하면 다음과 같습니다.\n$(x-a)(x  ^{2} +8x+a  ^{2} )=0$\n방정식이 서로 다른 세 실근을 가지려면, 이차방정식  $x  ^{2} +8x+a  ^{2} =0$ 이  $x=a$ 가 아닌 서로 다른 두 실근을 가져야 합니다.\n조건 1: $x  ^{2} +8x+a  ^{2} =0$ 이 서로 다른 두 실근을 가질 조건\n판별식  $D>0$ 이어야 합니다.\n$D/4=4  ^{2} -1 BULLET a  ^{2} =16-a  ^{2} >0$\n$a  ^{2} <16$\n$-4<a<4$\n조건 2: $x  ^{2} +8x+a  ^{2} =0$ 의 근이  $x=a$ 가 아닐 조건\n$x=a$ 를 대입했을 때 등식이 성립하지 않아야 합니다.\n$a  ^{2} +8a+a  ^{2}  != 0$\n$2a  ^{2} +8a != 0$\n$2a(a+4) != 0$\n따라서  $a != 0$ 이고  $a != -4$ 입니다.\n두 조건을 모두 만족하는 정수  $a$ 를 찾습니다.\n$-4<a<4$ 를 만족하는 정수는  $-3,-2,-1,0,1,2,3$ 입니다.\n이 중에서  $a != 0$ 이고  $a != -4$ 인 정수는  $-3,-2,-1,1,2,3$ 입니다.\n따라서 가능한 정수  $a$ 의 개수는 6개입니다.\n정답: ③\n①  $4$ ②  $5$ ③  $6$\n④  $7$ ⑤  $8$",
    "ans": "③"
   },
   {
    "id": "2025_1-1_기말_도당고-18",
    "src": "2025_1-1_기말_도당고",
    "unit": "?",
-   "q": "학생들에게 볼펜을 나누어 주는데 한 명에게  $3$ 자루씩 나누어 주면 볼펜  $4$ 자루가 남고,  $7$ 자루씩 나누어 주면 두 명의 학생은 받지 못하고 한 명의 학생은 볼펜을  $1$ 자루 이상  $3$ 자루 이하를 받을 수 있다고 한다. 이때, 볼펜의 수는? [4.7점]\n학생 수를  $x$ , 볼펜의 수를  $y$ 라고 둡니다.\n첫 번째 조건 \"한 명에게  $3$ 자루씩 나누어 주면 볼펜 4자루가 남는다\"를 식으로 나타냅니다.\n$y=3x+4$\n두 번째 조건 \" $7$ 자루씩 나누어 주면 두 명의 학생은 받지 못하고 한 명의 학생은 볼펜을  $1$ 자루 이상  $3$ 자루 이하를 받는다\"를 부등식으로 나타냅니다. 이는  $(x-3)$ 명의 학생이  $7$ 자루씩 받고, 남은 볼펜이  $1$ 자루에서  $3$ 자루 사이라는 의미입니다.\n$7(x-3)+1 LEQ y LEQ 7(x-3)+3$\n$y=3x+4$ 를 위 부등식에 대입하여  $x$ 에 대한 부등식을 세웁니다.\n$7(x-3)+1 LEQ 3x+4 LEQ 7(x-3)+3$\n부등식을 두 부분으로 나누어 풉니다.\n* $7x-20 LEQ 3x+4 RARROW 4x LEQ 24 RARROW x LEQ 6$\n* $3x+4 LEQ 7x-18 RARROW 22 LEQ 4x RARROW 5.5 LEQ x$\n두 부등식을 종합하면  $5.5 LEQ x LEQ 6$ 이고, 학생 수  $x$ 는 자연수이므로  $x=6$ 입니다.\n$x=6$ 을  $y=3x+4$ 에 대입하여 볼펜의 수  $y$ 를 구합니다.\n$y=3(6)+4=18+4=22$\n따라서 볼펜의 수는  $22$ 자루입니다. 정답은 ⑤번\n①  $11②13③16$\n④  $19⑤22$",
+   "q": "학생들에게 볼펜을 나누어 주는데 한 명에게  $3$ 자루씩 나누어 주면 볼펜  $4$ 자루가 남고,  $7$ 자루씩 나누어 주면 두 명의 학생은 받지 못하고 한 명의 학생은 볼펜을  $1$ 자루 이상  $3$ 자루 이하를 받을 수 있다고 한다. 이때, 볼펜의 수는? [4.7점]\n학생 수를  $x$ , 볼펜의 수를  $y$ 라고 둡니다.\n첫 번째 조건 \"한 명에게  $3$ 자루씩 나누어 주면 볼펜 4자루가 남는다\"를 식으로 나타냅니다.\n$y=3x+4$\n두 번째 조건 \" $7$ 자루씩 나누어 주면 두 명의 학생은 받지 못하고 한 명의 학생은 볼펜을  $1$ 자루 이상  $3$ 자루 이하를 받는다\"를 부등식으로 나타냅니다. 이는  $(x-3)$ 명의 학생이  $7$ 자루씩 받고, 남은 볼펜이  $1$ 자루에서  $3$ 자루 사이라는 의미입니다.\n$7(x-3)+1 LEQ y LEQ 7(x-3)+3$\n$y=3x+4$ 를 위 부등식에 대입하여  $x$ 에 대한 부등식을 세웁니다.\n$7(x-3)+1 LEQ 3x+4 LEQ 7(x-3)+3$\n부등식을 두 부분으로 나누어 풉니다.\n* $7x-20 LEQ 3x+4 RARROW 4x LEQ 24 RARROW x LEQ 6$\n* $3x+4 LEQ 7x-18 RARROW 22 LEQ 4x RARROW 5.5 LEQ x$\n두 부등식을 종합하면  $5.5 LEQ x LEQ 6$ 이고, 학생 수  $x$ 는 자연수이므로  $x=6$ 입니다.\n$x=6$ 을  $y=3x+4$ 에 대입하여 볼펜의 수  $y$ 를 구합니다.\n$y=3(6)+4=18+4=22$\n따라서 볼펜의 수는  $22$ 자루입니다. 정답은 ⑤번\n①  $11$ ②  $13$ ③  $16$\n④  $19$ ⑤  $22$",
    "ans": "⑤"
   },
   {
    "id": "2025_1-1_기말_도당고-19",
    "src": "2025_1-1_기말_도당고",
    "unit": "경우의 수·순열과 조합",
-   "q": "어느 호텔에  $5$ 명의 여행객  $rmA,~B,~C,~D,~E$ 가 객실에 투숙할 때, 다음 조건을 만족시키도록 하는 경우의 수는? [4.8점]\nA와 B가 투숙할 층을 기준으로 경우를 나눕니다.\n* 사건 1: A와 B가 2층에 투숙하는 경우\n* 사건 2: A와 B가 3층에 투숙하는 경우\n사건 1: A와 B가 2층에 투숙하는 경우\n* A와 B가 이웃하여 투숙할 수 있는 방의 조합은 (1호, 2호), (2호, 3호), (3호, 4호)로 3가지입니다.\n* 각 조합에서 A와 B가 자리를 바꾸는 경우의 수는  $2 ! =  2$ 가지입니다.\n* 따라서 A와 B를 2층에 배정하는 경우의 수는  $3 TIMES 2=6$ 가지입니다.\n* 남은 3명(C, D, E)을 남은 6개의 방( $2$ 층에  $2$ 개,  $3$ 층에  $4$ 개)에 배정하는 경우의 수는 순열을 이용하여 계산합니다.\n$$\n* 사건 1의 총 경우의 수는  $6 TIMES 120=720$ 가지입니다.\n사건 2: A와 B가 3층에 투숙하는 경우\n* 2층과 마찬가지로, A와 B를 3층에 배정하는 경우의 수는  $3 TIMES 2=6$ 가지입니다.\n* 남은 3명(C, D, E)을 남은 6개의 방에 배정하는 경우의 수는  $$ 가지입니다.\n* 사건 2의 총 경우의 수는  $6 TIMES 120=720$ 가지입니다.\n두 사건은 동시에 일어날 수 없으므로, 총 경우의 수는 두 사건의 경우의 수를 더합니다.\n$720+720=1440$\n따라서 총 경우의 수는 1440가지입니다. 정답은 ④번입니다.\n[그림]\n$1$ 호\n$2$ 호\n$3$ 호\n$4$ 호\n각 층의 객실 배치도\n조건\nㄱ. 사용 가능한 객실이  $2$ 층과  $3$ 층에 각각  $4$ 개씩 있다.\nㄴ. 각자 다른 객실에 투숙한다.\nㄷ.  $rm { A }$ 와  $rm { B }$ 는 같은 층에 서로 이웃하게 투숙한다.\n①  $120②240③720$\n④  $1440⑤2880$",
+   "q": "어느 호텔에  $5$ 명의 여행객  $rmA,~B,~C,~D,~E$ 가 객실에 투숙할 때, 다음 조건을 만족시키도록 하는 경우의 수는? [4.8점]\nA와 B가 투숙할 층을 기준으로 경우를 나눕니다.\n* 사건 1: A와 B가 2층에 투숙하는 경우\n* 사건 2: A와 B가 3층에 투숙하는 경우\n사건 1: A와 B가 2층에 투숙하는 경우\n* A와 B가 이웃하여 투숙할 수 있는 방의 조합은 (1호, 2호), (2호, 3호), (3호, 4호)로 3가지입니다.\n* 각 조합에서 A와 B가 자리를 바꾸는 경우의 수는  $2 ! =  2$ 가지입니다.\n* 따라서 A와 B를 2층에 배정하는 경우의 수는  $3 TIMES 2=6$ 가지입니다.\n* 남은 3명(C, D, E)을 남은 6개의 방( $2$ 층에  $2$ 개,  $3$ 층에  $4$ 개)에 배정하는 경우의 수는 순열을 이용하여 계산합니다.\n$$\n* 사건 1의 총 경우의 수는  $6 TIMES 120=720$ 가지입니다.\n사건 2: A와 B가 3층에 투숙하는 경우\n* 2층과 마찬가지로, A와 B를 3층에 배정하는 경우의 수는  $3 TIMES 2=6$ 가지입니다.\n* 남은 3명(C, D, E)을 남은 6개의 방에 배정하는 경우의 수는  $$ 가지입니다.\n* 사건 2의 총 경우의 수는  $6 TIMES 120=720$ 가지입니다.\n두 사건은 동시에 일어날 수 없으므로, 총 경우의 수는 두 사건의 경우의 수를 더합니다.\n$720+720=1440$\n따라서 총 경우의 수는 1440가지입니다. 정답은 ④번입니다.\n[그림]\n$1$ 호\n$2$ 호\n$3$ 호\n$4$ 호\n각 층의 객실 배치도\n조건\nㄱ. 사용 가능한 객실이  $2$ 층과  $3$ 층에 각각  $4$ 개씩 있다.\nㄴ. 각자 다른 객실에 투숙한다.\nㄷ.  $rm { A }$ 와  $rm { B }$ 는 같은 층에 서로 이웃하게 투숙한다.\n①  $120$ ②  $240$ ③  $720$\n④  $1440$ ⑤  $2880$",
    "ans": "④"
   },
   {
@@ -877,21 +877,21 @@
    "id": "2025_1-1_기말_복정고-1",
    "src": "2025_1-1_기말_복정고",
    "unit": "경우의 수·순열과 조합",
-   "q": "[그림] ${}_{5} rmC _{2} - _{3} rmP _{2}$ 의 값은? [ $4.6$ 점]\n[그림]\n[그림]1학년 1학기 기말 공통수학1 기출\n고1\n2025 복정고 (여러가지방정식~행렬)\n[그림]\n[그림][그림][그림]\n[그림]\n${5times4}over{2times1}-3times2=10-6=4$\n①  $4②5③6$\n④  $7⑤8$",
+   "q": "[그림] ${}_{5} rmC _{2} - _{3} rmP _{2}$ 의 값은? [ $4.6$ 점]\n[그림]\n[그림]1학년 1학기 기말 공통수학1 기출\n고1\n2025 복정고 (여러가지방정식~행렬)\n[그림]\n[그림][그림][그림]\n[그림]\n${5times4}over{2times1}-3times2=10-6=4$\n①  $4$ ②  $5$ ③  $6$\n④  $7$ ⑤  $8$",
    "ans": "①"
   },
   {
    "id": "2025_1-1_기말_복정고-2",
    "src": "2025_1-1_기말_복정고",
    "unit": "행렬",
-   "q": "행렬에 대해 아래 등식이 성립할 때,  $a+b+c$ 의 값은?\n$a=-2$ ,  $b=1$ ,  $c=-2$ 이므로\n$a+b+c=-2+1-2=-3$\n( $a$ ,  $b$ ,  $c$ 는 실수) [ $4.6$ 점]\n${pmatrix{a~~&4#1~~&-2}} = {pmatrix{-2~~&4#b~~&c}}$\n①  $-5②-4③-3$\n④  $-2⑤-1$",
+   "q": "행렬에 대해 아래 등식이 성립할 때,  $a+b+c$ 의 값은?\n$a=-2$ ,  $b=1$ ,  $c=-2$ 이므로\n$a+b+c=-2+1-2=-3$\n( $a$ ,  $b$ ,  $c$ 는 실수) [ $4.6$ 점]\n${pmatrix{a~~&4#1~~&-2}} = {pmatrix{-2~~&4#b~~&c}}$\n①  $-5$ ②  $-4$ ③  $-3$\n④  $-2$ ⑤  $-1$",
    "ans": "③"
   },
   {
    "id": "2025_1-1_기말_복정고-3",
    "src": "2025_1-1_기말_복정고",
    "unit": "경우의 수·순열과 조합",
-   "q": "서로 다른  $5$ 개의 상자  $rmA$ ,  $rmB$ ,  $rmC$ ,  $rmD$ ,  $rmE$ 에 크기가 다른 공  $3$ 개를 넣는 경우의 수는?\n$5times4times3=60$ 가지이다.\n(단, 각 상자에는 많아야 공  $1$ 개를 넣을 수 있다.) [ $4.6$ 점]\n①  $15②30③45$\n④  $60⑤75$",
+   "q": "서로 다른  $5$ 개의 상자  $rmA$ ,  $rmB$ ,  $rmC$ ,  $rmD$ ,  $rmE$ 에 크기가 다른 공  $3$ 개를 넣는 경우의 수는?\n$5times4times3=60$ 가지이다.\n(단, 각 상자에는 많아야 공  $1$ 개를 넣을 수 있다.) [ $4.6$ 점]\n①  $15$ ②  $30$ ③  $45$\n④  $60$ ⑤  $75$",
    "ans": "④"
   },
   {
@@ -905,91 +905,91 @@
    "id": "2025_1-1_기말_복정고-5",
    "src": "2025_1-1_기말_복정고",
    "unit": "부등식",
-   "q": "연립부등식\n$x^2 -4x-5 =(x-5)(x+1)le0$ ,  $-1 le x le 5$\n$x^2 -x-12>0$ ,  $(x-4)(x+3)>0$ ,  $x>4$  또는  $x< -3$\n연립하면  $4<x le5$\n만족하는 정수  $x$ 는  $5$  하나이다.\n${cases{x ^{2} -4x-5 LEQ 0&#x ^{2} -x-12>0&}}$\n을 만족시키는 정수  $x$ 의 개수는? [ $4.8$ 점]\n①  $1②2③3$\n④  $4⑤5$",
+   "q": "연립부등식\n$x^2 -4x-5 =(x-5)(x+1)le0$ ,  $-1 le x le 5$\n$x^2 -x-12>0$ ,  $(x-4)(x+3)>0$ ,  $x>4$  또는  $x< -3$\n연립하면  $4<x le5$\n만족하는 정수  $x$ 는  $5$  하나이다.\n${cases{x ^{2} -4x-5 LEQ 0&#x ^{2} -x-12>0&}}$\n을 만족시키는 정수  $x$ 의 개수는? [ $4.8$ 점]\n①  $1$ ②  $2$ ③  $3$\n④  $4$ ⑤  $5$",
    "ans": "①"
   },
   {
    "id": "2025_1-1_기말_복정고-6",
    "src": "2025_1-1_기말_복정고",
    "unit": "경우의 수·순열과 조합",
-   "q": "그림과 같이 정오각형의 각 변을 연장하여 만든 별 모양의 도형 위에  $10$ 개의 점이 놓여 있다. 이 중에서 삼각형을 만들 수 있는  $3$ 개의 점을 택하는 경우의 수는? [ $5.0$ 점]\n모든 점의 개수가  $10$ 개이므로\n세 점을 선택하는 경우의 수 :  $`_10{rm C}_3 ={10cdot9cdot8}over{3cdot2cdot1}= 120$\n삼각형이 되지 않는 경우 :  $5times_4{rm C}_3 =5times4=20$ 이므로\n$120-20=100$ 가지이다.\n[그림]\n①  $90②100③110$\n④  $120⑤130$",
+   "q": "그림과 같이 정오각형의 각 변을 연장하여 만든 별 모양의 도형 위에  $10$ 개의 점이 놓여 있다. 이 중에서 삼각형을 만들 수 있는  $3$ 개의 점을 택하는 경우의 수는? [ $5.0$ 점]\n모든 점의 개수가  $10$ 개이므로\n세 점을 선택하는 경우의 수 :  $`_10{rm C}_3 ={10cdot9cdot8}over{3cdot2cdot1}= 120$\n삼각형이 되지 않는 경우 :  $5times_4{rm C}_3 =5times4=20$ 이므로\n$120-20=100$ 가지이다.\n[그림]\n①  $90$ ②  $100$ ③  $110$\n④  $120$ ⑤  $130$",
    "ans": "②"
   },
   {
    "id": "2025_1-1_기말_복정고-7",
    "src": "2025_1-1_기말_복정고",
    "unit": "이차함수",
-   "q": "연립방정식  ${cases{x ^{2} -xy-6y ^{2} =0&#x ^{2} +2xy+y ^{2} =4&}}$ 의 한 근을  $x=alpha$ ,  $y=beta$ 라 할 때,  $alpha+beta$ 의 최댓값은? [ $5.0$ 점]\n$x^ 2 -xy-6y^2 =(x-3y)(x+2y)=0$ 이므로\n$x=3y$  또는  $x=-2y$\n㉠  $x=3y$ 일 때\n $x^2 +2xy+y^2 =4$ 에 대입하면\n $9y^2 +6y^2 +y^2 =4$ ,  $16y^2 =4$ ,  $y^2 ={1}over{4}$ ,  $y=+-{1}over{2}$ ,  $x=+-{3}over{2}$ \n $alpha+beta =+-2$\n㉡  $x=-2y$ 일 때\n $x^2 +2xy+y^2 =4$ 에 대입하면\n $4y^2 -4y^2 +y^2 =4$ ,  $y^2 =4$ ,  $y=+-2$ ,  $x= -+4$ \n $alpha+beta =2$  또는  $-2$\n㉠, ㉡에서  $alpha+beta$ 의 최댓값은  $2$ 이다.\n①  $1②2③3$\n④  $4⑤5$",
+   "q": "연립방정식  ${cases{x ^{2} -xy-6y ^{2} =0&#x ^{2} +2xy+y ^{2} =4&}}$ 의 한 근을  $x=alpha$ ,  $y=beta$ 라 할 때,  $alpha+beta$ 의 최댓값은? [ $5.0$ 점]\n$x^ 2 -xy-6y^2 =(x-3y)(x+2y)=0$ 이므로\n$x=3y$  또는  $x=-2y$\n㉠  $x=3y$ 일 때\n $x^2 +2xy+y^2 =4$ 에 대입하면\n $9y^2 +6y^2 +y^2 =4$ ,  $16y^2 =4$ ,  $y^2 ={1}over{4}$ ,  $y=+-{1}over{2}$ ,  $x=+-{3}over{2}$ \n $alpha+beta =+-2$\n㉡  $x=-2y$ 일 때\n $x^2 +2xy+y^2 =4$ 에 대입하면\n $4y^2 -4y^2 +y^2 =4$ ,  $y^2 =4$ ,  $y=+-2$ ,  $x= -+4$ \n $alpha+beta =2$  또는  $-2$\n㉠, ㉡에서  $alpha+beta$ 의 최댓값은  $2$ 이다.\n①  $1$ ②  $2$ ③  $3$\n④  $4$ ⑤  $5$",
    "ans": "②"
   },
   {
    "id": "2025_1-1_기말_복정고-8",
    "src": "2025_1-1_기말_복정고",
    "unit": "행렬",
-   "q": "이차정사각행렬  $A$ 의  $LEFT ( i,~j RIGHT )$  성분  $a _{ij}$ 가\n$a_11 = 1-1=0$\n$a_12 =1-2=-1$\n$a_21 =2^3 =8$\n$a_22 = 2-2 =0$\n모든 성분의 합은  $0-1+8+0=7$\n$a _{ij} = {cases{i ^{3}&~ LEFT ( i>j RIGHT )#i-j&~ LEFT ( i LEQ j RIGHT )}}$ 일 때,\n행렬  $A$ 의 모든 성분의 합은? [ $5.0$ 점]\n①  $7②8③9$\n④  $10⑤11$",
+   "q": "이차정사각행렬  $A$ 의  $LEFT ( i,~j RIGHT )$  성분  $a _{ij}$ 가\n$a_11 = 1-1=0$\n$a_12 =1-2=-1$\n$a_21 =2^3 =8$\n$a_22 = 2-2 =0$\n모든 성분의 합은  $0-1+8+0=7$\n$a _{ij} = {cases{i ^{3}&~ LEFT ( i>j RIGHT )#i-j&~ LEFT ( i LEQ j RIGHT )}}$ 일 때,\n행렬  $A$ 의 모든 성분의 합은? [ $5.0$ 점]\n①  $7$ ②  $8$ ③  $9$\n④  $10$ ⑤  $11$",
    "ans": "①"
   },
   {
    "id": "2025_1-1_기말_복정고-9",
    "src": "2025_1-1_기말_복정고",
    "unit": "행렬",
-   "q": "행렬  $A= {pmatrix{-1&~~0#2&~~3}}$ 에 대하여 등식  $A ^{2} -2A+kE=O$ 를 만족시키는 실수  $k$ 의 값은? ( $E$ 는 단위행렬,  $O$ 는 영행렬) [ $5.0$ 점]\n$A ne kE$ 의 형태이므로\n케일리 해밀튼 정리에 의해\n$A^2 -2A-3E=O$ ,  $k=-3$\n①  $-5②-4③-3$\n④  $-2⑤-1$",
+   "q": "행렬  $A= {pmatrix{-1&~~0#2&~~3}}$ 에 대하여 등식  $A ^{2} -2A+kE=O$ 를 만족시키는 실수  $k$ 의 값은? ( $E$ 는 단위행렬,  $O$ 는 영행렬) [ $5.0$ 점]\n$A ne kE$ 의 형태이므로\n케일리 해밀튼 정리에 의해\n$A^2 -2A-3E=O$ ,  $k=-3$\n①  $-5$ ②  $-4$ ③  $-3$\n④  $-2$ ⑤  $-1$",
    "ans": "③"
   },
   {
    "id": "2025_1-1_기말_복정고-10",
    "src": "2025_1-1_기말_복정고",
    "unit": "부등식",
-   "q": "$x$ 에 대한 이차부등식  $x ^{2} -4 LEFT ( a-1 RIGHT ) x+a ^{2} -6a+9<0$ 이 해를 갖지 않도록 하는 정수  $a$ 의 개수는? [ $5.0$ 점]\n$D/4 =4(a-1)^2 -a^2 +6a-9 le 0$\n$4a^2 -8a+4-a^2 +6a-9  le0$\n$3a^2 -2a-5 le0$ ,  $(3a-5)(a+1)le0$\n$therefore~ -1 le a le {5}over{3}$\n정수  $a=-1,~0,~1$ 이므로  $3$ 개이다.\n①  $1②2③3$\n④  $4⑤5$",
+   "q": "$x$ 에 대한 이차부등식  $x ^{2} -4 LEFT ( a-1 RIGHT ) x+a ^{2} -6a+9<0$ 이 해를 갖지 않도록 하는 정수  $a$ 의 개수는? [ $5.0$ 점]\n$D/4 =4(a-1)^2 -a^2 +6a-9 le 0$\n$4a^2 -8a+4-a^2 +6a-9  le0$\n$3a^2 -2a-5 le0$ ,  $(3a-5)(a+1)le0$\n$therefore~ -1 le a le {5}over{3}$\n정수  $a=-1,~0,~1$ 이므로  $3$ 개이다.\n①  $1$ ②  $2$ ③  $3$\n④  $4$ ⑤  $5$",
    "ans": "③"
   },
   {
    "id": "2025_1-1_기말_복정고-11",
    "src": "2025_1-1_기말_복정고",
    "unit": "경우의 수·순열과 조합",
-   "q": "$1$ 학년 학생  $2$ 명과  $2$ 학년 학생  $3$ 명이 있다. 이  $5$ 명의 학생이 일렬로 나열된  $5$ 개의 의자에 앉을 때,  $1$ 학년 학생  $2$ 명이 이웃하지 않게 앉는 경우의 수는? [ $5.0$ 점]\n$2$ 학년 학생  $3$ 명을 나열 :  $3! =6$\n$1$ 학년 학생  $2$ 명을 양 끝이나  $2$ 학년 학생 사이에 배치\n:  $4times3=12$\n$therefore~ 6times12=72$\n[그림]\n①  $64②66③68$\n④  $70⑤72$",
+   "q": "$1$ 학년 학생  $2$ 명과  $2$ 학년 학생  $3$ 명이 있다. 이  $5$ 명의 학생이 일렬로 나열된  $5$ 개의 의자에 앉을 때,  $1$ 학년 학생  $2$ 명이 이웃하지 않게 앉는 경우의 수는? [ $5.0$ 점]\n$2$ 학년 학생  $3$ 명을 나열 :  $3! =6$\n$1$ 학년 학생  $2$ 명을 양 끝이나  $2$ 학년 학생 사이에 배치\n:  $4times3=12$\n$therefore~ 6times12=72$\n[그림]\n①  $64$ ②  $66$ ③  $68$\n④  $70$ ⑤  $72$",
    "ans": "⑤"
   },
   {
    "id": "2025_1-1_기말_복정고-12",
    "src": "2025_1-1_기말_복정고",
    "unit": "경우의 수·순열과 조합",
-   "q": "아래 도형은 합동인 정사각형  $10$ 개를 이어 붙여 만든 것이다. 이 도형에서 찾을 수 있는 사각형 중에서 정사각형이 아닌 직사각형의 개수는? [ $5.0$ 점]\n모든 직사각형의 개수를 구하면\n가로선  $3$ 개중  $2$ 개를 선택 :  $`_3{rm C}_2 =3$\n세로선  $6$ 개중  $2$ 개를 선택 :  $`_6{rm C}_2 =15$\n직사각형의 개수는  $3times15=45$\n한 변이 한 칸인 정사각형의 수 :  $2times5=10$\n한 변이 두 칸인 정사각형의 수 :  $4$\n$therefore~45-(10+4)= 31$\n①  $30②31③32$\n④  $33⑤34$",
+   "q": "아래 도형은 합동인 정사각형  $10$ 개를 이어 붙여 만든 것이다. 이 도형에서 찾을 수 있는 사각형 중에서 정사각형이 아닌 직사각형의 개수는? [ $5.0$ 점]\n모든 직사각형의 개수를 구하면\n가로선  $3$ 개중  $2$ 개를 선택 :  $`_3{rm C}_2 =3$\n세로선  $6$ 개중  $2$ 개를 선택 :  $`_6{rm C}_2 =15$\n직사각형의 개수는  $3times15=45$\n한 변이 한 칸인 정사각형의 수 :  $2times5=10$\n한 변이 두 칸인 정사각형의 수 :  $4$\n$therefore~45-(10+4)= 31$\n①  $30$ ②  $31$ ③  $32$\n④  $33$ ⑤  $34$",
    "ans": "②"
   },
   {
    "id": "2025_1-1_기말_복정고-13",
    "src": "2025_1-1_기말_복정고",
    "unit": "행렬",
-   "q": "두 이차정사각행렬  $A$ ,  $B$ 가\n$A+B+A-B=pmatrix{``2``&``-2``#``6``&``8``}$  $=2A$\n$A= pmatrix{``1&-1``#3&4}$ 이므로  $A^2 =$  $pmatrix{``1&-1``#3&4}$  $pmatrix{``1&-1``#3&4}$  $=$  $pmatrix{``-2``&-5``#15&13}$\n$A+B-(A-B)= pmatrix{``0``&``0``#2&2$  $=2B$ ,  $B=$  $pmatrix{``0&``0``#1&1}$\n$B^2 =$  $pmatrix{``0&``0``#1&1}$  $pmatrix{``0&``0``#1&1}$  $=$  $pmatrix{``0&``0``#1&1}$\n$A^2 -B^2 =$  $pmatrix{``-2``&-5``#15&13}$  $-$  $pmatrix{``0&``0``#1&1}$  $=$  $pmatrix{``-2&``-5``#14&12}$\n모든 성분의 합은  $-2-5+14+12=19$\n$A+B= {pmatrix{1~~&-1#4~~&5}}$ ,  $A-B= {pmatrix{1~~&-1#2~~&3}}$\n을 만족시킬 때,  $A ^{2} -B ^{2}$ 의 모든 성분의 합은? [ $5.2$ 점]\n①  $16②17③18$\n④  $19⑤20$",
+   "q": "두 이차정사각행렬  $A$ ,  $B$ 가\n$A+B+A-B=pmatrix{``2``&``-2``#``6``&``8``}$  $=2A$\n$A= pmatrix{``1&-1``#3&4}$ 이므로  $A^2 =$  $pmatrix{``1&-1``#3&4}$  $pmatrix{``1&-1``#3&4}$  $=$  $pmatrix{``-2``&-5``#15&13}$\n$A+B-(A-B)= pmatrix{``0``&``0``#2&2$  $=2B$ ,  $B=$  $pmatrix{``0&``0``#1&1}$\n$B^2 =$  $pmatrix{``0&``0``#1&1}$  $pmatrix{``0&``0``#1&1}$  $=$  $pmatrix{``0&``0``#1&1}$\n$A^2 -B^2 =$  $pmatrix{``-2``&-5``#15&13}$  $-$  $pmatrix{``0&``0``#1&1}$  $=$  $pmatrix{``-2&``-5``#14&12}$\n모든 성분의 합은  $-2-5+14+12=19$\n$A+B= {pmatrix{1~~&-1#4~~&5}}$ ,  $A-B= {pmatrix{1~~&-1#2~~&3}}$\n을 만족시킬 때,  $A ^{2} -B ^{2}$ 의 모든 성분의 합은? [ $5.2$ 점]\n①  $16$ ②  $17$ ③  $18$\n④  $19$ ⑤  $20$",
    "ans": "④"
   },
   {
    "id": "2025_1-1_기말_복정고-14",
    "src": "2025_1-1_기말_복정고",
    "unit": "?",
-   "q": "그림과 같은 사각형  $rmABCD$ 에서  $rm {bar{AB}} =4$ ,  $rm {bar{BC}} =8$ ,  $angleA=angleC=90°$ 이다. 사각형  $rmABCD$ 의 넓이가  $70$ 일 때, 사각형  $rmABCD$ 의 둘레의 길이는? [ $5.2$ 점]\n$rm bar{CD}=it x$ ,  $rm bar{AD}=it y$ 라 하면\n$rm□ABCD$  $=rmtriangle ABD+triangle BCD$\n$={1}over{2}times4timesy +{1}over{2}times8timesx=4x+2y=70$\n$2x+y=35$\n$rmbar{BD}`^2 =bar{BC}`^2 +bar{CD}`^2 =bar{AB}`^2 +bar{AD}`^2$ 에서\n$64+x^2 =16+y^2$ ,  $x^2 -y^2 =-48$\n$y=-2x+35$ 를 대입하면\n$x^2 -(-2x+35)^2 =-48$\n$x^2 -4x^2 +140x -1225 =-48$\n$3x^2 -140x +1177=0$ ,  $(3x-107)(x-11)=0$\n$x={107}over{3}$  또는  $11$\n그런데  $x={107}over{3}$ 일 때  $rmtriangle BCD={1}over{2}times8times{107}over{3}>70$ 이므로\n$x=11$ 이다.\n$y= -2x+35 =-22+35=13$\n$rm ABCD$ 의 둘레 $=4+8+11+13=36$\n[그림]\n①  $32②33③34$\n④  $35⑤36$",
+   "q": "그림과 같은 사각형  $rmABCD$ 에서  $rm {bar{AB}} =4$ ,  $rm {bar{BC}} =8$ ,  $angleA=angleC=90°$ 이다. 사각형  $rmABCD$ 의 넓이가  $70$ 일 때, 사각형  $rmABCD$ 의 둘레의 길이는? [ $5.2$ 점]\n$rm bar{CD}=it x$ ,  $rm bar{AD}=it y$ 라 하면\n$rm□ABCD$  $=rmtriangle ABD+triangle BCD$\n$={1}over{2}times4timesy +{1}over{2}times8timesx=4x+2y=70$\n$2x+y=35$\n$rmbar{BD}`^2 =bar{BC}`^2 +bar{CD}`^2 =bar{AB}`^2 +bar{AD}`^2$ 에서\n$64+x^2 =16+y^2$ ,  $x^2 -y^2 =-48$\n$y=-2x+35$ 를 대입하면\n$x^2 -(-2x+35)^2 =-48$\n$x^2 -4x^2 +140x -1225 =-48$\n$3x^2 -140x +1177=0$ ,  $(3x-107)(x-11)=0$\n$x={107}over{3}$  또는  $11$\n그런데  $x={107}over{3}$ 일 때  $rmtriangle BCD={1}over{2}times8times{107}over{3}>70$ 이므로\n$x=11$ 이다.\n$y= -2x+35 =-22+35=13$\n$rm ABCD$ 의 둘레 $=4+8+11+13=36$\n[그림]\n①  $32$ ②  $33$ ③  $34$\n④  $35$ ⑤  $36$",
    "ans": "⑤"
   },
   {
    "id": "2025_1-1_기말_복정고-15",
    "src": "2025_1-1_기말_복정고",
    "unit": "행렬",
-   "q": "갑과 을은 (가), (나) 두 문구점에서 볼펜과 샤프를 사려고 하는데, 두 문구점의 볼펜과 샤프의 가격은 [표1]과 같고, 갑과 을이 사려고 하는 볼펜과 샤프의 개수는 [표2]와 같다. 두 행렬  $A= {pmatrix{500~~&1100#700~~&900}}$ ,  $B= {pmatrix{x-1~~&x#6~~&y}}$ 에 대하여  $AB= {pmatrix{a~~&b#c~~&d}}$ 라고 하자. 갑이 (가) 문구점에서 볼펜과 샤프를 살 때 내야 하는 금액이  $7100$ 원이고 이것은 을이 (가) 문구점에서 볼펜과 샤프를 살 때 내야 하는 금액보다  $2800$ 원이 많다고 할 때,  $d$ 의 값은?\n감이 (가)문구점에서 볼펜과 샤프를 살 때의 금액\n$= 500(x-1)+1100times6=7100$\n$500x -500+6600=7100$ ,  $500x = 1000$ ,  $x=2$\n을이 (가)문구점에서 볼펜과 샤프를 살 때의 금액\n$= 500x +1100 y= 1000+1100y=7100-2800$\n$1100y= 3300$ ,  $y=3$\n$AB=$  $ {pmatrix{500~~&1100#700~~&900}}$  $ {pmatrix{1~~&1#6~~&3}}$\n$d= 700times2 +900times3=1400+2700=4100$\n(단,  $x$ ,  $y$ 는 자연수) [ $5.3$ 점]\n[표1]\n[표2]\n품목\n가게\n볼펜\n샤프\n(가)\n$500$\n$1100$\n(나)\n$700$\n$900$\n사람\n품목\n갑\n을\n볼펜\n$x-1$\n$x$\n샤프\n$6$\n$y$\n①  $3200②3500③3800$\n④  $4100⑤4400$",
+   "q": "갑과 을은 (가), (나) 두 문구점에서 볼펜과 샤프를 사려고 하는데, 두 문구점의 볼펜과 샤프의 가격은 [표1]과 같고, 갑과 을이 사려고 하는 볼펜과 샤프의 개수는 [표2]와 같다. 두 행렬  $A= {pmatrix{500~~&1100#700~~&900}}$ ,  $B= {pmatrix{x-1~~&x#6~~&y}}$ 에 대하여  $AB= {pmatrix{a~~&b#c~~&d}}$ 라고 하자. 갑이 (가) 문구점에서 볼펜과 샤프를 살 때 내야 하는 금액이  $7100$ 원이고 이것은 을이 (가) 문구점에서 볼펜과 샤프를 살 때 내야 하는 금액보다  $2800$ 원이 많다고 할 때,  $d$ 의 값은?\n감이 (가)문구점에서 볼펜과 샤프를 살 때의 금액\n$= 500(x-1)+1100times6=7100$\n$500x -500+6600=7100$ ,  $500x = 1000$ ,  $x=2$\n을이 (가)문구점에서 볼펜과 샤프를 살 때의 금액\n$= 500x +1100 y= 1000+1100y=7100-2800$\n$1100y= 3300$ ,  $y=3$\n$AB=$  $ {pmatrix{500~~&1100#700~~&900}}$  $ {pmatrix{1~~&1#6~~&3}}$\n$d= 700times2 +900times3=1400+2700=4100$\n(단,  $x$ ,  $y$ 는 자연수) [ $5.3$ 점]\n[표1]\n[표2]\n품목\n가게\n볼펜\n샤프\n(가)\n$500$\n$1100$\n(나)\n$700$\n$900$\n사람\n품목\n갑\n을\n볼펜\n$x-1$\n$x$\n샤프\n$6$\n$y$\n①  $3200$ ②  $3500$ ③  $3800$\n④  $4100$ ⑤  $4400$",
    "ans": "④"
   },
   {
    "id": "2025_1-1_기말_복정고-16",
    "src": "2025_1-1_기말_복정고",
    "unit": "여러 가지 방정식",
-   "q": "$x$ 에 대한 삼차방정식  $LEFT ( x-1 RIGHT ) LEFT ( x ^{2} +ax+b RIGHT ) =0$ 의 서로 다른 세 근을  $alpha$ ,  $beta$ ,  $gamma$ 라 하자.  $LEFT ( 3alpha+3beta-2gamma RIGHT ) ^{2} =it-100$ 일 때,  $LEFT ( 3-alpha RIGHT ) LEFT ( 3-beta RIGHT ) LEFT ( 3-gamma RIGHT )$ 의 값은? (단,  $a$ ,  $b$ 는 실수이다.) [ $5.4$ 점]\n㉠  $gamma=1$ 일 때\n $alpha+beta$ 가 실수이므로  $(3alpha+3beta-2gamma)^2 ge0$ 이므로 모순\n㉡  $alpha=1$ 일 때\n $beta=a+bi$ ,  $gamma =a-bi$  ( $a,~b$ 는 실수)라 하면\n $(3+3a+3bi -2a+2bi)^2 =-100$ \n $(a+3+5bi)^2 =100$ 에서  $a+3=0$ ,  $-25b^2 =-100$ \n $b^2 =4$ ,  $b=+-2$ \n세 근이  $1,~-3+2i$ ,  $-3-2i$ 이므로\n $(3-alpha)(3-beta)(3-gamma)$ \n $=$  $(3-1)(3+3-2i)(3+3+2i)$ \n $=2times(6-2i)(6+2i)$ \n $=2times(36+4)=80$\n㉢  $beta=1$ 일 때\n㉡과 동일하다.\n①  $64②68③72$\n④  $76⑤80$",
+   "q": "$x$ 에 대한 삼차방정식  $LEFT ( x-1 RIGHT ) LEFT ( x ^{2} +ax+b RIGHT ) =0$ 의 서로 다른 세 근을  $alpha$ ,  $beta$ ,  $gamma$ 라 하자.  $LEFT ( 3alpha+3beta-2gamma RIGHT ) ^{2} =it-100$ 일 때,  $LEFT ( 3-alpha RIGHT ) LEFT ( 3-beta RIGHT ) LEFT ( 3-gamma RIGHT )$ 의 값은? (단,  $a$ ,  $b$ 는 실수이다.) [ $5.4$ 점]\n㉠  $gamma=1$ 일 때\n $alpha+beta$ 가 실수이므로  $(3alpha+3beta-2gamma)^2 ge0$ 이므로 모순\n㉡  $alpha=1$ 일 때\n $beta=a+bi$ ,  $gamma =a-bi$  ( $a,~b$ 는 실수)라 하면\n $(3+3a+3bi -2a+2bi)^2 =-100$ \n $(a+3+5bi)^2 =100$ 에서  $a+3=0$ ,  $-25b^2 =-100$ \n $b^2 =4$ ,  $b=+-2$ \n세 근이  $1,~-3+2i$ ,  $-3-2i$ 이므로\n $(3-alpha)(3-beta)(3-gamma)$ \n $=$  $(3-1)(3+3-2i)(3+3+2i)$ \n $=2times(6-2i)(6+2i)$ \n $=2times(36+4)=80$\n㉢  $beta=1$ 일 때\n㉡과 동일하다.\n①  $64$ ②  $68$ ③  $72$\n④  $76$ ⑤  $80$",
    "ans": "⑤"
   },
   {
    "id": "2025_1-1_기말_복정고-17",
    "src": "2025_1-1_기말_복정고",
    "unit": "부등식",
-   "q": "자연수  $n$ 에 대하여  $x$ 에 대한 연립부등식\n$|`x-n`|>2$ ,  $x>n+2$  또는  $x< n-2$\n$x^2 -13x+30 =(x-3)(x-10)le0$ ,  $3 le x le10$\n$n=9$ 일 때\n:  $x>11$  또는  $x< 7$ 이므로 자연수  $x$ 는  $3,~4,~5,~6$\n$n=8$ 일 때\n:  $x>10$  또는  $x<6$ 이므로 자연수  $x$ 는  $3,~4,~5$ 로 만족\n$n=7$ 일 때\n:  $x>9$  또는  $x<5$ 이므로 자연수  $x$ 는  $3,~4,~10$ 으로 만족\n$n=6$ 일 때\n:  $x>8$  또는  $x<4$ 이므로 자연수  $x$ 는  $3,~9,~10$ 으로 만족\n$n=5$ 일 때\n:  $x>7$  또는  $x<3$ 이므로 자연수  $x$ 는  $8,~9,~10$ 으로 만족\n$n=4$ 일 때\n:  $x>6$  또는  $x<2$ 이므로 자연수  $x$ 는  $7,~8,~9,`10$\n만족하는 자연수  $n$ 은\n$5,~6,~7,~8$ 이므로 합은  $26$ 이다.\n${cases{LEFT | `x`-n` RIGHT | >2`&#x ^{2} -13x+30 LEQ 0&}}$\n을 만족시키는 자연수  $x$ 의 개수가  $3$ 이 되도록 하는 모든  $n$ 의 값의 합은? [ $5.5$ 점]\n①  $18②20③22$\n④  $24⑤26$",
+   "q": "자연수  $n$ 에 대하여  $x$ 에 대한 연립부등식\n$|`x-n`|>2$ ,  $x>n+2$  또는  $x< n-2$\n$x^2 -13x+30 =(x-3)(x-10)le0$ ,  $3 le x le10$\n$n=9$ 일 때\n:  $x>11$  또는  $x< 7$ 이므로 자연수  $x$ 는  $3,~4,~5,~6$\n$n=8$ 일 때\n:  $x>10$  또는  $x<6$ 이므로 자연수  $x$ 는  $3,~4,~5$ 로 만족\n$n=7$ 일 때\n:  $x>9$  또는  $x<5$ 이므로 자연수  $x$ 는  $3,~4,~10$ 으로 만족\n$n=6$ 일 때\n:  $x>8$  또는  $x<4$ 이므로 자연수  $x$ 는  $3,~9,~10$ 으로 만족\n$n=5$ 일 때\n:  $x>7$  또는  $x<3$ 이므로 자연수  $x$ 는  $8,~9,~10$ 으로 만족\n$n=4$ 일 때\n:  $x>6$  또는  $x<2$ 이므로 자연수  $x$ 는  $7,~8,~9,`10$\n만족하는 자연수  $n$ 은\n$5,~6,~7,~8$ 이므로 합은  $26$ 이다.\n${cases{LEFT | `x`-n` RIGHT | >2`&#x ^{2} -13x+30 LEQ 0&}}$\n을 만족시키는 자연수  $x$ 의 개수가  $3$ 이 되도록 하는 모든  $n$ 의 값의 합은? [ $5.5$ 점]\n①  $18$ ②  $20$ ③  $22$\n④  $24$ ⑤  $26$",
    "ans": "⑤"
   },
   {
@@ -1017,35 +1017,35 @@
    "id": "2025_1-1_기말_선부고-1",
    "src": "2025_1-1_기말_선부고",
    "unit": "?",
-   "q": "[그림][그림]\n2025년도 1학년 1학기 기말고사\n선부고등학교 공통수학1 기출문제\n[그림]\n선택형 문항\n2025년 기출\n[그림]\n고1 선부고\n[그림]\n${}_{5} P _{2}$ 의 값은? [4.5점]\n${}_{5} P _{2} =5 times4=20$\n①  $2②5③10$\n④  $15⑤20$",
+   "q": "[그림][그림]\n2025년도 1학년 1학기 기말고사\n선부고등학교 공통수학1 기출문제\n[그림]\n선택형 문항\n2025년 기출\n[그림]\n고1 선부고\n[그림]\n${}_{5} P _{2}$ 의 값은? [4.5점]\n${}_{5} P _{2} =5 times4=20$\n①  $2$ ②  $5$ ③  $10$\n④  $15$ ⑤  $20$",
    "ans": "⑤"
   },
   {
    "id": "2025_1-1_기말_선부고-2",
    "src": "2025_1-1_기말_선부고",
    "unit": "경우의 수·순열과 조합",
-   "q": "${}_{4} C _{0}$ 의 값은? [4.5점]\n${}_{4} C _{0}$  $=1$\n①  $0②1③2$\n④  $4⑤12$",
+   "q": "${}_{4} C _{0}$ 의 값은? [4.5점]\n${}_{4} C _{0}$  $=1$\n①  $0$ ②  $1$ ③  $2$\n④  $4$ ⑤  $12$",
    "ans": "②"
   },
   {
    "id": "2025_1-1_기말_선부고-3",
    "src": "2025_1-1_기말_선부고",
    "unit": "부등식",
-   "q": "부등식  $LEFT | x-1 RIGHT | LEQ`3$ 의 해가 아닌 것은? [4.5점]\n$LEFT | x-1 RIGHT | LEQ`3$ 에서  $-3 le x-1 le 3$ ,  $-2 le x le4$ 이다,\n①  $-2②0③2$\n④  $4⑤6$",
+   "q": "부등식  $LEFT | x-1 RIGHT | LEQ`3$ 의 해가 아닌 것은? [4.5점]\n$LEFT | x-1 RIGHT | LEQ`3$ 에서  $-3 le x-1 le 3$ ,  $-2 le x le4$ 이다,\n①  $-2$  ②  $0$  ③  $2$\n④  $4$  ⑤  $6$",
    "ans": "⑤"
   },
   {
    "id": "2025_1-1_기말_선부고-4",
    "src": "2025_1-1_기말_선부고",
    "unit": "부등식",
-   "q": "이차함수  $y=-x ^{2} +4x-4$ 의 그래프가 아래와 같을 때, 이차부등식  $-x ^{2} +4x-4`GEQ`0$ 의 해는? [4.7점]\n$-x ^{2} +4x-4`GEQ`0$ ,  $(x-2)^2 le0$ 이므로  $x=2$ 이다.\n[그림]\n①  $x=2②x`LEQ`2③x`GEQ`2$\n④  $x<2⑤x>2$",
+   "q": "이차함수  $y=-x ^{2} +4x-4$ 의 그래프가 아래와 같을 때, 이차부등식  $-x ^{2} +4x-4`GEQ`0$ 의 해는? [4.7점]\n$-x ^{2} +4x-4`GEQ`0$ ,  $(x-2)^2 le0$ 이므로  $x=2$ 이다.\n[그림]\n①  $x=2$ ②  $x`LEQ`2$ ③  $x`GEQ`2$\n④  $x<2$ ⑤  $x>2$",
    "ans": "①"
   },
   {
    "id": "2025_1-1_기말_선부고-5",
    "src": "2025_1-1_기말_선부고",
    "unit": "행렬",
-   "q": "${pmatrix{`1```&-2#4``&``````2}} + {pmatrix{3````&``2#2````&-1}}$ 을 계산하여 구한 행렬  $LEFT ( 1,`2 RIGHT )$ 의 성분은? [4.7점]\n${pmatrix{`1```&-2#4``&``````2}} + {pmatrix{3````&``2#2````&-1}}$  $= {pmatrix{`4``&0#6``&```3}}$ 이므로  $a _{12} =0$\n①  $0②1③3$\n④  $4⑤5$",
+   "q": "${pmatrix{`1```&-2#4``&``````2}} + {pmatrix{3````&``2#2````&-1}}$ 을 계산하여 구한 행렬  $LEFT ( 1,`2 RIGHT )$ 의 성분은? [4.7점]\n${pmatrix{`1```&-2#4``&``````2}} + {pmatrix{3````&``2#2````&-1}}$  $= {pmatrix{`4``&0#6``&```3}}$ 이므로  $a _{12} =0$\n①  $0$ ②  $1$ ③  $3$\n④  $4$ ⑤  $5$",
    "ans": "①"
   },
   {
@@ -1059,56 +1059,56 @@
    "id": "2025_1-1_기말_선부고-7",
    "src": "2025_1-1_기말_선부고",
    "unit": "이차함수",
-   "q": "이차함수  $y=x ^{2} +2x+a$ 의 그래프가  $x$ 축과 접할 때, 실수  $a$ 의 값은?  [4.9점]\n$D/4=1-a=0$ ,  $a=1$\n①  $-1②0③1$\n④  $2⑤3$",
+   "q": "이차함수  $y=x ^{2} +2x+a$ 의 그래프가  $x$ 축과 접할 때, 실수  $a$ 의 값은?  [4.9점]\n$D/4=1-a=0$ ,  $a=1$\n①  $-1$ ②  $0$ ③  $1$\n④  $2$ ⑤  $3$",
    "ans": "③"
   },
   {
    "id": "2025_1-1_기말_선부고-8",
    "src": "2025_1-1_기말_선부고",
    "unit": "여러 가지 방정식",
-   "q": "삼차방정식  $x ^{3} -8=0$ 의 세 근을  $2,`alpha,`beta$ 라 할 때,  $alpha+beta+2$ 의 값은?  [4.9점]\n세근의 합은 근과 계수의 관계에 의해\n$alpha+beta+2$  $=0$\n①  $-1②0③1$\n④  $2⑤3$",
+   "q": "삼차방정식  $x ^{3} -8=0$ 의 세 근을  $2,`alpha,`beta$ 라 할 때,  $alpha+beta+2$ 의 값은?  [4.9점]\n세근의 합은 근과 계수의 관계에 의해\n$alpha+beta+2$  $=0$\n①  $-1$ ②  $0$ ③  $1$\n④  $2$ ⑤  $3$",
    "ans": "②"
   },
   {
    "id": "2025_1-1_기말_선부고-9",
    "src": "2025_1-1_기말_선부고",
    "unit": "부등식",
-   "q": "연립부등식  ${cases{2x+1`LEQ`5&#x+1LEQ`3x+3&}}$ 을 만족시키는 정수  $x$ 의 개수는? [4.9점]\n$2x+1` LEQ  `5$  ⇒  $x le2$\n$x+1 LEQ  `3x+3$  ⇒  $-1 lex$\n이므로  $-1 le x le2$ 이다,\n①  $1②2③3$\n④  $4⑤5$",
+   "q": "연립부등식  ${cases{2x+1`LEQ`5&#x+1LEQ`3x+3&}}$ 을 만족시키는 정수  $x$ 의 개수는? [4.9점]\n$2x+1` LEQ  `5$  ⇒  $x le2$\n$x+1 LEQ  `3x+3$  ⇒  $-1 lex$\n이므로  $-1 le x le2$ 이다,\n①  $1$ ②  $2$ ③  $3$\n④  $4$ ⑤  $5$",
    "ans": "④"
   },
   {
    "id": "2025_1-1_기말_선부고-10",
    "src": "2025_1-1_기말_선부고",
    "unit": "행렬",
-   "q": "등식  ${pmatrix{1`````&```````2#1`````&-3}} LEFT ( pile{x#y} RIGHT ) = LEFT ( pile{6#1} RIGHT )$  을 만족시키는 실수  $x,`y$ 에 대하여,  $xy$ 의 값은? [5.1점]\n${pmatrix{1`````&```````2#1`````&-3}} LEFT ( pile{x#y} RIGHT ) = LEFT ( pile{6#1} RIGHT )$  ⇒  ${cases{x+2y=6&#x-3y=1&}}$\n이므로 연립하면,  $x=4,~y=1$ 이다,\n①  $2②3③4$\n④  $5⑤6$",
+   "q": "등식  ${pmatrix{1`````&```````2#1`````&-3}} LEFT ( pile{x#y} RIGHT ) = LEFT ( pile{6#1} RIGHT )$  을 만족시키는 실수  $x,`y$ 에 대하여,  $xy$ 의 값은? [5.1점]\n${pmatrix{1`````&```````2#1`````&-3}} LEFT ( pile{x#y} RIGHT ) = LEFT ( pile{6#1} RIGHT )$  ⇒  ${cases{x+2y=6&#x-3y=1&}}$\n이므로 연립하면,  $x=4,~y=1$ 이다,\n①  $2$ ②  $3$ ③  $4$\n④  $5$ ⑤  $6$",
    "ans": "③"
   },
   {
    "id": "2025_1-1_기말_선부고-11",
    "src": "2025_1-1_기말_선부고",
    "unit": "경우의 수·순열과 조합",
-   "q": "$1$ 부터  $20$ 까지의 자연수가 각각 하나씩 적힌  $20$ 개의 공이 들어 있는 주머니에서  $1$ 개의 공을 꺼낼 때,  $24$ 의 약수 또는  $7$ 의 배수가 적힌 공이 나오는 경우의 수는?  [5.1점]\n$24$ 의 약수는  $1,~2,~3,~4,~6,~8,~12$ 이고  $7$ 의 배수는  $7,~14$  이므로 경우의 수는  $7+2=9$ 이다,\n①  $8②9③10$\n④  $11⑤12$",
+   "q": "$1$ 부터  $20$ 까지의 자연수가 각각 하나씩 적힌  $20$ 개의 공이 들어 있는 주머니에서  $1$ 개의 공을 꺼낼 때,  $24$ 의 약수 또는  $7$ 의 배수가 적힌 공이 나오는 경우의 수는?  [5.1점]\n$24$ 의 약수는  $1,~2,~3,~4,~6,~8,~12$ 이고  $7$ 의 배수는  $7,~14$  이므로 경우의 수는  $7+2=9$ 이다,\n①  $8$  ②  $9$  ③  $10$\n④  $11$ ⑤  $12$",
    "ans": "②"
   },
   {
    "id": "2025_1-1_기말_선부고-12",
    "src": "2025_1-1_기말_선부고",
    "unit": "여러 가지 방정식",
-   "q": "연립방정식  ${cases{x-y=1&#x ^{2} +2y=-3&}}$ 의 해를  $x=alpha,`y=beta$ 라 할 때,  $alpha`beta$ 의 값은? [5.1점]\n$y=x-1$ 이므로  $x ^{2} +2(x-1)=-3$ ,  $(x-1) ^{2} =0$ 이므로\n$x=1,~y=0$\n이다\n①  $-2②-1③0$\n④  $2⑤4$",
+   "q": "연립방정식  ${cases{x-y=1&#x ^{2} +2y=-3&}}$ 의 해를  $x=alpha,`y=beta$ 라 할 때,  $alpha`beta$ 의 값은? [5.1점]\n$y=x-1$ 이므로  $x ^{2} +2(x-1)=-3$ ,  $(x-1) ^{2} =0$ 이므로\n$x=1,~y=0$\n이다\n①  $-2$ ②  $-1$ ③  $0$\n④  $2$ ⑤  $4$",
    "ans": "④"
   },
   {
    "id": "2025_1-1_기말_선부고-13",
    "src": "2025_1-1_기말_선부고",
    "unit": "부등식",
-   "q": ".\n부등식  $LEFT | x+1 RIGHT | + LEFT | x-1 RIGHT | <4$ 의 해는? [5.1점]\n(1)  $x<it-1$ 일 때,\n$-x-1- x+1<4$ ,  $-2<x$\n(2)  $-1`le`x`le1$ 일 때,\n$x+1-x+1<4$ , 항상 만족\n(3)  $1`le`x$ 일 때,\n$x+1+x-1<4$ ,  $x<2$\n(1), (2), (3)에서  $-2<x<2$ 이다.\n①  $-2<x<2②x<`-2③x>2$\n④  $x=-2⑤x=2$",
+   "q": ".\n부등식  $LEFT | x+1 RIGHT | + LEFT | x-1 RIGHT | <4$ 의 해는? [5.1점]\n(1)  $x<it-1$ 일 때,\n$-x-1- x+1<4$ ,  $-2<x$\n(2)  $-1`le`x`le1$ 일 때,\n$x+1-x+1<4$ , 항상 만족\n(3)  $1`le`x$ 일 때,\n$x+1+x-1<4$ ,  $x<2$\n(1), (2), (3)에서  $-2<x<2$ 이다.\n①  $-2<x<2$ ②  $x<`-2$ ③  $x>2$\n④  $x=-2$ ⑤  $x=2$",
    "ans": "①"
   },
   {
    "id": "2025_1-1_기말_선부고-14",
    "src": "2025_1-1_기말_선부고",
    "unit": "여러 가지 방정식",
-   "q": "삼차방정식  $x ^{3} -1=0$ 의 한 허근을  $w$ 라 할 때,\n ${1} over {w} + {1} over {w ^{2}} + {1} over {w ^{3}} + {1} over {w ^{4}} + {1} over {w ^{5}} + {1} over {w ^{6}} + {1} over {w ^{7}} + {1} over {w ^{8}}$ 의 값은?\n[5.3점]\n$x ^{3} -1=0$ 의 한 허근을  $w$ 이므로  $x ^{2} +x+1=0$ 의 근이  $omega$ 이다. 따라서  $omega ^{3} =1$ ,  $1+omega+omega ^{2} =0$ 이므로\n${1} over {w} + {1} over {w ^{2}} + {1} over {w ^{3}} + {1} over {w ^{4}} + {1} over {w ^{5}} + {1} over {w ^{6}} + {1} over {w ^{7}} + {1} over {w ^{8}}$\n$=omega ^{2} +omega`+1+omega ^{2} +omega`+1+omega ^{2} +omega`$\n$=-1$\n①  $w②w ^{2}③-1$\n④  $1⑤-w$",
+   "q": "삼차방정식  $x ^{3} -1=0$ 의 한 허근을  $w$ 라 할 때,\n ${1} over {w} + {1} over {w ^{2}} + {1} over {w ^{3}} + {1} over {w ^{4}} + {1} over {w ^{5}} + {1} over {w ^{6}} + {1} over {w ^{7}} + {1} over {w ^{8}}$ 의 값은?\n[5.3점]\n$x ^{3} -1=0$ 의 한 허근을  $w$ 이므로  $x ^{2} +x+1=0$ 의 근이  $omega$ 이다. 따라서  $omega ^{3} =1$ ,  $1+omega+omega ^{2} =0$ 이므로\n${1} over {w} + {1} over {w ^{2}} + {1} over {w ^{3}} + {1} over {w ^{4}} + {1} over {w ^{5}} + {1} over {w ^{6}} + {1} over {w ^{7}} + {1} over {w ^{8}}$\n$=omega ^{2} +omega`+1+omega ^{2} +omega`+1+omega ^{2} +omega`$\n$=-1$\n①  $w$ ②  $w ^{2}$ ③  $-1$\n④  $1$ ⑤  $-w$",
    "ans": "③"
   },
   {
@@ -1122,21 +1122,21 @@
    "id": "2025_1-1_기말_선부고-16",
    "src": "2025_1-1_기말_선부고",
    "unit": "이차함수",
-   "q": "실수  $k$ 에 대하여  $k`LEQ`x`LEQ`k+2$ 에서 함수\n $f LEFT ( x RIGHT ) =x ^{2} -2x+3$ 의 최댓값을  $g LEFT ( k RIGHT )$ 라 하자.  $g LEFT ( k RIGHT ) =4$ 를 \n만족하는 모든 실수  $k$ 의 값의 합은?[5.5점]\n$f LEFT ( x RIGHT ) =x ^{2} -2x+3$  $=(x-1) ^{2} +2$ 이므로\n최댓값이  $4$ 가 되도록 하는  $k$ 의 값은 다음과 같다,\n$f(k)=4$ 인 경우:  $k=1-sqrt2$\n$f(k+2)=4$ 인 경우:  $k=-1+ sqrt {2}$\n따라서  $k$ 의 합은  $0$ 이다,\n①  $-2②-1③0$\n④  $1⑤2$",
+   "q": "실수  $k$ 에 대하여  $k`LEQ`x`LEQ`k+2$ 에서 함수\n $f LEFT ( x RIGHT ) =x ^{2} -2x+3$ 의 최댓값을  $g LEFT ( k RIGHT )$ 라 하자.  $g LEFT ( k RIGHT ) =4$ 를 \n만족하는 모든 실수  $k$ 의 값의 합은?[5.5점]\n$f LEFT ( x RIGHT ) =x ^{2} -2x+3$  $=(x-1) ^{2} +2$ 이므로\n최댓값이  $4$ 가 되도록 하는  $k$ 의 값은 다음과 같다,\n$f(k)=4$ 인 경우:  $k=1-sqrt2$\n$f(k+2)=4$ 인 경우:  $k=-1+ sqrt {2}$\n따라서  $k$ 의 합은  $0$ 이다,\n①  $-2$ ②  $-1$ ③  $0$\n④  $1$ ⑤  $2$",
    "ans": "③"
   },
   {
    "id": "2025_1-1_기말_선부고-17",
    "src": "2025_1-1_기말_선부고",
    "unit": "여러 가지 방정식",
-   "q": "삼차방정식  $x ^{3} - LEFT ( 2k+1 RIGHT ) x ^{2} + LEFT ( 3k+3 RIGHT ) x- LEFT ( k+3 RIGHT ) =0$ 이 중근을 갖도록 하는 모든 실수  $k$ 의 값의 합은?  [5.5점]\n$x ^{3} - LEFT ( 2k+1 RIGHT ) x ^{2} + LEFT ( 3k+3 RIGHT ) x- LEFT ( k+3 RIGHT )$\n$=(x-1)(x ^{2} -2kx+k+3)$\n(1)  $1$ 이 중근인 경우\n$x ^{2} -2kx+k+3=0$ 이  $1$ 을 근으로 갖는다.\n$k=4$\n(2)  $1$ 이 중근이 아닌 경우\n$x ^{2} -2kx+k+3=0$ 이 중근을 갖는다.\n$D/4=$  $k ^{2} -k-3=0$\n(1) (2)에 의해  $k$ 의 합은  $5$ 이다,\n①  $4②5③6$\n④  $7⑤8$",
+   "q": "삼차방정식  $x ^{3} - LEFT ( 2k+1 RIGHT ) x ^{2} + LEFT ( 3k+3 RIGHT ) x- LEFT ( k+3 RIGHT ) =0$ 이 중근을 갖도록 하는 모든 실수  $k$ 의 값의 합은?  [5.5점]\n$x ^{3} - LEFT ( 2k+1 RIGHT ) x ^{2} + LEFT ( 3k+3 RIGHT ) x- LEFT ( k+3 RIGHT )$\n$=(x-1)(x ^{2} -2kx+k+3)$\n(1)  $1$ 이 중근인 경우\n$x ^{2} -2kx+k+3=0$ 이  $1$ 을 근으로 갖는다.\n$k=4$\n(2)  $1$ 이 중근이 아닌 경우\n$x ^{2} -2kx+k+3=0$ 이 중근을 갖는다.\n$D/4=$  $k ^{2} -k-3=0$\n(1) (2)에 의해  $k$ 의 합은  $5$ 이다,\n①  $4$  ②  $5$ ③  $6$\n④  $7$ ⑤  $8$",
    "ans": "②"
   },
   {
    "id": "2025_1-1_기말_선부고-18",
    "src": "2025_1-1_기말_선부고",
    "unit": "부등식",
-   "q": "연립부등식  ${cases{x ^{2} -x-2>0&#x ^{2} -ax+a-1`LEQ`0&}}$ 을 만족시키는 정수  $x$ 가 단 한 개 존재하도록 하는 모든 정수  $a$ 의 값의 합은? [5.5점]\n${cases{x ^{2} -x-2>0&#x ^{2} -ax+a-1`LEQ`0&}}$ 에서\n$x ^{2} -x-2>0$  ⇒  $x<it-1$  또는  $x>2$\n$x ^{2} -ax+a-1` LEQ  `0$  ⇒ $(x-1)(x-a+1) le0$\n정수해  $x$ 가 단 한 개 존재하려면  $a-1=-2$  또는  $a-1=3$\n이다, 모든 정수  $a$ 의 값의 합은  $3$ 이다.\n①  $-1②1③2$\n④  $3⑤4$",
+   "q": "연립부등식  ${cases{x ^{2} -x-2>0&#x ^{2} -ax+a-1`LEQ`0&}}$ 을 만족시키는 정수  $x$ 가 단 한 개 존재하도록 하는 모든 정수  $a$ 의 값의 합은? [5.5점]\n${cases{x ^{2} -x-2>0&#x ^{2} -ax+a-1`LEQ`0&}}$ 에서\n$x ^{2} -x-2>0$  ⇒  $x<it-1$  또는  $x>2$\n$x ^{2} -ax+a-1` LEQ  `0$  ⇒ $(x-1)(x-a+1) le0$\n정수해  $x$ 가 단 한 개 존재하려면  $a-1=-2$  또는  $a-1=3$\n이다, 모든 정수  $a$ 의 값의 합은  $3$ 이다.\n①  $-1$ ②  $1$ ③  $2$\n④  $3$ ⑤  $4$",
    "ans": "④"
   },
   {
@@ -1149,106 +1149,106 @@
   {
    "id": "2025_1-1_기말_신성고-1",
    "src": "2025_1-1_기말_신성고",
-   "unit": "?",
-   "q": "내신기출문제 (2025년)\n[그림]\n신성고1\n공통수학1  1학기 기말\n$100$ 의 약수의 개수는? [4.1점]\n①  $2②9③16$\n④  $23⑤30$",
+   "unit": "경우의 수·순열과 조합",
+   "q": "내신기출문제 (2025년)\n[그림]\n신성고1\n$100$ 의 약수의 개수는? [4.1점]\n①  $2$ ②  $9$ ③  $16$\n④  $23$ ⑤  $30$",
    "ans": "②"
   },
   {
    "id": "2025_1-1_기말_신성고-2",
    "src": "2025_1-1_기말_신성고",
    "unit": "경우의 수·순열과 조합",
-   "q": "${}_{4} rmP _{1} +0!$ 의 값은? [4.1점]\n①  $1②2③3$\n④  $4⑤5$",
+   "q": "${}_{4} rmP _{1} +0!$ 의 값은? [4.1점]\n①  $1$ ②  $2$ ③  $3$\n④  $4$ ⑤  $5$",
    "ans": "⑤"
   },
   {
    "id": "2025_1-1_기말_신성고-3",
    "src": "2025_1-1_기말_신성고",
    "unit": "부등식",
-   "q": "이차부등식  $x ^{2} -5x+6 LEQ  0$ 을 만족시키는 모든 정수  $x$ 의 개수는? [4.1점]\n①  $2②4③6$\n④  $8⑤10$",
+   "q": "이차부등식  $x ^{2} -5x+6 LEQ  0$ 을 만족시키는 모든 정수  $x$ 의 개수는? [4.1점]\n①  $2$ ②  $4$ ③  $6$\n④  $8$ ⑤  $10$",
    "ans": "①"
   },
   {
    "id": "2025_1-1_기말_신성고-4",
    "src": "2025_1-1_기말_신성고",
    "unit": "행렬",
-   "q": "두 행렬  $A= {pmatrix{1~&-1#3~&-2}}$ ,  $B= {pmatrix{3~&-2#1~&-1}}$ 에 대하여 행렬  $2A+B$ 의 모든 성분의 합은? [4.1점]\n①  $1②2③3$\n④  $4⑤5$",
+   "q": "두 행렬  $A= {pmatrix{1~&-1#3~&-2}}$ ,  $B= {pmatrix{3~&-2#1~&-1}}$ 에 대하여 행렬  $2A+B$ 의 모든 성분의 합은? [4.1점]\n①  $1$ ②  $2$ ③  $3$\n④  $4$ ⑤  $5$",
    "ans": "③"
   },
   {
    "id": "2025_1-1_기말_신성고-5",
    "src": "2025_1-1_기말_신성고",
    "unit": "부등식",
-   "q": "연립부등식  ${cases{x+1 GEQ 3##x ^{2} -4x LEQ  0}}$ 의 해가  $alpha LEQ  x LEQ  beta$ 일 때,  $alpha+beta$ 의 값은? [4.1점]\n①  $3②4③5$\n④  $6⑤7$",
+   "q": "연립부등식  ${cases{x+1 GEQ 3##x ^{2} -4x LEQ  0}}$ 의 해가  $alpha LEQ  x LEQ  beta$ 일 때,  $alpha+beta$ 의 값은? [4.1점]\n①  $3$ ②  $4$ ③  $5$\n④  $6$ ⑤  $7$",
    "ans": "④"
   },
   {
    "id": "2025_1-1_기말_신성고-6",
    "src": "2025_1-1_기말_신성고",
    "unit": "경우의 수·순열과 조합",
-   "q": "어느 고등학교에서는  $2$ 학년  $1$ 학기에 다음과 같이 사회교과  $4$ 과목, 과학교과  $4$ 과목으로 총  $8$ 과목 중에서  $3$ 과목을 선택하여 수강한다고 한다. 사회교과의 과목을 적어도 하나 포함하여  $3$ 과목을 선택하는 경우의 수는? [4.5점]\n$2$ 학년  $1$ 학기\n[택  $3$ ]\n사회 교과\n과학 교과\n세계시민과 지리, 경제, 윤리와 사상, 법과 사회\n물리학, 화학,\n생명과학, 지구과학\n①  $52②54③56$\n④  $58⑤60$",
+   "q": "어느 고등학교에서는  $2$ 학년  $1$ 학기에 다음과 같이 사회교과  $4$ 과목, 과학교과  $4$ 과목으로 총  $8$ 과목 중에서  $3$ 과목을 선택하여 수강한다고 한다. 사회교과의 과목을 적어도 하나 포함하여  $3$ 과목을 선택하는 경우의 수는? [4.5점]\n$2$ 학년  $1$ 학기\n[택  $3$ ]\n사회 교과\n과학 교과\n세계시민과 지리, 경제, 윤리와 사상, 법과 사회\n물리학, 화학,\n생명과학, 지구과학\n①  $52$ ②  $54$ ③  $56$\n④  $58$ ⑤  $60$",
    "ans": "①"
   },
   {
    "id": "2025_1-1_기말_신성고-7",
    "src": "2025_1-1_기말_신성고",
    "unit": "경우의 수·순열과 조합",
-   "q": "서로 다른 종류의 꽃  $2$ 송이와 같은 종류의 초콜릿  $4$ 개를 같은 종류의 상자  $2$ 개에 남김없이 나누어 담는 경우의 수는?\n(단, 상자는 충분히 크고, 빈 상자가 있을 수 있다. 또한 같은 종류의 초콜릿과 상자는 각각 서로 구별하지 않는다.) [4.6점]\n[그림]\n①  $8②10③12$\n④  $14⑤16$",
+   "q": "서로 다른 종류의 꽃  $2$ 송이와 같은 종류의 초콜릿  $4$ 개를 같은 종류의 상자  $2$ 개에 남김없이 나누어 담는 경우의 수는?\n(단, 상자는 충분히 크고, 빈 상자가 있을 수 있다. 또한 같은 종류의 초콜릿과 상자는 각각 서로 구별하지 않는다.) [4.6점]\n[그림]\n①  $8$ ②  $10$ ③  $12$\n④  $14$ ⑤  $16$",
    "ans": "②"
   },
   {
    "id": "2025_1-1_기말_신성고-8",
    "src": "2025_1-1_기말_신성고",
    "unit": "부등식",
-   "q": "$x$ 에 대한 연립부등식\n${cases{x ^{2} - LEFT ( 2k-10 RIGHT ) x+k ^{2} -10k>0##x ^{2} -6 LEFT | x RIGHT | +8 LEQ  0}}$\n의 해가 존재하지 않을 때, 상수  $k$ 의 범위는? [4.7점]\n①  $2 LEQ  k LEQ  4②3 LEQ  k LEQ  5③4 LEQ  k LEQ  6$\n④  $5 LEQ  k LEQ  7⑤6 LEQ  k LEQ  8$",
+   "q": "$x$ 에 대한 연립부등식\n${cases{x ^{2} - LEFT ( 2k-10 RIGHT ) x+k ^{2} -10k>0##x ^{2} -6 LEFT | x RIGHT | +8 LEQ  0}}$\n의 해가 존재하지 않을 때, 상수  $k$ 의 범위는? [4.7점]\n①  $2 LEQ  k LEQ  4$ ②  $3 LEQ  k LEQ  5$ ③  $4 LEQ  k LEQ  6$\n④  $5 LEQ  k LEQ  7$ ⑤  $6 LEQ  k LEQ  8$",
    "ans": "③"
   },
   {
    "id": "2025_1-1_기말_신성고-9",
    "src": "2025_1-1_기말_신성고",
    "unit": "행렬",
-   "q": "다음은 논리 퍼즐 게임의 일종이다. 다음 조건을 만족시키는  $6 TIMES 6$ 행렬  $A$ 에서 두 상수  $a$ ,  $b$ 에 대하여  $a+b$ 의 값은? [4.8점]\n(가) 행렬  $A$ 의 각 행과 각 열에는  $1$ ,  $2$ ,  $3$ ,  $4$ ,  $5$ ,  $6$ 을 한 번씩만 사용할 수 있다.\n(나) 행렬  $A$ 의  $LEFT ( 6,~1 RIGHT )$ 성분은  $2$ 이다.\n(다)  $a _{16} =a _{51} -1$\n(라)  $a _{15} =a _{22}$\n$A= {pmatrix{1~&2~&{BOX{~~}} ~&3~&{BOX{~~}} ~&{BOX{~~}}#5~&{BOX{~~}} ~&{BOX{~b~}} ~&{BOX{~~}} ~&{BOX{~~}} ~&4#3&{BOX{~~}} ~&1~&4~&2~&{BOX{~~}}#{BOX{~~}} ~&1~&2~&6~&{BOX{~~}} ~&{BOX{~a~}}#{BOX{~~}} ~&{BOX{~~}} ~&5~&{BOX{~~}} ~&3~&{BOX{~~}}#{BOX{~~}} ~&{BOX{~~}} ~&{BOX{~~}} ~&{BOX{~~}} ~&{BOX{~~}} ~&1}}$\n①  $5②6③7$\n④  $8⑤9$",
+   "q": "다음은 논리 퍼즐 게임의 일종이다. 다음 조건을 만족시키는  $6 TIMES 6$ 행렬  $A$ 에서 두 상수  $a$ ,  $b$ 에 대하여  $a+b$ 의 값은? [4.8점]\n(가) 행렬  $A$ 의 각 행과 각 열에는  $1$ ,  $2$ ,  $3$ ,  $4$ ,  $5$ ,  $6$ 을 한 번씩만 사용할 수 있다.\n(나) 행렬  $A$ 의  $LEFT ( 6,~1 RIGHT )$ 성분은  $2$ 이다.\n(다)  $a _{16} =a _{51} -1$\n(라)  $a _{15} =a _{22}$\n$A= {pmatrix{1~&2~&{BOX{~~}} ~&3~&{BOX{~~}} ~&{BOX{~~}}#5~&{BOX{~~}} ~&{BOX{~b~}} ~&{BOX{~~}} ~&{BOX{~~}} ~&4#3&{BOX{~~}} ~&1~&4~&2~&{BOX{~~}}#{BOX{~~}} ~&1~&2~&6~&{BOX{~~}} ~&{BOX{~a~}}#{BOX{~~}} ~&{BOX{~~}} ~&5~&{BOX{~~}} ~&3~&{BOX{~~}}#{BOX{~~}} ~&{BOX{~~}} ~&{BOX{~~}} ~&{BOX{~~}} ~&{BOX{~~}} ~&1}}$\n①  $5$ ②  $6$ ③  $7$\n④  $8$ ⑤  $9$",
    "ans": "②"
   },
   {
    "id": "2025_1-1_기말_신성고-10",
    "src": "2025_1-1_기말_신성고",
    "unit": "이차방정식",
-   "q": "이차방정식  $x ^{2} + LEFT ( 2k-3 RIGHT ) x+ LEFT ( k ^{2} -4k+3 RIGHT ) =0$ 의 서로 다른 두 근이 모두  $0$ 보다 크고  $1$ 보다 작도록 하는 실수  $k$ 의 범위는? [4.9점]\n①  $0<k< {1} over {4}②{1} over {4} <k< {1} over {2}③{1} over {2} <k< {3} over {4}$\n④  ${3} over {4} <k<1⑤1<k< {5} over {4}$",
+   "q": "이차방정식  $x ^{2} + LEFT ( 2k-3 RIGHT ) x+ LEFT ( k ^{2} -4k+3 RIGHT ) =0$ 의 서로 다른 두 근이 모두  $0$ 보다 크고  $1$ 보다 작도록 하는 실수  $k$ 의 범위는? [4.9점]\n①  $0<k< {1} over {4}$ ②  ${1} over {4} <k< {1} over {2}$ ③  ${1} over {2} <k< {3} over {4}$\n④  ${3} over {4} <k<1$ ⑤  $1<k< {5} over {4}$",
    "ans": "④"
   },
   {
    "id": "2025_1-1_기말_신성고-11",
    "src": "2025_1-1_기말_신성고",
    "unit": "행렬",
-   "q": "이차 정사각행렬  $A$ 에 대하여  $A {pmatrix{3p#q}} = {pmatrix{2#-3}}$ ,  $A {pmatrix{p#2q}} = {pmatrix{4#5}}$ 가 성립할 때,  $A {pmatrix{p#q}} = {pmatrix{a#b}}$ 이다.  $ab$ 의 값은? [5.0점]\n①  ${14} over {5}②3③{16} over {5}$\n④  ${17} over {5}⑤{18} over {5}$",
+   "q": "이차 정사각행렬  $A$ 에 대하여  $A {pmatrix{3p#q}} = {pmatrix{2#-3}}$ ,  $A {pmatrix{p#2q}} = {pmatrix{4#5}}$ 가 성립할 때,  $A {pmatrix{p#q}} = {pmatrix{a#b}}$ 이다.  $ab$ 의 값은? [5.0점]\n①  ${14} over {5}$ ②  $3$ ③  ${16} over {5}$\n④  ${17} over {5}$ ⑤  ${18} over {5}$",
    "ans": "①"
   },
   {
    "id": "2025_1-1_기말_신성고-12",
    "src": "2025_1-1_기말_신성고",
    "unit": "부등식",
-   "q": "$x$ 에 대한 부등식  $kx ^{2} +2> LEFT | kx-1 RIGHT | + LEFT | kx+1 RIGHT |$ 의 해가\n‘ $x<alpha$  또는  $alpha<x<beta$  또는  $beta<x<gamma$  또는  $x>gamma$ ’\n일 때,  $k$ 의 값은? (단,  $alpha<beta<gamma$ 이다.) [5.1점]\n①  ${1} over {2}②{sqrt {2}} over {2}③1$\n④  $sqrt {2}⑤2$",
+   "q": "$x$ 에 대한 부등식  $kx ^{2} +2> LEFT | kx-1 RIGHT | + LEFT | kx+1 RIGHT |$ 의 해가\n‘ $x<alpha$  또는  $alpha<x<beta$  또는  $beta<x<gamma$  또는  $x>gamma$ ’\n일 때,  $k$ 의 값은? (단,  $alpha<beta<gamma$ 이다.) [5.1점]\n①  ${1} over {2}$ ②  ${sqrt {2}} over {2}$ ③  $1$\n④  $sqrt {2}$ ⑤  $2$",
    "ans": "⑤"
   },
   {
    "id": "2025_1-1_기말_신성고-13",
    "src": "2025_1-1_기말_신성고",
    "unit": "경우의 수·순열과 조합",
-   "q": "오른쪽[그림] 그림과 같은 정육면체  $rmABCD-EFGH$ 가 있다. 꼭짓점  $rmA$ 를 출발하여 모서리  $12$ 개와 각 면의 대각선  $12$ 개 중에서 모서리 한 변과 대각선과 세 변을 지나 꼭짓점  $rmG$ 에 처음으로 도착하는 서로 다른 방법의 수는? (단, 정육면체 위의 모든 점에 대하여 한 번 지난 점은 다시 지나지 않는다.) [5.2점]\n①  $12②16③20$\n④  $24⑤28$",
+   "q": "오른쪽[그림] 그림과 같은 정육면체  $rmABCD-EFGH$ 가 있다. 꼭짓점  $rmA$ 를 출발하여 모서리  $12$ 개와 각 면의 대각선  $12$ 개 중에서 모서리 한 변과 대각선과 세 변을 지나 꼭짓점  $rmG$ 에 처음으로 도착하는 서로 다른 방법의 수는? (단, 정육면체 위의 모든 점에 대하여 한 번 지난 점은 다시 지나지 않는다.) [5.2점]\n①  $12$ ②  $16$ ③  $20$\n④  $24$ ⑤  $28$",
    "ans": "④"
   },
   {
    "id": "2025_1-1_기말_신성고-14",
    "src": "2025_1-1_기말_신성고",
    "unit": "?",
-   "q": "참고 : 다음의 두 가지 경우는 모두 한 번 지난 정육면체의 위의 점을 다시 지난 것으로 판단한다.\n[그림]\n(1) 어떤 꼭짓점을 다시 지나는 경우의 예 :\n${BOX{~rmA~}} `->`C`->`F`->` {BOX{~A~}} ``->`cdots$\n[그림]\n(2) 어떤 면 위의 점을 다시 지나는 경우의 예 :\n$rmA$  $->$  $LEFT ( ` {BOX{~ rm M~}} ` RIGHT )$  $->$  $rmF$  $->$  $rmB$  $->$  $LEFT ( ` {BOX{~ rm M~}} ` RIGHT )$  $->$  $rmE$  $->$  $cdots$\n(단,  $rmM$ 은 두 대각선  $rmAF$ ,  $rmBE$ 의 교점)\n부등식  ${1} over {2} x+1 LEQ  it-x ^{2} +mx+k<3x+2$ 의 해가  $0 LEQ  x LEQ  alpha$ 가 되도록 하는 모든 양수  $alpha$ 의 합은? (단,  $m$ 은 정수,  $k$ 는 실수이다.) [5.3점]\n①  $6②{13} over {2}③7$\n④  ${15} over {2}⑤8$",
+   "q": "참고 : 다음의 두 가지 경우는 모두 한 번 지난 정육면체의 위의 점을 다시 지난 것으로 판단한다.\n[그림]\n(1) 어떤 꼭짓점을 다시 지나는 경우의 예 :\n${BOX{~rmA~}} `->`C`->`F`->` {BOX{~A~}} ``->`cdots$\n[그림]\n(2) 어떤 면 위의 점을 다시 지나는 경우의 예 :\n$rmA$  $->$  $LEFT ( ` {BOX{~ rm M~}} ` RIGHT )$  $->$  $rmF$  $->$  $rmB$  $->$  $LEFT ( ` {BOX{~ rm M~}} ` RIGHT )$  $->$  $rmE$  $->$  $cdots$\n(단,  $rmM$ 은 두 대각선  $rmAF$ ,  $rmBE$ 의 교점)\n부등식  ${1} over {2} x+1 LEQ  it-x ^{2} +mx+k<3x+2$ 의 해가  $0 LEQ  x LEQ  alpha$ 가 되도록 하는 모든 양수  $alpha$ 의 합은? (단,  $m$ 은 정수,  $k$ 는 실수이다.) [5.3점]\n①  $6$ ②  ${13} over {2}$ ③  $7$\n④  ${15} over {2}$ ⑤  $8$",
    "ans": "⑤"
   },
   {
    "id": "2025_1-1_기말_신성고-15",
    "src": "2025_1-1_기말_신성고",
    "unit": "부등식",
-   "q": "$x$ 에 대한 연립부등식\n${cases{x ^{2} -a ^{2} x GEQ  0##x ^{2} -4ax+4a ^{2} - {9} over {4} <0}}$\n을 만족시키는 정수  $x$ 의 개수가  $2$ 이고,  $4a$ 는 정수이다. 서로 다른 모든  $a$ 의 합은? (단,  $0<a< sqrt {2}$ ) [5.4점]\n①  ${7} over {4}②2③{9} over {4}$\n④  ${5} over {2}⑤{11} over {4}$",
+   "q": "$x$ 에 대한 연립부등식\n${cases{x ^{2} -a ^{2} x GEQ  0##x ^{2} -4ax+4a ^{2} - {9} over {4} <0}}$\n을 만족시키는 정수  $x$ 의 개수가  $2$ 이고,  $4a$ 는 정수이다. 서로 다른 모든  $a$ 의 합은? (단,  $0<a< sqrt {2}$ ) [5.4점]\n①  ${7} over {4}$ ②  $2$ ③  ${9} over {4}$\n④  ${5} over {2}$ ⑤  ${11} over {4}$",
    "ans": "③"
   },
   {
