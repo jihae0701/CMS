@@ -15,14 +15,14 @@ def tx(e, note=True):
 
 def src(s):
     """원본 표기 → 약속한 꼴. '미적분 > 25 > 33' 의 뒤 숫자는 공통 22 + 확통 8 을 더한 차례 → 표기에 앞 숫자가 없으면 8을 뺌"""
-    y, sy, org, kind, rest, pt = re.match(r"(\d+)년\((\d+)학년도\) (\S+) 고3 (공통|이과|문과) (.*?) \[(\d)점\]", s).groups()
+    y, sy, org, gr, kind, rest, pt = re.match(r"(\d+)년\((\d+)학년도\) (\S+) (고[23]) (공통|이과|문과) (.*?) \[(\d)점\]", s).groups()
     q = [int(x) for x in re.findall(r"> (\d+)", rest)]; new = kind == "공통"
     if new and len(q) == 2: assert q[1] - q[0] == 8, s
     no = q[0] if len(q) == 2 or not new or q[0] <= 22 else q[0] - 8; sel = "미적분 " if new and no > 22 else ""
     m = re.match(r"(\d+)월", rest); tail = "%s%d번 [%s점]" % (sel, no, pt)
     if not m: return "%s학년도 수능 예시문항 %s" % (sy, tail)
     if org == "평가원" and int(m[1]) == 11: return "%s학년도 수능 %s" % (sy, tail)
-    return "%s년 %d월 고3 %s" % (y, int(m[1]), tail)
+    return "%s년 %d월 %s %s" % (y, int(m[1]), gr, tail)
 
 
 def items(path):
@@ -31,7 +31,8 @@ def items(path):
         for p in sec.findall("P"):
             e, t = p.find(".//ENDNOTE"), tx(p, False)
             if e is not None:
-                a = re.search(r"\[정답\](.*?)\[해설\]", tx(e), re.S); out.append((last, re.sub(r"[\s$`]+", "", a[1]) if a else "?", t)); last = ""
+                a = re.search(r"\[정답\](.*?)\[해설\]", tx(e), re.S); out.append([last, re.sub(r"(?i)\b(rm|bold|it)\b|[\s$`{}]+", "", a[1]) if a else "?", t]); last = ""
+            elif out and not re.search(r"20\d\d년.*점\]", t): out[-1][2] += t                       # 물음의 다음 문단
             m = re.search(r"20\d\d년(?:(?!20\d\d년).)*점\]\s*$", t.strip())
             if m: last = m[0]
     assert all(s for s, *_ in out); return out
