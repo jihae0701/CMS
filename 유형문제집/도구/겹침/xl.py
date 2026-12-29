@@ -4,9 +4,9 @@ S1,B=pickle.load(open('AB.pkl','rb')); S1|={(4913,5217),(7463,7641),(164,2469)}
 from openpyxl import Workbook
 from openpyxl.styles import Font,PatternFill,Alignment,Border,Side
 from openpyxl.utils import get_column_letter as L
-BK={'공통수학1':['CLIMATH(m) 본책','CLIMATH(m) 워크북','CLIMATH(c) 본책','CLIMATH(c) 워크북','CMStory 유형서','SKYMATH','고1 모의고사 특강'],
-'공통수학2':['CLIMATH(m) 본책','CLIMATH(m) 워크북','CLIMATH(c) 본책','CLIMATH(c) 워크북','CMStory 유형서','고1 모의고사 특강'],
-'대수':['CLIMATH(m) 본책','CLIMATH(m) 워크북','CLIMATH(c) 본책','SKYMATH','대수 실전 특강','대수 모의고사 특강'],
+BK={'공통수학1':['CLIMATH(m) 본책','CLIMATH(m) 워크북','CLIMATH(c) 본책','CLIMATH(c) 워크북','CMStory 유형서','SKYMATH'],
+'공통수학2':['CLIMATH(m) 본책','CLIMATH(m) 워크북','CLIMATH(c) 본책','CLIMATH(c) 워크북','CMStory 유형서'],
+'대수':['CLIMATH(m) 본책','CLIMATH(m) 워크북','CLIMATH(c) 본책','SKYMATH'],
 '미적분Ⅱ':['CLIMATH(m) 본책','CLIMATH(c) 본책']}
 def where(a):
     n=a['no']; b=a['book']
@@ -92,6 +92,11 @@ def addm(n,b,u,k):
     a=A[i]; rows['대수'].append(([i],clue(a),ans([i]),srcof([i]),collections.defaultdict(list,{b:[where(a)],'대수 모의고사 특강':[f'{n}번']})))
 for n,(u,k) in MM.items(): addm(n,'CLIMATH(m) 본책',u,k)
 addm(180,'SKYMATH',4,43)
+# 특강은 비교에서 뺌(사용자 요청)
+for sj in list(rows):
+    for r in rows[sj]:
+        for b in [b for b in r[4] if '특강' in b]: del r[4][b]
+    rows[sj]=[r for r in rows[sj] if len([b for b in r[4] if r[4][b]])>=2]
 okey=lambda v:[int(x) for x in re.findall(r'\d+',v)]
 def rk(sj):
     def f(r):
@@ -107,13 +112,13 @@ br=[]
 same={('CLIMATH(m) 본책','CLIMATH(m) 워크북'),('CLIMATH(c) 본책','CLIMATH(c) 워크북')}
 NO={(8314,8942),(8259,8886),(3805,4520),(8113,8833),(8562,9173),(8610,9246),(8126,8797),(8161,8802),(6144,7690),(6145,7520),(6148,7520),(5737,7865)}
 for i,j,r,s in B:
-    if (i,j) in NO or find(i)==find(j): continue
+    if (i,j) in NO or find(i)==find(j) or '특강' in A[i]['book']+A[j]['book']: continue
     a,b=A[i],A[j]
     if tuple(sorted((a['book'],b['book']))) in same: continue
     sj=b['subj'] if i in gm else a['subj']
     if BK[sj].index(a['book'])>BK[sj].index(b['book']): a,b=b,a
     br.append((sj,a['book'],where(a),b['book'],where(b),clue(a),ans([a['i']]),ans([b['i']])))
-for b,n,(u,k) in BM:
+for b,n,(u,k) in []:
     a=A[ID[b,u,k]]; br.append(('대수',b,where(a),'대수 모의고사 특강',f'{n}번',clue(a),ans([a['i']]),''))
 od=list(BK); br.sort(key=lambda r:(od.index(r[0]),BK[r[0]].index(r[1]),BK[r[0]].index(r[3]),okey(r[2])))
 if __name__=='__main__':
@@ -160,10 +165,10 @@ if __name__=='__main__':
         r+=2
     for t in ['살펴볼 때 참고하실 점',
       '· 같은 문제로 본 기준: 조건과 숫자가 같은 문제. 객관식·단답형만 다르거나 말투만 조금 다른 것도 같은 문제로 보았습니다.',
-      '· 대수 모의고사 특강은 PDF를 글자 인식으로 읽고 눈으로 확인했습니다. 빠진 문제가 있을 수 있습니다.',
+      '· 특강 교재(고1 모의고사, 대수 실전, 대수 모의고사, 기하)는 비교에서 뺐습니다.',
       '· 글을 완전히 새로 쓴 문제나 그림만으로 된 문제는 빠졌을 수 있습니다.',
       '· 스토리 라이트, 단원종합문제, 추출본은 우리 교재에서 뽑아 만든 책이라 뺐습니다. 스토리 라이트에서 새로 바꾼 문제는 다른 교재와 겹치지 않았습니다.',
-      '· 미적분Ⅰ(SKYMATH)과 기하 특강은 견줄 다른 교재가 없습니다. 미적분Ⅱ CLIMATH(m)은 만들어진 1~8단원만 보았습니다.']:
+      '· 미적분Ⅰ(SKYMATH)은 견줄 다른 교재가 없습니다. 미적분Ⅱ CLIMATH(m)은 만들어진 1~8단원만 보았습니다.']:
         c=ws.cell(r,1,t); c.font=ft(bold=not t.startswith('·')); r+=1
     ws.column_dimensions['A'].width=22
     for k in range(2,9): ws.column_dimensions[L(k)].width=15
