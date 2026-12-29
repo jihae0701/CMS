@@ -1,6 +1,6 @@
 import sys
 exec(open("bset.py").read().split("\nif __name__==")[0])
-S1,B=pickle.load(open('AB.pkl','rb')); S1|={(4913,5217),(7463,7641)}
+S1,B=pickle.load(open('AB.pkl','rb')); S1|={(4913,5217),(7463,7641),(164,2469)}
 from openpyxl import Workbook
 from openpyxl.styles import Font,PatternFill,Alignment,Border,Side
 from openpyxl.utils import get_column_letter as L
@@ -47,7 +47,7 @@ def bad(a):
     c=clue(a); return (len(re.findall(r'[A-Za-z]{4,}|(?:[A-Za-z] ){3,}|오른쪽|\^\S*\^',c))+3*('위의 (가)' in c)+(not re.match('.{0,12}[가-힣]',c)),len(a['q']))
 def ansr(a):
     s=a['ans'].replace('󰂼',''); s=re.split(r'단원종합문제|정답 및 풀이|연립이차부등식의 풀이|항등함수와 상수함수|\n\s*\n',s.strip())[0]; s=re.sub(r'\[?\s*정답\s*\]?','',s); s=''.join(eq(x) for x in s.split('$')); return fin(s)[:40]
-AX={5587:'p(144) / m은 p(192)',275:'5',937:'2√5',963:'10/3',4290:'11/3',4318:'ㄱ,ㄴ,ㄷ',1295:'25/12',6023:'31/8',4844:'(서술형)',4857:'(서술형)',4926:'a=2, b=0',372:'k<-8 또는 -8<k<1',3720:'(가) |ab|-ab (나) ≥ (다) ab≥0'}
+AX={2686:"25",5587:'p(144) / m은 p(192)',275:'5',937:'2√5',963:'10/3',4290:'11/3',4318:'ㄱ,ㄴ,ㄷ',1295:'25/12',6023:'31/8',4844:'(서술형)',4857:'(서술형)',4926:'a=2, b=0',372:'k<-8 또는 -8<k<1',3720:'(가) |ab|-ab (나) ≥ (다) ab≥0'}
 def ans(ms):
     for m in ms:
         if m in AX: return AX[m]
@@ -107,7 +107,7 @@ br=[]
 same={('CLIMATH(m) 본책','CLIMATH(m) 워크북'),('CLIMATH(c) 본책','CLIMATH(c) 워크북')}
 NO={(8314,8942),(8259,8886),(3805,4520),(8113,8833),(8562,9173),(8610,9246),(8126,8797),(8161,8802),(6144,7690),(6145,7520),(6148,7520),(5737,7865)}
 for i,j,r,s in B:
-    if (i,j) in NO: continue
+    if (i,j) in NO or find(i)==find(j): continue
     a,b=A[i],A[j]
     if tuple(sorted((a['book'],b['book']))) in same: continue
     sj=b['subj'] if i in gm else a['subj']
