@@ -16,7 +16,7 @@ def sig(P,noheads=True):
             if x.tag in(H+'t',H+'script') and (x.text or '').strip(): o.append(x.text)
             if x.tag==H+'pic': o.append(x.find('.//{*}img').get('binaryItemIDRef'))
     return '|'.join(o)
-OL={4:[n for n in range(1,104) if n not in(5,6,84,85,86)],7:[n for n in range(1,94) if n!=4]}
+OL={4:[n for n in range(1,104) if n not in(5,6,84,85,86)],7:[n for n in range(1,94) if n not in(4,35)]}
 o=[x for x in range(1,99) if x not in(57,58,59,60,61,78,79,87)]; i=o.index(80); o[i:i]=[57,61]; OL[8]=o
 S2={1:(33,37),2:(24,35),3:(48,59),4:(37,48),5:(36,46),6:(39,52),7:(35,46),8:(34,44),9:(46,60),10:(30,33)}
 import difflib

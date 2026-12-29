@@ -3,7 +3,7 @@ import sys,re,os,copy,zipfile,json
 sys.path[:0]=['scr']
 from lxml import etree
 from lay import Lay,H,HH
-R2={1:(33,37),2:(24,35),3:(48,59),4:(37,48),5:(36,46),6:(39,52),7:(35,46),8:(34,44),9:(46,60),10:(30,33)}
+R2={1:(33,37),2:(24,35),3:(48,59),4:(37,48),5:(36,46),6:(39,52),7:(36,46),8:(34,44),9:(46,60),10:(30,33)}
 FIX={(2,30):'2021년 6월 고1 18번',(2,32):'2022년 9월 고1 20번',(2,35):'2024년 10월 고1 28번',(3,48):'2019년 11월 고1 17번',(5,44):'2021년 6월 고1 17번',
      (6,51):'2016년 3월 고2(가) 30번',(7,40):'2018년 3월 고2(가) 21번',(7,43):'2018년 3월 고2(나) 20번',
      (9,52):'2009학년도 수능 (가) 이산수학 29번',(9,54):'2007년 6월 고3(나) 25번',(9,55):'2010년 6월 고3(나) 17번'}
@@ -40,7 +40,7 @@ for u in map(int,sys.argv[1:] or range(1,11)):
         e=p.find('.//'+H+'endNote')
         if e is not None: cur=int(e.find('.//'+H+'autoNum').get('num'))
         G.setdefault(cur,[]).append(p)
-    d={4:-2,7:-1}.get(u,0); a,b=R2[u]; NOW={n+d:n for n in range(a,b+1)}   # 지금 번호: 옛 번호(FIX용)
+    d={4:-2,7:-2}.get(u,0); a,b=R2[u]; NOW={n+d:n for n in range(a,b+1)}   # 지금 번호: 옛 번호(FIX용)
     # 글자 모양 하나 더하기: 9pt 파랑(우리 교재 출처 모양)
     lab0=next(r for m in NOW for r in G[m][0].findall(H+'run') if re.search(r'\d번',''.join(r.itertext())) and r.find(H+'ctrl') is None)
     cs=next(hdr.iter(HH+'charProperties')); base=next(c for c in cs if c.get('id')==lab0.get('charPrIDRef')); nc=copy.deepcopy(base); CID=str(max(int(c.get('id')) for c in cs)+1)

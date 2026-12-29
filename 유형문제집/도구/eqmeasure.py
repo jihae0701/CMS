@@ -21,7 +21,7 @@ def measure(scripts, px=16):
     with sync_playwright() as p:
         b = p.chromium.launch(executable_path=CHROME)
         pg = b.new_page()
-        path = os.path.join(HERE, "_measure.html")
+        path = os.path.join(HERE, f"_measure_{os.getpid()}.html")  # 여러 개를 함께 돌려도 섞이지 않게
         open(path, "w").write(PAGE % (KATEX, KATEX, px))
         pg.goto("file://" + path)
         res = pg.evaluate("""(L) => {
@@ -43,7 +43,7 @@ def measure(scripts, px=16):
             root.removeChild(s);
           }
           return out; }""", latex)
-        b.close()
+        b.close(); os.remove(path)
     return res, latex
 
 if __name__ == "__main__":

@@ -26,7 +26,7 @@ S2={1:(33,37),2:(24,35),3:(48,59),4:(37,48),5:(36,46),6:(39,52),7:(35,46),8:(34,
 W={int(k.split('-')[1]):d for k,d in D.items() if k.startswith(f'{u}-') and not S2[0]<=int(k.split('-')[1])<=S2[1]}
 # 수식 크기
 al=sorted({s for d in W.values() for f in('stem','cond','bogi','post','sol','ch') for x in(d[f] or []) for s in x.split('$')[1::2]}|{s for d in W.values() for s in d['ans'].split('$')[1::2]})
-res,_=measure(al); EQ={}
+res,_=measure(al); EQ={}; bad=[(a,r) for a,r in zip(al,res) if r[3] or r[0]<3]; assert not bad,('수식 크기 재기 실패',len(bad),bad[:3])
 for sc,r in zip(al,res):
     w,h,asc=r[:3]; HH_=int(max(1125,57.14*h+303)) if h>20.5 else 1313 if '^' in sc else 1125
     EQ[sc]=(int(68.8*w+61),HH_,int(max(50,min(90,111.7*(asc/h)-2.6))) if h else 85)
@@ -238,6 +238,8 @@ if u==7:
     rm(4); TP[3]=None; POS[5]=43000; place(3,POS[3])
 for n in DEL:
     if n in ORD: rm(n)
+if u==7:   # 옛 35번(8단원 36번과 같은 문제) 삭제: STEP 2 첫 단 36·37, 둘째 단 38·39, 셋째 단 40
+    rm(35); TOP=4737; COL-=TOP; pair(36,37); G[36][0].set('columnBreak','0'); COL+=TOP; pair(38,39); pair(40,None)
 RE={4:87,8:86}.get(u)
 if RE:
     R=ORD[ORD.index(RE):]

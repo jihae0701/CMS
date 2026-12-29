@@ -6,7 +6,7 @@ try: exec(pre,ns)
 except Exception as e: print('pre',e,file=sys.stderr)
 ns.setdefault('P',P[0]); exec(src_[a:b],ns); s=ns['src']
 o=[x for x in range(1,99) if x not in(57,58,59,60,61,78,79,87)]; i=o.index(80); o[i:i]=[57,61]
-def new(u,n): return n-sum(n>x for x in(5,6,84,85,86)) if u==4 else n-(n>4) if u==7 else o.index(n)+1 if u==8 else n
+def new(u,n): return n-sum(n>x for x in(5,6,84,85,86)) if u==4 else n-(n>4)-(n>35) if u==7 else o.index(n)+1 if u==8 else n
 out=[]
 for k,d in D.items():
     u,n=map(int,k.split('-')); m=new(u,n); out.append((u,n,m,s(d['n']),d['ans'].replace('$','')))
