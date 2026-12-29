@@ -79,4 +79,5 @@ def extract(path):
 
 
 if __name__ == "__main__":
-    sys.stdout.write(extract(sys.argv[1]) + "\n")
+    t = extract(sys.argv[1]).encode("utf-16-le", "surrogatepass").decode("utf-16-le", "replace")   # 확장 한자·기호(대리 문자쌍) 합치기
+    sys.stdout.write(t + "\n")
