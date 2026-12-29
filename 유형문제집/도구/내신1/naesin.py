@@ -22,7 +22,7 @@ def split(t):
                 if cur: its.append(cur)
                 cur = []
             else: cur.append(l)
-        its.append(cur); return its[1:]
+        its.append(cur); return its      # 머리말만 있는 첫 덩이는 아래 '문제 글' 검사에서 빠진다
     for l in L:
         if WR.match(l) and cur: its.append(cur); cur = []
         cur.append(l)
@@ -30,14 +30,17 @@ def split(t):
     if cur: its.append(cur)
     return its
 
-ANS = [re.compile(p) for p in (r'^\s*(?:\[그림\]\s*)?\[?\s*정답\s*\]?\s*:?\s*(.+)$', r'^\s*\[답\]\s*(.+)$', r'^\s*답\s*[\.:]\s*(.+)$', r'^\s*(?:\[그림\]\s*)?([①-⑤])\s*$')]
+ANS = [re.compile(p) for p in (r'^\s*(?:\[그림\]\s*)?\[?\s*정답\s*\]?\s*:?\s*(.+)$', r'^\s*\[답\]\s*(.+)$', r'^\s*답\s*[\.:]\s*(.+)$', r'^\s*(?:\[그림\]\s*)?([①-⑤])\s*$', r'^\s*([1-5]번)\s*$')]
 def clean(it):
     ans, o = '', []
     for l in it:
         if not ans:
             for p in ANS:
                 m = p.match(l)
-                if m: ans = m.group(1).strip(); break
+                if m:
+                    ans = m.group(1).strip()
+                    if re.fullmatch('[1-5]번', ans): ans = '①②③④⑤'[int(ans[0]) - 1]
+                    break
             if ans: continue
         if JUNK.match(l) and '[그림]' not in l: continue
         o.append(l)
@@ -71,7 +74,7 @@ if __name__ == '__main__':
         k = os.path.basename(f)[:-4]; files.append(k); r = []
         for it in split(open(f, encoding='utf8').read()):
             q, a = clean(it)
-            if re.search(r'구하|\?|서술|쓰시오|풀', q): r.append((q, a))
+            if re.search(r'구하|\?|서술|쓰시오|풀|하면\s*\[', q): r.append((q, a))
         print(k, len(r), '정답없음', [i for i, x in enumerate(r, 1) if not x[1]])
         items += [dict(id=f'{k}-{i}', src=k, unit=unit(q), q=q, ans=a) for i, (q, a) in enumerate(r, 1)]
     json.dump(dict(note=note, files=files, items=items), open(outp, 'w', encoding='utf8'), ensure_ascii=False, indent=1)
