@@ -4,8 +4,8 @@ python3 -I naesin.py 글폴더 출력.json "설명"
 - 기호 id = 파일이름-차례, q = 문제 글(해설이 있으면 이어서), ans = 원문 정답(검산 전), unit = 낱말로 가른 대략값."""
 import re, glob, json, os, sys, collections
 HEAD = re.compile(r'^\[20\d\d년 [^\]]*고사 [^\]]*\]$')
-WR = re.compile(r'^\s*[\[<(〈【]?\s*(논술형|서답형|서술형|주관식|단답형)[^\n]{0,12}')
-JUNK = re.compile(r'^(--|\S*고등학교|1학년|공통|공통수학 ?1|선택형.*점|서답형.*점|\*지문\*|\[그림\]|\[표\]|20\d\d년?|1학기|중간고사|기말고사|다항식\S* ~ .*|기말|중간|\d\.\d점|이 름|점 수|성명|과목코드|\s)+$')
+WR = re.compile(r'^\s*[\[<(〈【]?\s*(논술형|서답형|서술형|주관식|단답형)(?!\s*\d+\s*문항)[^\n]{0,12}')
+JUNK = re.compile(r'^(--|\S*고등학교|1학년|공통|공통수학 ?1|선택형.*점|서답형.*점|\*지문\*|\[그림\]|\[표\]|20\d\d년?|1학기|중간고사|기말고사|[가-힣 ]{2,16} ~ [가-힣 ]{2,16}|논술형.*점|기말|중간|\d\.\d점|이 름|점 수|성명|과목코드|\s)+$')
 CH = str.maketrans('➀➁➂➃➄❶❷❸❹❺', '①②③④⑤①②③④⑤')
 
 def norm(l):
@@ -30,7 +30,7 @@ def split(t):
     if cur: its.append(cur)
     return its
 
-ANS = [re.compile(p) for p in (r'^\s*(?:\[그림\]\s*)?\[?\s*정답\s*\]?\s*:?\s*(.+)$', r'^\s*답\s*[\.:]\s*(.+)$', r'^\s*(?:\[그림\]\s*)?([①-⑤])\s*$')]
+ANS = [re.compile(p) for p in (r'^\s*(?:\[그림\]\s*)?\[?\s*정답\s*\]?\s*:?\s*(.+)$', r'^\s*\[답\]\s*(.+)$', r'^\s*답\s*[\.:]\s*(.+)$', r'^\s*(?:\[그림\]\s*)?([①-⑤])\s*$')]
 def clean(it):
     ans, o = '', []
     for l in it:
@@ -41,6 +41,12 @@ def clean(it):
             if ans: continue
         if JUNK.match(l) and '[그림]' not in l: continue
         o.append(l)
+    # '[답]·[풀이]'가 문제보다 앞에 오는 파일(흥진고): 풀이의 마지막 줄 뒤를 문제로 보고 앞으로 옮긴다
+    if o and o[0].strip() == '[풀이]':
+        e = [i for i, l in enumerate(o) if re.search(r'답은|이다\.\s*$|한다\.\s*$|된다\.\s*$', l) and i < len(o) - 1]
+        q = [i for i, l in enumerate(o) if re.search(r'\?|구하시오|구하여라|서술하시오', l)]
+        e = [i for i in e if q and i < q[-1]]
+        if e: o = o[e[-1] + 1:] + o[:e[-1] + 1]
     return '\n'.join(o), ans
 
 def unit(q):
