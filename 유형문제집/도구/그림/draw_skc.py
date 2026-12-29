@@ -1,0 +1,184 @@
+# -*- coding: utf-8 -*-
+"""SKYMATH 공통수학1 바꾼 문제의 그림 (2026-12-29). 내신 시험지 그림을 그림 약속대로 다시 그림.
+python3 도구/그림/draw_skc.py [파일 …] → 도구/그림/skc*.png, 폭 sky_widths.json"""
+import os, sys, json, math
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, os.path.join(HERE, "..", "..", "그림규칙", "math-figure-rules"))
+sys.path.insert(0, HERE)
+import mathfig as M
+import skyfit
+from mathfig import Frame, dot, right_mark, DASH, STROKE, LN
+from extras import bold, graph, R_END
+from draw_alg7 import polar, circle, lines, foot
+
+PINK, SKY = "#ffd9e6", "#d6ecfb"
+MG = (20, 16, 20, 12)
+
+
+def O_(F, anc="rt", dx=-5, dy=5):
+    F.pt((0, 0), "O", anc, dx, dy)
+
+
+def k1_37():
+    A, B, C = (0, 5), (0, 0), (4.1, 0); D = foot(B, A, C)
+    F = Frame((-0.5, 4.6), (-0.5, 5.4), 60, 60, MG)
+    lines(F, A, B, wd=STROKE); lines(F, B, C, wd=STROKE); lines(F, A, C, wd=STROKE); lines(F, B, D)
+    right_mark(F, B, A, C, 0.32); right_mark(F, D, B, C, 0.32)
+    F.pt(A, "A", "cb", 0, -8); F.pt(B, "B", "rt", -4, 4); F.pt(C, "C", "lt", 4, 4); F.pt(D, "D", "lb", 6, -4)
+    return F.render()
+
+
+def k1_44():
+    F = Frame((-0.1, 3.1), (-0.1, 3.1), 90, 90, (12, 10, 12, 10))
+    for x, y, t in ((0, 0, "A"), (1, 0, "x^2-1"), (2, 0, "B"), (.5, 1, "C"), (1.5, 1, "D"), (1, 2, "E")):
+        lines(F, (x, y), (x + 1, y)); lines(F, (x, y + 1), (x + 1, y + 1)); lines(F, (x, y), (x, y + 1)); lines(F, (x + 1, y), (x + 1, y + 1))
+        F.lab((x + .5, y + .5), t, "cc")
+    return F.render()
+
+
+def cuboid(extra):
+    a, h, d = 4.2, 2.8, (1.15, 1.15)
+    V = dict(F=(0, 0), G=(a, 0), B=(0, h), C=(a, h))
+    for p, q in (("E", "F"), ("H", "G"), ("A", "B"), ("D", "C")):
+        V[p] = (V[q][0] + d[0], V[q][1] + d[1])
+    F = Frame((-0.4, a + d[0] + .4), (-0.4, h + d[1] + .4), 62, 62, MG)
+    for s in ("BC", "CG", "GF", "FB", "BA", "AD", "DC", "DH", "HG"):
+        lines(F, V[s[0]], V[s[1]], wd=STROKE)
+    for s in ("AE", "EF", "EH"):
+        F.dashed(V[s[0]], V[s[1]])
+    extra(F, V)
+    for n, anc, dx, dy in (("A", "rb", -4, -6), ("D", "lb", 4, -6), ("B", "rc", -8, 0), ("C", "lt", 7, 5), ("E", "rb", -7, -5),
+                           ("F", "rt", -4, 5), ("G", "ct", 2, 8), ("H", "lc", 8, 0)):
+        F.pt(V[n], n, anc, dx, dy)
+    return F.render()
+
+
+def k1_58():
+    return cuboid(lambda F, V: [lines(F, V[p], V[q]) for p, q in ("BD", "DG", "GB")])
+
+
+def k1_59():
+    return cuboid(lambda F, V: [F.dashed(V[p], V[q]) for p, q in ("EG", "AG")])
+
+
+def k2_61():
+    """조립제법: 빈칸은 네모"""
+    F = Frame((-0.1, 6.0), (-0.2, 5.1), 58, 46, (10, 8, 10, 8))
+    X = [0.45, 1.5, 2.5, 3.5, 4.5, 5.5]
+    R = {4.6: ["2", "1", "a", "b", "c", "d"], 3.7: [0, 0, "q", "q", "q", "q"], 2.6: ["1", "1", "q", "q", "q", "1"], 1.7: [0, 0, "q", "q", "q"], 0.6: [0, "1", "-2", "8", "3"]}
+    for y, L in R.items():
+        for x, t in zip(X, L):
+            if t == "q":
+                k = 0.24; b = k * 58 / 46
+                for p, q in (((x - k, y - b), (x + k, y - b)), ((x + k, y - b), (x + k, y + b)), ((x + k, y + b), (x - k, y + b)), ((x - k, y + b), (x - k, y - b))):
+                    F.seg(p, q, 1.5)
+            elif t:
+                F.lab((x, y), t, "cc")
+    lines(F, (0.95, 5.0), (0.95, 3.15)); lines(F, (0.95, 3.15), (5.9, 3.15))
+    lines(F, (0.95, 3.0), (0.95, 1.15)); lines(F, (0.95, 1.15), (4.95, 1.15))
+    lines(F, (4.98, 3.05), (4.98, 2.15)); lines(F, (4.98, 2.15), (5.9, 2.15))
+    lines(F, (3.98, 1.05), (3.98, 0.12)); lines(F, (3.98, 0.12), (4.95, 0.12))
+    return F.render()
+
+
+def k4_36():
+    r = 1.0; a = 4 + 17 ** .5; t = 2 * math.degrees(math.asin((a - 1) / 2 / a))
+    A, B, C, D = (-1, 0), (1, 0), polar((0, 0), 1, 180 - t), polar((0, 0), 1, 180 - 2 * t)
+    F = Frame((-1.08, 1.08), (-0.08, 1.1), 170, 170, MG)
+    F.svg.append('<polyline points="%s" fill="none" stroke="#000" stroke-width="%s"/>' % (" ".join("%.1f,%.1f" % F.P(*polar((0, 0), r, i)) for i in range(181)), STROKE))
+    lines(F, A, B, wd=STROKE); lines(F, A, C); lines(F, C, D); lines(F, D, B)
+    F.pt(A, "A", "rt", -3, 4); F.pt(B, "B", "lt", 3, 4); F.pt(C, "C", "rb", -6, -5); F.pt(D, "D", "lb", 4, -6)
+    return F.render()
+
+
+def k5_36():
+    a = .5; s = (17 - 4 * a) ** .5; xa, xb = (-1 + s) / 2, (-1 - s) / 2
+    F = Frame((-3.6, 3.7), (-3.2, 5.1), 46, 34, MG)
+    A, B, C, D, E = (xa, xa + a), (xb, xb + a), (-a, 0), (xa, 0), (xb, 0)
+    F.poly([A, C, D], PINK); F.poly([B, C, E], PINK)
+    F.axes(); O_(F, "lt", 6, 5)
+    graph(F, lambda x: 4 - x * x, -2.66, 2.66); F.seg((-3.55, -3.05), (3.5, 4.0)); lines(F, A, D); lines(F, B, E)
+    F.pt(A, "A", "lc", 9, 6); F.pt(B, "B", "rb", -9, 2); F.pt(C, "C", "rb", -3, -8); F.pt(D, "D", "rt", -2, 6); F.pt(E, "E", "cb", 0, -7)
+    F.lab((3.5, 4.0), "y=x+a", "cb", -4, -6); F.lab((-1.15, 2.7), "y=-x^2+4", "rb", -6, -2)
+    return F.render()
+
+
+def k5_44():
+    F = Frame((-3.4, 9.9), (-17.6, 13), 24, 11, MG)
+    F.axes(); O_(F, "lt", 7, 5)
+    f = lambda x: x * x - 6 * x - 7
+    graph(F, f, 3 - 27.6 ** .5, 3 + 27.6 ** .5); F.seg((-3.2, -2.2), (9.6, 10.6))
+    A, B, C = (-1, 0), (7, 0), (8, 9)
+    lines(F, B, C)
+    F.pt(A, "A", "rb", -9, -7); F.pt(B, "B", "rt", -10, 5); F.pt(C, "C", "lt", 8, 6)
+    F.lab((6.0, f(6.0)), "y=x^2-6x+p", "lt", 10, 6); F.lab((9.6, 10.6), "y=x+q", "cb", -6, -5)
+    return F.render()
+
+
+def k5_49():
+    p = .9; f = lambda x: -p * x * (x - 4); g = lambda x: p * x * x
+    F = Frame((-3.0, 6.0), (-3.4, 6.1), 42, 36, MG)
+    F.axes(); O_(F, "lt", 7, 5)
+    graph(F, f, -.72, 4.72); graph(F, g, -2.45, 2.45)
+    F.pt((2, f(2)), "A", "lb", 8, -4); F.pt((4, 0), "B", "lb", 6, -6)
+    F.lab((2.45, g(2.45)), "y=g(x)", "lc", 8, 0); F.lab((4.72, f(4.72)), "y=f(x)", "lc", 8, 0)
+    return F.render()
+
+
+def k6_9():
+    a, d = 4.0, (1.8, 1.8)
+    V = dict(F=(0, 0), G=(a, 0), B=(0, a), C=(a, a)); 
+    for p, q in (("E", "F"), ("H", "G"), ("A", "B"), ("D", "C")):
+        V[p] = (V[q][0] + d[0], V[q][1] + d[1])
+    F = Frame((-0.3, 6.4), (-0.3, 6.1), 56, 56, MG)
+    cx, cy = a / 2 + d[0] / 2, d[1] / 2; rx, ry = 1.45, .72
+    el = lambda y, t0, t1: [(cx + rx * math.cos(math.radians(t)), y + ry * math.sin(math.radians(t))) for t in range(t0, t1 + 1, 3)]
+    F.poly(el(a + cy, 0, 360), "#c1e1f7")
+    for s in ("BC", "CG", "GF", "FB", "BA", "AD", "DC", "DH", "HG"):
+        lines(F, V[s[0]], V[s[1]], wd=STROKE)
+    for s in ("AE", "EF", "EH"):
+        F.dashed(V[s[0]], V[s[1]])
+    F.polyline(el(a + cy, 0, 360))
+    for y in (cy,):
+        L = el(y, 0, 360)
+        for p, q in zip(L[::4], L[2::4]):
+            F.seg(p, q, 1.5)
+    F.dashed((cx - rx, a + cy), (cx - rx, cy)); F.dashed((cx + rx, a + cy), (cx + rx, cy))
+    lines(F, (cx, a + cy), (cx + rx, a + cy)); dot(F, (cx, a + cy), R_END)
+    M.dim_arc(F, (cx + rx, a + cy), (cx, a + cy), "b", 1)
+    M.dim_arc(F, V["H"], V["D"], "a", 1); M.dim_arc(F, V["G"], V["H"], "a", 1); M.dim_arc(F, V["F"], V["G"], "a", 1)
+    return F.render()
+
+
+def k9_60():
+    F = Frame((-1.15, 1.15), (-1.15, 1.15), 130, 130, MG)
+    circle(F, (0, 0), 1)
+    ang = dict(E=0, F=45, G=90, H=135, A=180, B=225, C=270, D=315); V = {n: polar((0, 0), 1, t) for n, t in ang.items()}
+    lines(F, V["A"], V["E"]); lines(F, V["B"], V["H"])
+    I = (V["B"][0], 0)
+    for p in list(V.values()) + [I]:
+        dot(F, p, 5)
+    anc = dict(E=("lc", 9, 0), F=("lb", 6, -5), G=("cb", 0, -9), H=("rb", -6, -5), A=("rc", -9, 0), B=("rt", -6, 5), C=("ct", 0, 9), D=("lt", 6, 5))
+    for n, v in anc.items():
+        F.pt(V[n], n, *v)
+    F.pt(I, "I", "lt", 9, 8)
+    return F.render()
+
+
+def k9_70():
+    F = Frame((-0.05, 3.05), (-0.05, 2.05), 100, 90, (10, 8, 10, 8))
+    for p, q in (((0, 0), (3, 0)), ((3, 0), (3, 2)), ((3, 2), (0, 2)), ((0, 2), (0, 0)), ((0, 1), (3, 1)), ((1, 0), (1, 1)), ((2, 0), (2, 1))):
+        lines(F, p, q)
+    F.pt((1.5, 1.5), "A", "cc", 0, 0); F.pt((.5, .5), "B", "cc", 0, 0); F.pt((1.5, .5), "C", "cc", 0, 0); F.pt((2.5, .5), "D", "cc", 0, 0)
+    return F.render()
+
+
+PROB = {f"skc{k}.png": globals()[f"k{k}"] for k in ("1_37", "1_44", "1_58", "1_59", "2_61", "4_36", "5_36", "5_44", "5_49", "6_9", "9_60", "9_70")}
+FIGS = {k: bold(v) for k, v in PROB.items()}
+TW = {"skc1_37.png": 9000, "skc1_44.png": 10000, "skc1_58.png": 12500, "skc1_59.png": 12500, "skc2_61.png": 13000, "skc4_36.png": 13000, "skc5_36.png": 14000,
+      "skc5_44.png": 14000, "skc5_49.png": 14000, "skc6_9.png": 13000, "skc9_60.png": 11500, "skc9_70.png": 11000}
+if __name__ == "__main__":
+    wf = os.path.join(HERE, "sky_widths.json"); W = json.load(open(wf))
+    for n in sys.argv[1:] or FIGS:
+        W[n] = skyfit.fit(n, FIGS[n], TW[n], HERE); print(n, W[n])
+    json.dump(W, open(wf, "w"), indent=1, sort_keys=True)
