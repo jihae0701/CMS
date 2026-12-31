@@ -228,11 +228,106 @@ def k4_34():
     return F.render()
 
 
-PROB = {f"skc{k}.png": globals()[f"k{k}"] for k in ("1_37", "1_44", "1_58", "1_59", "2_61", "4_36", "5_36", "5_44", "5_49", "6_9", "9_60", "9_70", "1_46", "1_58b", "9_70b", "4_34")}
+def k1_34():
+    """직각삼각형 ABC에 내접한 정사각형 PQRS (BC=√10, AB=2√2, AC=√2)"""
+    w = 10 ** .5; B, C, A = (0, 0), (w, 0), (8 / w, 4 / w); t = 2 * w / 7
+    P, Q, R, S = (2 * t, t), (2 * t, 0), (3 * t, 0), (3 * t, t)
+    F = Frame((-0.2, w + .3), (-0.2, 1.5), 170, 170, MG)
+    lines(F, A, B, wd=STROKE); lines(F, B, C, wd=STROKE); lines(F, A, C, wd=STROKE)
+    lines(F, P, Q); lines(F, P, S); lines(F, S, R); right_mark(F, A, B, C, 0.1)
+    F.pt(A, "A", "cb", 0, -8); F.pt(B, "B", "rt", -3, 4); F.pt(C, "C", "lt", 3, 4)
+    F.pt(P, "P", "rb", -1, -9); F.pt(Q, "Q", "ct", 0, 8); F.pt(R, "R", "ct", 0, 8); F.pt(S, "S", "lb", 7, -3)
+    M.dim_arc(F, A, B, "x", 1, 84); M.dim_arc(F, C, A, "y", 1)
+    return F.render()
+
+
+def quarter(F, r):
+    F.svg.append('<polyline points="%s" fill="none" stroke="#000" stroke-width="%s"/>' % (" ".join("%.1f,%.1f" % F.P(*polar((0, 0), r, i)) for i in range(91)), STROKE))
+
+
+def k1_35():
+    """부채꼴 OAB(반지름 4) 위의 점 P, 삼각형 PIH의 내접원 (개형: 각 28도)"""
+    O, A, B, P = (0, 0), (4, 0), (0, 4), polar((0, 0), 4, 28); H, I = (P[0], 0), (0, P[1]); r = (P[0] + P[1] - 4) / 2
+    F = Frame((-0.3, 4.3), (-0.3, 4.3), 72, 72, MG)
+    quarter(F, 4); lines(F, O, A, wd=STROKE); lines(F, O, B, wd=STROKE); lines(F, P, H); lines(F, P, I); lines(F, I, H)
+    circle(F, (P[0] - r, P[1] - r), r, LN)
+    right_mark(F, O, A, B, 0.22); right_mark(F, H, A, P, 0.22); right_mark(F, I, B, P, 0.22)
+    F.pt(O, "O", "rt", -4, 4); F.pt(A, "A", "lt", 4, 6); F.pt(B, "B", "rc", -8, 0); F.pt(P, "P", "lb", 8, -2); F.pt(H, "H", "ct", 0, 8); F.pt(I, "I", "rc", -9, 0)
+    return F.render()
+
+
+def k1_36():
+    """한 변의 길이가 1인 정오각형 ABCDE, 두 대각선 AC, BE의 교점 P"""
+    R = .5 / math.sin(math.pi / 5); V = {n: polar((0, 0), R, 90 + 72 * i) for i, n in enumerate("ABCDE")}
+    A, B, C, D, E = (V[n] for n in "ABCDE"); t = (A[1] - B[1]) / (A[1] - C[1]); P = (A[0] + (C[0] - A[0]) * t, B[1])
+    F = Frame((-1, 1), (-.85, 1), 150, 150, MG)
+    lines(F, A, B, C, D, E, A, wd=STROKE); lines(F, B, E); lines(F, A, C)
+    F.pt(A, "A", "cb", 0, -8); F.pt(B, "B", "rc", -9, 2); F.pt(C, "C", "rt", -2, 6); F.pt(D, "D", "lt", 2, 6); F.pt(E, "E", "lc", 9, 2); F.pt(P, "P", "rb", -7, -5)
+    M.dim_arc(F, A, B, "1", 1); M.dim_arc(F, E, B, "x", -1)
+    return F.render()
+
+
+def k1_37b():
+    """2023년 6월 고1 19번: 직각삼각형 ABC, CH=1, BH=(4-√7)/3"""
+    x = (4 - 7 ** .5) / 3; A, B, H, C = (0, 0), (8 / 3, 0), (8 / 3 - x, 0), (8 / 3 - x, 1)
+    F = Frame((-0.2, 2.9), (-0.2, 1.2), 130, 130, MG)
+    lines(F, A, B, wd=STROKE); lines(F, B, C, wd=STROKE); lines(F, A, C, wd=STROKE); lines(F, C, H)
+    right_mark(F, C, A, B, 0.12); right_mark(F, H, B, C, 0.12)
+    F.pt(A, "A", "rt", -3, 4); F.pt(B, "B", "lt", 3, 4); F.pt(H, "H", "ct", 0, 8); F.pt(C, "C", "cb", 0, -8)
+    return F.render()
+
+
+def k1_60():
+    """사분원(반지름 10)에 내접하는 직사각형 OPQR (개형: 각 35도)"""
+    O, A, B, Q = (0, 0), (10, 0), (0, 10), polar((0, 0), 10, 35); P, R = (Q[0], 0), (0, Q[1])
+    F = Frame((-0.6, 10.6), (-0.6, 10.6), 26, 26, MG)
+    F.poly([O, P, Q, R], "#e8defa")
+    quarter(F, 10); lines(F, P, A, wd=STROKE); lines(F, R, B, wd=STROKE); lines(F, P, R, wd=STROKE); lines(F, P, O, R, Q, P)
+    F.pt(O, "O", "ct", -2, 8); F.pt(P, "P", "ct", 0, 8); F.pt(A, "A", "ct", 4, 8); F.pt(Q, "Q", "lb", 8, -2); F.pt(R, "R", "lb", 7, -6); F.pt(B, "B", "cb", -2, -8)
+    M.dim_arc(F, O, B, "10", -1, 46)
+    return F.render()
+
+
+def k1_61():
+    """반지름 30인 반원 모양의 땅 안의 직사각형 ABCD (개형: 각 47도)"""
+    C = polar((0, 0), 3, 47); D, A, B, S = (C[0], 0), (-C[0], 0), (-C[0], C[1]), (-3, 0)
+    F = Frame((-3.2, 3.2), (-0.2, 3.2), 60, 60, MG)
+    F.poly([A, B, C, D], "#dcf3d2")
+    F.svg.append('<polyline points="%s" fill="none" stroke="#000" stroke-width="%s"/>' % (" ".join("%.1f,%.1f" % F.P(*polar((0, 0), 3, i)) for i in range(181)), STROKE))
+    lines(F, S, (3, 0), wd=STROKE); lines(F, A, B); lines(F, B, C); lines(F, C, D); dot(F, S, R_END)
+    F.pt(S, "S", "rc", -9, 0); F.pt(A, "A", "ct", 0, 8); F.pt(D, "D", "ct", 0, 8); F.pt(B, "B", "rb", -5, -5); F.pt(C, "C", "lb", 5, -5)
+    return F.render()
+
+
+def k1_62():
+    """세 모서리 OA, OB, OC가 서로 수직인 사면체 OABC"""
+    O, A, B, C = (0, 0), (-2.0, -1.25), (2.75, 0), (0, 1.8)
+    F = Frame((-2.2, 3.0), (-1.4, 2.0), 72, 72, MG)
+    lines(F, A, B, wd=STROKE); lines(F, B, C, wd=STROKE); lines(F, C, A, wd=STROKE)
+    F.dashed(O, A); F.dashed(O, B); F.dashed(O, C)
+    right_mark(F, O, B, C, 0.22); right_mark(F, O, A, B, 0.22); right_mark(F, O, A, C, 0.22)
+    F.pt(A, "A", "rt", -3, 3); F.pt(B, "B", "lc", 9, 0); F.pt(C, "C", "cb", 0, -8); F.pt(O, "O", "lt", 6, 7)
+    return F.render()
+
+
+def k1_69():
+    """BC=4, AD=√2, BD=2+√2, 선분 AD를 지름으로 하는 원"""
+    r = 2 ** .5; B, C, D, A = (0, 0), (4, 0), (2 + r, 0), (2 + r, r); E, Q = foot(D, A, B), foot(D, A, C)
+    F = Frame((-0.2, 4.3), (-0.2, 1.6), 150, 150, MG)
+    circle(F, (D[0], r / 2), r / 2)
+    lines(F, A, B, wd=STROKE); lines(F, B, C, wd=STROKE); lines(F, A, C, wd=STROKE); lines(F, A, D); lines(F, E, D); lines(F, E, Q)
+    right_mark(F, E, A, D, 0.1); right_mark(F, D, C, A, 0.1)
+    F.pt(A, "A", "cb", 0, -8); F.pt(B, "B", "rc", -8, 2); F.pt(C, "C", "lt", 5, 0); F.pt(D, "D", "ct", 0, 8); F.pt(E, "E", "rb", -6, -5); F.pt(Q, "F", "lc", 9, -3)
+    M.dim_arc(F, D, B, "x", -1)
+    return F.render()
+
+
+PROB = {f"skc{k}.png": globals()[f"k{k}"] for k in ("1_37", "1_44", "1_58", "1_59", "2_61", "4_36", "5_36", "5_44", "5_49", "6_9", "9_60", "9_70", "1_46", "1_58b", "9_70b", "4_34", "1_34", "1_35", "1_36", "1_37b", "1_60", "1_61", "1_62", "1_69")}
 FIGS = {k: bold(v) for k, v in PROB.items()}
 TW = {"skc1_37.png": 9000, "skc1_44.png": 10000, "skc1_58.png": 12500, "skc1_59.png": 12500, "skc2_61.png": 13000, "skc4_36.png": 13000, "skc5_36.png": 14000,
       "skc5_44.png": 14000, "skc5_49.png": 14000, "skc6_9.png": 13000, "skc9_60.png": 11500, "skc9_70.png": 11000,
-      "skc1_46.png": 12500, "skc1_58b.png": 12500, "skc9_70b.png": 13500, "skc4_34.png": 11000}
+      "skc1_46.png": 12500, "skc1_58b.png": 12500, "skc9_70b.png": 13500, "skc4_34.png": 11000,
+      "skc1_34.png": 17000, "skc1_35.png": 11500, "skc1_36.png": 10100, "skc1_37b.png": 12650, "skc1_60.png": 8750, "skc1_61.png": 11050, "skc1_62.png": 13500, "skc1_69.png": 20000}
 if __name__ == "__main__":
     wf = os.path.join(HERE, "sky_widths.json"); W = json.load(open(wf))
     for n in sys.argv[1:] or FIGS:
