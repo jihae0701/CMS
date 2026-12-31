@@ -173,10 +173,56 @@ def k9_70():
     return F.render()
 
 
-PROB = {f"skc{k}.png": globals()[f"k{k}"] for k in ("1_37", "1_44", "1_58", "1_59", "2_61", "4_36", "5_36", "5_44", "5_49", "6_9", "9_60", "9_70")}
+def box_abcd(solid, dash, B=("rt", -7, 5)):
+    """앞면 ABFE, 뒷면 DCGH인 직육면체. solid·dash: 그을 대각선"""
+    a, h, d = 4.2, 2.8, (1.5, 1.1)
+    V = dict(E=(0, 0), F=(a, 0), A=(0, h), B=(a, h))
+    for p, q in (("H", "E"), ("G", "F"), ("D", "A"), ("C", "B")):
+        V[p] = (V[q][0] + d[0], V[q][1] + d[1])
+    F = Frame((-0.4, a + d[0] + .4), (-0.4, h + d[1] + .4), 62, 62, MG)
+    for s in ("AB", "BF", "FE", "EA", "AD", "DC", "CB", "CG", "GF"):
+        lines(F, V[s[0]], V[s[1]], wd=STROKE)
+    for s in ("DH", "HE", "HG"):
+        F.dashed(V[s[0]], V[s[1]])
+    for s in solid:
+        lines(F, V[s[0]], V[s[1]])
+    for s in dash:
+        F.dashed(V[s[0]], V[s[1]])
+    for n, anc, dx, dy in (("A", "rb", -4, 0), ("D", "rb", -2, -6), ("B",) + B, ("C", "lb", 4, -4), ("E", "rt", -4, 4),
+                           ("F", "ct", 2, 7), ("G", "lc", 8, 2), ("H", "lb", 6, -5)):
+        F.pt(V[n], n, anc, dx, dy)
+    return F.render()
+
+
+def k1_46():
+    return box_abcd(["AG"], [])
+
+
+def k1_58b():
+    return box_abcd(["BD", "BG"], ["DG"], ("cb", 0, -9))
+
+
+def k9_70b():
+    """구역 9개: 동그라미와 이은 선"""
+    F = Frame((-2.25, 2.25), (-2.25, 2.25), 62, 62, (8, 8, 8, 8))
+    P = {"A": (0, 0), "B_1": (0, 1), "B_2": (1, 0), "B_3": (0, -1), "B_4": (-1, 0),
+         "C_1": (1.75, 1.75), "C_2": (1.75, -1.75), "C_3": (-1.75, -1.75), "C_4": (-1.75, 1.75)}
+    r = 0.36
+    def link(p, q):
+        (x, y), (u, v) = P[p], P[q]; L = math.hypot(u - x, v - y); e = r / L
+        lines(F, (x + (u - x) * e, y + (v - y) * e), (u - (u - x) * e, v - (v - y) * e))
+    for i in range(1, 5):
+        link("A", f"B_{i}"); link(f"C_{i}", f"B_{i}"); link(f"C_{i}", f"B_{i % 4 + 1}")
+    for n, p in P.items():
+        circle(F, p, r); F.pt(p, n, "cc", 0, 0)
+    return F.render()
+
+
+PROB = {f"skc{k}.png": globals()[f"k{k}"] for k in ("1_37", "1_44", "1_58", "1_59", "2_61", "4_36", "5_36", "5_44", "5_49", "6_9", "9_60", "9_70", "1_46", "1_58b", "9_70b")}
 FIGS = {k: bold(v) for k, v in PROB.items()}
 TW = {"skc1_37.png": 9000, "skc1_44.png": 10000, "skc1_58.png": 12500, "skc1_59.png": 12500, "skc2_61.png": 13000, "skc4_36.png": 13000, "skc5_36.png": 14000,
-      "skc5_44.png": 14000, "skc5_49.png": 14000, "skc6_9.png": 13000, "skc9_60.png": 11500, "skc9_70.png": 11000}
+      "skc5_44.png": 14000, "skc5_49.png": 14000, "skc6_9.png": 13000, "skc9_60.png": 11500, "skc9_70.png": 11000,
+      "skc1_46.png": 12500, "skc1_58b.png": 12500, "skc9_70b.png": 13500}
 if __name__ == "__main__":
     wf = os.path.join(HERE, "sky_widths.json"); W = json.load(open(wf))
     for n in sys.argv[1:] or FIGS:
