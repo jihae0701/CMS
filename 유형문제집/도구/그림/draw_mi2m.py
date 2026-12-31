@@ -1322,6 +1322,8 @@ PROB = {
 }
 from draw_mi2m10 import PROB10                 # 10단원 그림(따로 둔 파일)
 PROB.update(PROB10)
+from draw_mi2m_nb import PROB_NB               # 추가 문항(목록 NB) 그림
+PROB.update(PROB_NB)
 # m 교재(사용자 요청): x축 왼쪽 끝·y축 아래쪽 끝을 AX_MORE px 더 길게 — 보이는 범위로 정해진 끝도, O 글자로 정해진 끝도
 AX_MORE = 30
 _orig_ext = M.Frame._extend_axes
@@ -1349,7 +1351,7 @@ HAND = {"mi2p_G21_315.png", "mi2p_G21_364.png", "mi2p_G21_389.png", "mi2p_G21_39
         "mi2p_G22_577.png", "mi2p_G22_605.png", "mi2p_G22_608.png", "mi2p_G22_613.png", "mi2p_G22_618.png", "mi2p_G22_629.png",
         "mi2p_SN_103.png", "mi2p_GM_231.png", "mi2p_SN_109.png", "mi2p_G23_728.png", "mi2p_G23_759.png",
         "mi2p_G23_766.png", "mi2p_G23_776.png", "mi2p_G23_785.png", "mi2p_G23_787.png", "mi2p_G23_816.png", "mi2p_G23_818.png", "mi2p_G23_819.png", "mi2p_GM_259.png", "mi2p_GM_269.png", "mi2p_GM_273.png", "mi2p_GM_287.png", "mi2p_GM_300.png",
-        "mi2p_G32_984.png", "mi2p_G32_1026.png", "mi2p_G32_1072.png", "mi2p_GM_367.png"} | set(PROB10)
+        "mi2p_G32_984.png", "mi2p_G32_1026.png", "mi2p_G32_1072.png", "mi2p_GM_367.png"} | set(PROB10) | set(PROB_NB)
 
 if __name__ == "__main__":
     M.LONG_SIDE = int(M.LONG_SIDE * 1.2)       # m 교재: 그림만 1.2배(글씨 크기는 그대로) — 사용자 요청
