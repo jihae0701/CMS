@@ -1041,7 +1041,7 @@ FIX = {
     ('eq', 13, "0,~ {2} over {3} x ^{{3} over {2}} -4x = 0", "0,~ {2} over {3} k ^{{3} over {2}} -4k = 0"),
     ('eq', 18, "sqrt {8t} ^{2}", "sqrt {8t ^{2}}"), ('eq', 21, "RIGHT ) ^{2} `dx}}", "RIGHT ) ^{2}} `dx}"),
     ('eqre', 22, r"^\s*lim _\{n rarrow inf\} \{ sum ", "lim _{n rarrow inf} { {1} over {n} sum "),
-    ('pich', 27, 'image28', 14400), ('pich', 31, 'image32', 12780), *[('xre', n, r"<hp:linesegarray>.*?</hp:linesegarray>", "") for n in (27, 31)],      # 그림 1.3배(2026-12-31, 사용자 말씀); 줄 자리는 한글이 다시 잡게
+    ('pich', 26, 'image27', 14079), ('pic', 34, 'image36', '그림/mi2p_L10_1202L.png', 19710), *[('xre', n, r'("%s"(?:(?!</hp:p>).)*?)<hp:linesegarray>(?:(?!</hp:linesegarray>).)*</hp:linesegarray>' % i, r"\1") for n, i in ((26, "image27"), (34, "image36"))],      # 문제 그림 1.4배(사용자 말씀; 34번은 글씨 크기는 두고 그래프만 크게 다시 그림)
     ('eq', 37, "{3} over {2} x ^{2}", "{e} over {2} x ^{2}"),
     ('eq', 39, "- ln `t= {1} over {t} (x-t) ,", "- ln `t= {1} over {t} (0-t) ,"), ('eq', 39, "{e} over {2} -2+2-1", "{e} over {2} -e+e-1"),
     ('t', 43, "도형이 넓이를", "도형의 넓이를"), ('xre', 45, r"교점의 좌표와 같다", r"교점의 </hp:t>{EQ:x}<hp:t>좌표와 같다"),

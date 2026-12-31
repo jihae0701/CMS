@@ -15,6 +15,7 @@ KATEX_DIR=도구/npmk/node_modules/katex/dist python3 도구/그림/draw_mi2p.py
 - U04_72·74·77 완성본 4단원(사용자 문항, 원래 스캔 bmp): 72 A(0,8)·B(−6,0)·C(6,0), tanθ=1/3, D(−3.6,3.2), F(0.4,28/15) / 74 P는 68° / 77 θ=40°
 - U03_63   완성본 3단원 63번(사용자 문항, 원래 스캔 bmp): A(1,4), B(1,0), C(e,0), P(4, ln 4)
 - U02_49   완성본 2단원 49번(사용자 문항, 원래 스캔 bmp): P1(1,0), P2(1,1/2), P3(3/4,1/2), P4(3/4,3/8), P5(13/16,3/8), … P8까지
+- L10_1202L 글씨 크기는 그대로 두고 그래프만 1.4배로 키운 것(완성본 10단원 34번; 문서 폭 19710)
 - L10_1221 단면 x=1.2 / L10_1222 P의 x좌표 0.9 (y 방향은 0.28배로 줄여 그림) / L10_1190 n=8, L10_1191 n=10으로 보이게
 """
 import os, sys, json, math
@@ -682,7 +683,7 @@ PROB = {
     "mi2p_L02_225.png": L02_225, "mi2p_L02_226.png": L02_226, "mi2p_L02_229.png": L02_229,
     "mi2p_L03_342.png": L03_342, "mi2p_L04_477.png": L04_477, "mi2p_L07_846.png": L07_846, "mi2p_L07_865.png": L07_865,
     "mi2p_L10_1190.png": L10_1190, "mi2p_L10_1191.png": L10_1191, "mi2p_L10_1195.png": L10_1195, "mi2p_L10_1201.png": L10_1201,
-    "mi2p_L10_1202.png": L10_1202, "mi2p_L10_1204.png": L10_1204, "mi2p_L10_1209.png": L10_1209, "mi2p_L10_1210.png": L10_1210,
+    "mi2p_L10_1202.png": L10_1202, "mi2p_L10_1202L.png": L10_1202, "mi2p_L10_1204.png": L10_1204, "mi2p_L10_1209.png": L10_1209, "mi2p_L10_1210.png": L10_1210,
     "mi2p_L10_1221.png": L10_1221, "mi2p_L10_1222.png": L10_1222, "mi2p_L10_1235.png": L10_1235,
     "mi2p_B12_50.png": B12_50, "mi2p_B12_51.png": B12_51, "mi2p_B12_62.png": B12_62, "mi2p_B12_66.png": B12_66, "mi2p_B12_68.png": B12_68,
     "mi2p_U02_49.png": U02_49, "mi2p_U01_46.png": U01_46, "mi2p_U03_63.png": U03_63,
@@ -693,7 +694,7 @@ FIGS = {k: bold(v) for k, v in PROB.items()}
 if __name__ == "__main__":
     wf = os.path.join(HERE, "mi2p_widths.json")
     W = json.load(open(wf)) if os.path.exists(wf) else {}
-    TW = {"mi2p_U05_68.png": 13363}      # 문서에 넣을 폭을 정해 찍는 그림(원래 그림 폭 그대로, 글씨 크기는 다른 그림과 같게)
+    TW = {"mi2p_U05_68.png": 13363, "mi2p_L10_1202L.png": 14000}      # 문서에 넣을 폭을 정해 찍는 그림(원래 그림 폭 그대로, 글씨 크기는 다른 그림과 같게)
     for name_ in sys.argv[1:] or FIGS:
         W[name_] = M.fit_shoot(name_, FIGS[name_], TW.get(name_), HERE)
         print(name_, W[name_])
