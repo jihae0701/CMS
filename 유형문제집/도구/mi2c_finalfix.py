@@ -23,6 +23,16 @@ python mi2c_finalfix.py <받은 완성본.hwpx> <출력.hwpx> <단원 번호>
   ('stem', n, [조각…])       미주가 든 문단의 물음 글을 새 조각으로(문항 바꾸기)
   ('pall', n, [[조각…], …])   정답 줄 뒤 풀이 문단을 모두 새 문단으로
   ('xre', n, 정규식, 바꿀글)     문항 n 범위의 XML에 정규식 바꾸기(1번 이상)
+  ('over', n)                 'a over b'에서 묶음({ })이 빠진 분수·지수, 붙은 글자(overdx·sqrtx·lna)를 풀어 씀(6단원)
+  ('gcopy', n, m, [i…])       미주 n의 풀이를 (고치기 전) 미주 m의 i번째 문단들로 바꿈(정답 줄은 그대로)
+  ('pkeep', n, [i…])          미주 n에서 정답 줄과 i번째 문단만 남김
+  ('pset', n, i, [조각…])      미주 n의 i번째 문단을 새 조각으로(글 안 \n=줄바꿈, \t=탭), ('ppr', n, i, 문단모양)
+  ('pinline', n)              미주 n의 떠 있는 그림을 글 뒤 가운데 문단으로 옮김
+  ('newpic', n, i, 본그림id, 새id, png, 너비)  미주 n의 i번째 문단을 새 그림 문단으로(i가 문단 수와 같으면 맨 끝에), ('picins', …)는 i번째 문단 뒤에 끼움
+  ('tblcol', n, k, [(칸, {줄: 수식글}, 너비)…])  미주 n의 k번째 표를 그 표의 칸들로 다시 짬(증감표)
+  ('pich', n, 그림id, 너비)     높이가 0인 그림을 비율대로 다시
+  ('cellset', n, k, {(줄, 칸): 조각})  그 칸을 새 수식($…)·글·곡선 화살표('UP∪' 'UP∩' 'DN∪' 'DN∩', mi2c_arrows.json)로
+  ('tcell', n, k, {옛: 새})     미주 n의 k번째 표 안의 수식·글을 한꺼번에 바꿈
 - 바뀐 수식은 gen.eq_sizes(KaTeX 측정, eqcache.json)로 폭·높이·기준선을 다시 넣음.
 """
 import sys, os, re, zipfile, html, json, types
@@ -72,9 +82,32 @@ def eq_xml(sc, eid):
             '<hp:script>%s</hp:script></hp:equation>') % (eid, BL, W, H, esc(sc))
 
 
+AT = r'(?:\{(?:[^{}]|\{(?:[^{}]|\{[^{}]*\})*\})*\}|sqrt ?\w|d ?theta|theta|pi|d[xyt]|(?:\d+|[a-z])(?:\^(?:\w|\{[^{}]*\}))?)'
+
+
+def fix_over(t):
+    """묶음이 빠진 분수·지수 풀어 쓰기(6단원 6·7·9~14·30·40번)"""
+    for a, b in (("2x+1 over {", "{2x+1} over {"), ("2x+2y over {", "{2x+2y} over {"), ("over2t-2", "over {2t-2}"), ("over -2-2", "over {-2-2}"),
+                 ("overdx", "over dx"), ("overdt", "over dt"), ("overk", "over k"), ("overe", "over e"), ("sqrtx", "sqrt x"), ("lna ", "ln a "), ("sintheta", "sin theta")):
+        t = t.replace(a, b)
+    t = re.sub(r"(?<![a-z])over(?=\d)", "over ", t)
+    t = re.sub(r"(?<=[\d}])over\b", " over", t)
+    t = re.sub(r"e\^(-[a-z]*[a-z\d]|[a-z]{2,})", r"e^{\1}", t)
+    while True:
+        g = lambda v: v if v.startswith("{") else "{" + v + "}"
+        n = re.sub(r"(?<![A-Za-z\\])(%s) +over +(%s)(?!\w)" % (AT, AT), lambda m: "\1" + g(m.group(1)) + "\2" + g(m.group(2)), t)
+        if n == t:
+            break
+        t = n
+    return t.replace("\1", "").replace("\2", " over ")
+
+
 gen = types.SimpleNamespace(eq_sizes=eq_sizes, EQ=EQ)
-CLONE = {104, 206, 210, 211, 8}
+CLONE = {104, 206, 210, 211, 6, 7, 8}
 LIKEP = {208: (35, 1), 51: (4, 1)}   # 단원: (미주 번호, 문단 차례) — 그 문단 서식으로 새 풀이 문단(공통수학2 310번: 풀이 없음)      # 새 풀이 문단을 그 자리 문단 서식으로 만드는 단원(미적분Ⅱ 1~4단원은 34/22/58 고정)
+
+ARROW = json.load(open(os.path.join(HERE, "mi2c_arrows.json")))      # 증감표의 곡선 화살표(7단원 5번 표에서)
+
 
 def tops(x):
     out, depth = [], 0
@@ -781,13 +814,143 @@ FIX = {
                                                   ["$f LEFT ( t RIGHT ) =4 LEFT ( {1-t} over {2} RIGHT ) ^{2} +4 LEFT ( {1-t} over {2} RIGHT ) -4=t ^{2} -4t-1"]]),
     ('prepl', 35, r"^\$= -3 LEFT \( t-1", [["따라서 근과 계수의 관계에 의하여 ", "$p+q=4,~pq=-1", "이므로 ", "${1} over {p} + {1} over {q} = {p+q} over {pq} =-4", "이다."]]),
 ],
+    6: [      # 2026-12-31, 사용자가 다시 올린 6단원
+    ('eq', 2, "f LEFT ( {pi} over {6} RIGHT ) = it -2 sin `LEFT ( 2 cdot {pi} over {6} RIGHT ) = it - sqrt {3}", "f' LEFT ( {pi} over {6} RIGHT ) = it -2 sin `LEFT ( 2 cdot {pi} over {6} RIGHT ) = it - sqrt {3}"),
+    ('eq', 6, "left( 0, ~ 1 over 2right)", "left( 0, ~ {1} over {2} right)"),
+    ('pans', 7, [" 정답 (1) ", "$y=x-1", "   (2) ", "$y= it - {1} over {e^{2}} x- {4} over {e^{2}}"]),
+    ('pkeep', 7, [1, 3]), ('tre', 7, r"^\(3\) ", "(2) "), ('eq', 7, "therefore~ y= it - 1over e^x x - 4 over e^2", "therefore~ y= it - {1} over {e^{2}} x - {4} over {e^{2}}"),
+] + [('over', n) for n in (6, 7, 9, 10, 11, 12, 13, 14, 30, 40)] + [
+    ('eqre', 2, r"(?<!\{)sqrt \{3\} over", "{sqrt {3}} over"), ('eqre', 10, r"over\{", "over {"),
+    ('pans', 15, [" 정답 (1) 구간 ", "$(-inf ,~0]", "에서 증가, 구간 ", "$[0,~inf )", "에서 감소\n(2) 구간 ", "$(-inf ,~0],~[2,~inf )", "에서 증가, 구간 ", "$[0,~1),~(1,~2]", "에서 감소"]),
+    ('pans', 16, [" 정답 (1) 구간 ", "$(-inf ,~- ln `2]", "에서 감소, 구간 ", "$[- ln `2,~inf )", "에서 증가\n(2) 구간 ", "$(-inf ,~0),~LEFT ( 0,~{1} over {2} RIGHT ]", "에서 감소, 구간 ", "$LEFT [ {1} over {2} ,~inf RIGHT )", "에서 증가"]),
+    ('pans', 17, [" 정답 (1) 구간 ", "$(0,~1]", "에서 증가, 구간 ", "$[1,~inf )", "에서 감소\n(2) 구간 ", "$(0,~e]", "에서 증가, 구간 ", "$[e,~inf )", "에서 감소"]),
+    ('pans', 18, [" 정답 (1) 구간 ", "$LEFT ( 0,~{pi} over {3} RIGHT ]", "에서 감소, 구간 ", "$LEFT [ {pi} over {3} ,~pi RIGHT )", "에서 증가\n(2) 구간 ", "$LEFT ( 0,~{3} over {4} pi RIGHT ]", "에서 증가, 구간 ", "$LEFT [ {3} over {4} pi ,~pi RIGHT )", "에서 감소"]),
+    ('eq', 18, "f prime (x) = 1- cos `x", "f prime (x) = 1-2 cos `x"),
+    ('cellset', 18, 1, {(0, 3): "${3} over {4} pi", (1, 2): "$+", (1, 4): "$-", (2, 2): "$NEARROW", (2, 3): "극대", (2, 4): "$SEARROW"}),
+    ('pans', 20, [" 정답 (1) 극댓값 : ", "$1", "   (2) 극솟값 : ", "$2-2 ln `2"]),
+    ('pset', 20, 3, ["(2) ", "$f (x) = x- 2 ln `x", "에서 ", "$x > 0", "이고\n    ", "$f prime (x) = 1- {2} over {x}", "\n", "$f prime (x) = 0", "에서 ", "$x = 2", "\n따라서 함수 ", "$f (x)", "는 ", "$x = 2", "에서 극솟값 ", "$2-2 ln `2", "를 갖는다."]),
+    ('eq', 21, "f(x)=x-2 sin `x~(0 < x < 2pi)", "f(x)=x-2 sin `x~(0 < x < 2 pi )"),
+    ('pans', 21, [" 정답 (1) 극솟값 : ", "$- {1} over {4}", "   (2) 극댓값 : ", "${5} over {3} pi + sqrt {3}", ", 극솟값 : ", "${pi} over {3} - sqrt {3}", "   (3) 극솟값 : ", "$- {1} over {e}"]),
+    ('pall', 21, [
+        ["(1) ", "$f (x) = {1-x} over {x ^{2}}", "에서 ", "$x != 0", "이고\n", "$f'(x) = {-x ^{2} -(1-x) cdot 2x} over {x ^{4}} = {x-2} over {x ^{3}}", "\n",
+         "$f''(x) = {x ^{3} -(x-2) cdot 3x ^{2}} over {x ^{6}} = {-2(x-3)} over {x ^{4}}", "\n", "$f'(x) = 0", "에서 ", "$x=2", "\n이때 ", "$f''(2) = {1} over {8} > 0", "이므로 함수 ", "$f (x)", "는 ", "$x = 2", "에서 극소이고 극솟값은 ", "$f(2) = it - {1} over {4}", "이다."],
+        ["(2) ", "$f (x) = x-2 sin `x", "에서\n", "$f'(x) = 1-2 cos `x", "\n", "$f''(x) = 2 sin `x", "\n", "$f'(x) = 0", "에서 ", "$cos `x = {1} over {2}", "이고 ", "$0<x<2 pi", "이므로 ", "$x = {pi} over {3}", " 또는 ", "$x = {5} over {3} pi",
+         "\n이때 ", "$f'' LEFT ( {pi} over {3} RIGHT ) = sqrt {3} > 0", ", ", "$f'' LEFT ( {5} over {3} pi RIGHT ) = it - sqrt {3} < 0", "이므로 함수 ", "$f (x)", "는 ", "$x = {pi} over {3}", "에서 극소이고 극솟값은 ", "$f LEFT ( {pi} over {3} RIGHT ) = {pi} over {3} - sqrt {3}", ", ",
+         "$x = {5} over {3} pi", "에서 극대이고 극댓값은 ", "$f LEFT ( {5} over {3} pi RIGHT ) = {5} over {3} pi + sqrt {3}", "이다."],
+        ["(3) ", "$f (x) = xe ^{x}", "에서\n", "$f'(x) = e ^{x} +xe ^{x} = (x+1)e ^{x}", "\n", "$f''(x) = e ^{x} +(x+1)e ^{x} = (x+2)e ^{x}", "\n", "$f'(x) = 0", "에서 ", "$x = it -1", "\n이때 ", "$f''(-1) = {1} over {e} > 0", "이므로 함수 ", "$f (x)", "는 ", "$x = it -1", "에서 극소이고 극솟값은 ", "$f(-1) = it - {1} over {e}", "이다."],
+    ]),
+    ('eq', 21, "f(x)=xe^x", "f(x)=xe ^{x}"),
+    ('eq', 22, "f(x)= sqrt { 3}sin `x+cos `x~(0 < x < 2pi)", "f(x)= sqrt {3} sin `x+ cos `x~(0 < x < 2 pi )"),
+    ('pans', 22, [" 정답 (1) 극댓값 : ", "${1} over {e ^{3}}", "   (2) 극솟값 : ", "$ln `3", "   (3) 극댓값 : ", "$2", ", 극솟값 : ", "$-2"]),
+    ('pset', 22, 1, ["(1) ", "$f (x) = (x-2)e ^{-x}", "에서\n", "$f'(x) = e ^{-x} -(x-2)e ^{-x} = (3-x)e ^{-x}", "\n", "$f''(x) = it -e ^{-x} -(3-x)e ^{-x} = (x-4)e ^{-x}", "\n", "$f'(x) = 0", "에서 ", "$x = 3", "\n이때 ", "$f''(3) = it - {1} over {e ^{3}} < 0",
+                      "이므로 함수 ", "$f (x)", "는 ", "$x = 3", "에서 극대이고 극댓값은 ", "$f(3) = {1} over {e ^{3}}", "이다."]),
+    ('padd', 22, None, [["(3) ", "$f (x) = sqrt {3} sin `x+ cos `x", "에서\n", "$f'(x) = sqrt {3} cos `x- sin `x", "\n", "$f''(x) = it - sqrt {3} sin `x- cos `x", "\n", "$f'(x) = 0", "에서 ", "$sin `x= sqrt {3} cos `x", ", 즉 ", "$tan `x = sqrt {3}", "이고 ", "$0<x<2 pi", "이므로 ", "$x = {pi} over {3}", " 또는 ", "$x = {4} over {3} pi",
+                        "\n이때 ", "$f'' LEFT ( {pi} over {3} RIGHT ) = it -2 < 0", ", ", "$f'' LEFT ( {4} over {3} pi RIGHT ) = 2 > 0", "이므로 함수 ", "$f (x)", "는 ", "$x = {pi} over {3}", "에서 극대이고 극댓값은 ", "$f LEFT ( {pi} over {3} RIGHT ) = 2", ", ", "$x = {4} over {3} pi", "에서 극소이고 극솟값은 ", "$f LEFT ( {4} over {3} pi RIGHT ) = it -2", "이다."]]),
+    ('pans', 23, [" 정답 (1) 구간 ", "$(-inf ,~2)", "에서 위로 볼록, 구간 ", "$(2,~inf )", "에서 아래로 볼록\n(2) 구간 ", "$(-inf ,~-1),~(0,~inf )", "에서 아래로 볼록, 구간 ", "$(-1,~0)", "에서 위로 볼록"]),
+    ('pans', 24, [" 정답 (1) 구간 ", "$(-inf ,~ln `2)", "에서 아래로 볼록, 구간 ", "$( ln `2,~inf )", "에서 위로 볼록\n(2) 구간 ", "$(0,~inf )", "에서 아래로 볼록"]),
+    ('pset', 29, 3, ["$therefore ~ a= 2 ln 2"]), ('pset', 29, 9, ["    ", "$b= it-3+1+2 ln 2 = it-2 + 2 ln 2"]), ('pset', 29, 10, ["    ", "$therefore ~ a-b= 2 ln 2 -(-2+ 2 ln 2) =2"]),
+    ('eq', 33, "y", "x"),
+    ('t', 44, "갑소", "감소"), ('t', 45, "애서", "에서"),
+    ('pans', 51, [" 정답 ", "$-15"]),
+    ('cellset', 65, 0, {(2, 2): "UP∪", (2, 4): "UP∩"}),
+    ('tre', 0, r"합니다", "한다"), ('tre', 0, r"됩니다", "된다"), ('tre', 0, r"같습니다", "같다"),
+    ('xre', 0, r"(</hp:equation><hp:t>)또는", r"\1 또는"),
+],
+    7: [      # 2026-12-31, 사용자가 다시 올린 7단원. 1~4번 미주에는 네 풀이, 5~8번 미주에는 두 풀이가 통째로 들어 있어 물음에 맞는 것만 남김
+    ('gcopy', 1, 1, list(range(1, 9))), ('gcopy', 2, 2, list(range(9, 14))), ('gcopy', 3, 3, list(range(18, 22))), ('gcopy', 4, 1, [1, 2, 4, 5, 7, 8]),
+    ('gcopy', 5, 1, list(range(1, 9))), ('gcopy', 6, 5, list(range(1, 6))), ('gcopy', 7, 1, [1, 2, 4, 5, 6, 7, 8]), ('gcopy', 8, 5, list(range(9, 14))),
+] + [('ppr', n, 1, 36 if n in (1, 4, 5, 7) else 41) for n in range(1, 9)] + [('pinline', n) for n in (2, 3, 6, 8)] + [
+    ('xre', n, r"따</hp:t>(?:</hp:run><hp:run [^>]*>)?(?:<hp:t/>)?<hp:t>라서", "따라서") for n in (2, 6, 8)] + [
+    ('tre', n, "오른쪽 그림", "다음 그림") for n in (2, 3, 6, 8)] + [
+    ('xre', n, r"(<hp:t>)\(\d\) ?(</hp:t></hp:run><hp:run [^>]*><hp:t>)?(?=\(ⅰ\))", r"\1\2") for n in (2, 3, 6, 8)] + [
+    ('xre', 5, r'<hp:run charPrIDRef="16"><hp:t>\(</hp:t></hp:run><hp:run charPrIDRef="61"><hp:t>1\) </hp:t></hp:run>', ""),
+    # 1번 f(x)=3/(x²+3)
+    ('pans', 1, [" 정답 극댓값 : ", "$1", ", 변곡점 : ", "$LEFT ( -1,~{3} over {4} RIGHT ) ,~LEFT ( 1,~{3} over {4} RIGHT )", ", 점근선 : ", "$x", "축"]),
+    ('pset', 1, 1, ["(ⅰ) ", "$x ^{2} +3 ne 0", "이므로 주어진 함수의 정의역은 실수 전체의 집합이다."]),
+    ('pset', 1, 2, ["(ⅱ) ", "$x=0", "일 때, ", "$f(0)=1", "이므로 그래프와 ", "$y", "축의 교점의 좌표는 ", "$(0,~1)", "이다."]),
+    ('pset', 1, 3, ["(ⅲ) ", "$f(-x)= {3} over {x ^{2} +3} =f(x)", "이므로 그래프는 ", "$y", "축에 대하여 대칭이다."]),
+    ('pset', 1, 4, ["(ⅳ) ", "$f'(x)= it - {6x} over {(x ^{2} +3) ^{2}}", "\n", "$f''(x)= {-6(x ^{2} +3) ^{2} +6x TIMES 2(x ^{2} +3) TIMES 2x} over {(x ^{2} +3) ^{4}} = {18(x+1)(x-1)} over {(x ^{2} +3) ^{3}}", "\n",
+                    "$f'(x)=0", "에서 ", "$x=0", "\n", "$f''(x)=0", "에서 ", "$x= it -1", " 또는 ", "$x=1", "\n함수 ", "$f(x)", "의 증가와 감소, 오목과 볼록을 표로 나타내면 다음과 같다."]),
+    ('tblcol', 1, 0, [(0, {}, 3600), (5, {}, 2400), (6, {0: "-1", 3: "{3} over {4}"}, 3000), (7, {}, 2400), (8, {0: "0", 3: "1"}, 3000), (9, {}, 2400), (10, {0: "1", 3: "{3} over {4}"}, 3000), (11, {}, 2400)]),
+    ('pset', 1, 6, ["(ⅴ) ", "$lim _{x-> it -inf} {{3} over {x ^{2} +3}} =0,~ lim _{x-> inf} {{3} over {x ^{2} +3}} =0", "이므로 점근선은 ", "$x", "축이다."]),
+    ('pset', 1, 7, ["따라서 함수 ", "$f(x)= {3} over {x ^{2} +3}", "의 그래프는 다음 그림과 같다."]),
+    ('newpic', 1, 8, 'image3', 'image201', '그림/mi2u7_s01.png', 16000),
+    ('pans', 2, [" 정답 극댓값 : ", "$-1", ", 극솟값 : ", "$7", ", 점근선 : ", "$x=1,~y=x+2"]),
+    ('eq', 2, "x=1.~y=x+2", "x=1,~y=x+2"),
+    ('pans', 3, [" 정답 극솟값 : ", "${3} over {4}"]),
+    ('eqre', 3, r"2sqrt", "2 sqrt"),
+    # 4번 f(x)=x+2sin x
+    ('eqre', 4, r"0 le x le 2pi", "0 le x le 2 pi"),
+    ('pans', 4, [" 정답 극댓값 : ", "${2} over {3} pi + sqrt {3}", ", 극솟값 : ", "${4} over {3} pi - sqrt {3}", ", 변곡점 : ", "$( pi ,~pi )"]),
+    ('pset', 4, 1, ["(ⅰ) 정의역은 ", "$0 le x le 2 pi", "이다."]),
+    ('pset', 4, 2, ["(ⅱ) ", "$f(0)=0,~f(2 pi )=2 pi", "이므로 그래프의 양 끝 점의 좌표는 ", "$(0,~0),~(2 pi ,~2 pi )", "이다."]),
+    ('pset', 4, 3, ["(ⅲ) ", "$f'(x)=1+2 cos `x", "\n", "$f''(x)= it -2 sin `x", "\n", "$0<x<2 pi", "일 때 ", "$f'(x)=0", "에서 ", "$cos `x= it - {1} over {2}", "이므로 ", "$x= {2} over {3} pi", " 또는 ", "$x= {4} over {3} pi", "\n", "$f''(x)=0", "에서 ", "$sin `x=0", "이므로 ", "$x= pi",
+                    "\n함수 ", "$f(x)", "의 증가와 감소, 오목과 볼록을 표로 나타내면 다음과 같다."]),
+    ('tblcol', 4, 0, [(0, {}, 3600), (6, {0: "0", 1: None, 2: None, 3: "0", 'edge': 1}, 1900), (7, {}, 2200), (8, {0: "{2} over {3} pi", 3: "{2} over {3} pi + sqrt {3}"}, 4600), (9, {}, 2200), (10, {0: "pi", 3: "pi"}, 2800), (11, {}, 2200),
+                      (4, {0: "{4} over {3} pi", 3: "{4} over {3} pi - sqrt {3}"}, 4600), (5, {}, 2200), (6, {0: "2 pi", 1: None, 2: None, 3: "2 pi", 'edge': 1}, 1900)]),
+    ('pset', 4, 5, ["따라서 함수 ", "$f(x)=x+2 sin `x~(0 le x le 2 pi )", "의 그래프는 다음 그림과 같다."]),
+    ('newpic', 4, 6, 'image3', 'image202', '그림/mi2u7_s04.png', 14500),
+    ('pans', 5, [" 정답 극댓값 : ", "$1", ", 극솟값 : ", "$-1", ", 변곡점 : ", "$LEFT ( - sqrt {3} ,~- {sqrt {3}} over {2} RIGHT ) ,~(0,~0),~LEFT ( sqrt {3} ,~{sqrt {3}} over {2} RIGHT )", ", 점근선 : ", "$x", "축"]),
+    ('pans', 6, [" 정답 극댓값 : ", "${1} over {e}", ", 변곡점 : ", "$LEFT ( 2,~{2} over {e ^{2}} RIGHT )", ", 점근선 : ", "$x", "축"]),
+    ('eqre', 6, r"e\^-x", "e ^{-x}"), ('xre', 6, r"같다\.<hp:lineBreak/></hp:t>", "같다.</hp:t>"),
+    # 7번 f(x)=(x²-3x+2)eˣ
+    ('eq', 7, "f(x)=(x^2 -3x+2) e^x", "f(x)=(x ^{2} -3x+2)e ^{x}"),
+    ('pans', 7, [" 정답 극댓값 : ", "$(2+ sqrt {5} )e ^{{1- sqrt {5}} over {2}}", ", 극솟값 : ", "$(2- sqrt {5} )e ^{{1+ sqrt {5}} over {2}}", ",\n변곡점 : ", "$LEFT ( -2,~{12} over {e ^{2}} RIGHT ) ,~(1,~0)", ", 점근선 : ", "$x", "축"]),
+    ('pset', 7, 1, ["(ⅰ) 정의역은 실수 전체의 집합이다."]),
+    ('pset', 7, 2, ["(ⅱ) ", "$f(0)=2", "이고, ", "$(x-1)(x-2)e ^{x} =0", "에서 ", "$x=1", " 또는 ", "$x=2", "이므로 그래프와 ", "$y", "축의 교점의 좌표는 ", "$(0,~2)", ", ", "$x", "축의 교점의 좌표는 ", "$(1,~0),~(2,~0)", "이다."]),
+    ('pset', 7, 3, ["(ⅲ) ", "$f'(x)=(2x-3)e ^{x} +(x ^{2} -3x+2)e ^{x} =(x ^{2} -x-1)e ^{x}", "\n", "$f''(x)=(2x-1)e ^{x} +(x ^{2} -x-1)e ^{x} =(x+2)(x-1)e ^{x}", "\n", "$f'(x)=0", "에서 ", "$x ^{2} -x-1=0", "이므로 ", "$x= {1- sqrt {5}} over {2}", " 또는 ", "$x= {1+ sqrt {5}} over {2}",
+                    "\n", "$f''(x)=0", "에서 ", "$x= it -2", " 또는 ", "$x=1", "\n", "$alpha = {1- sqrt {5}} over {2} ,~beta = {1+ sqrt {5}} over {2}", "라 하고 함수 ", "$f(x)", "의 증가와 감소, 오목과 볼록을 표로 나타내면 다음과 같다."]),
+    ('tblcol', 7, 0, [(0, {}, 3600), (5, {}, 2300), (6, {0: "-2", 3: "{12} over {e ^{2}}"}, 3000), (7, {}, 2300), (8, {0: "alpha", 3: "f( alpha )"}, 3000), (9, {}, 2300), (10, {0: "1", 3: "0"}, 3000), (3, {}, 2300), (4, {0: "beta", 3: "f( beta )"}, 3000), (5, {}, 2300)]),
+    ('pset', 7, 5, ["이때 ", "$f( alpha )=(2+ sqrt {5} )e ^{{1- sqrt {5}} over {2}}", ", ", "$f( beta )=(2- sqrt {5} )e ^{{1+ sqrt {5}} over {2}}", "이다.\n(ⅳ) ", "$lim _{x-> it -inf} {f(x)} =0,~ lim _{x-> inf} {f(x)} = inf", "이므로 점근선은 ", "$x", "축이다."]),
+    ('pset', 7, 6, ["따라서 함수 ", "$f(x)=(x ^{2} -3x+2)e ^{x}", "의 그래프는 다음 그림과 같다."]),
+    ('newpic', 7, 7, 'image3', 'image203', '그림/mi2u7_s07.png', 16000),
+    ('pans', 8, [" 정답 극댓값 : ", "${1} over {e}", ", 변곡점 : ", "$LEFT ( e sqrt {e} ,~{3} over {2e sqrt {e}} RIGHT )", ", 점근선 : ", "$x", "축, ", "$y", "축"]),
+    ('eqre', 8, r"\blnx", "ln `x"), ('t', 8, "일 대", "일 때"), ('eqre', 8, r"2ln", "2 ln"),
+    ('xre', 8, r"<hp:t>축이다\.(?=<hp:lineBreak/>)", "<hp:t>축, </hp:t>{EQ:y}<hp:t>축이다."),
+    ('eqre', 9, r"x sqrt \{x\}\+6", "x sqrt {x+6}"), ('eqre', 9, r"sqrt \{x\}\+6", "sqrt {x+6}"), ('eq', 9, "y=x sqrt {x+6}", "f(x)=x sqrt {x+6}"),
+    ('eq', 9, "1,", "1"), ('eq', 9, "4 sqrt {2} ,", "4 sqrt {2}"), ('xre', 9, r"(<hp:script>(?:1|4 sqrt \{2\})</hp:script>(?:(?!<hp:equation).)*?</hp:equation>)<hp:t> (</hp:t>)", r"\1<hp:t>, \2"),
+    ('pans', 10, [" 정답 (1) 최댓값 : ", "$9e ^{3}", ", 최솟값 : ", "$0", "   (2) 최댓값 : ", "${1} over {e ^{2}} +2", ", 최솟값 : ", "$1", "   (3) 최댓값 : ", "${pi} over {6} + sqrt {3}", ", 최솟값 : ", "${5} over {6} pi - sqrt {3}"]),
+    ('pich', 11, 'image11', 9000),
+    ('eq', 11, "lim _{x rarrow - inf} f(x)= inf ,", "lim _{x rarrow it -inf} f(x)= inf"), ('t', 11, "실수 전체의 구간", "실수 전체의 집합"),
+    ('pset', 12, 3, ["$f'(x)=0", "에서 ", "$x=1"]), ('cellset', 12, 1, {(0, 2): "$0"}),
+    ('pans', 13, [" 정답 (1) ", "$f(x)=x- cos `x+1", "은 ", "$x>0", "에서 증가하고 ", "$f(0)=0", "이다.\n(2) ", "$f(x)=e ^{x} -x-1", "의 최솟값은 ", "$0", "이다."]),
+    ('eqre', 13, r"GE(?=\d)", "GE "), ('eq', 13, "f(x)>0,", "f(x)>0"), ('eq', 13, "f(x) GE 0,", "f(x) GE 0"), ('tre', 13, r"^ 즉 ", ", 즉 "),
+    ('eqre', 16, r"4t \^\{2\} -8", "4t ^{3} -8"), ('tre', 16, r"(속도|가속도): ", r"\1 : "),
+    ('eqre', 17, r"it-sin `x", "it-sin `t"),
+    ('pset', 18, 1, ["${dx} over {dt} = 1+e ^{t} ,~{dy} over {dt} = 1- e ^{t}", "이므로 점 ", "$rm P", "의 시각 ", "$t", "에서의 속도는 ", "$(1+e ^{t} ,~1-e ^{t} )"]),
+    ('pset', 18, 2, ["따라서 ", "$t=2", "에서의 점 ", "$rm P", "의 속도는 ", "$(1+e ^{2} ,~1-e ^{2} )", "이므로 속력은"]),
+    ('eq', 18, "(e ^{2} , -e ^{2} )", "(e ^{2} ,~-e ^{2} )"),
+    ('cellset', 19, 0, {(3, 1): "DN∩", (3, 3): "DN∪", (3, 5): "UP∪"}), ('cellset', 20, 0, {(3, 2): "UP∩", (3, 4): "UP∪"}), ('cellset', 21, 0, {(3, 1): "UP∩", (3, 3): "DN∩", (3, 5): "DN∪", (3, 7): "UP∪"}),
+    ('tre', 0, r"([ㄱㄴㄷ])\.(?! )", r"\1. "),
+    ('eq', 20, "f prime LEFT ( x RIGHT ) =1- cos `x, f prime prime LEFT ( x RIGHT ) = sin `x", "f prime LEFT ( x RIGHT ) =1- cos `x,~f prime prime LEFT ( x RIGHT ) = sin `x"), ('eq', 21, "x=2, y=x+2", "x=2,~y=x+2"),
+    ('cellset', 22, 0, {(0, 4): "$4"}), ('eqre', 22, r"=0, lim", "=0,~ lim"), ('eqre', 30, r"=0, lim", "=0,~ lim"),
+    ('mark', 24), ('mark', 26), ('mark', 34), ('tre', 24, r"[  ]{5,}$", ""), ('tre', 26, r"[  ]{5,}$", ""), ('tre', 34, r"[  ]{5,}$", ""),
+    ('eq', 25, "+6 sin ^{2}", "-6 sin ^{2}"),
+    ('pset', 25, 9, ["따라서 함수 ", "$g LEFT ( t RIGHT )", "는 ", "$t=1", "일 때 최댓값 ", "$2", ", ", "$t=0", "일 때 최솟값 ", "$-5", "를 가지므로 구하는 합은 ", "$2+ LEFT ( -5 RIGHT ) = it -3"]),
+    ('pset', 29, 5, ["직사각형의 넓이를 ", "$S LEFT ( t RIGHT )", "라 하면 ", "$S LEFT ( t RIGHT ) =2te ^{-2t}"]),
+    ('t', 30, "짂선", "직선"),
+    ('pset', 31, 10, ["만나려면 ", "$0<k leq 10", "이므로 정수 ", "$k", "는"]),
+    ('picins', 34, 7, 'image25', 'image204', '그림/mi2u7_s34.png', 15000),
+    ('pset', 43, 8, ["$x>0", "에서 ", "$h(x)", "는 증가하고 ", "$h(0)=2-k", "이므로 ", "$h(x)>0", "이려면 ", "$2-k ge 0", ", 즉 ", "$k le 2", "이어야 한다. 따라서 ", "$k", "의 최댓값은 ", "$2", "이다."]),
+    ('eqre', 46, r'"2"', "2"), ('pset', 46, 5, ["    ", "$= it -80 cos `(2 pi t)"]), ('eq', 46, "v(t),", "v(t)"), ('t', 46, "가속도를 ", ", 가속도를 "),
+    ('cellset', 52, 0, {(1, 3): "$0", (1, 4): "$+"}),
+    ('eqre', 53, r"\bita\b", "a"), ('tre', 53, r"^축 $", "축, "), ('t', 53, "증감와 감소", "증가와 감소"),
+    ('cellset', 53, 0, {(0, 0): "$a", (1, 0): "$S' (a)", (2, 0): "$S(a)"}),
+    ('pset', 54, 12, ["$0<k< {1} over {2e}"]),
+    ('pset', 55, 6, ["즉, ", "$x>0", "에서 ", "$f prime (x)>f prime (0)=0", "이므로 함수 ", "$f(x)", "도 증가한다.\n", "$therefore ~f(x)>f(0)=1-k"]),
+    ('t', 60, "대ㅏ형", "대하여"), ('pset', 60, 12, ["$-a-5 le it -6", "이고 ", "$a-5 ge 6", "에서 ", "$a ge 1", "이고 ", "$a ge 11"]),
+    ('t', 61, "ㅇ에서", "에서"),
+] + [('tre', 0, a, b) for a, b in ((r"포함해야 합니다", "포함해야 한다"), (r"증가합니다", "증가한다"), (r"않습니다", "않는다"), (r"같습니다", "같다"), (r"가집니다", "가진다"), (r"봅시다", "보자"), (r"대칭입니다", "대칭이다"), (r"입니다", "이다"))] + [
+    ('eqre', 0, r"TIMES(?=[\dx])", "TIMES "), ('eqre', 0, r"rarrow - ?(inf|INF)\b", r"rarrow it -\1"),
+    ('xre', 0, r"(점|함수|최솟값|실수|각각|시각|이때)</hp:t>(<hp:equation)", r"\1 </hp:t>\2"),
+],
 }
 
 def main(src, out, unit):
     zin = zipfile.ZipFile(src)
     x = zin.read("Contents/section0.xml").decode()
     changed = set()
-    ids = [int(v) for v in re.findall(r'<hp:equation id="(\d+)"', x)]
+    ids = [int(v) for v in re.findall(r'<hp:(?:equation|tbl|pic|container) id="(\d+)"' if unit in (6, 7) else r'<hp:equation id="(\d+)"', x)]
     nid = [max(ids) + 1]
 
     def new_eq(sc):
@@ -796,6 +959,7 @@ def main(src, out, unit):
         nid[0] += 1
         return xml
 
+    x0, addbin = x, {}
     newbin = {}          # 옛 BinData 이름 → (새 이름, 바이트)
     hpf = zin.read("Contents/content.hpf").decode()
     for op in FIX[unit]:
@@ -897,6 +1061,15 @@ def main(src, out, unit):
             new = re.sub(r"\.\w+$", ".png", old)
             hpf = hpf.replace(mi.group(0), '<opf:item id="%s" href="%s" media-type="image/png"' % (bid, new))
             newbin[old] = (new, open(png, "rb").read())
+        elif kind == 'pich':     # 높이가 0이 된 그림: 그림 비율대로 폭·높이를 다시
+            g = next(m.group(0) for m in re.finditer(r"<hp:pic\b.*?</hp:pic>", seg, re.S) if 'binaryItemIDRef="%s"' % op[2] in m.group(0))
+            ow, oh = map(int, re.search(r'<hp:orgSz width="(\d+)" height="(\d+)"', g).groups())
+            W, H = op[3], round(op[3] * oh / ow)
+            q = re.sub(r'<hp:curSz [^>]*/>', '<hp:curSz width="%d" height="%d"/>' % (W, H), g)
+            q = re.sub(r'centerX="\d+" centerY="\d+"', 'centerX="%d" centerY="%d"' % (W // 2, H // 2), q)
+            q = re.sub(r'<hc:scaMatrix [^>]*/>', '<hc:scaMatrix e1="%.6f" e2="0" e3="0" e4="0" e5="%.6f" e6="0"/>' % (W / ow, H / oh), q)
+            q = re.sub(r'(<hp:sz width=")\d+(" widthRelTo="ABSOLUTE" height=")\d+', r"\g<1>%d\g<2>%d" % (W, H), q, count=1)
+            seg2 = seg.replace(g, q)
         elif kind == 'stem':     # 미주가 든 문단의 물음 글(미주 뒤 run)을 새 조각으로
             k = seg.index("</hp:endNote></hp:ctrl></hp:run>") + len("</hp:endNote></hp:ctrl></hp:run>")
             m = re.compile(r'<hp:run charPrIDRef="(\d+)">.*?</hp:run>', re.S).match(seg, k)
@@ -908,7 +1081,7 @@ def main(src, out, unit):
             en = men.group(0)
 
             def segs(parts):
-                return "".join(new_eq(c[1:]) if c.startswith("$") else "<hp:t>%s</hp:t>" % esc(c) for c in parts)
+                return "".join(new_eq(c[1:]) if c.startswith("$") else "<hp:t>%s</hp:t>" % esc(c).replace("\n", "<hp:lineBreak/>").replace("\t", '<hp:tab width="4000" leader="0" type="1"/>') for c in parts)
 
             def paras(L, like=None):
                 if unit in LIKEP:               # 미주 안에 풀이 문단이 없을 때: 다른 미주의 풀이 문단 서식을 씀
@@ -939,12 +1112,156 @@ def main(src, out, unit):
                            'pdel': "", 'padd': m.group(0) + (paras(op[3], m.group(0)) if kind == 'padd' else "")}[kind]
                     en2 = en[:m.start()] + new + en[m.end():]
             seg2 = seg.replace(en, en2, 1)
-        elif kind == 'xre':
-            seg2, k = re.subn(op[2], op[3], seg, flags=re.S)
+        elif kind == 'over':
+            def rep4(m):
+                sc = html.unescape(m.group(2)); nsc = fix_over(sc)
+                if nsc == sc:
+                    return m.group(0)
+                changed.add(nsc.strip())
+                a, b = m.start(2) - m.start(0), m.end(2) - m.start(0)
+                return m.group(0)[:a] + esc(nsc) + m.group(0)[b:]
+            seg2 = EQRE.sub(rep4, seg)
+            assert seg2 != seg, ("over", unit, n)
+        elif kind in ('gcopy', 'pkeep', 'pset', 'ppr', 'pinline', 'newpic', 'picins', 'tblcol', 'tcell', 'cellset'):
+            en = re.search(r"<hp:endNote\b.*?</hp:endNote>", seg, re.S).group(0)
+            P = [en[a:b] for a, b in tops(en)]
+            head, tail = en[:tops(en)[0][0]], en[tops(en)[-1][1]:]
+
+            def txt2(parts):
+                return "".join(new_eq(c[1:]) if c.startswith("$") else "<hp:t>%s</hp:t>" % esc(c).replace("\n", "<hp:lineBreak/>").replace("\t", '<hp:tab width="4000" leader="0" type="1"/>') for c in parts)
+
+            def picpara(pic):        # 가운데 맞춤 그림 문단(이 책의 그림 문단 서식)
+                return '<hp:p id="2147483648" paraPrIDRef="12" styleIDRef="0" pageBreak="0" columnBreak="0" merged="0"><hp:run charPrIDRef="%s">%s<hp:t/></hp:run></hp:p>' % ("59" if unit == 7 else "58", pic)
+            def fresh(m):            # 베낀 수식·표·그림에 새 번호
+                nid[0] += 1
+                return m.group(1) + str(nid[0] - 1) + '"'
+            if kind == 'gcopy':
+                src = re.findall(r"<hp:endNote\b.*?</hp:endNote>", x0, re.S)[op[2] - 1]
+                Q = [src[a:b] for a, b in tops(src)]
+                P = P[:1] + [re.sub(r'(<hp:(?:equation|tbl|pic|container) id=")\d+"', fresh, Q[i]) for i in op[3]]
+            elif kind == 'pkeep':
+                P = P[:1] + [P[i] for i in op[2]]
+            elif kind == 'pset':
+                ptag = re.match(r"<hp:p [^>]*>", P[op[2]]).group(0)
+                cpr = re.search(r'<hp:run charPrIDRef="(\d+)"', P[op[2]]).group(1)
+                P[op[2]] = '%s<hp:run charPrIDRef="%s">%s<hp:t/></hp:run></hp:p>' % (ptag, cpr, txt2(op[3]))
+            elif kind == 'ppr':
+                P[op[2]] = re.sub(r'paraPrIDRef="\d+"', 'paraPrIDRef="%d"' % op[3], P[op[2]], count=1)
+            elif kind == 'pinline':
+                Q = []
+                for q in P:
+                    pm = [m for m in re.finditer(r"<hp:pic\b.*?</hp:pic>", q, re.S) if 'treatAsChar="0"' in m.group(0)]
+                    if not pm:
+                        Q.append(q); continue
+                    assert len(pm) == 1
+                    g = pm[0].group(0)
+                    q = q.replace(g, "")
+                    g = g.replace('textWrap="SQUARE"', 'textWrap="TOP_AND_BOTTOM"').replace('textFlow="LARGEST_ONLY"', 'textFlow="BOTH_SIDES"')
+                    g = re.sub(r'<hp:pos [^>]*/>', '<hp:pos treatAsChar="1" affectLSpacing="0" flowWithText="1" allowOverlap="0" holdAnchorAndSO="0" vertRelTo="PARA" horzRelTo="PARA" vertAlign="TOP" horzAlign="LEFT" vertOffset="0" horzOffset="0"/>', g, count=1)
+                    g = re.sub(r'<hp:offset x="\d+" y="\d+"/>', '<hp:offset x="0" y="0"/>', g, count=1)
+                    g = re.sub(r'(<hc:transMatrix e1="1" e2="0" e3=)"-?\d+"( e4="0" e5="1" e6=)"-?\d+"', r'\1"0"\2"0"', g, count=1)
+                    q = re.sub(r"<hp:linesegarray>(?:(?!</hp:linesegarray>).)*</hp:linesegarray>(?=</hp:p>$)", "", q, flags=re.S)
+                    Q += [q, picpara(g)]
+                P = [q for q in Q if '<hp:pic' not in q] + [q for q in Q if '<hp:pic' in q]      # 그림 문단은 맨 끝으로
+            elif kind in ('newpic', 'picins'):
+                from PIL import Image
+                i, base, nb, png, W = op[2], op[3], op[4], os.path.join(HERE, op[5]), op[6]
+                pw, ph = Image.open(png).size
+                H, ow, oh = round(W * ph / pw), pw * 75, ph * 75
+                g = next(m.group(0) for m in re.finditer(r"<hp:pic\b.*?</hp:pic>", x0, re.S) if 'binaryItemIDRef="%s"' % base in m.group(0))
+                nid[0] += 1
+                for a, b in ((r'<hp:pic id="\d+"', '<hp:pic id="%d"' % (nid[0] - 1)), (r'binaryItemIDRef="\w+"', 'binaryItemIDRef="%s"' % nb),
+                             (r'<hp:orgSz [^>]*/>', '<hp:orgSz width="%d" height="%d"/>' % (ow, oh)), (r'<hp:curSz [^>]*/>', '<hp:curSz width="%d" height="%d"/>' % (W, H)),
+                             (r'centerX="\d+" centerY="\d+"', 'centerX="%d" centerY="%d"' % (W // 2, H // 2)),
+                             (r'<hc:scaMatrix [^>]*/>', '<hc:scaMatrix e1="%.6f" e2="0" e3="0" e4="0" e5="%.6f" e6="0"/>' % (W / ow, H / oh)),
+                             (r'<hp:imgRect>.*?</hp:imgRect>', '<hp:imgRect><hc:pt0 x="0" y="0"/><hc:pt1 x="%d" y="0"/><hc:pt2 x="%d" y="%d"/><hc:pt3 x="0" y="%d"/></hp:imgRect>' % (ow, ow, oh, oh)),
+                             (r'<hp:imgClip [^>]*/>', '<hp:imgClip left="0" right="%d" top="0" bottom="%d"/>' % (ow, oh)),
+                             (r'<hp:imgDim [^>]*/>', '<hp:imgDim dimwidth="%d" dimheight="%d"/>' % (ow, oh)),
+                             (r'<hp:sz width="\d+" widthRelTo="ABSOLUTE" height="\d+"', '<hp:sz width="%d" widthRelTo="ABSOLUTE" height="%d"' % (W, H)),
+                             (r'<hp:offset x="\d+" y="\d+"/>', '<hp:offset x="0" y="0"/>')):
+                    g, k = re.subn(a, b, g, count=1, flags=re.S)
+                    assert k == 1, ("newpic", a)
+                if 'id="%s"' % nb not in hpf:
+                    hpf = hpf.replace("</opf:manifest>", '<opf:item id="%s" href="BinData/%s.png" media-type="image/png" isEmbeded="1"/></opf:manifest>' % (nb, nb))
+                    addbin["BinData/%s.png" % nb] = open(png, "rb").read()
+                if kind == 'newpic' and i < len(P):
+                    P[i] = picpara(g)
+                else:
+                    P.insert(i + (kind == 'picins'), picpara(g))
+            else:
+                en1 = "".join(P)
+                T = list(re.finditer(r"<hp:tbl\b.*?</hp:tbl>", en1, re.S))[op[2]]
+                t = T.group(0)
+                if kind == 'cellset':
+                    rows = re.findall(r"<hp:tr>.*?</hp:tr>", t, re.S)
+                    for (r_, c_), v in op[3].items():
+                        cells = re.findall(r"<hp:tc .*?</hp:tc>", rows[r_], re.S)
+                        c = cells[c_]
+                        ptag, cpr = re.search(r"<hp:p [^>]*>", c).group(0), re.search(r'<hp:run charPrIDRef="(\d+)"', c).group(1)
+                        if v in ARROW:
+                            nid[0] += 1
+                            body = re.sub(r'(<hp:container id=")\d+"', r'\g<1>%d"' % (nid[0] - 1), ARROW[v])
+                        else:
+                            body = txt2([v])
+                        a, b = c.index("<hp:p "), c.rindex("</hp:p>") + len("</hp:p>")
+                        cells[c_] = c[:a] + '%s<hp:run charPrIDRef="%s">%s<hp:t/></hp:run></hp:p>' % (ptag, cpr, body) + c[b:]
+                        rows[r_] = "<hp:tr>" + "".join(cells) + "</hp:tr>"
+                    t2 = t[:t.index("<hp:tr>")] + "".join(rows) + "</hp:tbl>"
+                elif kind == 'tcell':
+                    used = set()
+
+                    def rc(m):
+                        sc = html.unescape(m.group(2)).strip()
+                        if sc not in op[3]:
+                            return m.group(0)
+                        used.add(sc); nsc = op[3][sc]; changed.add(nsc)
+                        a, b = m.start(2) - m.start(0), m.end(2) - m.start(0)
+                        return m.group(0)[:a] + esc(nsc) + m.group(0)[b:]
+                    t2 = EQRE.sub(rc, t)
+
+                    def rt(m):
+                        if m.group(1) not in op[3]:
+                            return m.group(0)
+                        used.add(m.group(1))
+                        return "<hp:t>%s</hp:t>" % op[3][m.group(1)]
+                    t2 = TRE.sub(rt, t2)
+                    assert used == set(op[3]), ("tcell", n, set(op[3]) - used)
+                else:
+                    rows = re.findall(r"<hp:tr>(.*?)</hp:tr>", t, re.S)
+                    out_rows, C = [], op[3]
+                    for ri, row in enumerate(rows):
+                        cells, o = re.findall(r"<hp:tc .*?</hp:tc>", row, re.S), []
+                        for ci, (sc, rp, w) in enumerate(C):
+                            c = cells[sc]
+                            c = re.sub(r"<hp:linesegarray>.*?</hp:linesegarray>", "", c, flags=re.S)
+                            if ri in rp:
+                                if rp[ri] is None:            # 빈칸
+                                    c = EQRE.sub("", c)
+                                else:
+                                    ms = list(EQRE.finditer(c))
+                                    c = c[:ms[0].start()] + new_eq(rp[ri]) + c[ms[0].end():]
+                            if rp.get('edge') and ri == len(rows) - 1:       # 끝값 칸: '변곡점' 글 문단을 뺌
+                                c = re.sub(r"<hp:p [^>]*>(?:(?!</hp:p>).)*변곡점(?:(?!</hp:p>).)*</hp:p>", "", c, flags=re.S)
+                            if ci == len(C) - 1:              # 오른쪽 끝 테두리
+                                bf = re.search(r'borderFillIDRef="\d+"', cells[-1]).group(0)
+                                c = re.sub(r'borderFillIDRef="\d+"', bf, c, count=1)
+                            c = re.sub(r'(<hp:(?:equation|container) id=")\d+"', fresh, c)      # 같은 칸을 두 번 쓸 때
+                            c = re.sub(r'colAddr="\d+"', 'colAddr="%d"' % ci, c)
+                            c = re.sub(r'<hp:cellSz width="\d+"', '<hp:cellSz width="%d"' % w, c)
+                            o.append(c)
+                        out_rows.append("<hp:tr>" + "".join(o) + "</hp:tr>")
+                    t2 = t[:t.index("<hp:tr>")] + "".join(out_rows) + "</hp:tbl>"
+                    t2 = re.sub(r'colCnt="\d+"', 'colCnt="%d"' % len(C), t2, count=1)
+                    t2 = re.sub(r'<hp:sz width="\d+"', '<hp:sz width="%d"' % sum(c[2] for c in C), t2, count=1)
+                P = [en1[:T.start()] + t2 + en1[T.end():]]
+            seg2 = seg.replace(en, head + "".join(P) + tail, 1)
+        elif kind == 'xre':      # 바꿀글의 {EQ:글}은 새 수식
+            rpl = op[3]
+            seg2, k = re.subn(op[2], lambda m: re.sub(r"\{EQ:(.*?)\}", lambda q: new_eq(q.group(1)), m.expand(rpl)), seg, flags=re.S)
             assert k >= 1, ("xre", unit, n, op[2])
         elif kind == 'mark':
             pat = (r"(?:<hp:equation\b(?:(?!</hp:equation>).)*?<hp:script[^>]*>\s*(?:cdots|CDOTS)(?:\s+(?:cdots|CDOTS))?\s*</hp:script>(?:(?!</hp:equation>).)*?</hp:equation>)?"
-                   r"(?:<hp:t>[\s ]*</hp:t>)?<hp:t>[\s ]*([①②③])")
+                   r"(?:<hp:t>[\s ]*</hp:t>)?<hp:t>[\s ]*([①②③④])")
             seg2, k = re.subn(pat, "<hp:t>", seg, flags=re.S)
             assert k >= 1, ("mark", unit, n)
         x = x[:s] + seg2 + x[e:]
@@ -973,6 +1290,8 @@ def main(src, out, unit):
         else:
             data = zin.read(info.filename)
         zout.writestr(info, data, compress_type=(zipfile.ZIP_STORED if info.filename == "mimetype" else zipfile.ZIP_DEFLATED))
+    for nm, data in addbin.items():
+        zout.writestr(nm, data, compress_type=zipfile.ZIP_DEFLATED)
     zout.close()
     print("고침", unit, "수식 크기 다시", len(changed))
 
