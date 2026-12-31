@@ -1493,6 +1493,8 @@ def build_problem(ref):
         pr["sol"] = [{"segs": [g for g in pr["ans"] if g[0] != "pic"]}] + list(pr["sol"])
     if "ans" in opts:
         pr["ans"] = opts["ans"] if isinstance(opts["ans"], list) else [["t", opts["ans"]]]
+    if opts.get("drop_box"):  # 물음에 딸려 온 상자(다음 유형의 설명 표 등) 빼기
+        pr["boxes"] = []
     if opts.get("drop_pics"):
         pr["pics"] = []
     if opts.get("drop_small_pics"):  # 글 속 작은 모양 그림(글 사이에 못 넣음) 빼기
@@ -1531,7 +1533,16 @@ def endnote_xml(pr, need):
         else:
             g = v
             if g[0] == "pic":
-                name = add_bin(pr["cat"], g[1])
+                new = "mi2s_%s_%s.png" % (pr["cat"].get("key", ""), str(pr["id"]).replace("gj-", ""))
+                if new in FIGW and g[2] > 6000:   # 원본 해설에 다른 문제의 그림이 들어 있던 것: 새로 그린 해설 그림
+                    from PIL import Image
+                    _bin_no[0] += 1
+                    name = "image%d" % _bin_no[0]
+                    NEWBIN[name] = (open(os.path.join(FIGDIR, new), "rb").read(), "png")
+                    pw, ph = Image.open(os.path.join(FIGDIR, new)).size
+                    g = ["pic", name, int(FIGW[new]), int(FIGW[new] * ph / pw)]
+                else:
+                    name = add_bin(pr["cat"], g[1])
                 if name:
                     w, h = g[2], g[3]
                     sc = min(1.0, 12000 / max(w, 1))

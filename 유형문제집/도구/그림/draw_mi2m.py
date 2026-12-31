@@ -1320,6 +1320,8 @@ PROB = {
     "mi2p_G23_766.png": G23_766, "mi2p_G23_776.png": G23_776, "mi2p_G23_785.png": G23_785, "mi2p_G23_787.png": G23_787, "mi2p_G23_816.png": G23_816, "mi2p_G23_818.png": G23_818, "mi2p_G23_819.png": G23_819, "mi2p_GM_259.png": GM_259, "mi2p_GM_269.png": GM_269, "mi2p_GM_273.png": GM_273, "mi2p_GM_287.png": GM_287, "mi2p_GM_300.png": GM_300,
     "mi2p_G32_984.png": G32_984, "mi2p_G32_1026.png": G32_1026, "mi2p_G32_1072.png": G32_1072, "mi2p_GM_367.png": GM_367,
 }
+from draw_mi2m10 import PROB10                 # 10단원 그림(따로 둔 파일)
+PROB.update(PROB10)
 # m 교재(사용자 요청): x축 왼쪽 끝·y축 아래쪽 끝을 AX_MORE px 더 길게 — 보이는 범위로 정해진 끝도, O 글자로 정해진 끝도
 AX_MORE = 30
 _orig_ext = M.Frame._extend_axes
@@ -1336,7 +1338,7 @@ def _ext_more(self):
 
 M.Frame._extend_axes = _ext_more
 # 그림 하나만 더 크게(사용자 요청): 2단원 50번(고쟁이 265)은 가로로 길어 글씨와 선이 너무 가까움 → 1.5배
-BIG = {"mi2p_G12_265.png": 1.5}
+BIG = {"mi2p_G12_265.png": 1.5, "mi2p_SN_203.png": 1.6, "mi2p_G33_1226.png": 1.6, "mi2p_SN_207.png": 1.4, "mi2p_GM_399.png": 1.5, "mi2p_GM_400.png": 1.5, "mi2p_GM_405.png": 1.5, "mi2p_G33_1140.png": 1.2, "mi2p_G33_1182.png": 1.3, "mi2p_SN_206.png": 1.2}
 FIGS = {k: bold(v) for k, v in PROB.items()}
 # 글자 자리를 손으로 정한 그림(자동 옮기기 끔)
 HAND = {"mi2p_G21_315.png", "mi2p_G21_364.png", "mi2p_G21_389.png", "mi2p_G21_390.png", "mi2p_G21_392.png", "mi2p_G21_393.png",
@@ -1347,7 +1349,7 @@ HAND = {"mi2p_G21_315.png", "mi2p_G21_364.png", "mi2p_G21_389.png", "mi2p_G21_39
         "mi2p_G22_577.png", "mi2p_G22_605.png", "mi2p_G22_608.png", "mi2p_G22_613.png", "mi2p_G22_618.png", "mi2p_G22_629.png",
         "mi2p_SN_103.png", "mi2p_GM_231.png", "mi2p_SN_109.png", "mi2p_G23_728.png", "mi2p_G23_759.png",
         "mi2p_G23_766.png", "mi2p_G23_776.png", "mi2p_G23_785.png", "mi2p_G23_787.png", "mi2p_G23_816.png", "mi2p_G23_818.png", "mi2p_G23_819.png", "mi2p_GM_259.png", "mi2p_GM_269.png", "mi2p_GM_273.png", "mi2p_GM_287.png", "mi2p_GM_300.png",
-        "mi2p_G32_984.png", "mi2p_G32_1026.png", "mi2p_G32_1072.png", "mi2p_GM_367.png"}
+        "mi2p_G32_984.png", "mi2p_G32_1026.png", "mi2p_G32_1072.png", "mi2p_GM_367.png"} | set(PROB10)
 
 if __name__ == "__main__":
     M.LONG_SIDE = int(M.LONG_SIDE * 1.2)       # m 교재: 그림만 1.2배(글씨 크기는 그대로) — 사용자 요청
