@@ -218,11 +218,21 @@ def k9_70b():
     return F.render()
 
 
-PROB = {f"skc{k}.png": globals()[f"k{k}"] for k in ("1_37", "1_44", "1_58", "1_59", "2_61", "4_36", "5_36", "5_44", "5_49", "6_9", "9_60", "9_70", "1_46", "1_58b", "9_70b")}
+def k4_34():
+    """반원 위의 점 P에서 지름 AB에 내린 수선의 발 H (AB=5, PH=12/5 → AP=3, BP=4)"""
+    A, B, H, P = (-2.5, 0), (2.5, 0), (-0.7, 0), (-0.7, 2.4)
+    F = Frame((-2.7, 2.7), (-0.2, 2.7), 68, 68, MG)
+    F.svg.append('<polyline points="%s" fill="none" stroke="#000" stroke-width="%s"/>' % (" ".join("%.1f,%.1f" % F.P(*polar((0, 0), 2.5, i)) for i in range(181)), STROKE))
+    lines(F, A, B, wd=STROKE); lines(F, A, P); lines(F, P, B); lines(F, P, H); right_mark(F, H, P, B, 0.22)
+    F.pt(A, "A", "rt", -3, 4); F.pt(B, "B", "lt", 3, 4); F.pt(H, "H", "ct", 0, 7); F.pt(P, "P", "rb", -2, -7)
+    return F.render()
+
+
+PROB = {f"skc{k}.png": globals()[f"k{k}"] for k in ("1_37", "1_44", "1_58", "1_59", "2_61", "4_36", "5_36", "5_44", "5_49", "6_9", "9_60", "9_70", "1_46", "1_58b", "9_70b", "4_34")}
 FIGS = {k: bold(v) for k, v in PROB.items()}
 TW = {"skc1_37.png": 9000, "skc1_44.png": 10000, "skc1_58.png": 12500, "skc1_59.png": 12500, "skc2_61.png": 13000, "skc4_36.png": 13000, "skc5_36.png": 14000,
       "skc5_44.png": 14000, "skc5_49.png": 14000, "skc6_9.png": 13000, "skc9_60.png": 11500, "skc9_70.png": 11000,
-      "skc1_46.png": 12500, "skc1_58b.png": 12500, "skc9_70b.png": 13500}
+      "skc1_46.png": 12500, "skc1_58b.png": 12500, "skc9_70b.png": 13500, "skc4_34.png": 11000}
 if __name__ == "__main__":
     wf = os.path.join(HERE, "sky_widths.json"); W = json.load(open(wf))
     for n in sys.argv[1:] or FIGS:

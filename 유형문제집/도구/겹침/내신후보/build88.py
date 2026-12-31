@@ -247,6 +247,11 @@ if RE:
     while R:
         a=R.pop(0); b=R.pop(0) if R else None; pair(a,b); 
         if b and R: G[R[0]][0].set('columnBreak','1')
+if u==4:   # 34번(옛 36): 원본에 비어 있던 오른쪽 그림 자리에 반원 그림
+    q=picp('skc4_34').find('.//'+H+'pic'); q.set('textWrap','SQUARE'); ps_=q.find(H+'pos')
+    for k,v in dict(treatAsChar='0',flowWithText='1',allowOverlap='0',vertRelTo='PARA',horzRelTo='PARA',vertAlign='TOP',horzAlign='RIGHT',vertOffset='0',horzOffset='0').items(): ps_.set(k,v)
+    om=q.find(H+'outMargin'); om.set('left','850'); om.set('top','0'); om.set('bottom','0')
+    r0=[r for r in G[36][0].findall(H+'run') if r.find('.//'+H+'endNote') is None][0]; r0.insert(0,q); print('34번 그림',dict(q.find(H+'sz').attrib))
 if u==9:   # 계승 뒤의 등호가 ≠로 찍히던 원래 식
     for x in root.iter(H+'script'):
         t=re.sub(r'(\d!)=(?=\d)',r'\1 =',x.text or '')
