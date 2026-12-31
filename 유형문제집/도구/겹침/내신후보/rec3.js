@@ -1,0 +1,4 @@
+const {chromium}=require('playwright');(async()=>{const b=await chromium.launch();const p=await b.newPage();await p.goto('file://'+process.cwd()+'/rec3.html');await p.evaluate(()=>document.fonts.ready);
+console.log(await p.evaluate(()=>[...document.querySelectorAll('.m')].filter(e=>e.style.color=='red').map(e=>e.textContent)));
+console.log(await p.evaluate(()=>[...document.querySelectorAll('.g>div')].filter(e=>e.scrollWidth>e.clientWidth+2).map(e=>e.closest('.i').querySelector('.h').textContent)));
+await p.pdf({path:'rec3.pdf',format:'A4',printBackground:true,displayHeaderFooter:true,headerTemplate:'<i></i>',footerTemplate:'<div style="font-size:9px;width:100%;text-align:center"><span class=pageNumber></span> / <span class=totalPages></span></div>',margin:{top:'11mm',bottom:'13mm',left:'11mm',right:'11mm'}});await b.close()})()
