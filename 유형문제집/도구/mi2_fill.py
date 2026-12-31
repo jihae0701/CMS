@@ -1440,6 +1440,8 @@ def build_problem(ref):
                         g[1], g[2], g[3] = m
     for k, h in sorted(opts.get("sol_ins", []), key=lambda x: -x[0]):  # 풀이 문단 끼워 넣기('…$수식$…')
         pr["sol"].insert(k, {"segs": head_segs(h)})
+    if opts.get("sol_new"):  # 풀이 전체를 이 글 문단들로 새로 씀('…$수식$…')
+        pr["sol"] = [{"segs": head_segs(h)} for h in opts["sol_new"]]
     for k, h in opts.get("sol_set", []):  # 풀이 문단 하나를 통째로 새로 씀('…$수식$…')
         if k < len(pr["sol"]):
             pr["sol"][k] = {"segs": head_segs(h)}
