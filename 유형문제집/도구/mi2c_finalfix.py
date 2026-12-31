@@ -27,7 +27,7 @@ python mi2c_finalfix.py <받은 완성본.hwpx> <출력.hwpx> <단원 번호>
   ('gcopy', n, m, [i…])       미주 n의 풀이를 (고치기 전) 미주 m의 i번째 문단들로 바꿈(정답 줄은 그대로)
   ('pkeep', n, [i…])          미주 n에서 정답 줄과 i번째 문단만 남김
   ('pset', n, i, [조각…])      미주 n의 i번째 문단을 새 조각으로(글 안 \n=줄바꿈, \t=탭), ('ppr', n, i, 문단모양)
-  ('pinline', n)              미주 n의 떠 있는 그림을 글 뒤 가운데 문단으로 옮김
+  ('pinline', n)              미주 n의 떠 있는 그림을 글 뒤 가운데 문단으로 옮김(('pinline', n, 'stay')는 그 문단 바로 뒤에)
   ('newpic', n, i, 본그림id, 새id, png, 너비)  미주 n의 i번째 문단을 새 그림 문단으로(i가 문단 수와 같으면 맨 끝에), ('picins', …)는 i번째 문단 뒤에 끼움
   ('tblcol', n, k, [(칸, {줄: 수식글}, 너비)…])  미주 n의 k번째 표를 그 표의 칸들로 다시 짬(증감표)
   ('pich', n, 그림id, 너비)     높이가 0인 그림을 비율대로 다시
@@ -103,7 +103,7 @@ def fix_over(t):
 
 
 gen = types.SimpleNamespace(eq_sizes=eq_sizes, EQ=EQ)
-CLONE = {104, 206, 210, 211, 6, 7, 8, 9}
+CLONE = {104, 206, 210, 211, 6, 7, 8, 9, 10}
 LIKEP = {208: (35, 1), 51: (4, 1)}   # 단원: (미주 번호, 문단 차례) — 그 문단 서식으로 새 풀이 문단(공통수학2 310번: 풀이 없음)      # 새 풀이 문단을 그 자리 문단 서식으로 만드는 단원(미적분Ⅱ 1~4단원은 34/22/58 고정)
 
 ARROW = json.load(open(os.path.join(HERE, "mi2c_arrows.json")))      # 증감표의 곡선 화살표(7단원 5번 표에서)
@@ -1015,13 +1015,55 @@ FIX = {
     ('pset', 63, 8, ["$= 4 times 3", "  (", "$BECAUSE ~f(0)+f(0)=0", "에서 ", "$f(0)=0", ")"]),
     ('cellset', 65, 0, {(1, 4): "$-"}), ('eq', 68, "f(t) =2xe", "f(t) dt=2xe"),
 ] + [('tre', 0, a, b) for a, b in ((r"([1-9가-힣]?)입니다", r"\1이다"), (r"같습니다", "같다"), (r"가집니다", "가진다"))],
+    10: [      # 2026-12-31, 사용자가 다시 올린 10단원(76문항)
+    # 채점 표시 ①②③·➊➋➌
+    *[('xre', n, r"(?:<hp:tab [^>]*/>)+</hp:t><hp:equation\b(?:(?!</hp:equation>).)*?<hp:script[^>]*>\s*(?:cdots cdots|CDOTS CDOTS) ?~?\s*</hp:script>(?:(?!</hp:equation>).)*?</hp:equation><hp:t> ?[①②③④]", "") for n in (24, 28, 31, 38, 44, 48)],
+    *[('xre', n, r"(?:<hp:tab [^>]*/>)*[  ]*⇢ [➊➋➌➍]", "") for n in (53, 60)], ('pkeep', 24, [1, 2, 3, 4, 5, 6, 7, 9]),
+    ('xre', 60, r"<hp:lineBreak/></hp:t></hp:run>", "</hp:t></hp:run>"),
+    # 유형 번호: '역함수와 넓이'가 04로 겹침 → 05, 뒤는 하나씩 밀림
+    ('t', 44, "04", "05", '*'), ('t', 48, "05", "06", '*'), ('t', 54, "06", "07", '*'), ('t', 57, "07", "08", '*'),
+    # 4번: 직각은 C이므로 길이가 같은 두 변은 AC, BC
+    ('eq', 4, "overline {rm AB} = overline {rm BC} =1", "overline {rm AC} = overline {rm BC} =1"),
+    ('xre', 5, r"<hp:t> ?오</hp:t>(<hp:pic\b.*?</hp:pic>)<hp:t>른쪽 그림과", r"\1<hp:t>오른쪽 그림과"), ('t', 5, "등분 하여", "등분하여"),
+    ('eq', 7, "y= cos", "y= cos `x"), ('t', 7, "축의 교점인 ", "축의 교점의 "),
+    ('eq', 8, "{2} over {3} x ^{{3} over {2}} RIGHT ] _{0} ^{4}", "{2} over {3} y ^{{3} over {2}} RIGHT ] _{0} ^{4}"), ('eq', 8, "int _{1} ^{3} { 1 `dy}", "int _{1} ^{e} { 1 `dy}"),
+    # 9번: 물음은 셋인데 정답·풀이는 넷(앞의 y=1/x는 물음에 없음)
+    ('pkeep', 9, [3, 4, 5, 6, 7, 8]), ('pinline', 9, 'stay'), ('pans', 9, [" 정답 (1) ", "$e-2", "   (2) ", "$ln `{27} over {4} -1", "   (3) ", "$2"]),
+    ('pset', 9, 1, ["(1) ", "$y= ln `(x+1)-1", "에서 ", "$x=e ^{y+1} -1", "\n곡선 ", "$x=e ^{y+1} -1", "과 ", "$y", "축의 교점의 ", "$y", "좌표는\n", "$0=e ^{y+1} -1", "에서 ", "$y= it -1", "\n닫힌구간 ", "$LEFT [ -1,~0 RIGHT ]", "에서 ", "$x geq 0", "이므로 구하는 넓이를 ", "$S", "라 하면"]),
+    ('pset', 9, 4, ["(2) ", "$y=e ^{x}", "에서 ", "$x= ln `y", "\n닫힌구간 ", "$LEFT [ 2,~3 RIGHT ]", "에서 ", "$x>0", "이므로 구하는 넓이를 ", "$S", "라 하면"]),
+    ('eq', 9, "=3ln 3-2ln 2- LEFT", "=3 ln `3-2 ln `2- LEFT"),
+    ('pset', 9, 7, ["(3) ", "$y= sqrt {x+1} -1", "에서\n", "$y+1= sqrt {x+1} ~(y geq it -1)", "\n", "$(y+1) ^{2} =x+1", "\n", "$THEREFORE ~x=y ^{2} +2y", "\n곡선 ", "$x=y ^{2} +2y", "와 ", "$y", "축의 교점의 ", "$y", "좌표는 ", "$0=y ^{2} +2y", "에서 ", "$y=0~( BECAUSE ~y geq it -1)",
+                    "\n닫힌구간 ", "$LEFT [ -1,~0 RIGHT ]", "에서 ", "$x leq 0", ", 닫힌구간 ", "$LEFT [ 0,~1 RIGHT ]", "에서 ", "$x geq 0", "이므로 구하는 넓이를 ", "$S", "라 하면"]),
+    # 10번: '풀이 참조'
+    ('t', 10, "정의역이", "정의역이 "), ('eq', 10, "LEFT { x LEFT | 0 le x le {pi} over {2} RIGHT }", "LEFT { x~|~0 le x le {pi} over {2} RIGHT }"), ('eq', 10, "pi OVER4", "{pi} over {4}"),
+    ('pans', 10, [" 정답 (1) ", "${pi} over {4}", "\n (2) 닫힌구간 ", "$LEFT [ 0,~ {pi} over {4} RIGHT ]", "에서 ", "$f(x) ge g(x)", ",\n      닫힌구간 ", "$LEFT [ {pi} over {4} ,~ {pi} over {2} RIGHT ]", "에서 ", "$f(x) le g(x)", "\n (3) ", "$2 sqrt {2} -2"]),
+    ('eq', 12, "{3} over {2} x ^{{3} over {2}}", "{2} over {3} x ^{{3} over {2}}"),
+    ('eq', 13, "0,~ {2} over {3} x ^{{3} over {2}} -4x = 0", "0,~ {2} over {3} k ^{{3} over {2}} -4k = 0"),
+    ('eq', 18, "sqrt {8t} ^{2}", "sqrt {8t ^{2}}"), ('eq', 21, "RIGHT ) ^{2} `dx}}", "RIGHT ) ^{2}} `dx}"),
+    ('eqre', 22, r"^\s*lim _\{n rarrow inf\} \{ sum ", "lim _{n rarrow inf} { {1} over {n} sum "),
+    ('eq', 37, "{3} over {2} x ^{2}", "{e} over {2} x ^{2}"),
+    ('eq', 39, "- ln `t= {1} over {t} (x-t) ,", "- ln `t= {1} over {t} (0-t) ,"), ('eq', 39, "{e} over {2} -2+2-1", "{e} over {2} -e+e-1"),
+    ('t', 43, "도형이 넓이를", "도형의 넓이를"), ('xre', 45, r"교점의 좌표와 같다", r"교점의 </hp:t>{EQ:x}<hp:t>좌표와 같다"),
+    # 47번: 물음은 하나인데 정답·풀이는 둘(앞의 √(5x-6)은 물음에 없음)
+    ('pkeep', 47, [3]), ('pinline', 47, 'stay'), ('pich', 47, 'image50', 12000), ('pans', 47, [" 정답 ", "$e"]), ('ppr', 47, 1, 0),
+    ('pset', 47, 1, ["$f(e)=1", "에서 ", "$g(1)=e", "이므로 곡선 ", "$y=f(x)", "와 ", "$x", "축 및 직선 ", "$x=e", "로 둘러싸인 도형의 넓이를 ", "$A", ", 곡선 ", "$y=g(x)", "와 ", "$y", "축 및 직선 ", "$y=e", "로 둘러싸인 도형의 넓이를 ", "$B", "라 하면 ", "$A=B", "이다.\n이때 ",
+                     "$int _{0} ^{1} {g(x) `dx} =C", "라 하면\n", "$int _{1} ^{e} {f(x) `dx} + int _{0} ^{1} {g(x) `dx} =A+C=B+C=1 times e=e"]),
+    ('t', 50, "물은 넣으면", "물을 넣으면"), ('t', 50, "담겨진", "담긴"), ('eq', 50, "int _{0} ^{4} {S(x)dx}", "int _{0} ^{x} {S(x)dx}"), ('pset', 50, 5, ["따라서 물의 깊이가 ", "$8", "일 때, 수면의 넓이는"]),
+    ('t', 53, "지름으로하는", "지름으로 하는"), ('t', 57, "사이의 거리가 최대라하면", " 사이의 거리가 최대라 하면"),
+    ('eq', 60, "pile {pi #2}", "{pi} over {2}"), ('pans', 61, [" 정답 ", "$2 LEFT ( e- {1} over {e} RIGHT )"]),
+    ('eqre', 67, r"\(\{a\+2\) ?\^\{3\}\} over", "{(a+2) ^{3}} over"), ('t', 67, "위의그림과", "위의 그림과"), ('t', 67, "ㄷ형", "도형"), ('t', 68, "둘러싸인 도형을 ", "둘러싸인 도형의 넓이를 "),
+    ('pset', 69, 3, ["곡선 ", "$y= a cos `x", " ", "$LEFT ( 0 le x le {pi} over {2} RIGHT )", "와 ", "$x", "축 및 ", "$y", "축으로"]),
+    ('pset', 70, 7, ["$=4 times 4-", "(", "$A", "의 넓이)", "$=16-3=13"]), ('t', 71, "위의 한 점", " 위의 한 점"), ('t', 71, "정합니다", "정한다"),
+    ('pkeep', 72, [1, 2, 3, 4, 5, 6, 7, 8, 10, 11, 12]), ('eq', 73, "3t ^{2} - 3 t - 2 = 0", "2t ^{2} - 3 t - 2 = 0"), ('eq', 73, "3 0 times", "30 times"),
+    ('eq', 74, "int _{06e-1}", "int _{0} ^{e-1}"), ('eq', 75, "= 6 4", "= 64"), ('eq', 76, "S _{c}", "S _{C}"), ('eq', 76, "INT _{0} ^{1}", "int _{0} ^{1}"), ('t', 76, "라고 합니다.", "라 하자."),
+] + [('tre', 0, a, b) for a, b in ((r"([1-9가-힣]?)입니다", r"\1이다"), (r"같습니다", "같다"))],
 }
 
 def main(src, out, unit):
     zin = zipfile.ZipFile(src)
     x = zin.read("Contents/section0.xml").decode()
     changed = set()
-    ids = [int(v) for v in re.findall(r'<hp:(?:equation|tbl|pic|container) id="(\d+)"' if unit in (6, 7, 9) else r'<hp:equation id="(\d+)"', x)]
+    ids = [int(v) for v in re.findall(r'<hp:(?:equation|tbl|pic|container) id="(\d+)"' if unit in (6, 7, 9, 10) else r'<hp:equation id="(\d+)"', x)]
     nid = [max(ids) + 1]
 
     def new_eq(sc):
@@ -1233,7 +1275,7 @@ def main(src, out, unit):
                     g = re.sub(r'(<hc:transMatrix e1="1" e2="0" e3=)"-?\d+"( e4="0" e5="1" e6=)"-?\d+"', r'\1"0"\2"0"', g, count=1)
                     q = re.sub(r"<hp:linesegarray>(?:(?!</hp:linesegarray>).)*</hp:linesegarray>(?=</hp:p>$)", "", q, flags=re.S)
                     Q += [q, picpara(g)]
-                P = [q for q in Q if '<hp:pic' not in q] + [q for q in Q if '<hp:pic' in q]      # 그림 문단은 맨 끝으로
+                P = Q if len(op) > 2 else [q for q in Q if '<hp:pic' not in q] + [q for q in Q if '<hp:pic' in q]      # 그림 문단은 맨 끝으로('stay'면 제자리)
             elif kind in ('newpic', 'picins'):
                 from PIL import Image
                 i, base, nb, png, W = op[2], op[3], op[4], os.path.join(HERE, op[5]), op[6]
