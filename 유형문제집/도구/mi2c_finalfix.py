@@ -73,7 +73,7 @@ def eq_xml(sc, eid):
 
 
 gen = types.SimpleNamespace(eq_sizes=eq_sizes, EQ=EQ)
-CLONE = {104, 206, 210, 211}
+CLONE = {104, 206, 210, 211, 8}
 LIKEP = {208: (35, 1), 51: (4, 1)}   # 단원: (미주 번호, 문단 차례) — 그 문단 서식으로 새 풀이 문단(공통수학2 310번: 풀이 없음)      # 새 풀이 문단을 그 자리 문단 서식으로 만드는 단원(미적분Ⅱ 1~4단원은 34/22/58 고정)
 
 def tops(x):
@@ -108,7 +108,69 @@ def ptext(p):
 
 
 U1 = "1. 수열의 극한"
+MK8 = r'<hp:equation\b(?:(?!</hp:equation>).)*?<hp:script[^>]*>(?:⇢|CDOTS CDOTS) [①②③]</hp:script>(?:(?!</hp:equation>).)*?</hp:equation>'
 FIX = {
+8: [    # 부정적분: 사용자 판(59문항). `mi2c_tick.py`로 수식 속 `를 줄인 파일에 씀
+    ('pans', 2, [" 정답 (1) ", "${4} over {5} x sqrt {4} of {x} +C", "   (2) ", "$- {1} over {x} +C"]),
+    ('pdel', 2, r"^\(2\) \$int \{sqrt \{5\}"), ('pdel', 2, r"^\s*\$= \{1\} over \{\{2\} over \{5\}"), ('pdel', 2, r"^\s*\$= \{5\} over \{7\}"),
+    ('t', 2, "(3) ", "(2) "),
+    # 3번 (1): 물음은 x+1/x인데 풀이가 x+1/x³ 것
+    ('pans', 3, [" 정답 (1) ", "${1} over {2} x ^{2} + ln LEFT | x RIGHT | +C", "   (2) ", "$ln LEFT | x RIGHT | + {1} over {x} - {1} over {3x ^{3}} +C",
+                 "   (3) ", "$5 ln LEFT | x RIGHT | + {2} over {x} +C"]),
+    ('prepl', 3, r"^\(1\) ", [["(1) ", "$int {LEFT ( x+ {1} over {x} RIGHT ) `dx}", "$= {1} over {2} x ^{2} + ln LEFT | x RIGHT | +C"]]),
+    ('pdel', 3, r"x \^\{-2\} \+C\$$"), ('pdel', 3, r"^\s*\$= \{1\} over \{2\} x \^\{2\} - \{1\} over \{2x \^\{2\}\} \+C\$$"),
+    ('eq', 3, "= ln LEFT | x RIGHT | + {2} over {x} +C", "=5 ln LEFT | x RIGHT | + {2} over {x} +C"),
+    ('pans', 4, [" 정답 (1) ", "${2} over {3} x sqrt {x} +2 sqrt {x} +C", "   (2) ", "${4} over {5} x ^{2} sqrt {x} -2 sqrt {x} +C"]),
+    ('eq', 4, "= int {LEFT ( x ^{{1} over {2}} -x ^{- {1} over {2}} RIGHT ) dx}", "= int {LEFT ( x ^{{1} over {2}} +x ^{- {1} over {2}} RIGHT ) dx}"),
+    ('pdel', 4, r"^\(2\) \$int \{LEFT"), ('pdel', 4, r"=6x \^"), ('pdel', 4, r"=6 sqrt"), ('t', 4, "(3) ", "(2) "),
+    ('eq', 5, "4 ^{2} CDOT {4 ^{x}} over {ln 4} +C= {4 ^{x+2}} over {ln 4} +C", "=4 ^{2} CDOT {4 ^{x}} over {ln 4} +C= {4 ^{x+2}} over {ln 4} +C"),
+    ('eq', 6, "int {LEFT ( 2 ^{x} -1 RIGHT ) `dx}", "int {LEFT ( 2 ^{x} -1 RIGHT ) ^{2} `dx}"),
+    ('eq', 11, "x= {t+1} over {3} ,~ {dx} over {dt} = {1} over {5}", "x= {t+1} over {5} ,~ {dx} over {dt} = {1} over {5}"),
+    ('eq', 11, "= {1} over {5} t ^{{5} over {2}} + {2} over {3} t ^{{3} over {2}} C= {2} over {5} t ^{2} sqrt {t} + {2} over {3} t sqrt {t} +C",
+               "= {2} over {5} t ^{{5} over {2}} + {2} over {3} t ^{{3} over {2}} +C= {2} over {5} t ^{2} sqrt {t} + {2} over {3} t sqrt {t} +C"),
+    ('pans', 12, [" 정답 (1) ", "${1} over {4} (x ^{2} -1) ^{4} +C", "   (2) ", "${1} over {2} e ^{x ^{2}} +C"]),
+    ('eq', 12, "{dx} over {dt} =2x", "{dt} over {dx} =2x", 2),
+    ('pans', 13, [" 정답 (1) ", "${1} over {2} LEFT ( ln x RIGHT ) ^{2} +C", "   (2) ", "$ln LEFT | x ^{2} +5x-1 RIGHT | +C", "   (3) ", "$- ln LEFT | cos `x RIGHT | +C"]),
+    ('prepl', 13, r"^\(1\) ", [["(1) ", "$ln x=t", "로 놓으면 ", "${dt} over {dx} = {1} over {x}", "이므로"]]),
+    ('eq', 13, "int {{sin `x} over {cos `x} `dx} = it - int {{LEFT ( cos `x RIGHT ) '} over {cos `x} dx}", "= int {{sin `x} over {cos `x} `dx} = it - int {{LEFT ( cos `x RIGHT ) '} over {cos `x} dx}"),
+    ('prepl', 14, r"^\(1\) ", [["(1) ", "${x+4} over {x+3} =1+ {1} over {x+3}", "이므로"]]),
+    # 15번 (2): 분자 6
+    ('eq', 15, "{1} over {LEFT ( x - 3 RIGHT ) LEFT ( x + 3 RIGHT ) } = {1} over {x- 3} - {1} over {x + 3}", "{6} over {LEFT ( x-3 RIGHT ) LEFT ( x+3 RIGHT )} = {1} over {x-3} - {1} over {x+3}"),
+    ('eq', 15, "int {{1} over {LEFT ( x - 3 RIGHT ) LEFT ( x + 3 RIGHT )} } dx", "int {{6} over {LEFT ( x-3 RIGHT ) LEFT ( x+3 RIGHT )}} dx"),
+    ('prepl', 16, r"연립하여 풀면", [["따라서 ", "$a+b=3,~-a+b=1", "이므로 두 식을 연립하여 풀면 ", "$a=1,~b=2"]]),
+    ('eqre', 0, r"^(?:boldy=x\^\{n\}|bold\{y=x\^\{n\})$", "bold{y=x^{n}}"), ('eqre', 0, r"^boldn$", "bold{n}"),   # 개념 01·유형 01 제목
+    ('eqre', 20, r"\brm C\b", "C"), ('eqre', 24, r"\brm C\b", "C"), ('eqre', 29, r"\brm C\b", "C"), ('eqre', 34, r"\brm C\b", "C"),
+    ('eq', 27, "= int {LEFT ( 5 - 2 sec ^{2} x RIGHT )} dx = 5x - 5 tan `x + C", "= int {LEFT ( 5 - 2 sec ^{2} x RIGHT )} dx = 5x - 2 tan `x + C"),
+    ('eqre', 30, r"^int \{LEFT \( 2 x \+ 1 RIGHT \)(.*?)`dx = a (.*) \+ C$", r"int {LEFT ( 2x+1 RIGHT )\1`dx} = a \2 + C"),   # 닫는 중괄호 빠짐
+    # 32번: 물음은 2/√(3x+1)인데 풀이가 1/√(3x+1) 것
+    ('pans', 32, [" 정답 ", "$5"]),
+    ('eq', 32, "f LEFT ( x RIGHT ) = int {{2} over {sqrt {3x + 1}} `dx = int {{1} over {sqrt {t}} CDOT {1} over {3}} dt} it",
+               "f LEFT ( x RIGHT ) = int {{2} over {sqrt {3x+1}} `dx} = int {{2} over {sqrt {t}} CDOT {1} over {3}} `dt"),
+    ('eq', 32, "= {1} over {3} int {t ^{- {1} over {2}}} dt = {2} over {3} sqrt {3x + 1} + C", "= {2} over {3} int {t ^{- {1} over {2}}} dt = {4} over {3} sqrt {3x+1} + C"),
+    ('eq', 32, "{2} over {3} + C = 1", "{4} over {3} + C = 1"), ('eq', 32, "THEREFORE ~~C = {1} over {3}", "THEREFORE ~~C = it - {1} over {3}"),
+    ('eq', 32, "f LEFT ( x RIGHT ) = {2} over {3} sqrt {3x + 1} + {1} over {3}", "f LEFT ( x RIGHT ) = {4} over {3} sqrt {3x+1} - {1} over {3}"),
+    ('eq', 32, "f LEFT ( 5 RIGHT ) = 3", "f LEFT ( 5 RIGHT ) = 5"),
+    ('xre', 36, r"(?:<hp:tab [^>]*/>)?……\s*[①②]", ""),
+    ('tre', 40, r"이[ \xa0]때,", "이때,"),
+    ('tre', 40, r"의 최댓값[ \xa0]?$", "의 최댓값을 "), ('tre', 40, r"^, 최솟값[ \xa0]?$", ", 최솟값을 "),
+    # 채점 표시 ①②③(수식) 지움
+    ('xre', 22, MK8, ''),
+    ('xre', 26, MK8, ''),
+    ('xre', 40, MK8, ''),
+    ('xre', 42, MK8, ''),
+    ('xre', 45, MK8, ''),
+    ('eq', 42, "f(x)=e ^{5x} +2", "f(x)=e ^{5x+2}"),
+    ('pans', 44, [" 정답 ", "$- ln 3"]),
+    ('eq', 50, "2e ^{2 pi} + 2 sqrt {2} pi +4", "2e ^{2 pi} + 2 sqrt {2 pi} +4"),
+    ('eq', 50, "= lim _{x- pi} {f(2x)-f(2 pi )} over {2x-2 pi} times 2", "= lim _{x rarrow pi} {f(2x)-f(2 pi )} over {2x-2 pi} times 2"),
+    ('eq', 50, "f prime (2 pi ) =e ^{2 pi} + sqrt {2} pi +2", "f prime (2 pi ) =e ^{2 pi} + sqrt {2 pi} +2"),
+    ('eq', 50, "2 f prime (2 pi ) =2e ^{2 pi} +2 sqrt {2} pi +4", "2 f prime (2 pi ) =2e ^{2 pi} +2 sqrt {2 pi} +4"),
+    ('eqre', 51, r"sqrt \{1\}-x", "sqrt {1-x}"),
+    ('eq', 55, "f left ( {pi} over {2} right ) = {pi} over {2+1}", "f left ( {pi} over {2} right ) = {pi} over {2} +1"),
+    ('t', 54, "는 적분상수)", "는 적분상수이다.)"),
+    ('t', 55, "일 때, ", ", "), ('t', 55, "를 만족시킨다. ", "를 만족시킬 때, "),
+    ('t', 58, "입니다.", "이다."),
+],
 1: [
     ('eq', 2, "a ^{n} = {(-1) ^{n}} over {(-1) ^{2n}}", "a _{n} = {(-1) ^{n}} over {(-1) ^{2n}}"),
     ('eq2t', 3, "("), ('eq2t', 3, ")"), ('eq2t', 4, "("), ('eq2t', 4, ")"),
