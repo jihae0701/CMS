@@ -1506,7 +1506,9 @@ def build_problem(ref):
     elif it.get("src_tag"):
         pr["tag"] = it["src_tag"]
     elif cat.get("key") == "GM":
-        pr["tag"] = "[기출의 미래 %s]" % it.get("code", "")
+        _src = os.path.join(os.path.dirname(os.path.abspath(__file__)), "mi2m", "gm_src.json")   # 찾은 출처(코드 → 출처)
+        _src = json.load(open(_src)) if os.path.exists(_src) else {}
+        pr["tag"] = _src.get(it.get("code", "")) or "[기출의 미래 %s]" % it.get("code", "")
     return pr
 
 
