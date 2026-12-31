@@ -103,7 +103,7 @@ def fix_over(t):
 
 
 gen = types.SimpleNamespace(eq_sizes=eq_sizes, EQ=EQ)
-CLONE = {104, 206, 210, 211, 6, 7, 8}
+CLONE = {104, 206, 210, 211, 6, 7, 8, 9}
 LIKEP = {208: (35, 1), 51: (4, 1)}   # 단원: (미주 번호, 문단 차례) — 그 문단 서식으로 새 풀이 문단(공통수학2 310번: 풀이 없음)      # 새 풀이 문단을 그 자리 문단 서식으로 만드는 단원(미적분Ⅱ 1~4단원은 34/22/58 고정)
 
 ARROW = json.load(open(os.path.join(HERE, "mi2c_arrows.json")))      # 증감표의 곡선 화살표(7단원 5번 표에서)
@@ -944,13 +944,84 @@ FIX = {
     ('eqre', 0, r"TIMES(?=[\dx])", "TIMES "), ('eqre', 0, r"rarrow - ?(inf|INF)\b", r"rarrow it -\1"),
     ('xre', 0, r"(점|함수|최솟값|실수|각각|시각|이때)</hp:t>(<hp:equation)", r"\1 </hp:t>\2"),
 ],
+    9: [      # 2026-12-31, 사용자가 다시 올린 9단원(68문항)
+    # 붙은 글자·글꼴 명령·모양용 글자
+    ('eqre', 0, r"(?<![A-Za-z])(sin|cos|tan)(2?)theta", lambda m: m[1] + " `" + (m[2] + " " if m[2] else "") + "theta"),
+    ('eqre', 0, r"(?<![A-Za-z])(sin|cos)x(dx)?(?![a-z])", lambda m: m[1] + " `x" + (" `dx" if m[2] else "")), ('eqre', 11, r"\blnx\b", "ln `x"),
+    ('eqre', 0, r"\{rm (ln|sin|cos)\} ?`", r"\1 `"), ('eqre', 0, r"\{rm 1\}", "{1}"), ('eqre', 0, r"\{4 rm\}", "{4}"),
+    ('eqre', 25, r"_ ?\{it\}", ""),
+    # 6번: 물음이 두 개로 줄어 정답·풀이도 둘로
+    ('pkeep', 6, list(range(5, 14))), ('pans', 6, [" 정답 (1) ", "$2 sqrt {3} - {2} over {3}", "  (2) ", "$1248"]),
+    ('pset', 6, 1, ["(1) ", "$5-x=t", "로 놓으면 ", "${dt} over {dx} = it -1"]), ('pset', 6, 6, ["(2) ", "$x ^{2} +1=t", "로 놓으면 ", "${dt} over {dx} =2x"]),
+    ('eq', 8, "int _{6} ^{4} {{1} over {t} dx}", "int _{6} ^{4} {{1} over {t} dt}"), ('pset', 8, 8, ["다른 풀이"]), ('pset', 8, 9, ["$(x ^{2} +x+4)'=2x+1", "이므로"]),
+    # 11번 (1): 풀이가 다른 문제((x-1)e^{-x})의 것
+    ('pans', 11, [" 정답 (1) ", "${1} over {4} (e ^{2} -1)", "  (2) ", "$pi -2", "  (3) ", "$1- {2} over {e}"]),
+    ('pset', 11, 1, ["(1) ", "$f(x)=x ^{2} ,~g'(x)=e ^{2x}", "으로 놓으면\n", "$f'(x)=2x,~g(x)= {1} over {2} e ^{2x}", "이므로\n", "$int _{0} ^{1} {x ^{2} e ^{2x}} dx", "\n",
+                     "$= LEFT [ {1} over {2} x ^{2} e ^{2x} RIGHT ] _{0} ^{1} - int _{0} ^{1} {xe ^{2x}} dx", "\n", "$= {1} over {2} e ^{2} - int _{0} ^{1} {xe ^{2x}} dx", " …… ㉠\n",
+                     "$int _{0} ^{1} {xe ^{2x}} dx", "에서\n", "$u(x)=x,~v'(x)=e ^{2x}", "으로 놓으면\n", "$u'(x)=1,~v(x)= {1} over {2} e ^{2x}", "이므로\n", "$int _{0} ^{1} {xe ^{2x}} dx", "\n",
+                     "$= LEFT [ {1} over {2} xe ^{2x} RIGHT ] _{0} ^{1} - {1} over {2} int _{0} ^{1} {e ^{2x}} dx", "\n", "$= {1} over {2} e ^{2} - {1} over {2} LEFT [ {1} over {2} e ^{2x} RIGHT ] _{0} ^{1}", "\n",
+                     "$= {1} over {2} e ^{2} - {1} over {4} (e ^{2} -1)= {1} over {4} (e ^{2} +1)", "\n이것을 ㉠에 대입하면\n",
+                     "$int _{0} ^{1} {x ^{2} e ^{2x}} dx", "\n", "$= {1} over {2} e ^{2} - {1} over {4} (e ^{2} +1)= {1} over {4} (e ^{2} -1)"]),
+    ('t', 14, "에 대해 미분하면", "에 대하여 미분하면"),
+    ('pans', 15, [" 정답 ", "$2"]), ('eq', 15, "0=e-e+k THEREFORE ~~k=0", "0=e-e+k~~ THEREFORE ~~k=0"), ('eq', 50, "0=3+a THEREFORE ~~a= it-3", "0=3+a~~ THEREFORE ~~a= it -3"),
+    ('pset', 16, 1, ["(1) ", "$F'(t)= cos `t", "라 하면"]), ('pset', 17, 1, ["(1) ", "$F'(t)=e ^{t}", "이라 하면"]), ('pset', 17, 5, ["(2) ", "$F'(t)=t ^{2} sin `t", "라 하면"]),
+    ('pans', 18, [" 정답 ", "$e ^{3} -2e ^{2} +2"]), ('eq', 18, "{3x ^{2} -4x + 1} over {x}", "{3x ^{3} -4x ^{2} +1} over {x}"),
+    ('xre', 19, r"(?:<hp:tab [^>]*/>)+…[①②③]", ""), ('xre', 19, r"<hp:lineBreak/></hp:t></hp:run>", "</hp:t></hp:run>"), ('pset', 19, 4, ["                 ", "$= LEFT [ {2} over {3} x ^{{3} over {2}} -2x+2x ^{{1} over {2}} RIGHT ] _{2} ^{4}"]),
+    ('eq', 20, "THEREFORE k= {4} over {3}", "THEREFORE ~~k= {4} over {3}"), ('eq', 21, "{e ^{2x-1}} over", "{e ^{2x} -1} over"), ('xre', 24, r"(?:<hp:tab [^>]*/>)+…[①②③]", ""), ('xre', 24, r"<hp:lineBreak/></hp:t></hp:run>", "</hp:t></hp:run>"),
+    ('pset', 28, 1, ["$x", "는 기함수, ", "$cos `2x", "는 우함수이므로 ", "$x `cos `2x", "는 기함수이다.\n또 ", "$sin `x", "는 기함수이므로\n", "$int _{- {pi} over {2}} ^{{pi} over {2}} {( x `cos `2x+ sin `x) dx} =0"]),
+    ('pset', 29, 1, ["$f(x)= sin `{x} over {2}", "로 놓으면 ", "$f(x)", "는 주기가 ", "$4 pi", "인 주기함수이므로"]),
+    ('pset', 29, 2, ["$int _{a} ^{a+4 pi} {sin `{x} over {2} dx} = int _{0} ^{4 pi} {sin `{x} over {2} dx} = LEFT [ -2 cos `{x} over {2} RIGHT ] _{0} ^{4 pi} = it -2-(-2)=0"]),
+    ('eq', 30, "= {1} over {4} - left (", "= it - {1} over {4} - left ("),
+    # 31번: 물음은 1부터 2까지
+    ('pans', 31, [" 정답 ", "$5"]), ('pset', 31, 2, ["또한 ", "$x=1", "일 때 ", "$t=1", ", ", "$x=2", "일 때 ", "$t=5", "이므로"]),
+    ('pset', 31, 3, ["$int _{1} ^{2} {{2x+1} over {x ^{2} +x-1} dx} = int _{1} ^{5} {{1} over {t} dt} = LEFT [ ln `LEFT | t RIGHT | RIGHT ] _{1} ^{5} = ln `5"]),
+    ('padd', 31, None, [["$THEREFORE ~~k=5"]]),
+    ('eq', 32, "{sqrt {t}} {1} over {2} dt= int _{1} ^{2k-1} {t ^{{1} over {2}} dt}", "{sqrt {t} cdot {1} over {2} dt} = int _{1} ^{2k-1} {{1} over {2} t ^{{1} over {2}} dt}"),
+    ('pset', 34, 8, ["다른 풀이"]), ('pset', 34, 9, ["$(e ^{x} +1)'=e ^{x}", "이므로"]),
+    # 35번: 물음의 지수 속 n은 x의 잘못
+    ('eq', 35, "{e ^{1- sqrt {n}}} over {sqrt {x}}", "{e ^{1- sqrt {x}}} over {sqrt {x}}"), ('mark', 35), ('xre', 35, r"<hp:t>[  ]{5,}</hp:t><hp:t></hp:t>(?=</hp:run><hp:linesegarray)", ""),
+    ('pset', 35, 3, ["또한 ", "$x=1", "일 때 ", "$t=0", ", ", "$x=n", "일 때 ", "$t=1- sqrt {n}", "이므로"]),
+    ('pset', 36, 2, ["또한 ", "$x=0", "일 때 ", "$t=1", ", ", "$x= {pi} over {3}", "일 때 ", "$t= {1} over {2}", "이므로"]), ('eqre', 36, r"\{\} ?\^\{\{pi\} over \{3\}\}", "{pi} over {3}"),
+    ('pset', 37, 5, ["또한 ", "$x=0", "일 때 ", "$t=2", ", ", "$x= {pi} over {2}", "일 때 ", "$t=1", "이므로"]),
+    ('pset', 38, 2, ["또한 ", "$x=0", "일 때 ", "$theta =0", ", ", "$x=1", "일 때 ", "$theta = {pi} over {6}", "이므로"]), ('mark', 38), ('xre', 38, r"<hp:t>[  ]{5,}</hp:t><hp:t></hp:t>(?=</hp:run><hp:linesegarray)", ""), ('eq', 38, "theta -1)d theta", "theta +1)d theta"),
+    ('pset', 39, 2, ["또한 ", "$x=0", "일 때 ", "$theta =0", ", ", "$x= {sqrt {3}} over {2}", "일 때 ", "$theta = {pi} over {3}", "이므로"]),
+    ('pset', 40, 2, ["또한 ", "$x= it -3", "일 때 ", "$theta = it - {pi} over {3}", ", ", "$x=3", "일 때 ", "$theta = {pi} over {3}", "이므로"]),
+    ('eq', 40, "{3+x ^{2} dx} dx", "{3+x ^{2}} dx"), ('eq', 40, "pi right )= {2 sqrt {3}} over {9}", "pi right )= {2 sqrt {3}} over {9} pi"),
+    ('eq', 41, "RIGHT ) RIGHT ] ^{pi}} _{0}", "RIGHT ) RIGHT ] _{0} ^{pi}}"),
+    # 42번: 물음은 e^x sin x인데 풀이는 e^x cos x의 것
+    ('pans', 42, [" 정답 ", "$1"]), ('pset', 42, 1, ["$f(x)= sin `x,~g'(x)=e ^{x}", "으로 놓으면"]), ('pset', 42, 2, ["$f'(x)= cos `x,~g(x)=e ^{x}"]),
+    ('pset', 42, 3, ["$THEREFORE ~~ int _{0} ^{{pi} over {2}} {e ^{x} sin `x `dx} = LEFT [ e ^{x} sin `x RIGHT ] _{0} ^{{pi} over {2}} - int _{0} ^{{pi} over {2}} {e ^{x} cos `x `dx}"]),
+    ('pset', 42, 4, ["                  ", "$=e ^{{pi} over {2}} - int _{0} ^{{pi} over {2}} {e ^{x} cos `x `dx}", "        ", "$CDOTS", "㉠"]),
+    ('pset', 42, 5, ["$int _{0} ^{{pi} over {2}} {e ^{x} cos `x `dx}", "에서 ", "$u(x)= cos `x,~v'(x)=e ^{x}", "으로 놓으면"]), ('pset', 42, 6, ["$u'(x)= it - sin `x,~v(x)=e ^{x}"]),
+    ('pset', 42, 7, ["$THEREFORE ~~ int _{0} ^{{pi} over {2}} {e ^{x} cos `x `dx} = LEFT [ e ^{x} cos `x RIGHT ] _{0} ^{{pi} over {2}} - int _{0} ^{{pi} over {2}} {( -e ^{x} sin `x) dx}"]),
+    ('pset', 42, 8, ["                  ", "$= it -1+ int _{0} ^{{pi} over {2}} {e ^{x} sin `x `dx}", "        ", "$CDOTS", "㉡"]),
+    ('pset', 42, 10, ["$int _{0} ^{{pi} over {2}} {e ^{x} sin `x `dx} =e ^{{pi} over {2}} - LEFT ( -1+ int _{0} ^{{pi} over {2}} {e ^{x} sin `x `dx} RIGHT )"]),
+    ('pset', 42, 11, ["$2 int _{0} ^{{pi} over {2}} {e ^{x} sin `x `dx} =e ^{{pi} over {2}} +1"]),
+    ('pset', 42, 12, ["$THEREFORE ~~ int _{0} ^{{pi} over {2}} {e ^{x} sin `x `dx} = {1} over {2} e ^{{pi} over {2}} + {1} over {2}"]),
+    ('pset', 42, 13, ["따라서 ", "$a= {1} over {2} ,~b= {1} over {2}", "이므로 ", "$a+b=1"]),
+    ('eq', 46, "THEREFORE ~~k= {1} over {e-2}", "THEREFORE ~~k= it - {1} over {e-2}"),
+    ('mark', 47), ('xre', 47, r"<hp:t>[  ]{5,}</hp:t><hp:t></hp:t>(?=</hp:run><hp:linesegarray)", ""), ('t', 47, "를 만족시킬 때, 함수 ", "를 만족시킬 때, "), ('t', 47, "를 구하시오.", "의 값을 구하시오."), ('t', 48, "를 만족시킬 때, 함수 ", "를 만족시킬 때, "),
+    ('pset', 48, 11, ["이므로 ", "${1} over {2} +2k=k~~ THEREFORE ~~k= it - {1} over {2}"]),
+    ('pset', 49, 2, ["$f(x)=( sin `x+ cos `x)+x( cos `x- sin `x)"]),
+    ('pset', 49, 3, ["$THEREFORE ~~f LEFT ( {pi} over {4} RIGHT ) = LEFT ( {sqrt {2}} over {2} + {sqrt {2}} over {2} RIGHT ) + {pi} over {4} LEFT ( {sqrt {2}} over {2} - {sqrt {2}} over {2} RIGHT ) = sqrt {2}"]),
+    ('t', 49, "를 구하시오.", "의 값을 구하시오."), ('t', 50, "를 구하시오. (단, ", "의 값을 구하시오. (단, "), ('t', 49, "모든 실수", "모든 실수 "), ('t', 50, "모든 실수", "모든 실수 "), ('t', 51, "모든 실수", "모든 실수 "),
+    ('t', 50, "를 대입하면", "을 대입하면"), ('t', 53, "또는 ", " 또는 "),
+    ('pset', 54, 2, ["$f'(x)=( e ^{x} -2) ( e ^{x} +2)"]), ('pset', 54, 3, ["$f'(x)=0", "에서 ", "$x= ln `2"]), ('pset', 54, 9, ["$= {3} over {2} -4 ln `2"]), ('pset', 54, 4, ["함수 ", "$f(x)", "의 증가와 감소를 표로 나타내면 다음과 같다."]),
+    ('pset', 54, 6, ["따라서 ", "$f(x)", "는 ", "$x= ln `2", "에서 극소이면서 최소이므로 구하는 최솟값은\n", "$f( ln `2)= int _{0} ^{ln `2} {( e ^{t} -2) ( e ^{t} +2)} dt"]),
+    # 59번 (3): 근호 안은 x-1, (6): 적분 구간이 깨짐
+    ('eqre', 59, r"\{sqrt \{x\} ?- ?1\}", "{sqrt {x-1}}"), ('eq', 59, "int _{06} {{pi} over {e4}}", "int _{0} ^{{pi} over {4}}"), ('eq2t', 59, "㉠"),
+    ('pset', 59, 39, ["$= 1 - sqrt {2} +1=2- sqrt {2}"]),
+    ('t', 61, "아고 하면", "라 하면"),
+    ('pset', 63, 8, ["$= 4 times 3", "  (", "$BECAUSE ~f(0)+f(0)=0", "에서 ", "$f(0)=0", ")"]),
+    ('cellset', 65, 0, {(1, 4): "$-"}), ('eq', 68, "f(t) =2xe", "f(t) dt=2xe"),
+] + [('tre', 0, a, b) for a, b in ((r"([1-9가-힣]?)입니다", r"\1이다"), (r"같습니다", "같다"), (r"가집니다", "가진다"))],
 }
 
 def main(src, out, unit):
     zin = zipfile.ZipFile(src)
     x = zin.read("Contents/section0.xml").decode()
     changed = set()
-    ids = [int(v) for v in re.findall(r'<hp:(?:equation|tbl|pic|container) id="(\d+)"' if unit in (6, 7) else r'<hp:equation id="(\d+)"', x)]
+    ids = [int(v) for v in re.findall(r'<hp:(?:equation|tbl|pic|container) id="(\d+)"' if unit in (6, 7, 9) else r'<hp:equation id="(\d+)"', x)]
     nid = [max(ids) + 1]
 
     def new_eq(sc):
