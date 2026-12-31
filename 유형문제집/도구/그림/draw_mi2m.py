@@ -1245,6 +1245,63 @@ def GM_300():                       # y=f(x)=e^x+x (y절편 1)
     return F.render()
 
 
+# ---- 9단원 정적분
+def G32_984():                      # y=f(x): (0,2)-(1,2)-(2,3)-(4,1)-(5,1)
+    F = Frame((-0.9, 6.3), (-0.7, 4.3), 80, 80, (20, 16, 20, 12)); F.axes()
+    V = [(0, 2), (1, 2), (2, 3), (4, 1), (5, 1)]
+    F.dashed((0, 3), (2, 3)); F.dashed((0, 1), (4, 1))
+    for p in V[1:]:
+        F.dashed(p, (p[0], 0))
+    F.polyline(V)
+    for k in (1, 2, 4, 5):
+        F.lab((k, 0), str(k), "ct", 0, 8)
+    for k in (1, 2, 3):
+        F.lab((0, k), str(k), "rc", -8, 0)
+    F.pt((0, 0), "O", "rt", -6, 6)
+    F.lab((2.6, 2.4), "y=f(x)", "lb", 8, -2)
+    return F.render()
+
+
+def G32_1026():                     # y=f(x): (0,1)-(1,1)-(2,3)-(4,3)
+    F = Frame((-0.8, 5.2), (-0.7, 4.2), 90, 80, (20, 16, 20, 12)); F.axes()
+    V = [(0, 1), (1, 1), (2, 3), (4, 3)]
+    F.dashed((0, 3), (2, 3))
+    for p in V[1:]:
+        F.dashed(p, (p[0], 0))
+    F.polyline(V)
+    for k in (1, 2, 4):
+        F.lab((k, 0), str(k), "ct", 0, 8)
+    for k in (1, 3):
+        F.lab((0, k), str(k), "rc", -8, 0)
+    F.pt((0, 0), "O", "rt", -6, 6)
+    F.lab((3.3, 3), "y=f(x)", "cb", 0, -8)
+    return F.render()
+
+
+def G32_1072():                     # f(x)=1 (x≤0), -x+1 (x>0)
+    F = Frame((-1.35, 2.3), (-1.15, 1.85), 125, 125, (20, 16, 20, 12)); F.axes()
+    F.polyline([(-1.3, 1), (0, 1), (1.95, -0.95)])
+    F.lab((0, 1), "1", "lb", 6, -4)
+    F.lab((1, 0), "1", "rt", -2, 8)
+    F.pt((0, 0), "O", "rt", -6, 6)
+    F.lab((0.5, 0.5), "y=f(x)", "lb", 10, -4)
+    return F.render()
+
+
+def GM_367():                       # 원 C(중심 O, 반지름 2), A(2, 0), B(0, -2), 원 위의 P(x<0), 직선 BP, 선분 PA, AB
+    a = math.radians(164)
+    A, B, P = (2, 0), (0, -2), (2 * math.cos(a), 2 * math.sin(a))
+    F = Frame((-2.9, 2.9), (-2.75, 2.75), 90, 90, (20, 16, 20, 12)); F.axes()
+    circle(F, (0, 0), 2, LN)
+    lines(F, P, A, B)
+    u = (P[0] - B[0], P[1] - B[1])
+    F.seg((B[0] - 0.22 * u[0], B[1] - 0.22 * u[1]), (B[0] + 1.35 * u[0], B[1] + 1.35 * u[1]))
+    F.pt(A, "A", "lt", 6, 6); F.pt(B, "B", "rt", -8, 4); F.pt(P, "P", "rc", -12, 2)
+    F.pt((0, 0), "O", "rt", -6, 6)
+    F.lab((2 * math.cos(math.radians(45)), 2 * math.sin(math.radians(45))), "C", "lb", 6, -4)
+    return F.render()
+
+
 PROB = {
     "mi2p_G11_126.png": G11_126, "mi2p_GM_107.png": GM_107,
     "mi2p_G12_192.png": G12_192, "mi2p_G12_195.png": G12_195, "mi2p_G12_264.png": G12_264, "mi2p_G12_265.png": G12_265,
@@ -1261,6 +1318,7 @@ PROB = {
     "mi2p_G22_618.png": G22_618, "mi2p_G22_629.png": G22_629, "mi2p_SN_103.png": SN_103, "mi2p_GM_231.png": GM_231,
     "mi2p_SN_109.png": SN_109, "mi2p_G23_728.png": G23_728, "mi2p_G23_759.png": G23_759,
     "mi2p_G23_766.png": G23_766, "mi2p_G23_776.png": G23_776, "mi2p_G23_785.png": G23_785, "mi2p_G23_787.png": G23_787, "mi2p_G23_816.png": G23_816, "mi2p_G23_818.png": G23_818, "mi2p_G23_819.png": G23_819, "mi2p_GM_259.png": GM_259, "mi2p_GM_269.png": GM_269, "mi2p_GM_273.png": GM_273, "mi2p_GM_287.png": GM_287, "mi2p_GM_300.png": GM_300,
+    "mi2p_G32_984.png": G32_984, "mi2p_G32_1026.png": G32_1026, "mi2p_G32_1072.png": G32_1072, "mi2p_GM_367.png": GM_367,
 }
 # m 교재(사용자 요청): x축 왼쪽 끝·y축 아래쪽 끝을 AX_MORE px 더 길게 — 보이는 범위로 정해진 끝도, O 글자로 정해진 끝도
 AX_MORE = 30
@@ -1288,7 +1346,8 @@ HAND = {"mi2p_G21_315.png", "mi2p_G21_364.png", "mi2p_G21_389.png", "mi2p_G21_39
         "mi2p_GM_155.png", "mi2p_GM_166.png", "mi2p_GM_179.png",
         "mi2p_G22_577.png", "mi2p_G22_605.png", "mi2p_G22_608.png", "mi2p_G22_613.png", "mi2p_G22_618.png", "mi2p_G22_629.png",
         "mi2p_SN_103.png", "mi2p_GM_231.png", "mi2p_SN_109.png", "mi2p_G23_728.png", "mi2p_G23_759.png",
-        "mi2p_G23_766.png", "mi2p_G23_776.png", "mi2p_G23_785.png", "mi2p_G23_787.png", "mi2p_G23_816.png", "mi2p_G23_818.png", "mi2p_G23_819.png", "mi2p_GM_259.png", "mi2p_GM_269.png", "mi2p_GM_273.png", "mi2p_GM_287.png", "mi2p_GM_300.png"}
+        "mi2p_G23_766.png", "mi2p_G23_776.png", "mi2p_G23_785.png", "mi2p_G23_787.png", "mi2p_G23_816.png", "mi2p_G23_818.png", "mi2p_G23_819.png", "mi2p_GM_259.png", "mi2p_GM_269.png", "mi2p_GM_273.png", "mi2p_GM_287.png", "mi2p_GM_300.png",
+        "mi2p_G32_984.png", "mi2p_G32_1026.png", "mi2p_G32_1072.png", "mi2p_GM_367.png"}
 
 if __name__ == "__main__":
     M.LONG_SIDE = int(M.LONG_SIDE * 1.2)       # m 교재: 그림만 1.2배(글씨 크기는 그대로) — 사용자 요청

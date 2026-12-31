@@ -10,6 +10,11 @@ sys.path.insert(0, HERE)
 from hwp2latex import convert  # noqa
 from playwright.sync_api import sync_playwright
 
+
+def conv(sc):
+    """소문자 int·ln·lim을 LaTeX 명령으로"""
+    return re.sub(r"(?<![\\A-Za-z])(int|ln|lim)(?![A-Za-z])", r"\\\1 ", convert(sc))
+
 SRC, OUT = sys.argv[1:3]
 K = os.environ.get("KATEX_DIR", os.path.join(HERE, "npmk", "node_modules", "katex", "dist"))
 z = zipfile.ZipFile(SRC)
@@ -51,9 +56,9 @@ def inline(el):
                 sc = c.find(HP + "script").text or ""
                 m = re.match(r"\s*(.*?)=\s*pile\{.*\}\s*right\{\s*$", sc, re.S)
                 if m:   # 두 줄 식 왼쪽 칸: 'h(x)= pile{ # # } right{' -> h(x)= 와 두 줄 높이의 왼쪽 중괄호
-                    lx = convert(m.group(1)) + r"=\left\{\rule{0pt}{2.2em}\right."
+                    lx = conv(m.group(1)) + r"=\left\{\rule{0pt}{2.2em}\right."
                 else:
-                    lx = convert(sc)
+                    lx = conv(sc)
                 out.append('<span class="m" data-t="%s"></span>' % html.escape(lx))
             elif t == "tbl":
                 out.append(table(c))

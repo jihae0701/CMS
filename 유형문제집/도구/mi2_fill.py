@@ -81,7 +81,7 @@ PIC_T = re.search(r'<hp:pic\b(?:(?!</hp:pic>).)*?binaryItemIDRef="image8".*?</hp
 
 
 # ---------------------------------------------------------------- 수식
-from eqmeasure import measure  # noqa: E402
+from eqlive import measure  # noqa: E402
 
 CACHE = os.path.join(HERE, "eqcache.json")
 EQ = json.load(open(CACHE)) if os.path.exists(CACHE) else {}
@@ -658,10 +658,119 @@ def gm_math(segs):
     return out
 
 
+def loose(a, s, b):
+    """글 a를 s에서 찾아 b로 한 번 바꿈. 그대로 없으면 빈칸·`·pile{#}을 무시하고 찾음. 없으면 None"""
+    if a in s:
+        return s.replace(a, b, 1)
+    toks = [c for c in a if c not in " `"]
+    if len(toks) < 4:
+        return None
+    m = re.search(r"(?:[\s`]|pile\s*\{\s*#\s*\})*".join(map(re.escape, toks)), s)
+    return s[:m.start()] + b + s[m.end():] if m else None
+
+
+def join_ln(out):
+    """'…, ln ' + '$2$' → '$ln 2$'"""
+    for a, b in zip(out, out[1:]):
+        if a[0] == "t" and b[0] == "e" and re.search(r"(^|[^A-Za-z])ln\s*$", a[1]) and re.match(r"\s*\d+\s*$", b[1]):
+            a[1] = re.sub(r"ln\s*$", "", a[1]); b[1] = "ln `" + b[1].strip()
+
+
+def cases_amp(sc):
+    """cases{식 (범위)#식 (범위)}에 '&'가 없으면 범위 앞에 넣음"""
+    m = re.search(r"cases\s*\{", sc)
+    if not m or "&" in sc:
+        return sc
+    i, d = m.end(), 1
+    j = i
+    while j < len(sc) and d:
+        d += {"{": 1, "}": -1}.get(sc[j], 0); j += 1
+    if d:                                     # 닫는 중괄호가 빠진 원본
+        sc += "}" * d; j = len(sc)
+    rows = sc[i:j - 1].split("#")
+    new = [re.sub(r"[\s`~]*(\([^()]*(?:LEQ|GEQ|leq|geq|le|ge|<|>)[^()]*\))[\s`~]*$", r"&\1", r) for r in rows]
+    return sc[:i] + "#".join(new) + sc[j - 1:] if all("&" in r for r in new) else sc
+
+
+def split_dollar(ps):
+    """rep·srep로 들어간 '$'에서 글자와 수식을 나눔"""
+    for q in ps:
+        if "segs" in q:
+            out = []
+            for g in q["segs"]:
+                if g[0] in ("t", "e") and "$" in g[1]:
+                    k = 0 if g[0] == "t" else 1
+                    out += [["e" if (i + k) % 2 else "t", x] for i, x in enumerate(g[1].split("$")) if x]
+                else:
+                    if g[0] == "box":
+                        split_dollar(g[1])
+                    elif g[0] == "tbl":
+                        for r in g[1]:
+                            for c in r:
+                                split_dollar(c)
+                    out.append(g)
+            q["segs"] = out
+
+
+HEAD_E = re.compile(r"^\s*LEFT\s*\(\s*(\d)\s*RIGHT\s*\)[\s`]*(?=\S)")
+
+
+def pre_fix(it, key):
+    """9단원부터(s 파일에 PIC_TEXT·SUBHEAD가 있을 때): 원본 표지 그림(TIP·다른 풀이·빈출)을 글자로, '$LEFT ( 1 RIGHT ) …$' 머리를 글자 '(1)'로"""
+    pt = {k.split(":")[1]: v for k, v in getattr(SP, "PIC_TEXT", {}).items() if k.split(":")[0] == key}
+    sub = getattr(SP, "SUBHEAD", False)
+    if not pt and not sub:
+        return it
+
+    def seg(g):
+        if g and g[0] == "pic" and g[1] in pt:
+            return [["t", pt[g[1]]]] if pt[g[1]] else []
+        if sub and g and g[0] == "e":
+            m = HEAD_E.match(g[1])
+            if m:
+                return [["t", "(%s) " % m.group(1)], ["e", g[1][m.end():]]]
+        return [walk(g)]
+
+    def walk(x):
+        if isinstance(x, dict):
+            return {k: (segs(v) if k == "segs" else walk(v)) for k, v in x.items()}
+        if isinstance(x, (list, tuple)):
+            return [walk(y) for y in x]
+        return x
+
+    def segs(v):
+        out = [h for g in v for h in seg(g)]
+        if sub:
+            for g in out:
+                if g[0] == "t":
+                    g[1] = g[1].replace("미분 가능", "미분가능")
+                elif g[0] == "e":
+                    g[1] = re.sub(r"(?<=[0-9A-Za-z)}])(RIGHT|right)(?![a-z])", r" \1", g[1])   # '+1RIGHT }' 붙은 명령
+                    g[1] = re.sub(r"(?<=[0-9])(LEQ|GEQ)(?![a-zA-Z])", r" \1", g[1])
+                    if "cases" in g[1]:
+                        g[1] = cases_amp(g[1])
+        join_ln(out)
+        return [g for g in out if not (g[0] == "t" and g[1] == "")]
+    it = dict(it)
+    for k in ("stem", "sol"):
+        it[k] = [dict(q, segs=segs(q["segs"])) if "segs" in q else q for q in it[k]]
+    an = []
+    for g in it["ans"]:
+        if sub and g[0] == "e" and re.search(r"LEFT\s*\(\s*\d\s*RIGHT\s*\)", g[1]) and HEAD_E.match(g[1]):
+            for piece in re.split(r"[~`\s]*(?=LEFT\s*\(\s*\d\s*RIGHT\s*\))", g[1]):
+                m = HEAD_E.match(piece)
+                if m:
+                    an += [["t", ("    " if an else "") + "(%s) " % m.group(1)], ["e", piece[m.end():].strip("~` ")]]
+        else:
+            an.append(g)
+    it["ans"] = an
+    return it
+
+
 def get(ref):
     c, n = ref.split(":")
     cat = cat_of(c)
-    it = dict(cat["by"][int(n)])
+    it = pre_fix(dict(cat["by"][int(n)]), c)
     if cat.get("kind") == "sn":            # 대표 기출: '[3점][25대수능_미적분#25]' → 번호 옆 출처, 끝의 다음 강 제목 문단 빼기
         st = [q for q in it["stem"] if plain(q["segs"]).strip() or any(g and g[0] in ("pic", "tbl", "box") for g in q["segs"])]   # 그림만 있는 문단은 남김
         if st and re.fullmatch(r"\d+\s+[가-힣 ]+", plain(st[-1]["segs"]).strip()):
@@ -704,6 +813,9 @@ def get(ref):
     if cat.get("kind") == "gm":                       # 기출의 미래: 글 속 숫자·좌표를 수식으로
         it["stem"] = [dict(q, segs=gm_math(q["segs"])) for q in it["stem"]]
         it["sol"] = [dict(q, segs=gm_math(q["segs"])) for q in it["sol"]]
+        if getattr(SP, "SUBHEAD", False):
+            for q in it["stem"] + it["sol"]:
+                join_ln(q["segs"])
         a0 = "".join(g[1] for g in it["ans"] if g[0] == "t").strip()
         if not it.get("choices") and all(g[0] == "t" for g in it["ans"]) and re.fullmatch(r"-?\d+(\.\d+)?", a0):
             it["ans"] = [["e", a0]]
@@ -1297,7 +1409,15 @@ def build_problem(ref):
             if done:
                 break
         if not done:
+            for q in pr["stem"] + ([{"segs": x} for x in (pr["bogi"] or [])]) + [{"segs": [g]} for g in pr["boxes"]]:
+                for s in deep(q["segs"]):
+                    if s[0] == "e" and loose(a, s[1], b) is not None:
+                        s[1] = loose(a, s[1], b); done = True; break
+                if done:
+                    break
+        if not done:
             LOG.append("바꿀 글 없음 %s: %s" % (it["id"], a))
+    split_dollar(pr["stem"] + [{"segs": [g]} for g in pr["boxes"]])
     if opts.get("sol_from"):  # 이 글이 든 문단 앞 풀이 문단(머리말·전략 등) 빼기
         ks = [i for i, q in enumerate(pr["sol"]) if opts["sol_from"].replace(" ", "") in "".join(g[1] for g in q["segs"] if g[0] in ("t", "e")).replace(" ", "")]
         if ks:
@@ -1326,6 +1446,20 @@ def build_problem(ref):
     if opts.get("sol_nopic"):  # 풀이 글 속 작은 표지 그림 빼기
         for q in pr["sol"]:
             q["segs"] = [g for g in q["segs"] if g[0] != "pic"]
+    for h in opts.get("sol_split", []):  # 풀이 문단이 이 글에서 이어 붙은 곳을 나눔
+        for i, q in enumerate(pr["sol"]):
+            k = next((k for k, g in enumerate(q["segs"]) if k and g[0] == "t" and g[1].strip() == h.strip()), None)
+            if k:
+                pr["sol"][i:i + 1] = [{"segs": q["segs"][:k]}, {"segs": q["segs"][k:]}]
+                break
+        else:
+            LOG.append("sol_split 못 찾음 %s: %s" % (it["id"], h))
+    if "sol_box" in opts:  # 표에 든 풀이 보충(TIP)을 이 글 문단들로 바꿈(없애려면 [])
+        k = next((i for i, q in enumerate(pr["sol"]) if any(g[0] == "tbl" for g in q["segs"])), None)
+        if k is None:
+            LOG.append("sol_box 못 찾음 %s" % it["id"])
+        else:
+            pr["sol"][k:k + 1] = [{"segs": head_segs(h)} for h in opts["sol_box"]]
     for a, b in opts.get("srep", []):  # 풀이 글 고치기: 통째로 같은 조각을 먼저, 없으면 일부(표·상자 안까지)
         segs = [g for q in pr["sol"] for g in deep(q["segs"])] + [g for g in pr["ans"]]
         hit = [g for g in segs if g[0] in ("t", "e") and g[1].strip() == a.strip()] or \
@@ -1333,7 +1467,12 @@ def build_problem(ref):
         if hit:
             hit[0][1] = hit[0][1].replace(a, b, 1)
         else:
-            LOG.append("바꿀 풀이 글 없음 %s: %s" % (it["id"], a))
+            g = next((g for g in segs if g[0] == "e" and loose(a, g[1], b) is not None), None)
+            if g is not None:
+                g[1] = loose(a, g[1], b)
+            else:
+                LOG.append("바꿀 풀이 글 없음 %s: %s" % (it["id"], a))
+    split_dollar(pr["sol"])
     # 기출의 미래 해설의 풀이 팁(사용자 요청 '아예 삭제'): '{정답 공식 …}'·'{풀이 전략}' 부분과 '{문제 풀이}' 머리, '[STEP k] …' 머리줄을 뺌
     _tx = ["".join(g[1] for g in q["segs"] if g[0] in ("t", "e")).replace(" ", "") for q in pr["sol"]]
     if any(t.startswith(("{정답공식", "{풀이전략}")) for t in _tx):
