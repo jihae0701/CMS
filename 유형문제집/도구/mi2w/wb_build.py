@@ -19,7 +19,18 @@ src = open(os.path.join(ROOT, "도구", "m1w_build.py"), encoding="utf-8").read(
 G = {"re": re, "html": html}
 exec(src[src.index("EQ_TPL = ("):src.index("# ---------------------------------------------------------------- 틀")], G)
 G["EQID"][0] = 2710000000
-runs_of = lambda s: G["runs_of"](tx(s))
+BGR = [None]                                                               # 문장 속 '보 기' 도형(확정본의 것)
+
+
+def runs_of(s):
+    return bg().join(G["runs_of"](tx(q)) for q in s.split("[보기]")) if "[보기]" in s else G["runs_of"](tx(s))
+
+
+def bg():
+    r = re.sub(r'(<hp:rect id=")\d+', lambda q: q[1] + nid(), BGR[0], count=1); r = re.sub(r'instid="\d+"', lambda q: 'instid="%s"' % nid(), r)
+    return re.sub(r'zOrder="\d+"', lambda q: 'zOrder="%d"' % (Z.__setitem__(0, Z[0] + 1) or Z[0]), r)
+
+
 NID = [3820000000]; NEWBIN = []; ENO = [0]; Z = [10000]
 
 
@@ -36,7 +47,7 @@ def load(u):
 z = zipfile.ZipFile(TPL); files = {n: z.read(n) for n in z.namelist()}; NAMES = z.namelist()
 NU = len(SEL)
 drop = [n for n in NAMES if (re.match(r"Contents/section(\d+)\.xml$", n) and int(re.search(r"\d+", n)[0]) >= NU) or (re.match(r"Contents/masterpage(\d+)\.xml$", n) and int(re.search(r"\d+", n)[0]) >= 2 * NU)
-        or n.startswith("BinData/")]
+        or (n.startswith("BinData/") and n != "BinData/image2.jpg")]        # image2 = 보기 상자의 제목 그림
 hpf = files["Contents/content.hpf"].decode()
 for n in drop:
     del files[n]
@@ -75,6 +86,7 @@ autonum = re.search(r'<hp:ctrl><hp:autoNum num="\d+" numType="ENDNOTE">.*?</hp:c
 noen = lambda s: re.sub(r"<hp:endNote .*?</hp:endNote>", "", s, flags=re.S)
 BOX = strip(re.search(r"<hp:tbl .*?</hp:tbl>", noen(s6), re.S)[0])
 BOGI = strip(re.search(r"<hp:tbl .*?</hp:tbl>", noen(sec0), re.S)[0]); assert 'colCnt="5"' in BOGI
+BGR[0] = strip(re.search(r"<hp:rect .*?</hp:rect>", noen(sec0), re.S)[0]); assert re.sub(r"<[^>]+>", "", BGR[0]).startswith("보 기")
 
 
 def para(pp, inner, cp="24", extra=""):
@@ -154,6 +166,8 @@ for j, u in enumerate(SEL):
     # 구역 정의는 첫 문항 문단 앞에 붙임(확정본과 같은 꼴)
     p0 = body[0]; sec_run = re.search(r"<hp:run .*", f, re.S)[0]; body[0] = re.sub(r"^(<hp:p [^>]*>)", lambda q: q[1] + sec_run, p0, count=1)
     files["Contents/section%d.xml" % j] = (head_xml + "".join(body) + "</hs:sec>").encode()
+if not any(pr.get("bogi") for u in SEL for pr in load(u)):
+    del files["BinData/image2.jpg"]; NAMES.remove("BinData/image2.jpg"); hpf = re.sub(r'<opf:item id="image2"[^>]*/>', "", hpf)
 if NEWBIN:
     hpf = hpf.replace("</opf:manifest>", "".join('<opf:item id="%s" href="%s" media-type="image/png" isEmbeded="1"/>' % (iid, p) for p, d, iid in NEWBIN) + "</opf:manifest>", 1)
     for p, d, iid in NEWBIN: files[p] = d; NAMES.append(p)

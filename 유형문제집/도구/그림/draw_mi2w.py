@@ -208,6 +208,78 @@ def u5a():                          # y=f(x), y=x, f(β)=α, f(γ)=β
     return F.render()
 
 
+def u7a():                          # 사분원, OP와 AB의 교점 Q
+    t = 0.95; P = (math.cos(t), math.sin(t)); k = P[0] + P[1]; Q = (P[0] / k, P[1] / k)
+    F = M.Frame((-0.2, 1.25), (-0.2, 1.25), 290, 290, (40, 20, 30, 40)); F.axes()
+    arc(F, (0, 0), 1, 0, PI / 2); lines(F, (1, 0), (0, 1)); lines(F, (0, 0), P); dot(F, P, 3.4); dot(F, Q, 3.4)
+    F.pt((0, 0), "O", "rt", -6, 6); F.pt((1, 0), "A", "lt", 2, 8); F.pt((0, 1), "B", "rc", -8, 0); F.pt(P, "P", "lb", 6, -4); F.pt(Q, "Q", "lc", 16, -6)
+    return F.render()
+
+
+def u7b():                          # 중심 A(2,0), 반지름 2인 원, PQ=1
+    t = 0.52; d = (math.cos(t), math.sin(t)); q = 4 * d[0]; Q = (q * d[0], q * d[1]); P = ((q - 1) * d[0], (q - 1) * d[1])
+    F = M.Frame((-0.7, 4.9), (-2.4, 2.7), 82, 82, (40, 20, 30, 30)); F.axes(); arc(F, (2, 0), 2, 0, 2 * PI)
+    lines(F, (0, 0), Q); dot(F, P, 3.6); dot(F, Q, 3.6); dot(F, (2, 0), 3.6)
+    ang(F, (0, 0), (2, 0), Q, r"\theta", r=46, far=22)
+    F.pt((0, 0), "O", "rt", -8, 6); F.pt((2, 0), "A", "ct", 0, 8); F.pt(P, "P", "rb", -4, -6); F.pt(Q, "Q", "lb", 8, -2); F.lab(((P[0] + Q[0]) / 2, (P[1] + Q[1]) / 2), "1", "lt", 6, 4)
+    return F.render()
+
+
+def u7c():                          # y=ln 2x, y=2
+    f = lambda x: math.log(2 * x); a = 1.05
+    F = M.Frame((-0.6, 4.8), (-0.9, 2.9), 92, 92, (40, 20, 30, 30)); A, B = (a, f(a)), (a, 2); F.poly([(0, 0), A, B], "#dcdcdc"); F.axes()
+    graph(F, f, 0.22, 4.5); F.seg((-0.4, 2), (4.5, 2)); lines(F, (0, 0), A, B, (0, 0)); F.seg((a, -0.5), (a, 2.6))
+    F.pt((0, 0), "O", "rt", -6, 6); F.pt(A, "A", "lt", 8, 2); F.pt(B, "B", "lb", 8, -4); F.lab((4.5, 2), "y=2", "lc", 8, 6); F.lab((4.5, f(4.5)), r"y=\ln 2x", "lb", 6, 0)
+    return F.render()
+
+
+def u9a():                          # 반지름 4인 원, ∠PAB=θ, Q(0,4cosθ), R=Q에서 BP에 내린 수선의 발 (모눈 단위 = 반지름)
+    th = 1.02; q = math.cos(th); A, B = (1, 0), (0, -1); a = -PI / 2 - 2 * th; P = (math.cos(a), math.sin(a)); Q = (0, q)
+    d = (P[0] - B[0], P[1] - B[1]); n = d[0] ** 2 + d[1] ** 2; k = ((Q[0] - B[0]) * d[0] + (Q[1] - B[1]) * d[1]) / n; R = (B[0] + k * d[0], B[1] + k * d[1])
+    F = M.Frame((-1.45, 1.55), (-1.4, 1.45), 200, 200, (30, 20, 30, 30)); F.axes(); arc(F, (0, 0), 1, 0, 2 * PI)
+    lines(F, A, B, P, A); lines(F, Q, R); M.right_mark(F, R, Q, B, 0.09)
+    for x in (A, B, P, Q, R): dot(F, x, 3.2)
+    ang(F, A, P, B, r"\theta", r=32, far=20); F.pt((0, 0), "O", "lt", 6, 6)
+    F.pt(A, "A", "lb", 6, -4); F.pt(B, "B", "rt", -6, 6); F.pt(P, "P", "rb", -6, -4); F.pt(Q, "Q", "lb", 8, -2); F.pt(R, "R", "rc", -8, -10)
+    return F.render()
+
+
+def u10a():                         # x절편 0, 4, 9 — A, B
+    f = lambda x: 0.115 * x * (x - 4) * (x - 9) * (1 if x < 4 else .62)
+    F = M.Frame((-1.4, 11.2), (-3.0, 4.2), 52, 52, (40, 20, 30, 30))
+    F.poly([(i * .05, f(i * .05)) for i in range(81)], "#dcdcdc"); F.poly([(4 + i * .05, f(4 + i * .05)) for i in range(101)], "#dcdcdc"); F.axes()
+    graph(F, f, -0.45, 10.0)
+    F.pt((0, 0), "O", "rt", -6, 6); F.pt((4, 0), "4", "rt", -4, 8); F.pt((9, 0), "9", "lt", 8, 8); F.lab((1.7, 1.1), "A", "cc"); F.lab((6.8, -0.9), "B", "cc"); F.lab((10.0, f(10.0)), "y=f(x)", "rc", -12, 0)
+    return F.render()
+
+
+def u10b():                         # y=2 sin(πx/4), y=k
+    f = lambda x: 2 * math.sin(PI * x / 4); k = 4 / PI; a = 4 / PI * math.asin(k / 2)
+    F = M.Frame((-0.9, 5.4), (-0.8, 2.9), 90, 90, (40, 20, 30, 30))
+    F.poly([(0, 0)] + [(a * i / 40, f(a * i / 40)) for i in range(41)] + [(0, k)], "#dcdcdc"); F.poly([(a + (4 - 2 * a) * i / 60, f(a + (4 - 2 * a) * i / 60)) for i in range(61)], "#dcdcdc"); F.axes()
+    graph(F, f, 0, 4); F.seg((-0.35, k), (4.7, k)); F.lab((4.7, k), "y=k", "lc", 8, 0)
+    F.pt((0, 0), "O", "rt", -6, 6); F.pt((4, 0), "4", "ct", 0, 8); F.lab((0.27, 0.93), "S_1", "cc"); F.lab((2, 1.6), "S_2", "cc"); F.lab((2.75, 1.95), r"y=2\sin\frac{\pi}{4}x", "lb", 4, 0)
+    return F.render()
+
+
+def u10c():                         # 지름 6인 반원을 n등분
+    n = 9; P = lambda k: (-3 * math.cos(k * PI / n), 3 * math.sin(k * PI / n))
+    F = M.Frame((-3.6, 3.9), (-0.9, 3.6), 78, 78, (40, 20, 40, 40)); F.poly([(-3, 0), P(6), (3, 0)], "#dcdcdc")
+    arc(F, (0, 0), 3, 0, PI); lines(F, (-3, 0), P(6), (3, 0), (-3, 0))
+    for k in (1, 2, 6, 8): dot(F, P(k), 3.6)
+    F.pt((-3, 0), "A", "rt", -4, 4); F.pt((3, 0), "B", "lt", 4, 4); F.lab(P(1), r"\mathrm{P}_1", "rc", -8, 0); F.lab(P(2), r"\mathrm{P}_2", "rb", -6, -2); F.lab(P(6), r"\mathrm{P}_k", "lb", 2, -6); F.lab(P(8), r"\mathrm{P}_{n-1}", "lc", 8, 0)
+    F.lab((-1.45, 3.05), r"\cdots", "cc"); F.lab((2.72, 2.1), r"\cdots", "cc"); dims(F, (-3, 0), (3, 0), "6", (0, 1), 0.14)
+    return F.render()
+
+
+def u10d():                         # y=e^{2x} 위의 점 A_k 에서의 접선과 수직인 직선(축척은 개형)
+    f = lambda x: math.exp(0.9 * x); a = 0.55; m = 0.9 * f(a); p = a + f(a) * m
+    F = M.Frame((-1.7, p + 0.95), (-1.0, 3.9), 88, 88, (40, 20, 30, 30)); F.axes(); A = (a, f(a))
+    graph(F, f, -1.4, 1.35); F.seg((-0.95, f(a) + m * (-0.95 - a)), (1.35, f(a) + m * (1.35 - a))); F.seg((-0.6, f(a) + (0.6 + a) / m), (p + 0.45, -0.45 / m)); F.dashed((a, 0), A); dot(F, A, 3.6); M.right_mark(F, A, (1.35, f(a) + m * (1.35 - a)), (p, 0), 0.14)
+    F.pt((0, 0), "O", "rt", -6, 6); F.lab(A, r"\mathrm{A}_k", "lc", 26, 2); F.lab((p, 0), r"\mathrm{P}_k", "rt", -6, 8); F.lab((a, 0), r"\frac{k}{n}", "ct", 0, 8); F.lab((1.35, f(1.35)), "y=e^{2x}", "lc", 8, -2); F.lab((1.35, f(a) + m * (1.35 - a)), "l_k", "lc", 8, 0)
+    return F.render()
+
+
 FIG = {k: v for k, v in list(globals().items()) if k[0] == "u" and k[1:2].isdigit() and callable(v)}
 SCALE = {"u2b": 1.3, "u1b": 1.15, "u4e": 1.1}
 _init = M.Frame.__init__
