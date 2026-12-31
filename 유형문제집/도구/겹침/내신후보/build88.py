@@ -252,6 +252,9 @@ if u==4:   # 34번(옛 36): 원본에 비어 있던 오른쪽 그림 자리에 �
     for k,v in dict(treatAsChar='0',flowWithText='1',allowOverlap='0',vertRelTo='PARA',horzRelTo='PARA',vertAlign='TOP',horzAlign='RIGHT',vertOffset='0',horzOffset='0').items(): ps_.set(k,v)
     om=q.find(H+'outMargin'); om.set('left','850'); om.set('top','0'); om.set('bottom','0')
     r0=[r for r in G[36][0].findall(H+'run') if r.find('.//'+H+'endNote') is None][0]; r0.insert(0,q); print('34번 그림',dict(q.find(H+'sz').attrib))
+    for p in G[35]:      # 옛 34번 그림은 33번 쪽 문단에 붙어 있었다(글자 P·A·H·B) → 겹치지 않게 뺀다
+        for c in list(p.iter(H+'container')):
+            if c.find(H+'pos') is not None and sorted(re.findall(r'rm ([A-Z])',' '.join(x.text or '' for x in c.iter(H+'script'))))==['A','B','H','P']: c.getparent().remove(c); print('옛 34번 그림 뺌')
 if u==9:   # 계승 뒤의 등호가 ≠로 찍히던 원래 식
     for x in root.iter(H+'script'):
         t=re.sub(r'(\d!)=(?=\d)',r'\1 =',x.text or '')
