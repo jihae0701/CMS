@@ -1,11 +1,11 @@
 # -*- coding: utf-8 -*-
 """CLIMATH(C) 확률과 통계 앞표지: 오른쪽 배경(하늘 → 보라)의 아래쪽 명도를 조금 높임 (사용자 '확통 오른쪽 배경 아래 명도 조금 높이기').
-python climath_cover_c_prob_black.py <표지> → python climath_cover_c_prob_light.py <들어갈 그림> <나갈 그림> [맨 아래에서 높일 명도 L=5]
+python climath_cover_c_prob_black.py <표지> → python climath_cover_c_prob_light.py <들어갈 그림> <나갈 그림> [맨 아래에서 높일 명도 L=8]
 줄마다 배경색을 재고(오른쪽 끝 칸) Lab의 L만 y 800부터 아래로 갈수록 더 높임. 글자·선·삼각형·왼쪽과 만나는 점은 배경이 섞인 만큼만 바꿈."""
 import sys
 import numpy as np, cv2
 from PIL import Image
-im = Image.open(sys.argv[1]); a = np.asarray(im.convert("RGB")).astype(float); DL = float(sys.argv[3]) if len(sys.argv) > 3 else 5.0
+im = Image.open(sys.argv[1]); a = np.asarray(im.convert("RGB")).astype(float); DL = float(sys.argv[3]) if len(sys.argv) > 3 else 8.0
 Y0, Y1, X0 = 266, 1664, 738; H = a[Y0:Y1, X0:]; bg = np.median(a[Y0:Y1, 1400:1470], 1)
 lab = cv2.cvtColor((bg[None] / 255).astype(np.float32), cv2.COLOR_RGB2LAB); y = np.arange(Y0, Y1); t = np.clip((y - 800) / (1663 - 800), 0, 1); s = t * t * (3 - 2 * t)
 lab2 = lab.copy(); lab2[0, :, 0] += DL * s; d = (cv2.cvtColor(lab2, cv2.COLOR_LAB2RGB) * 255 - cv2.cvtColor(lab, cv2.COLOR_LAB2RGB) * 255)[0][:, None]
