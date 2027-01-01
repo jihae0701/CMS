@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""CLIMATH(m) 확률과 통계 앞표지 시안 (2027-01-01): python climath_cover_m_prob.py <표지 폴더> <물결|노을|달|도넛1|도넛2|도넛눕1|도넛눕2|도넛결1|도넛결2|도넛결3|원본1|원본2|유리모음1|유리모음2|유리자리1|유리자리2|유리흰|유리한방울|유리두방울|유리세움|유리옮김1|유리옮김2|유리확정|유리더1|유리더2|유리돌림1|유리돌림2|유리올림1|유리올림2|유리정면1|유리정면2|유리노랑1|유리노랑2|유리노랑3|업1|업2|업3|합1|합2|부숨1|부숨2|부숨3|부숨4|부숨5|부숨6|부숨7|부숨8|도넛뺌|펼침|확정>
+"""CLIMATH(m) 확률과 통계 앞표지 시안 (2027-01-01): python climath_cover_m_prob.py <표지 폴더> <물결|노을|달|도넛1|도넛2|도넛눕1|도넛눕2|도넛결1|도넛결2|도넛결3|원본1|원본2|유리모음1|유리모음2|유리자리1|유리자리2|유리흰|유리한방울|유리두방울|유리세움|유리옮김1|유리옮김2|유리확정|유리더1|유리더2|유리돌림1|유리돌림2|유리올림1|유리올림2|유리정면1|유리정면2|유리노랑1|유리노랑2|유리노랑3|업1|업2|업3|합1|합2|부숨1|부숨2|부숨3|부숨4|부숨5|부숨6|부숨7|부숨8|부숨9|부숨10|부숨11|도넛뺌|펼침|확정>
 보관해 둔 시안 셋(climath_cover_m_mi2_b.py)의 그림은 그대로, 제목만 '확률과 통계'로. 제목 글자는 C 확률과 통계 앞표지의 흰 글자를 떼어 씀 → 시안/CLIMATH_m_확률과통계_앞표지_시안<종류>.png"""
 import os, sys
 HERE1 = os.path.dirname(os.path.abspath(__file__)); K1 = sys.argv[2]
@@ -136,7 +136,7 @@ def cover(band):
     im = over(im, LO, (255, 255, 255)); im = over(im, L, (4, 5, 6)); im = over(im, mm, WHITE); im = over(im, WO, BLACK); im = over(im, word_a, WHITE); title_lines(im); return im
 BG5 = [(0, C(30, 56, 132)), (.30, C(40, 72, 152)), (.60, C(50, 80, 156)), (.78, C(84, 94, 146)), (.90, C(134, 112, 132)), (1, C(180, 136, 118))]      # 업그레이드 바탕: 위는 더 깊은 파랑, 아래는 맑은 살구빛 갈색
 BG6 = [(0, C(30, 56, 132)), (.28, C(40, 72, 152)), (.47, C(50, 80, 156)), (.64, C(84, 94, 146)), (.78, C(134, 112, 132)), (.91, C(178, 135, 118)), (1, C(192, 143, 114))]      # BG5에서 아래 주황 영역을 위로 넓힘
-SX, SY, SR, SA = (872, 882, 350, 70) if K1 == "부숨7" else (836, 882, 319, 70) if K1 == "부숨8" else (872, 882, 319, 70) if K1.startswith(("합", "부숨")) else (938, 882, 319, 30)      # 노란 원 자리·반지름·스며드는 방향
+SX, SY, SR, SA = (872, 882, 350, 70) if K1 in ("부숨7", "부숨9", "부숨11") else (836, 882, 319, 70) if K1 in ("부숨8", "부숨10") else (872, 882, 319, 70) if K1.startswith(("합", "부숨")) else (938, 882, 319, 30)      # 노란 원 자리·반지름·스며드는 방향
 def warm(): return np.exp(-(np.maximum(np.hypot(X - SX, Yb - SY) - SR * .55, 0) / 190) ** 2)                     # 노란 원에 가까울수록 1
 def cdots(im, P, rad, al, Z=3, hot=C(255, 226, 150), cold=C(226, 232, 250)):
     """점무늬: 노란 원 가까이의 점은 노란빛을 받음"""
@@ -180,6 +180,11 @@ def broken(b, far=400, cut=.40, sp=6.4, big=4.7, seed=5, Z=3, cols=None, rim=C(2
     for q in o:
         if -8 < px[q] < W + 8 and BY0 - 8 < py[q] < BY1 + 8: cv2.circle(m, (round(px[q] * Z * 8), round((py[q] - BY0) * Z * 8)), round(rd_[q] * Z * 8), float(al[q]), -1, cv2.LINE_8, 3)
     A = np.maximum(cv2.resize(m, (W, h), interpolation=cv2.INTER_AREA), np.clip(SR - d + .5, 0, 1) * (te < cut))[..., None]; print("꽉 찬 넓이", round(float(((d < SR) & (te < cut)).sum() / (d < SR).sum()), 2)); return b * (1 - A) + c * A
+def clear(b0):
+    """맑은 반투명: 그냥 90%로 겹치면 파랑이 섞여 겨자색이 되므로 색은 맑게 두고(조금 밝게) 뒤의 점무늬가 원 속에서 흰빛으로 은은히 비침"""
+    OR2 = [(0, C(255, 150, 62)), (.22, C(255, 172, 68)), (.50, C(255, 200, 78)), (.78, C(255, 214, 98)), (1, C(255, 212, 102))]; b = paper(b0, OR2, 10.5); b = b0 + (b - b0) * .97
+    a = np.radians(SA); U = ((X - SX) * np.cos(a) + (Yb - SY) * np.sin(a)) / SR; V = (-(X - SX) * np.sin(a) + (Yb - SY) * np.cos(a)) / SR; D = (np.clip(SR - np.hypot(X - SX, Yb - SY) + .5, 0, 1) * ((U + 1) / 2 + .15 * V ** 2 < .74))[..., None]
+    P, rd_, al = wave(1.0); z = np.zeros_like(b); m = np.clip(cdots(z, P, rd_, al).max(-1, keepdims=True) / C(255, 255, 255).max(), 0, 1); return b + (C(255, 250, 232) - b) * m * D * .85
 def paper(b, cols, sp=11.0, far=300, cut=.74, bow=.15, seed=5, Z=3):
     """broken과 같은 꽉 찬 원인데 네모난 종이 조각으로 부서짐: 경계에선 조각이 모눈처럼 맞붙고, 멀어질수록 돌고 기울고 작아지며 성기게. 조각마다 밝기가 조금씩 다름. 원 테두리 빛은 없음"""
     a = np.radians(SA); ca, sa = np.cos(a), np.sin(a); d = np.hypot(X - SX, Yb - SY); U = ((X - SX) * ca + (Yb - SY) * sa) / SR; V = (-(X - SX) * sa + (Yb - SY) * ca) / SR; t = (U + 1) / 2; col = lambda q: grad(cols, np.clip(q, 0, 1))
@@ -199,7 +204,7 @@ def paper(b, cols, sp=11.0, far=300, cut=.74, bow=.15, seed=5, Z=3):
 def ball(b, x, y, r, c0, c1):                                             # 작은 공(왼쪽 위에서 빛)
     d = np.hypot(X - x, Yb - y); t = np.clip(np.hypot(X - x + r * .4, Yb - y + r * .45) / (1.6 * r), 0, 1)[..., None]; a = np.clip(r - d + .5, 0, 1)[..., None]; return b * (1 - a) + (c0 * (1 - t) + c1 * t) * a
 def up(k):
-    t = (Yb - BY0) / h; b = grad(BG6 if K1 in ("부숨7", "부숨8") else BG5, np.clip(t + .03 * np.sin(X / W * 2.4 + .4) * st(X, 0, 500), 0, 1)); g2 = np.random.default_rng(11)
+    t = (Yb - BY0) / h; b = grad(BG6 if K1 in ("부숨7", "부숨8", "부숨9", "부숨10", "부숨11") else BG5, np.clip(t + .03 * np.sin(X / W * 2.4 + .4) * st(X, 0, 500), 0, 1)); g2 = np.random.default_rng(11)
     if k == "업1":                                                       # 빛과 궤도
         b = sun2(b); P, rd_, al = wave(); b = cdots(b, P, rd_, al * 1.05)
         for r_, a0, a1, a_ in ((392, 196, 372, .62), (470, 150, 330, .34), (470, 20, 74, .30)): b = circ(b, SX, SY, r_, 1.5, a_, a0, a1)
@@ -216,9 +221,9 @@ def up(k):
         b = ball(b, *q(392, 318), 17, C(255, 255, 255), C(196, 208, 244)); b = ball(b, *q(470, 22), 25, C(255, 226, 130), C(240, 146, 70)); b = ball(b, *q(470, 187), 10, C(255, 255, 255), C(206, 216, 246))
     if k.startswith("부숨"):                                            # 합1에서: 투명 그라데이션 없이 부서짐만, 오른쪽 공은 작게·흰색, 왼쪽 작은 공은 노랑·조금 크게·M 옆
         P, rd_, al = wave(.95); b = cdots(b, P, rd_, al); new = k not in ("부숨1", "부숨2"); OR = [(0, C(250, 140, 48)), (.22, C(253, 162, 52)), (.50, C(255, 192, 60)), (.78, C(255, 206, 78)), (1, C(255, 204, 84))]      # 부숨3·4: 3분의 2 넘게 꽉 찬 원, 위쪽 주황빛
-        b = {"부숨1": lambda: broken(b), "부숨2": lambda: broken(b, 440, .40, 8.4, 6.1), "부숨5": lambda: paper(b, OR, 10.5), "부숨7": lambda: paper(b, OR, 10.5), "부숨8": lambda: paper(b, OR, 10.5), "부숨6": lambda: paper(b, OR, 15.0, 340), "부숨3": lambda: broken(b, 300, .74, 6.0, 4.5, cols=OR, rim=C(255, 214, 150), bow=.15), "부숨4": lambda: broken(b, 260, .84, 6.0, 4.5, cols=OR, rim=C(255, 214, 150), bow=.15)}[k]()
-        r1 = 410 if k == "부숨7" else 392
-        for r_, a0, a1, a_ in ((r1, 206 if k == "부숨8" else 196, 372, .62), (470, 150, 330, .34), (470, 350, 412, .30)): b = circ(b, SX, SY, r_, 1.5, a_, a0, a1)
+        b0 = b; b = {"부숨11": lambda: clear(b0), "부숨9": lambda: b0 + (paper(b0, OR, 10.5) - b0) * .90, "부숨10": lambda: b0 + (paper(b0, OR, 10.5) - b0) * .90, "부숨1": lambda: broken(b), "부숨2": lambda: broken(b, 440, .40, 8.4, 6.1), "부숨5": lambda: paper(b, OR, 10.5), "부숨7": lambda: paper(b, OR, 10.5), "부숨8": lambda: paper(b, OR, 10.5), "부숨6": lambda: paper(b, OR, 15.0, 340), "부숨3": lambda: broken(b, 300, .74, 6.0, 4.5, cols=OR, rim=C(255, 214, 150), bow=.15), "부숨4": lambda: broken(b, 260, .84, 6.0, 4.5, cols=OR, rim=C(255, 214, 150), bow=.15)}[k]()
+        r1 = 410 if k in ("부숨7", "부숨9", "부숨11") else 392
+        for r_, a0, a1, a_ in ((r1, 206 if k in ("부숨8", "부숨10") else 196, 372, .62), (470, 150, 330, .34), (470, 350, 412, .30)): b = circ(b, SX, SY, r_, 1.5, a_, a0, a1)
         q = lambda r_, an: (SX + r_ * np.cos(np.radians(an)), SY + r_ * np.sin(np.radians(an)))
         b = ball(b, *q(r1, 318), 17, C(255, 255, 255), C(196, 208, 244)); b = ball(b, *q(470, 22), 13, C(255, 255, 255), C(200, 211, 245)); b = ball(b, *q(470, 166), 22, C(255, 206, 92), C(243, 136, 36)) if new else ball(b, *q(470, 166), 16, C(255, 228, 130), C(246, 164, 58))
     if k == "업3":                                                       # 점으로 그린 정규분포 산 + 뒤에 뜬 노란 원
