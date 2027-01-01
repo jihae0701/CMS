@@ -6,7 +6,7 @@ python climath_cover_m_wb.py <표지 폴더> <원본 폴더> <Pretendard 폴더>
   · 앞표지: (처음엔 'CLI' 위에 '워크북' 상자를 넣었으나 2026-11-26 사용자 '앞표지에 워크북 표시 없애, 책등은 남겨'로 뺌) — (m) 앞표지 그대로 + 종이색.
   · 책등: ⓜ 그대로, 그 아래 둥근 네모 상자 안 '워크북'((c) 워크북 책등과 같은 크기·자리).
   · 뒤표지: 원본 뒤표지(오른쪽 색 띠 = (m) 그라데이션) 그대로.
-  · 세 장 모두 색 띠 밖 흰 종이를 #F0F0F0(×240/255)로 — (c) 워크북과 같음.
+  · 세 장 모두 색 띠 밖 흰 종이를 #E8E8E8(×232/255, 2027-01-01 전에는 #F0F0F0)로 — (c) 워크북과 같음.
 """
 import os, sys
 import numpy as np
@@ -15,7 +15,7 @@ from PIL import Image, ImageDraw, ImageFont
 CDIR, ODIR, PDIR = sys.argv[1:4]
 FB = lambda w: os.path.join(PDIR, "Pretendard-%s.otf" % w)
 BLACK = np.array((14.0, 16.0, 16.0))
-PAPER = 240
+PAPER = 232        # 2026-11-19 240 → 2027-01-01 232(연회색을 아주 조금 진하게)
 TAG = "CLIMATH_공통수학1_m_워크북"
 
 
