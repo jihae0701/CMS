@@ -43,8 +43,10 @@ w = np.where(box, wn, w); t = np.where(box, tn, t)
 c0, c1 = (48, 122, 200), (126, 216, 194); d = np.hypot(xx - (W - 1) / 2, (yy - Y0) / 1.25); z = 1 - d / d.max()
 n = np.stack([np.interp(z, (0, .5, 1), (c0[i], FLAT[i], c1[i])) for i in range(3)], -1)
 # 새 아래 원: 반지름 287 → 306, 파랑 → 진파랑
-R, k0, k1 = {"가": (306.0, (86, 176, 232), (38, 104, 200)), "나": (306.0, (74, 158, 232), (30, 84, 180))}[KIND]; v = (np.cos(np.radians(62)), np.sin(np.radians(62))); q = np.clip((((xx - B[0]) * v[0] + (yy - B[1]) * v[1]) / R + 1) / 2, 0, 1)[..., None]
-m = np.clip(R + .5 - rb, 0, 1)[..., None]; n = n * (1 - m) + (np.array(k0, float) * (1 - q) + np.array(k1, float) * q) * m
+# 스밈·청록파랑은 배경과 같은 빛깔(사용자 '파랑이 배경과 안어울려')
+R, k0, k1 = {"가": (306.0, (86, 176, 232), (38, 104, 200)), "나": (306.0, (74, 158, 232), (30, 84, 180)),
+             "스밈": (306.0, (44, 150, 196), (16, 92, 158)), "청록파랑": (306.0, (92, 196, 218), (20, 100, 164))}[KIND]; v = (np.cos(np.radians(62)), np.sin(np.radians(62))); q = np.clip((((xx - B[0]) * v[0] + (yy - B[1]) * v[1]) / R + 1) / 2, 0, 1)[..., None]
+m = np.clip(R + .5 - rb, 0, 1)[..., None] * ((.16 + .80 * q) if KIND == "스밈" else 1); n = n * (1 - m) + (np.array(k0, float) * (1 - q) + np.array(k1, float) * q) * m
 # 위 산호분홍 원: 원래 진하기 그대로
 k = np.zeros((Y1 - Y0, W)); k[inT] = np.clip((ft[:, 0] - FLAT[0]) / (255 - FLAT[0]), 0, 1); k = (k * np.clip(T[2] + .5 - rt, 0, 1))[..., None]; n = n * (1 - k) + np.array((255, 130, 130.0)) * k
 n = n + np.random.default_rng(1).uniform(-.5, .5, n.shape); o = f.copy(); o[Y0:Y1] = n * t[..., None] + 255 * w[..., None]
