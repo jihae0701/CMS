@@ -255,7 +255,7 @@ def fix(k="직사각12", final=False):
     g = grad(bg, np.clip(t + .05 * np.sin(.4) - .02, 0, 1))[:, None]
     def ink(n):                                                                       # 검은 글자 진하기(바탕은 가로로 한 색)
         s = rd(n + ".png"); r = s[480:900, 1300:1414]; bg = np.median(r[:, -14:], 1)[:, None]; a = np.clip(((bg - r) / (bg - 6)).mean(2), 0, 1); a[a < .06] = 0; return a
-    a, m = ink("CLIMATH_c_확률과통계_책등"), ink("CLIMATH_공통수학1_책등"); cut = np.nonzero((a > .3).any(1))[0]; g0 = np.split(cut, np.nonzero(np.diff(cut) > 1)[0] + 1)[-1][0] - 4
+    a, m = ink("CLIMATH_c_확률과통계_책등"), ink("시안/이전_CLIMATH_공통수학1_책등_글자높이전"); cut = np.nonzero((a > .3).any(1))[0]; g0 = np.split(cut, np.nonzero(np.diff(cut) > 1)[0] + 1)[-1][0] - 4
     a[g0:] = m[g0:]; A = np.zeros((H, 1414)); A[480:900, 1300:1414] = a; print("ⓜ 자리 y", g0 + 484, "글자 끝", np.nonzero((a > .3).any(1))[0][-1] + 480)
     for base, x1, n in (("책등", 1414, "책등"), ("뒤표지", W, "뒤표지")):
         o = rd("CLIMATH_m_미적분2_%s.png" % base); o[250:1680, 1170:] = 255.0; nz = grain(np.zeros((h, W, 3)), gr)[:, :x1 - 1178]; o[BY0:BY1, 1178:x1] = g + nz
