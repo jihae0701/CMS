@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""CLIMATH(m) 확률과 통계 앞표지 시안 (2027-01-01): python climath_cover_m_prob.py <표지 폴더> <물결|노을|달|도넛1|도넛2|도넛눕1|도넛눕2|도넛결1|도넛결2|확정>
+"""CLIMATH(m) 확률과 통계 앞표지 시안 (2027-01-01): python climath_cover_m_prob.py <표지 폴더> <물결|노을|달|도넛1|도넛2|도넛눕1|도넛눕2|도넛결1|도넛결2|도넛결3|확정>
 보관해 둔 시안 셋(climath_cover_m_mi2_b.py)의 그림은 그대로, 제목만 '확률과 통계'로. 제목 글자는 C 확률과 통계 앞표지의 흰 글자를 떼어 씀 → 시안/CLIMATH_m_확률과통계_앞표지_시안<종류>.png"""
 import os, sys
 HERE1 = os.path.dirname(os.path.abspath(__file__)); K1 = sys.argv[2]
@@ -10,9 +10,13 @@ if K1.startswith("도넛"):                                  # 2027-01-01 '왼�
         o = "(.78, C(98, 96, 154)), (1, C(206, 142, 104))"; assert o in SRC1; SRC1 = SRC1.replace(o, "(.78, C(90, 92, 158)), (1, C(166, 126, 136))")
     if K1.startswith("도넛결"):                            # 참고 화면의 색감: 차분한 파랑 → 옅은 갈색빛, 입자 조금 더
         o = "[(0, C(36, 66, 158)), (.52, C(40, 72, 164)), (.78, C(98, 96, 154)), (1, C(206, 142, 104))]"; assert o in SRC1; SRC1 = SRC1.replace(o, "BG1").replace("return grain(b, 4.2)", "return grain(b, 5.6)")
+        if K1 == "도넛결3":                                # '저 배경을 그대로 쓰되 … 원본과 거의 같게 보이게': 색·입자·사라지는 결만 더 가깝게(배치는 우리 것)
+            SRC1 = SRC1.replace("grad(BG1", "grad(BG3").replace("grain(b, 5.6)", "grain(b, 7.0)").replace("C(150, 172, 232), .55", "C(132, 152, 204), .55").replace("C(206, 212, 232), .62", "C(160, 166, 192), .66")
 exec(SRC1.replace("__file__", repr(os.path.join(HERE1, "x"))))
 BG1 = [(0, C(42, 73, 156)), (.50, C(44, 75, 154)), (.74, C(72, 86, 140)), (1, C(156, 122, 108))]
-PALS = {0: (((190, 98, 76), (142, 78, 100), (84, 68, 134)), ((246, 168, 92), (226, 146, 108), (166, 116, 142)), ((255, 214, 150), (252, 194, 146), (214, 166, 164))),
+BG3 = [(0, C(42, 73, 151)), (.60, C(44, 75, 149)), (.74, C(64, 82, 139)), (.88, C(104, 102, 122)), (1, C(150, 119, 103))]
+PALS = {3: (((176, 120, 88), (132, 100, 104), (88, 84, 124), (60, 76, 138), (50, 76, 144)), ((206, 152, 106), (172, 134, 116), (124, 112, 128), (84, 92, 140), (64, 82, 142)), ((224, 174, 126), (194, 156, 134), (146, 134, 146), (104, 112, 156), (82, 98, 152))),
+        0: (((190, 98, 76), (142, 78, 100), (84, 68, 134)), ((246, 168, 92), (226, 146, 108), (166, 116, 142)), ((255, 214, 150), (252, 194, 146), (214, 166, 164))),
         1: (((158, 92, 84), (92, 78, 120), (52, 70, 138)), ((226, 158, 102), (142, 116, 128), (78, 92, 146)), ((248, 200, 146), (184, 150, 148), (118, 128, 172))),
         2: (((168, 92, 80), (124, 78, 102), (74, 70, 130)), ((232, 160, 98), (200, 138, 112), (128, 106, 140)), ((250, 204, 146), (232, 180, 146), (178, 150, 164)))}
 def torus(im, x, y, r, tilt, lean, pal=0, fade1=.22, fy=(1150, 1480), hole=.40, Z=2):
@@ -27,14 +31,14 @@ def torus(im, x, y, r, tilt, lean, pal=0, fade1=.22, fy=(1150, 1480), hole=.40, 
         d, _q = sdf(P[i]); hit[i[d < .15]] = True; act[i[d < .15]] = False; g = i[d >= .15]; P[g, 2] -= d[d >= .15]; act[g[P[g, 2] < -r - 20]] = False
     i = np.nonzero(hit)[0]; d, q = sdf(P[i]); N = P[i] - q * R1; N /= np.linalg.norm(N, axis=1)[:, None]; L_ = np.array((-.45, -.62, .64)); L_ /= np.linalg.norm(L_)
     f = np.clip(N @ L_, -1, 1) * .5 + .5; inner = np.clip(-(N * q).sum(1), 0, 1); f = f * (1 - .30 * inner); Hh = L_ + (0, 0, 1); Hh /= np.linalg.norm(Hh); sp = np.clip(N @ Hh, 0, 1) ** 26
-    v = np.clip((P[i, 1] + r) / (2 * r), 0, 1); dark, mid, lite = (grad([(z, C(*c)) for z, c in zip((0, .5, 1), q_)], v) for q_ in PALS[pal])
+    v = np.clip((P[i, 1] + r) / (2 * r), 0, 1); dark, mid, lite = (grad([(z, C(*c)) for z, c in zip(np.linspace(0, 1, len(q_)), q_)], v) for q_ in PALS[pal])
     t = st(f, .12, 1.0)[:, None]; col = np.where(t < .55, dark + (mid - dark) * t / .55, mid + (lite - mid) * (t - .55) / .45); col = col + (C(255, 240, 220) - col) * (sp * .28)[:, None]
     buf = np.zeros((n * n, 4)); buf[i, :3] = col; buf[i, 3] = 1; buf = buf.reshape(n, n, 4).reshape(n // Z, Z, n // Z, Z, 4).mean((1, 3)); m = n // Z; x0, y0 = round(x - m / 2), round(y - m / 2) - BY0
     xa, xb = max(0, x0), min(W, x0 + m); ya, yb_ = max(0, y0), min(h, y0 + m); c = buf[ya - y0:yb_ - y0, xa - x0:xb - x0]; A_ = c[..., 3:] ; fade = (.98 - fade1 * st(Yb[ya:yb_, xa:xb], *fy))[..., None]; o = im.copy()
     b0 = o[ya:yb_, xa:xb]; o[ya:yb_, xa:xb] = b0 * (1 - A_ * fade) + c[..., :3] * fade; return o
 def donut(im, k, x=255, y=1085, r=372):
     """도넛1 = 평평한 고리(구멍 반지름 0.5배) / 도넛2 = 통통한 입체 고리(왼쪽 위에서 빛)"""
-    if k.startswith("도넛결"): return torus(im, x, y, r, 36, -24, **{"도넛결1": dict(pal=1, fade1=.60, fy=(960, 1400)), "도넛결2": dict(pal=2, fade1=.34, fy=(1080, 1440))}[k])
+    if k.startswith("도넛결"): return torus(im, x, y, r, 36, -24, **{"도넛결1": dict(pal=1, fade1=.60, fy=(960, 1400)), "도넛결2": dict(pal=2, fade1=.34, fy=(1080, 1440)), "도넛결3": dict(pal=3, fade1=.80, fy=(1060, 1400))}[k])
     if k.startswith("도넛눕"): return torus(im, x, y, r, *{"도넛눕1": (36, -24), "도넛눕2": (50, -24)}[k])
     d = np.hypot(X - x, Yb - y); q = {"도넛1": .50, "도넛2": .40}[k] * r; m = (1 - st(d, r - 1, r + .8)) * st(d, q - .8, q + 1); v = np.clip((Yb - y + r) / (2 * r), 0, 1)
     col = grad([(0, C(248, 172, 94)), (.5, C(222, 144, 108)), (1, C(150, 112, 142))], v); al = .97 - .45 * st(Yb, 1060, 1450)
