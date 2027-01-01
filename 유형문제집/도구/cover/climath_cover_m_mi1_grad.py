@@ -14,9 +14,13 @@ yy, xx = np.mgrid[Y0:Y1, 0:W]
 w = np.clip((b.max(2) - b.min(2)) / (FLAT.max() - FLAT.min()), 0, 1); w[w > .93] = 1
 circ = (np.hypot(xx - 738, yy - 669) < 178) | (np.hypot(xx - 741, yy - 1052) < 290)
 w = np.where(circ, np.clip((246 - b.min(2)) / 50, 0, 1) * np.clip((b.max(2) - 30) / 90, 0, 1), w)[..., None]
+top = np.hypot(xx - 738, yy - 669) < 178                     # 위 산호분홍 원: 분홍이 진한 만큼 바탕이 덜 비침 → 분홍은 원래 색 그대로
+w = np.where(top[..., None], w * np.clip(1 - (b[..., :1] - 83) / 172, 0, 1), w)
 v = (.75, -.66); z = xx * v[0] + yy * v[1]; z = (z - z.min()) / (z.max() - z.min())
-COL = {"1": ((38, 116, 184), (142, 216, 228)), "2": ((48, 122, 200), (126, 216, 194)), "3": ((60, 190, 200), (112, 134, 218))}
+COL = {"1": ((38, 116, 184), (142, 216, 228)), "2": ((48, 122, 200), (126, 216, 194)), "3": ((60, 190, 200), (112, 134, 218)),
+       "2위": ((48, 122, 200), (126, 216, 194))}              # 2위: 민트가 위쪽 한가운데에서 둥글게 퍼짐
+dd = np.hypot(xx - (W - 1) / 2, (yy - Y0) / 1.25); ztop = 1 - dd / dd.max()
 for k in KINDS:
-    c0, c1 = COL[k]; g = np.stack([np.interp(z, (0, .5, 1), (c0[i], FLAT[i], c1[i])) for i in range(3)], -1)
+    c0, c1 = COL[k]; g = np.stack([np.interp(ztop if k == "2위" else z, (0, .5, 1), (c0[i], FLAT[i], c1[i])) for i in range(3)], -1)
     o = f.copy(); o[Y0:Y1] = b + w * (g - FLAT + np.random.default_rng(1).uniform(-.5, .5, g.shape))
     Image.fromarray(o.round().clip(0, 255).astype(np.uint8)).save(os.path.join(od, f"시안/CLIMATH_m_미적분1_앞표지_시안그라{k}.png"))
