@@ -13,7 +13,7 @@ src = open(os.path.join(HERE, "climath_cover_m_mi2.py"), encoding="utf-8").read(
 G = {"__name__": "m2", "__file__": os.path.join(HERE, "x")}; exec(src, G); L, LO, MM = (np.asarray(G[k]).astype(float) for k in ("L", "LO", "mm")); CX, CY = G["CX"], G["CY"]; H, W = L.shape
 rd = lambda n: np.asarray(Image.open(os.path.join(od, n + ".png")).convert("RGB")).astype(float); Y0, Y1 = int(os.environ.get("RIB_Y0", 264)), 1666; yy, xx = np.mgrid[0:H, 0:W].astype(float)
 st = lambda v, a, b: (lambda t: t * t * (3 - 2 * t))(np.clip((v - a) / (b - a), 0, 1)); mix = lambda a, b, w: a * (1 - w[..., None]) + np.asarray(b, float) * w[..., None]
-cur = rd("CLIMATH_공통수학2_앞표지"); row = rd("CLIMATH_공통수학2_책등")[:, 1200:1240].mean(1); K = 3                       # 바탕: 왼쪽 끝은 책등 띠 색과 같게
+cur = rd("시안/이전_CLIMATH_공통수학2_앞표지_새띠전"); row = rd("CLIMATH_공통수학2_책등")[:, 1200:1240].mean(1); K = 3                       # 바탕: 왼쪽 끝은 책등 띠 색과 같게
 Yk, Xk = np.mgrid[0:(Y1 - Y0) * K, 0:W * K].astype(float); Yk = (Yk + .5) / K - .5 + Y0; Xk = (Xk + .5) / K - .5
 ys = np.arange(266, Y1 - 2); pf = np.stack([np.polyval(np.polyfit((ys - 965) / 700, row[ys, c], 7), (Yk - 965) / 700) for c in range(3)], -1); sx = st(Xk, 0, 900); im = pf + sx[..., None] * np.array((9., 7., 1.)) - st(Xk, 900, 1473)[..., None] * np.array((4., 6., 3.))
 ramp = lambda v, P: np.stack([np.interp(v, [p[0] for p in P], [p[1][c] for p in P]) for c in range(3)], -1)
