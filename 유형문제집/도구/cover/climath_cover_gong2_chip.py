@@ -29,16 +29,39 @@ def disc(cx, cy, r, th, n, z, absorb, rough=0., ior=1.45, solid=None):          
     with open(fn, "w") as w: w.write("".join("v %.6f %.6f %.6f\n" % tuple(v) for v in V) + "".join("vn %.6f %.6f %.6f\n" % tuple(v) for v in Nn) + "".join("f %d//%d %d//%d %d//%d\n" % (x, x, y, y, z_, z_) for x, y, z_ in F1))
     if solid is not None: SH.append({"type": "obj", "filename": fn, "bsdf": {"type": "diffuse", "reflectance": {"type": "rgb", "value": [float(v) for v in solid]}}}); return
     SH.append({"type": "obj", "filename": fn, "bsdf": bs, "interior": {"type": "homogeneous", "albedo": 0., "sigma_t": {"type": "rgb", "value": [float(v / max(absorb)) for v in absorb]}, "scale": float(max(absorb))}})
+TONEZ = None
+def strip(P, th, front, back, amp=.5, glow=None):                                    # 유리 띠: P = [(윗선 x, y, 아래로 미는 벡터 dx, dy, 접힘 1/0)], 접히는 곳 사이마다 앞뒤로 번갈아 휨. 앞쪽 면 front 색, 뒤쪽 면 back 색
+    P = np.array(P, float); k = np.r_[0, np.cumsum(np.hypot(*np.diff(P[:, :2], axis=0).T) ** .6)]; M = 1400; t = np.linspace(0, k[-1], M); fo = np.nonzero(P[:, 4])[0]; kf = k[fo]
+    C = CubicSpline(k, P[:, :4])(t); C[:, 2:] = gf1(np.stack([np.interp(t, k, P[:, 2]), np.interp(t, k, P[:, 3])], -1), 26, axis=0, mode="nearest"); xs = C[:, 0]; z = np.zeros(M); ed = np.r_[0, np.searchsorted(t, kf), M]
+    for i, (a, b) in enumerate(zip(ed[:-1], ed[1:])):                     # 접히는 곳에서 z=0, 가운데에서 가장 앞(뒤)으로
+        w = (t[a:b] - t[a]) / (t[b - 1] - t[a]); w = .5 + .5 * w if i == 0 else .5 * w if i == len(ed) - 2 else w; half = np.ptp(xs[a:b]) / 2 * (2 if i in (0, len(ed) - 2) else 1); z[a:b] = (-1 if i % 2 == 0 else 1) * np.sin(np.pi * w) * min(half * amp, 190)
+    z = gf1(z, 9); T0 = np.stack([(xs - W / 2), -(C[:, 1] - Y0 - BH / 2), z], -1) / U; D = np.stack([C[:, 2], -C[:, 3], 0 * z], -1) / U; r = th / 2 / U; dT = np.gradient(T0, axis=0); dD = np.gradient(D, axis=0); ln = np.linalg.norm(D, axis=1, keepdims=True); ud = D / ln
+    def nrm(q): n = np.cross(dT + q * dD, ud); return n / np.linalg.norm(n, axis=1, keepdims=True)
+    ring = [(q, 1, 0) for q in np.linspace(0, 1, 16)] + [(1, np.cos(a), np.sin(a)) for a in np.linspace(0, np.pi, 11)[1:-1]] + [(q, -1, 0) for q in np.linspace(1, 0, 16)] + [(0, -np.cos(a), -np.sin(a)) for a in np.linspace(0, np.pi, 11)[1:-1]]
+    Vs, Ns = [], []
+    for q, a, b in ring: nn = nrm(q) * a + ud * b; Ns.append(nn); Vs.append(T0 + q * D + nn * r)
+    V = np.stack(Vs, 1); Nn = np.stack(Ns, 1); Q = len(ring); i, j = np.mgrid[0:M - 1, 0:Q]; A = i * Q + j; Bq = i * Q + (j + 1) % Q; F = np.concatenate([np.stack([A, Bq, A + Q], -1).reshape(-1, 3), np.stack([Bq, Bq + Q, A + Q], -1).reshape(-1, 3)])
+    V = V.reshape(-1, 3); Nn = Nn.reshape(-1, 3); c0 = len(V); V = np.r_[V, [V[:Q].mean(0)], [V[c0 - Q:c0].mean(0)]]; e0 = -dT[0] / np.linalg.norm(dT[0]); e1 = dT[-1] / np.linalg.norm(dT[-1]); Nn = np.r_[Nn, [e0], [e1]]; jj = np.arange(Q); F = np.r_[F, np.stack([0 * jj + c0, (jj + 1) % Q, jj], -1), np.stack([0 * jj + c0 + 1, c0 - Q + jj, c0 - Q + (jj + 1) % Q], -1)]
+    g = np.cross(V[F[:, 1]] - V[F[:, 0]], V[F[:, 2]] - V[F[:, 0]]); print("면 방향 맞는 비율", round(float(((g * Nn[F[:, 0]]).sum(1) > 0).mean()), 3))
+    if ((g * Nn[F[:, 0]]).sum(1) > 0).mean() < .5: F = F[:, ::-1]
+    fn = os.path.join(TMP, "%s_s%d.obj" % (MODE, len(SH))); F1 = F + 1
+    with open(fn, "w") as w: w.write("".join("v %.6f %.6f %.6f\n" % tuple(v) for v in V) + "".join("vn %.6f %.6f %.6f\n" % tuple(v) for v in Nn) + "".join("f %d//%d %d//%d %d//%d\n" % (x, x, y, y, z_, z_) for x, y, z_ in F1))
+    zz = np.linspace(-3, 3, 241); m = 1 / (1 + np.exp(-zz / .10)); sg = np.array(back)[None] * (1 - m[:, None]) + np.array(front)[None] * m[:, None]; gr = np.broadcast_to(sg[:, None, None, :], (241, 2, 2, 3)).astype(np.float32).copy()
+    SH.append({"type": "obj", "filename": fn, "bsdf": {"type": "dielectric", "int_ior": 1.45}, "interior": {"type": "heterogeneous", "albedo": 0., "sigma_t": {"type": "gridvolume", "grid": mi.VolumeGrid(gr), "raw": True, "wrap_mode": "clamp", "to_world": T().translate([-30, -30, -3]) @ T().scale([60, 60, 6])}}})
+    if glow is not None:                                                  # 유리 속에서 빛이 조금 퍼지게(알베도): 연두 바탕 위에서도 파랑·보라가 탁해지지 않고, 접힌 곳이 까맣지 않고 제 색으로 진해짐
+        ge = np.broadcast_to((np.array(glow[1])[None] * (1 - m[:, None]) + np.array(glow[0])[None] * m[:, None])[:, None, None, :], (241, 2, 2, 3)).clip(0, .99).astype(np.float32).copy(); SH[-1]["interior"]["albedo"] = {"type": "gridvolume", "grid": mi.VolumeGrid(ge), "raw": True, "wrap_mode": "clamp", "to_world": T().translate([-30, -30, -3]) @ T().scale([60, 60, 6])}
 cv, cm, cw = np.array((.37, 1.15, .05)), np.array((1.6, .10, .10)), np.array((.10, .06, .04))      # 보라 유리, 푸른 민트 유리, 맑은 유리
 co = np.array((.02, .50, 2.6))
 def orange(cx, cy, r, th, n, z):                                       # 작은 주황 칩: 주황 유리 + 뒷면에 얇은 밝은 판(푸른 바탕에서도 색이 탁해지지 않게)
     u = np.array(n, float); u /= np.linalg.norm(u); k = th * .36; disc(cx, cy, r, th, n, z, co); disc(cx - u[0] * k, cy + u[1] * k, r * .80, th * .08, n, z - u[2] * k / U, co, solid=(1., .74, .24))
 exec(open(os.path.join(HERE, "climath_cover_gong2_chip_layout.py"), encoding="utf-8").read().split("#== %s ---" % MODE)[1].split("#==")[0])
-eh, ew = 128, 256; ty, tx = np.mgrid[0:eh, 0:ew] / np.array((eh, ew)).reshape(2, 1, 1); env = .80 + .55 * np.cos(ty * np.pi)[..., None] * np.ones(3) * .5 + np.array((.02, .0, .10)); 
+eh, ew = 256, 1024; ty, tx = np.mgrid[0:eh, 0:ew] / np.array((eh, ew)).reshape(2, 1, 1); env = .80 + .55 * np.cos(ty * np.pi)[..., None] * np.ones(3) * .5 + np.array((.02, .0, .10)); 
 for c0, c1, w0, w1, p in ((.10, .30, .25, .15, 1.3), (.62, .30, .12, .20, .6), (.38, .55, .06, .25, .5)): env += p * (np.exp(-((tx - c0) / w0) ** 6 - ((ty - c1) / w1) ** 6))[..., None]
 env *= (1 - .45 * np.exp(-((ty - .80) / .10) ** 4))[..., None]
+if "띠" in MODE:                                                            # 띠: 세로로 긴 조명 여러 개 → 휜 면에 세로 빛줄기
+    for c0, w0, p in ((.095, .016, 3.2), (.125, .004, 5.), (.31, .014, 3.4), (.44, .012, 3.), (.62, .016, 3.2), (.655, .004, 4.5), (.83, .014, 3.2)): env += p * (np.exp(-((tx - c0) / w0) ** 2 - ((ty - .45) / .34) ** 4))[..., None]
 bgimg = mi.Bitmap(np.ascontiguousarray(BG.clip(0, 255).round().astype(np.uint8)[::-1])); w_, h_ = int(W * SC), int(BH * SC)
-sc = {"type": "scene", "integrator": {"type": "aov", "aovs": "nn:sh_normal", "i": {"type": "volpath", "max_depth": 24, "rr_depth": 30}},
+sc = {"type": "scene", "integrator": {"type": "aov", "aovs": "nn:sh_normal", "i": {"type": "volpath", "max_depth": 48 if "띠" in MODE else 24, "rr_depth": 60}},
       "sensor": {"type": "orthographic", "near_clip": .1, "far_clip": 100., "to_world": T().look_at(origin=[0, 0, 30], target=[0, 0, 0], up=[0, 1, 0]) @ T().scale([W / 2 / U, W / 2 / U, 1]), "film": {"type": "hdrfilm", "width": w_, "height": h_, "rfilter": {"type": "box"}, "pixel_format": "rgb"}, "sampler": {"type": "independent", "sample_count": SPP}},
       "env": {"type": "envmap", "bitmap": mi.Bitmap(env.astype(np.float32)), "scale": 1., "to_world": T().rotate([0, 1, 0], 0)},
       "bg": {"type": "rectangle", "to_world": T().translate([0, 0, -6]) @ T().scale([(W / 2 + PAD) / U, (BH / 2 + PAD) / U, 1]), "bsdf": {"type": "diffuse", "reflectance": 0.}, "emitter": {"type": "area", "radiance": {"type": "bitmap", "bitmap": bgimg, "filter_type": "bilinear", "wrap_mode": "clamp"}}}}
