@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""CLIMATH(m) 확률과 통계 앞표지 시안 (2027-01-01): python climath_cover_m_prob.py <표지 폴더> <물결|노을|달|도넛1|도넛2|도넛눕1|도넛눕2|도넛결1|도넛결2|도넛결3|원본1|원본2|유리모음1|유리모음2|유리자리1|유리자리2|유리흰|유리한방울|유리두방울|유리세움|유리옮김1|유리옮김2|유리확정|유리더1|유리더2|유리돌림1|유리돌림2|유리올림1|유리올림2|도넛뺌|펼침|확정>
+"""CLIMATH(m) 확률과 통계 앞표지 시안 (2027-01-01): python climath_cover_m_prob.py <표지 폴더> <물결|노을|달|도넛1|도넛2|도넛눕1|도넛눕2|도넛결1|도넛결2|도넛결3|원본1|원본2|유리모음1|유리모음2|유리자리1|유리자리2|유리흰|유리한방울|유리두방울|유리세움|유리옮김1|유리옮김2|유리확정|유리더1|유리더2|유리돌림1|유리돌림2|유리올림1|유리올림2|유리정면1|유리정면2|도넛뺌|펼침|확정>
 보관해 둔 시안 셋(climath_cover_m_mi2_b.py)의 그림은 그대로, 제목만 '확률과 통계'로. 제목 글자는 C 확률과 통계 앞표지의 흰 글자를 떼어 씀 → 시안/CLIMATH_m_확률과통계_앞표지_시안<종류>.png"""
 import os, sys
 HERE1 = os.path.dirname(os.path.abspath(__file__)); K1 = sys.argv[2]
@@ -7,13 +7,13 @@ SRC1 = open(os.path.join(HERE1, "climath_cover_m_mi2_b.py"), encoding="utf-8").r
 if K1.startswith(("도넛", "유리")):                                  # 2027-01-01 '왼쪽 주황 원을 도넛모양으로 변형': 노을 그림에서 왼쪽 원만 바꿔 그림(나머지·입자 그대로)
     i = SRC1.index("g = st(Yb, 760, 1420); b = orb(b, 255, 1085, 372"); j = SRC1.index("\n", i); SRC1 = SRC1[:i] + ("b = donut(b, K1)" if not K1.startswith("유리") and K1 != "도넛뺌" else "pass") + SRC1[j:]
     if K1.startswith("유리"): m0 = SRC1.index("b = orb(b, 1130, 1560, 330"); SRC1 = SRC1[:m0] + "pass" + SRC1[SRC1.index("\n", m0):]      # 오른쪽 아래 흰 원 뺌
-    if K1.startswith("유리올림"): m0 = SRC1.index("b = orb(b, 1210, 455, 330"); SRC1 = SRC1[:m0] + "pass" + SRC1[SRC1.index("\n", m0):]      # 오른쪽 위 반원 뺌
+    if K1.startswith(("유리올림", "유리정면")): m0 = SRC1.index("b = orb(b, 1210, 455, 330"); SRC1 = SRC1[:m0] + "pass" + SRC1[SRC1.index("\n", m0):]      # 오른쪽 위 반원 뺌
     if K1.startswith("도넛눕"):                            # 바탕 아래쪽 주황빛 약하게
         o = "(.78, C(98, 96, 154)), (1, C(206, 142, 104))"; assert o in SRC1; SRC1 = SRC1.replace(o, "(.78, C(90, 92, 158)), (1, C(166, 126, 136))")
     if K1.startswith(("도넛결", "유리")) or K1 == "도넛뺌":                            # 참고 화면의 색감: 차분한 파랑 → 옅은 갈색빛, 입자 조금 더
         o = "[(0, C(36, 66, 158)), (.52, C(40, 72, 164)), (.78, C(98, 96, 154)), (1, C(206, 142, 104))]"; assert o in SRC1; SRC1 = SRC1.replace(o, "BG1").replace("return grain(b, 4.2)", "return grain(b, 5.6)")
         if K1 in ("도넛결3", "도넛뺌") or K1.startswith("유리"):                                # '저 배경을 그대로 쓰되 … 원본과 거의 같게 보이게': 색·입자·사라지는 결만 더 가깝게(배치는 우리 것)
-            SRC1 = SRC1.replace("grad(BG1", "grad(BG4" if K1 in ("유리흰", "유리한방울", "유리두방울", "유리세움", "유리옮김1", "유리옮김2", "유리확정", "유리더1", "유리더2", "유리돌림1", "유리돌림2", "유리올림1", "유리올림2") else "grad(BG3").replace("grain(b, 5.6)", "grain(b, 7.0)").replace("C(150, 172, 232), .55", "C(132, 152, 204), .55").replace("C(206, 212, 232), .62", "C(160, 166, 192), .66").replace("return grain(b, 7.0)", "return grain(glasses(grain(b, 6.4), K1), 2.0) if K1.startswith('유리') else grain(b, 7.0)")
+            SRC1 = SRC1.replace("grad(BG1", "grad(BG4" if K1 in ("유리흰", "유리한방울", "유리두방울", "유리세움", "유리옮김1", "유리옮김2", "유리확정", "유리더1", "유리더2", "유리돌림1", "유리돌림2", "유리올림1", "유리올림2", "유리정면1", "유리정면2") else "grad(BG3").replace("grain(b, 5.6)", "grain(b, 7.0)").replace("C(150, 172, 232), .55", "C(132, 152, 204), .55").replace("C(206, 212, 232), .62", "C(160, 166, 192), .66").replace("return grain(b, 7.0)", "return grain(glasses(grain(b, 6.4), K1), 2.0) if K1.startswith('유리') else grain(b, 7.0)")
 exec(SRC1.replace("__file__", repr(os.path.join(HERE1, "x"))))
 BG1 = [(0, C(42, 73, 156)), (.50, C(44, 75, 154)), (.74, C(72, 86, 140)), (1, C(156, 122, 108))]
 BG4 = [(0, C(42, 73, 151)), (.46, C(44, 75, 149)), (.63, C(66, 83, 141)), (.80, C(108, 107, 129)), (1, C(154, 130, 121))]      # 유리흰 바탕: 주황 부분을 위로 조금 넓히고 주황빛은 조금 뺌
@@ -52,9 +52,10 @@ def donut(im, k, x=255, y=1085, r=372):
         f = np.clip(nx * L_[0] + ny * L_[1] + nz * L_[2], 0, 1); dark = grad([(0, C(206, 112, 74)), (.5, C(160, 88, 98)), (1, C(92, 74, 132))], v); lite = grad([(0, C(255, 212, 146)), (.5, C(248, 186, 140)), (1, C(196, 150, 160))], v)
         t = f[..., None]; col = np.where(t < .62, dark + (col - dark) * np.clip(t / .62, 0, 1), col + (lite - col) * np.clip((t - .62) / .38, 0, 1)); al = .98 - .30 * st(Yb, 1100, 1450)
     a = (m * al)[..., None]; return im * (1 - a) + col * a
-def disc3(im, x, y, r, tilt, lean, th, tint, deep, a0=.50, a1=.14, Z=3, refr=.25, edge=.80, dens=.008):
+def disc3(im, x, y, r, tilt, lean, th, tint, deep, a0=.50, a1=.14, Z=3, refr=.25, edge=.80, dens=.008, frost=0):
     """유리 원판(모서리 둥근 얇은 원기둥)을 3차원으로 셈. 넓은 면은 맑게(왼쪽 위 a0 → 오른쪽 아래 a1 만큼만 색이 낌), 테두리는 진한 색 + 밝은 줄, 뒤 그림은 살짝 밀려 비치고 뒤쪽 모서리 줄도 비침"""
     from scipy.ndimage import map_coordinates
+    bs = im if not frost else np.stack([cv2.GaussianBlur(im[..., c].astype(np.float32), (0, 0), frost) for c in range(3)], -1)                       # 젖빛 유리: 뒤 그림이 뿌옇게 비침
     rr = th * .46; n = int(2 * (r + th) + 16) * Z; u = (np.arange(n) + .5) / Z - n / Z / 2; px, py = [q.ravel() for q in np.meshgrid(u, u)]; a, l = np.radians(tilt), np.radians(lean); nn = np.array((np.sin(l) * np.sin(a), -np.cos(l) * np.sin(a), np.cos(a)))
     def sd(P): h_ = P @ nn; e = np.sqrt(np.maximum((P * P).sum(1) - h_ * h_, 0)); dx, dy = e - (r - rr), np.abs(h_) - (th / 2 - rr); return np.minimum(np.maximum(dx, dy), 0) + np.hypot(np.maximum(dx, 0), np.maximum(dy, 0)) - rr
     ea = np.hypot(px * np.cos(l) + py * np.sin(l), (-px * np.sin(l) + py * np.cos(l)) / max(np.cos(a), .15)); inside = (np.hypot(px, py) < r + th) & (np.abs(-px * np.sin(l) + py * np.cos(l)) < r * np.cos(a) + th)
@@ -68,7 +69,7 @@ def disc3(im, x, y, r, tilt, lean, th, tint, deep, a0=.50, a1=.14, Z=3, refr=.25
     F, hf = march(1); B, hb = march(-1); k_ = np.nonzero(hf & hb)[0]; F, B = F[k_], B[k_]
     def nor(P): e = .25; g = np.stack([sd(P + e * np.eye(3)[c]) - sd(P - e * np.eye(3)[c]) for c in range(3)], 1); return g / np.maximum(np.linalg.norm(g, axis=1), 1e-6)[:, None]
     N, M_ = nor(F), nor(B); ln = np.clip(F[:, 2] - B[:, 2], 0, None); c1, c2 = N @ nn, M_ @ -nn; face = st(c1, .90, .995); rim = 1 - face
-    of = (N[:, :2] * rim[:, None] * .9 + nn[:2] * .35) * (ln * refr)[:, None]; sx, sy = np.clip(F[:, 0] + x - of[:, 0], 0, W - 1), np.clip(F[:, 1] + y - BY0 - of[:, 1], 0, h - 1); bgc = np.stack([map_coordinates(im[..., c], [sy, sx], order=1) for c in range(3)], 1)
+    of = (N[:, :2] * rim[:, None] * .9 + nn[:2] * .35) * (ln * refr)[:, None]; sx, sy = np.clip(F[:, 0] + x - of[:, 0], 0, W - 1), np.clip(F[:, 1] + y - BY0 - of[:, 1], 0, h - 1); bgc = np.stack([map_coordinates(bs[..., c], [sy, sx], order=1) for c in range(3)], 1)
     g = lambda v, m, s_: np.exp(-((v - m) / s_) ** 2); ang = np.arctan2(F[:, 1], F[:, 0]); lit = .5 + .5 * np.cos(ang - np.radians(-125))                       # 왼쪽 위에서 밝음
     v = np.clip((F[:, 0] * .55 + F[:, 1] * .85 / max(np.cos(a), .3) + r) / (2 * r), 0, 1); al = a0 + (a1 - a0) * v ** .8; col = bgc * (1 - al)[:, None] + C(*tint) * al[:, None]                       # 넓은 면
     er = edge * (1 - np.exp(-dens * ln * 2.2)) + .12; rc = bgc * (1 - er)[:, None] + (C(*deep) * (.72 + .5 * lit)[:, None]).clip(0, 255) * er[:, None]; col = col * face[:, None] + rc * rim[:, None]                           # 테두리 색
@@ -91,8 +92,10 @@ SETS["유리더1"] = [*SETS["유리확정"], (462, 1018, 84, 58, -68, 24, "복�
 for n_, l_ in (("유리돌림1", 102), ("유리돌림2", 80)): SETS[n_] = [*SETS["유리확정"], (452, 1018, 84, 68, l_, 24, "복숭아", .74, .40)]      # M 뒤 작은 원판이 오른쪽을 보게 + 더 세움(1 = 위가 오른쪽으로, 2 = 위가 왼쪽으로 조금 기움)
 for n_, big, yel in (("유리올림1", (1146, 985, 256, 46, -38), (1142, 1290)), ("유리올림2", (1172, 775, 256, 46, -38), (1120, 1165))):      # 큰 원판을 위로 + 조금 더 정면, 노란 원판은 아래로(돌림2 바탕)
     q_ = SETS["유리돌림2"]; SETS[n_] = [q_[0], q_[1], (*big, 26, "흰한방울", .50, .19), (*yel, *q_[3][2:]), q_[4]]
+for n_, al in (("유리정면1", (.44, .22)), ("유리정면2", (.56, .34, 9))):      # 큰 원판을 더 위로·글자 뒤로 더 겹치게·거의 정면(1 = 맑은 반투명, 2 = 뿌연 젖빛)
+    q_ = SETS["유리올림2"]; SETS[n_] = [q_[0], q_[1], (1062, 612, 262, 30, -38, 24, "흰한방울", *al), q_[3], q_[4]]
 def glasses(im, k):
-    for x, y, r, t_, l_, th, c, a0, a1 in SETS[k]: im = disc3(im, x, y, r, t_, l_, th, *GL[c], a0, a1)
+    for x, y, r, t_, l_, th, c, a0, a1, *f_ in SETS[k]: im = disc3(im, x, y, r, t_, l_, th, *GL[c], a0, a1, frost=f_[0] if f_ else 0)
     return im
 def sheet(im, ctr, wid, n, rows, lo, hi, ph, al0=.62, f0=.12, f1=.2):
     """천처럼 휘는 점무늬: 가운데 길 ctr, 너비 wid. 점은 길을 따라 조금 길쭉하고, 크기·진하기가 완만하게 바뀌며 양 끝·가장자리에서 사라짐"""
@@ -128,7 +131,7 @@ def cover(band):
 def fix(k="유리더1", final=False):
     """앞표지 시안 k 에 맞춘 책등(x 1178~1413)·뒤표지(x 1178~1473): 띠 = 그 바탕의 왼쪽 끝 세로 색 + 같은 고운 입자(원·도넛·점무늬는 접힘선에서 끝남). final 이면 정식 파일로.
     책등 글자 = C 확률과 통계 책등의 제목을 흰색으로, ⓒ 자리에 (m) 공통수학1 책등의 ⓜ(가운데 같은 자리)."""
-    bg, gr = {"노을": ([(0, C(36, 66, 158)), (.52, C(40, 72, 164)), (.78, C(98, 96, 154)), (1, C(206, 142, 104))], 4.2), "도넛결3": (BG3, 7.0), "도넛뺌": (BG3, 7.0), "유리흰": (BG4, 6.7), "유리한방울": (BG4, 6.7), "유리두방울": (BG4, 6.7), "유리세움": (BG4, 6.7), "유리옮김1": (BG4, 6.7), "유리옮김2": (BG4, 6.7), "유리확정": (BG4, 6.7), "유리더1": (BG4, 6.7), "유리더2": (BG4, 6.7), "유리돌림1": (BG4, 6.7), "유리돌림2": (BG4, 6.7), "유리올림1": (BG4, 6.7), "유리올림2": (BG4, 6.7)}[k]
+    bg, gr = {"노을": ([(0, C(36, 66, 158)), (.52, C(40, 72, 164)), (.78, C(98, 96, 154)), (1, C(206, 142, 104))], 4.2), "도넛결3": (BG3, 7.0), "도넛뺌": (BG3, 7.0), "유리흰": (BG4, 6.7), "유리한방울": (BG4, 6.7), "유리두방울": (BG4, 6.7), "유리세움": (BG4, 6.7), "유리옮김1": (BG4, 6.7), "유리옮김2": (BG4, 6.7), "유리확정": (BG4, 6.7), "유리더1": (BG4, 6.7), "유리더2": (BG4, 6.7), "유리돌림1": (BG4, 6.7), "유리돌림2": (BG4, 6.7), "유리올림1": (BG4, 6.7), "유리올림2": (BG4, 6.7), "유리정면1": (BG4, 6.7), "유리정면2": (BG4, 6.7)}[k]
     out = (lambda n: "CLIMATH_m_확률과통계_" + n) if final else (lambda n: "시안/CLIMATH_m_확률과통계_%s_시안%s" % (n, k))
     fr = rd("시안/CLIMATH_m_확률과통계_앞표지_시안%s.png" % k); t = (Yb[:, 0] - BY0) / h
     if final: sv(fr, out("앞표지") + ".png")
