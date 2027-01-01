@@ -7,7 +7,7 @@ python climath_cover_m_alg_wb.py <표지 폴더> <Pretendard 폴더>
   · 책등: ⓜ 그대로, 그 아래 둥근 네모 상자 안 '워크북'(공통수학1 (m) 워크북 책등과 같은 크기·모양, ⓜ 아래 간격도 같음 17px).
   · 뒤표지: (m) 대수 뒤표지 그대로.
   · 세 장 모두 색 띠 밖 흰 종이를 #F0F0F0(×240/255)로.
-- 색 띠(그림에서 잼): 세로 y 254~1671, 앞표지 가로 전부, 책등 x 510~1413, 뒤표지 x 1178~1473.
+- 색 띠(그림에서 잼): 세로 y 264~1665(2027-01-01 띠 맞춤, 전에는 254~1671), 앞표지 가로 전부, 책등 x 510~1413, 뒤표지 x 1178~1473.
 """
 import os, sys
 import numpy as np
@@ -15,7 +15,7 @@ from PIL import Image, ImageDraw, ImageFont
 
 CDIR, PDIR = sys.argv[1:3]
 # 다른 책: 뒤에 <책 이름> <띠 y0> <띠 y1+1> <책등 띠 x0>  예) CLIMATH_c_미적분2 264 1666 1178 (2027-01-01)
-OPT = sys.argv[3:] or ["CLIMATH_m_대수", "254", "1672", "510"]
+OPT = sys.argv[3:] or ["CLIMATH_m_대수", "264", "1666", "510"]
 FB = lambda w: os.path.join(PDIR, "Pretendard-%s.otf" % w)
 BLACK = np.array((14.0, 16.0, 16.0))
 PAPER = 240
