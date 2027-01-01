@@ -28,6 +28,7 @@ for i in range(1, n2):
     if st[i, 4] < 40 * K * K: rm[l2 == i] = True                                      # 'ㅎ'·'ㅇ' 안에 남는 바탕색 점은 흰색으로
 rg = cv2.resize(rm.astype(np.float32), (X1 - X0, Y1 - Y0), interpolation=cv2.INTER_AREA)[..., None]
 old = cv2.resize(((d + 4 * K) > 0).astype(np.float32), (X1 - X0, Y1 - Y0), interpolation=cv2.INTER_AREA)[..., None] > 0                     # 옛 테두리가 닿은 곳만 바탕을 새로 칠함
+far = np.ones_like(old); mid = np.nonzero((w > 0) & (w < 1))[0]; far[:, mid.min() - 1:mid.max() + 2] = False; old = old | far            # 글자 둘레 얼룩도 바탕색으로(좌우 경계 칸만 원래 점)
 base = np.where(old, bg, p); base = base * (1 - rg) + 255 * rg if RING else base; out = a.copy(); out[Y0:Y1, X0:X1] = base * (1 - al) + INK * al; o = os.environ.get("OUT") or os.path.join(D, "CLIMATH_c_확률과통계_앞표지.png")
 Image.fromarray(out.round().clip(0, 255).astype(np.uint8)).save(o, **({"dpi": Image.open(os.path.join(D, "시안", "이전_CLIMATH_c_확률과통계_앞표지_흰글씨.png")).info["dpi"]} if "dpi" in Image.open(os.path.join(D, "시안", "이전_CLIMATH_c_확률과통계_앞표지_흰글씨.png")).info else {}))
 print("잉크", INK, "글자 덩어리", n, "검은 비율 %.3f" % al.mean())
