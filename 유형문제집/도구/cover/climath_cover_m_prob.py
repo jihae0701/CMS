@@ -123,7 +123,7 @@ def like_ref(k):
     return grain(b, 7.0)
 from scipy.interpolate import CubicSpline as CS1
 def prob_word():
-    c = rd("CLIMATH_c_확률과통계_앞표지.png"); y0, y1, x0, x1 = 1470, 1550, 550, 925; p = c[y0:y1, x0:x1]; Z = 6
+    c = rd("시안/이전_CLIMATH_c_확률과통계_앞표지_흰글씨.png"); y0, y1, x0, x1 = 1470, 1550, 550, 925; p = c[y0:y1, x0:x1]; Z = 6
     g = cv2.resize(p.min(2).astype(np.float32), None, fx=Z, fy=Z, interpolation=cv2.INTER_CUBIC); n, lab = cv2.connectedComponents((g > 150).astype(np.uint8), connectivity=4); keep = np.zeros(g.shape, np.uint8)
     for i in range(1, n):
         q = lab == i
