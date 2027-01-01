@@ -46,7 +46,9 @@ paper(fr, (0, Y0, fr.shape[1], Y1)).save(os.path.join(CDIR, TAG + "_앞표지.pn
 
 # 책등: ⓜ 아래 '워크북' 둥근 네모 상자
 sp = load("책등")
-dark = sp.max(2) < 80
+dark = sp.max(2) < 80; INK = BLACK
+if not dark[600:740, 1330:1400].any():                    # 흰 글씨 책등((m) 미적분Ⅰ·Ⅱ): 상자도 흰색
+    dark = sp.min(2) > 215; INK = np.array((252.0, 252.0, 252.0))
 ys, xs = np.where(dark[600:740, 1330:1400])
 m_bot = ys.max() + 600                                     # ⓜ 아랫끝(652)
 xs = xs[ys > ys.max() - 30]; cx = (xs.min() + xs.max()) / 2 + 1330                      # ⓜ 가운데(1364)
@@ -74,7 +76,7 @@ def draw_kind(dr, S):
 bm = np.rot90(np.maximum(supersample(draw_box, BL, BW_), supersample(draw_kind, BL, BW_)), -1)
 hh, ww = bm.shape
 reg = sp[sby0:sby0 + hh, sbx0:sbx0 + ww]
-sp[sby0:sby0 + hh, sbx0:sbx0 + ww] = reg * (1 - bm[..., None]) + BLACK * bm[..., None]
+sp[sby0:sby0 + hh, sbx0:sbx0 + ww] = reg * (1 - bm[..., None]) + INK * bm[..., None]
 paper(sp, (SX0, Y0, 1414, Y1)).save(os.path.join(CDIR, TAG + "_책등.png"))
 print("ⓜ 아랫끝", m_bot, "가운데 x", cx, "책등 상자", (sbx0, sby0, sbx0 + ww - 1, sby0 + hh - 1))
 
