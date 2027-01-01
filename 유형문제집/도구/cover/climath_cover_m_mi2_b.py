@@ -37,13 +37,14 @@ def bars(im, cols, rows, al, col=(236, 190, 232), w=15, l=55):   # 대수 표지
             if a > .01 and y0 + l < BY1: m = shape(lambda d, p: d.rounded_rectangle([*p(cx - w / 2, y0), *p(cx + w / 2, y0 + l + w)], radius=w / 2 * Q, fill=255)) * np.clip(1 - (Yb - y0) / l, 0, 1) ** .9; im = over(im, m * a, col)
     return im
 def art(k):
+    WV = os.environ.get("WV", "1")
     if k in ("막대주황", "막대연두"):              # 2027-01-01 막대1에서: 막대 색 주황빛/연두빛, 왼쪽으로 옮겨 위 원과 겹침, 아래 원 색 되돌림, 흰 호는 큰 원 왼쪽으로
         b = grad([(0, C(124, 152, 248)), (.42, C(96, 112, 230)), (1, C(64, 50, 162))], (Yb - BY0) / h) + rng.uniform(-.5, .5, (h, W, 1)); x0, yu, yd, r0, r1 = 737, 505, 1375, 315, 445
         g2 = lambda y, q, c0, c1: grad([(0, c0), (1, c1)], np.clip((Yb - y) / q / 2 + .5, 0, 1))
         b = orb(b, x0, yu, r0 + 140, C(186, 139, 207), .15); b = orb(b, x0, yu, r0, g2(yu, r0, C(232, 186, 226), C(168, 146, 230)), .94)
         b = bars(b, [964 + 66 * i for i in range(6)], [306 + 89 * i for i in range(9)], lambda x, y: 0 if (x < 1000 and y > 600) or (x < 1060 and y > 1000) else .85 * (1 - .70 * st(y, 560, 1060)), (255, 184, 104) if k == "막대주황" else (200, 242, 128))
         b = orb(b, x0, yd, r1, g2(yd, r1, C(212, 154, 210), C(150, 118, 212)), .94)                                          # 위아래5의 아래 원 색
-        m = curtain(-150, 470, 1500, 1690, 92, 11.5, 66, 4.6, .10, .62); u = (np.hypot(X - x0, Yb - yu) < r0) | (np.hypot(X - x0, Yb - yd) < r1)
+        m = curtain(*{"0": (-150, 470, 1500, 1690, 92, 11.5, 66, 4.6), "1": (-150, 830, 1500, 1690, 44, 10, 58, 4.4), "2": (-150, 980, 1500, 1610, 34, 10, 52, 4.4)}[WV], .10, .62); u = (np.hypot(X - x0, Yb - yu) < r0) | (np.hypot(X - x0, Yb - yd) < r1)
         b = over(b, m * .72 * (1 - .45 * st(X, 950, 1450)), np.where(u[..., None], C(236, 176, 218), C(178, 146, 226)))
         b = circ(b, x0, yu, r0 + 66, 1.8, .97, 147, 214)      # 흰 호: 위 원 왼쪽(가운데 같음)
         return grain(over(b, shape(lambda d, p: d.ellipse([p(288 - 13.6, 682 - 13.6), p(288 + 13.6, 682 + 13.6)], outline=255, width=round(2.3 * Q))) * .95, (222, 232, 255)), .5)
@@ -130,4 +131,4 @@ def title_lines(im):
             a = np.asarray(m.resize((w0, h0), Image.LANCZOS)).astype(float) / 255; im[Y0:Y0 + h0, X0:X0 + w0] = over(im[Y0:Y0 + h0, X0:X0 + w0], a, c)
 if __name__ == "__main__":
     im = np.ones((H, W, 3)) * 254.0; im[:250] = cur[:250]; im[1680:] = cur[1680:]; im[BY0:BY1] = np.clip(art(K), 0, 255)
-    im = over(im, LO, (255, 255, 255)); im = over(im, L, (4, 5, 6)); im = over(im, mm, WHITE); im = over(im, WO, BLACK); im = over(im, word_a, WHITE); title_lines(im); sv(im, f"시안/CLIMATH_m_미적분2_앞표지_시안{K}.png")
+    im = over(im, LO, (255, 255, 255)); im = over(im, L, (4, 5, 6)); im = over(im, mm, WHITE); im = over(im, WO, BLACK); im = over(im, word_a, WHITE); title_lines(im); sv(im, f"시안/CLIMATH_m_미적분2_앞표지_시안{K}{os.environ.get('TAG', '')}.png")
