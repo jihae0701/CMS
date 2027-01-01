@@ -63,6 +63,7 @@ description: 한글(HWP/HWPX) 수학 문제집의 수식을 쓰거나 검토할 
 - **조건 속 한글은 수식 밖 글자로** 나눈다: 수식 `U=LEFT { x left| x` + 글자 '는 ' + 수식 `10` + 글자 '이하의 자연수' + 수식 `it right`.
   조건이 수식으로 끝나면 마지막 수식에 `RIGHT }`: 수식 `X=LEFT { x left| x in A` + 글자 '이고 ' + 수식 `x notin B RIGHT }`.
   (cases·pile처럼 여러 줄인 수식, 중괄호 안의 한글은 나누지 않는다.)
+- **㉠·㉡·ㄱ·ㄴ도 한글이므로 수식 밖 글자로** 쓴다: 수식 `cdots cdots` + 글자 ' ㉠', 글자 'ㄱ, ㄴ'.
 - 합의 줄임표: `s_{1} + it CDOTS it +s_{n}`. 목록 `1,~2,~CDOTS,~10`은 그대로.
 - 집합 기호는 소문자: `subset`, `nsubset`, `sim`, `cap`, `cup`(대문자 SUBSET·NSUBSET·SIM·SMALLINTER·CUP 쓰지 않음).
 - 큰 괄호 높이를 맞출 때 `pile{it#it}`를 쓴 곳은 그대로 둔다.
