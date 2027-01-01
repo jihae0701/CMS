@@ -12,6 +12,7 @@ from extract import top_paras
 from mac import tx
 TPL = os.path.join(ROOT, "CLIMATH_m", "대수", "워크북", "CLIMATH(m)_대수_워크북.hwpx")
 C = "--c" in sys.argv; BR, PX = ("c", "mi2cw") if C else ("m", "mi2w"); sys.argv = [a for a in sys.argv if a != "--c"]
+import mac; mac.GREEK = C
 QDIR = os.path.join(ROOT, "CLIMATH_" + BR, "미적분2", "워크북", "문항")
 PICDIR = os.path.join(ROOT, "도구", "그림")
 UNITS = ["수열의 극한", "급수", "지수함수와 로그함수의 미분", "삼각함수의 미분", "여러 가지 미분법", "도함수의 활용 (1)", "도함수의 활용 (2)", "부정적분", "정적분", "정적분의 활용"]

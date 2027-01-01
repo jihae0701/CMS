@@ -4,6 +4,7 @@
   \\f{a}{b} 분수   √{a}   (( )) 큰 괄호 LEFT ( RIGHT )   ⟦ ⟧ 큰 중괄호   abs(x) 절댓값   ov(AB) 선분   ∠(ABC)   pt(A) 점 이름  pt(A,n) A_n
 """
 import re
+GREEK = False                                   # 참이면 sin theta → sin `theta (CLIMATH(c) 워크북)
 
 SY = [("∴", " therefore "), ("×", " TIMES "), ("≤", " leq "), ("≥", " geq "), ("≠", " != "), ("∞", " inf "), ("→", " `rarrow` "), ("θ", " theta "), ("π", " pi "),
       ("α", " alpha "), ("β", " beta "), ("γ", " gamma "), ("…", " it cdots it "), ("√", " sqrt "), ("±", " +- "), ("∘", " circ "), ("⟦", " LEFT { "), ("⟧", " RIGHT } "),
@@ -72,6 +73,7 @@ def eq(s):
     s = re.sub(r"([A-Za-z)}])'", r"\1 prime ", s)
     s = re.sub(r"(?<=[\w)}])(?=(?:ln|sin|cos|tan|sec|csc|cot|log)\b)", " ", s)          # xln x → x ln x
     s = re.sub(r"\b(sin|cos|tan|sec|csc|cot|ln|log)( _\{[^{}]*\}| \^\{[^{}]*\})? (?=(?:[a-zA-Z]|\d))(?!(?:over|TIMES|LEFT|left|RIGHT|sqrt)\b)", lambda m: m.group(1) + (m.group(2) or "") + " `", s)
+    if GREEK: s = re.sub(r"\b(sin|cos|tan|sec|csc|cot|ln|log)( _\{[^{}]*\}| \^\{[^{}]*\})? +(?=(?:alpha|beta|theta|pi)\b)", lambda m: m.group(1) + (m.group(2) or "") + " `", s)
     s = re.sub(r"(=|<|>|leq|geq)\s*-(?=\s*[\w({])", r"\1 it -", s)
     s = re.sub(r"\s*,\s*(?=\S)", ",~", s)
     s = re.sub(r"_\{it ([^{}]*)\}\s*(?=[A-Z](?![A-Z]{2}))", r"_{it \1} rm ", s)       # A_nB_n: 둘째 글자도 로만체

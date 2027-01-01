@@ -1,0 +1,12 @@
+from mpmath import *; mp.dps=30
+def ck(k,F,g,xs=(.7,1.3,2.1)): print(k,'OK' if all(abs(diff(F,mpf(x))-g(mpf(x)))<1e-10 for x in xs) else '###')
+def ok(k,v,w): print(k,'OK' if abs(v-w)<1e-9 else '### %s %s'%(nstr(v,12),nstr(mpf(w),12)))
+ck(1,lambda x:x*x-log(x)-3/x,lambda x:(2*x**3-x+3)/x**2); ck(1.2,lambda x:x-12*sqrt(x)+9*log(x),lambda x:(sqrt(x)-3)**2/x); ck(8,lambda x:3*log(x)+2,lambda x:3/x)
+ck(2,lambda x:exp(2*x)/2-exp(x)+x,lambda x:(exp(3*x)+1)/(exp(x)+1)); ck(2.2,lambda x:-2*cos(x)-cot(x),lambda x:2*sin(x)+csc(x)**2); ok(3,2*exp(0)+3,5); ok(4,-2+3,1); ck(5,lambda x:exp(x-2)-4/x,lambda x:exp(x-2)+4/x**2); ok(5,1-2+2,1)
+ok(6,quad(lambda x:5**x*(5**x-2),[0,1]),4/log(5)); ok(7,2+quad(lambda x:(27**x+1)/(3**x+1),[0,1]),2/log(3)+3)
+ck(9,lambda x:(3*x+2)**5/15,lambda x:(3*x+2)**4); ck(9.2,lambda x:log(x)**2/2+3*log(x),lambda x:(log(x)+3)/x); ck(9.3,lambda x:3*log(2+sin(x)),lambda x:3*cos(x)/(2+sin(x)))
+ck(10,lambda x:(2*x**3+1)**5/5,lambda x:6*x*x*(2*x**3+1)**4); ck(10.2,lambda x:(log(x)-2)**3/3,lambda x:(log(x)-2)**2/x); ck(10.3,lambda x:log(abs((x-1)/(x+2))),lambda x:3/((x-1)*(x+2)))
+ck(11,lambda x:-(1-2*x)**6/12,lambda x:(1-2*x)**5); ck(11.2,lambda x:-sin(2-3*x)/3,lambda x:cos(2-3*x)); ck(11.3,lambda x:(x*x+3)**1.5/3,lambda x:x*sqrt(x*x+3)); ck(11.4,lambda x:exp(4*x-1)/4,lambda x:exp(4*x-1))
+ck(13,lambda x:-log(1+2*exp(-x))/2,lambda x:1/(exp(x)+2)); P=lambda x:-2*exp(-x*x)+2/e+2; ck(15,P,lambda x:4*x*exp(-x*x)); ok(15,P(1),2); ok(16,quad(lambda x:6/(x*x-4*x-5),[7,11]),log(2)); ok(17,-quad(lambda x:1/((2+tan(x))*cos(x)**2),[0,pi/4]),log(mpf(2)/3)); ok(18,1-quad(lambda x:cos(x)**3,[pi/2,3*pi/2]),mpf(7)/3)
+ck(19,lambda x:(3*x-1)*sin(x)+3*cos(x),lambda x:(3*x-1)*cos(x)); ck(19.2,lambda x:(x+2)*log(x+2)-x,lambda x:log(x+2)); ck(19.3,lambda x:-(x*x+2*x+2)*exp(-x),lambda x:x*x*exp(-x)); ck(20,lambda x:1-exp(-x)*cos(x),lambda x:(sin(x)+cos(x))*exp(-x))
+ok(21,exp(2)-quad(lambda x:4*x*exp(2*x),[0,1])-quad(sin,[-pi/3,0]),-.5); f=lambda x:2*x*log(x)-x+3; ck(22,lambda x:x*f(x)-x*x*log(x),f); ok(22,f(1),2)

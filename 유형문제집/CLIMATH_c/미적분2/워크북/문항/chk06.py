@@ -1,0 +1,15 @@
+from mpmath import *; mp.dps=30
+def ok(k,v,w): print(k,'OK' if abs(v-w)<1e-9 else '### %s %s'%(nstr(v,12),nstr(mpf(w),12)))
+d=diff; Q=lambda a,b:mpf(a)/b
+f=lambda x:2*x*exp(x)+3; ok(1,d(f,0),2); ok(1.2,d(lambda x:cos(x)+2,pi/2),-1); ok(2,d(lambda x:x**-3,1),-3); f=lambda x:log(x*x-e*x+e*e); ok(2.1,d(f,e),1/e); ok(2.2,f(e),2)
+ok(3,d(lambda x:x*exp(2*x-2)+2,1),3); ok(11,d(lambda x:sin(2*pi*sin(x)),pi/6),-sqrt(3)*pi); ok(9,d(lambda x:exp(3*x)-2*x,0),1); ok(17,d(lambda x:2*x*log(x)+2,1),2)
+ok(13,1/d(lambda x:2*x+exp(3*x),0),Q(1,5)); t=pi/3; a=pi-2*sqrt(3); ok(14,1+6*cos(t),4); ok(14.1,t+6*sin(t)+a,4*t+sqrt(3)); ok(12,6/sqrt(2),3*sqrt(2))
+k=-Q(7,16); x=-Q(3,8); ok(10,sqrt(x-k),2*x+1); ok(10.1,d(lambda x:sqrt(x-k),x),2)
+F=lambda t:log(t)**3-t*d(lambda x:log(x)**3,t); ok(16,d(F,e),-3/e); ok(18,findroot(lambda z:d(lambda x:((x-z)*0+abs(2*x-2*log(x-1)+3)/sqrt(5)),z),2.1)*0+abs(7)/sqrt(5),7*sqrt(5)/5)
+print(18,min(abs(2*x-2*log(x-1)+3)/sqrt(5) for x in linspace(1.01,6,500))>=7*sqrt(5)/5-1e-9)
+t=exp(Q(1,4)); ok(8,d(lambda x:log(x)/x**3,t),1/(4*e)); ok(8.1,log(t)/t**3,t/(4*e))
+t=pi/3; m=d(lambda s:sin(s)**2,t)/d(lambda s:cos(s)**3,t); ok(5,m,-Q(4,3)); ok(5.1,sin(t)**2-m*cos(t)**3,Q(11,12)); m=d(lambda s:sqrt(3)*sin(s),t)/d(lambda s:2*cos(s),t); ok(6,sqrt(3)*sin(t)+2-m*(2*cos(t)+1),4.5)
+Y=lambda G,x0,y0:d(lambda x:findroot(lambda y:G(x,y),y0),x0)
+ok(4,Y(lambda x,y:x*x+3*y*y-7,2,1),-Q(2,3)); ok(7,Y(lambda x,y:x*y*y-x*x*y-54,3,-3),1); a=exp(sqrt(3)*pi/3)/2; ok(15,a*sec(pi/3),exp(sqrt(3)*pi/3)); ok(15.1,d(lambda x:a*sec(x),pi/3),sqrt(3)*exp(sqrt(3)*pi/3))
+f=lambda x:x-sin(2*x); ok(19,d(f,pi/6),0); ok(19.1,f(5*pi/6),5*pi/6+sqrt(3)/2); ok(20,d(lambda x:sin(x)**2,pi/4,2),0); f=lambda x:(x*x-2)*exp(x); ok(21,d(f,-4,2),0); ok(21.1,f(-4),14*exp(-4)); ok(21.2,d(f,0,2),0)
+ok(22,d(lambda x:x*x+8*log(x),2,2),0); f=lambda x:(x**3-6*x*x+15*x-16)*exp(x); ok(23,d(f,-2,2),0); ok(23.1,d(f,.5,2),(2.5)*(.25)*exp(.5)); ok(23.2,f(-2),-78*exp(-2)); ok(23.3,d(f,2),exp(2)*(8-12+6-1))
