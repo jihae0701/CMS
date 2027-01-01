@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""CLIMATH(m) 확률과 통계 앞표지 시안 (2027-01-01): python climath_cover_m_prob.py <표지 폴더> <물결|노을|달|도넛1|도넛2|도넛눕1|도넛눕2|도넛결1|도넛결2|도넛결3|원본1|원본2|유리모음1|유리모음2|유리자리1|유리자리2|유리흰|유리한방울|유리두방울|유리세움|유리옮김1|유리옮김2|유리확정|유리더1|유리더2|유리돌림1|유리돌림2|유리올림1|유리올림2|유리정면1|유리정면2|유리노랑1|유리노랑2|유리노랑3|업1|업2|업3|합1|합2|도넛뺌|펼침|확정>
+"""CLIMATH(m) 확률과 통계 앞표지 시안 (2027-01-01): python climath_cover_m_prob.py <표지 폴더> <물결|노을|달|도넛1|도넛2|도넛눕1|도넛눕2|도넛결1|도넛결2|도넛결3|원본1|원본2|유리모음1|유리모음2|유리자리1|유리자리2|유리흰|유리한방울|유리두방울|유리세움|유리옮김1|유리옮김2|유리확정|유리더1|유리더2|유리돌림1|유리돌림2|유리올림1|유리올림2|유리정면1|유리정면2|유리노랑1|유리노랑2|유리노랑3|업1|업2|업3|합1|합2|부숨1|부숨2|도넛뺌|펼침|확정>
 보관해 둔 시안 셋(climath_cover_m_mi2_b.py)의 그림은 그대로, 제목만 '확률과 통계'로. 제목 글자는 C 확률과 통계 앞표지의 흰 글자를 떼어 씀 → 시안/CLIMATH_m_확률과통계_앞표지_시안<종류>.png"""
 import os, sys
 HERE1 = os.path.dirname(os.path.abspath(__file__)); K1 = sys.argv[2]
@@ -135,7 +135,7 @@ def cover(band):
     im = np.ones((H, W, 3)) * 254.0; im[:250] = cur[:250]; im[1680:] = cur[1680:]; im[BY0:BY1] = np.clip(band, 0, 255)
     im = over(im, LO, (255, 255, 255)); im = over(im, L, (4, 5, 6)); im = over(im, mm, WHITE); im = over(im, WO, BLACK); im = over(im, word_a, WHITE); title_lines(im); return im
 BG5 = [(0, C(30, 56, 132)), (.30, C(40, 72, 152)), (.60, C(50, 80, 156)), (.78, C(84, 94, 146)), (.90, C(134, 112, 132)), (1, C(180, 136, 118))]      # 업그레이드 바탕: 위는 더 깊은 파랑, 아래는 맑은 살구빛 갈색
-SX, SY, SR, SA = (872, 882, 319, 70) if K1.startswith("합") else (938, 882, 319, 30)      # 노란 원 자리·반지름·스며드는 방향
+SX, SY, SR, SA = (872, 882, 319, 70) if K1.startswith(("합", "부숨")) else (938, 882, 319, 30)      # 노란 원 자리·반지름·스며드는 방향
 def warm(): return np.exp(-(np.maximum(np.hypot(X - SX, Yb - SY) - SR * .55, 0) / 190) ** 2)                     # 노란 원에 가까울수록 1
 def cdots(im, P, rad, al, Z=3, hot=C(255, 226, 150), cold=C(226, 232, 250)):
     """점무늬: 노란 원 가까이의 점은 노란빛을 받음"""
@@ -168,6 +168,17 @@ def sun2(b, fade=(.30, 1.0), halo=.55):
     g_ = np.exp(-(np.maximum(d - SR * .8, 0) / 135) ** 1.5) * halo * (1 - .75 * st(t, .25, .95)); b = b + (C(150, 128, 176) - b) * (g_ * .62)[..., None]                      # 둘레로 번지는 은은한 빛
     al = np.clip(SR - d + .5, 0, 1) * (1 - st(t, *fade)); c = grad(SUNC, t)
     c = c + (C(255, 246, 206) - c) * (.55 * np.exp(-((SR - d) / 26) ** 2) * (1 - st(t, .0, .55)))[..., None]; return b * (1 - al[..., None]) + c * al[..., None]                         # 왼쪽 위 테두리의 밝은 빛
+def broken(b, far=400, cut=.40, sp=6.4, big=4.7, seed=5, Z=3):
+    """투명하게 옅어지는 것 없이 부서짐만으로 그라데이션: 단단한 노란 원(t < cut) + 그 아래는 같은 색의 불투명한 점. 경계에선 점이 서로 붙어 면이 되고, 아래로 갈수록 작아지고 성기며 SA 방향으로 흘러내림"""
+    a = np.radians(SA); d = np.hypot(X - SX, Yb - SY); t = (((X - SX) * np.cos(a) + (Yb - SY) * np.sin(a)) / SR + 1) / 2; col = lambda q: grad([(0, C(255, 212, 80)), (.40, C(255, 192, 58)), (1, C(253, 172, 66))], np.clip(q, 0, 1))
+    b = b + (C(150, 128, 176) - b) * (.34 * np.exp(-(np.maximum(d - SR * .8, 0) / 135) ** 1.5) * (1 - st(t, .15, .62)))[..., None]; c = col(t); c = c + (C(255, 246, 206) - c) * (.55 * np.exp(-((SR - d) / 26) ** 2) * (1 - st(t, 0, .40)))[..., None]
+    g2 = np.random.default_rng(seed); g_ = np.arange(-SR, SR, sp); u, v = [e.ravel() for e in np.meshgrid(g_, g_)]; v = v + np.tile(np.arange(g_.size) % 2 * sp / 2, g_.size)
+    go = np.clip(((u / SR + 1) / 2 - cut) / (1 - cut), 0, 1); jt = sp * (.10 + .62 * st(go, .0, .55)); u, v = u + g2.uniform(-1, 1, u.size) * jt, v + g2.uniform(-1, 1, u.size) * jt; ok = (np.hypot(u, v) < SR - 3) & ((u / SR + 1) / 2 > cut - .03) & (g2.random(u.size) > .30 * st(go, .05, 1)); u, v, go = u[ok], v[ok], go[ok]
+    D = far * go ** 1.25 * g2.random(u.size) ** 2.4; u2 = u + D; v2 = v * (1 + .22 * D / far) + g2.normal(0, 1, u.size) * D * .10; rd_ = (big * (.27 + .73 * (1 - go) ** 1.35)) * (1 - (.45 * st(go, .02, .5)) * g2.random(u.size)) * (1 - .42 * (D / far) ** .6)
+    px, py = SX + u2 * np.cos(a) - v2 * np.sin(a), SY + u2 * np.sin(a) + v2 * np.cos(a); al = np.where((px > 425) & (px < 1050) & (py > 1405), .35, 1) * (1 - .30 * D / far); m = np.zeros((h * Z, W * Z), np.float32); o = np.argsort(al)
+    for q in o:
+        if -8 < px[q] < W + 8 and BY0 - 8 < py[q] < BY1 + 8: cv2.circle(m, (round(px[q] * Z * 8), round((py[q] - BY0) * Z * 8)), round(rd_[q] * Z * 8), float(al[q]), -1, cv2.LINE_8, 3)
+    A = np.maximum(cv2.resize(m, (W, h), interpolation=cv2.INTER_AREA), np.clip(SR - d + .5, 0, 1) * (t < cut))[..., None]; return b * (1 - A) + c * A
 def ball(b, x, y, r, c0, c1):                                             # 작은 공(왼쪽 위에서 빛)
     d = np.hypot(X - x, Yb - y); t = np.clip(np.hypot(X - x + r * .4, Yb - y + r * .45) / (1.6 * r), 0, 1)[..., None]; a = np.clip(r - d + .5, 0, 1)[..., None]; return b * (1 - a) + (c0 * (1 - t) + c1 * t) * a
 def up(k):
@@ -186,6 +197,11 @@ def up(k):
         for r_, a0, a1, a_ in ((392, 196, 372, .62), (470, 150, 330, .34), (470, 350, 412, .30)): b = circ(b, SX, SY, r_, 1.5, a_, a0, a1)
         q = lambda r_, an: (SX + r_ * np.cos(np.radians(an)), SY + r_ * np.sin(np.radians(an)))
         b = ball(b, *q(392, 318), 17, C(255, 255, 255), C(196, 208, 244)); b = ball(b, *q(470, 22), 25, C(255, 226, 130), C(240, 146, 70)); b = ball(b, *q(470, 187), 10, C(255, 255, 255), C(206, 216, 246))
+    if k.startswith("부숨"):                                            # 합1에서: 투명 그라데이션 없이 부서짐만, 오른쪽 공은 작게·흰색, 왼쪽 작은 공은 노랑·조금 크게·M 옆
+        P, rd_, al = wave(.95); b = cdots(b, P, rd_, al); b = broken(b) if k == "부숨1" else broken(b, 440, .40, 8.4, 6.1)
+        for r_, a0, a1, a_ in ((392, 196, 372, .62), (470, 150, 330, .34), (470, 350, 412, .30)): b = circ(b, SX, SY, r_, 1.5, a_, a0, a1)
+        q = lambda r_, an: (SX + r_ * np.cos(np.radians(an)), SY + r_ * np.sin(np.radians(an)))
+        b = ball(b, *q(392, 318), 17, C(255, 255, 255), C(196, 208, 244)); b = ball(b, *q(470, 22), 13, C(255, 255, 255), C(200, 211, 245)); b = ball(b, *q(470, 166), 16, C(255, 228, 130), C(246, 164, 58))
     if k == "업3":                                                       # 점으로 그린 정규분포 산 + 뒤에 뜬 노란 원
         b = sun2(b, (.42, 1.06)); R_ = 46; u = np.linspace(-3.5, 3.5, 190)
         for j in range(R_):
@@ -211,4 +227,4 @@ def fix(k="합1", final=False):
 if __name__ == "__main__":
     if K1 == "확정": fix(final=True)
     elif K1 == "펼침": fix()
-    else: sv(cover(like_ref(K1) if K1.startswith("원본") else up(K1) if K1.startswith(("업", "합")) else art("노을" if K1.startswith(("도넛", "유리")) else K1)), f"시안/CLIMATH_m_확률과통계_앞표지_시안{K1}.png")
+    else: sv(cover(like_ref(K1) if K1.startswith("원본") else up(K1) if K1.startswith(("업", "합", "부숨")) else art("노을" if K1.startswith(("도넛", "유리")) else K1)), f"시안/CLIMATH_m_확률과통계_앞표지_시안{K1}.png")
