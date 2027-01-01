@@ -17,7 +17,7 @@ def best(dark, T, box):
         for dx in np.arange(-3, 3.01, .5): r.append((np.abs(mv(T, dx, dy)[y0:y1:2, x0:x1:2] - dark[y0:y1:2, x0:x1:2]).mean(), dx, dy))
     return min(r)
 for book, fn in (("공통수학1", "CLIMATH_공통수학1_앞표지"), ("공통수학2", "CLIMATH_공통수학2_앞표지"), ("대수", "CLIMATH_m_대수_앞표지")):
-    im = np.asarray(Image.open(os.path.join(od, fn + ".png")).convert("RGB")).astype(float); assert im.shape[:2] == (H, W), im.shape
+    im = np.asarray(Image.open(os.path.join(od, "시안/이전_" + fn + ".png")).convert("RGB")).astype(float); assert im.shape[:2] == (H, W), im.shape
     dark = np.clip((110 - im.max(2)) / 80, 0, 1); e, dx, dy = best(dark, L, (470, 1280, 455, 1005)); e2, mx, my = best(dark, MM, (CY - 85, CY + 86, CX - 85, CX + 86)); print(book, "글자 어긋남 (%.1f, %.1f) 차 %.3f / ⓜ (%.1f, %.1f) 차 %.3f" % (dx, dy, e, mx, my, e2))
     l, lo, arc, m = mv(L, dx, dy), mv(LO, dx, dy), mv(RC, dx, dy), mv(MM, mx, my)
     core = (cv2.erode((l > .98).astype(np.uint8), np.ones((5, 5), np.uint8))).astype(np.float32); bl = lambda a: cv2.GaussianBlur(a.astype(np.float32), (0, 0), 12)

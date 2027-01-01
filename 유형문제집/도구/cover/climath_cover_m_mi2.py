@@ -16,7 +16,7 @@ WHITE = np.array((252.0, 252.0, 252.0)); CX, CY = 917, 1191                     
 yy, xx = np.mgrid[0:H, 0:W]; R = np.hypot(xx - CX, yy - CY)
 L = alpha.copy(); L[1400:] = 0; L[R < 92] = 0                                              # CLI MATH만
 word_a = alpha.copy(); word_a[:1400] = 0
-mm = black_alpha(rd("CLIMATH_m_대수_앞표지.png"), [(825, 1100, 1010, 1285)]); mm[R > 92] = 0   # ⓜ 모양
+mm = black_alpha(rd("시안/이전_CLIMATH_m_대수_앞표지.png"), [(825, 1100, 1010, 1285)]); mm[R > 92] = 0   # ⓜ 모양
 def grow(a, r, s=4):
     big = cv2.resize(a.astype(np.float32), (W * s, H * s), interpolation=cv2.INTER_LINEAR)
     k = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (2 * r * s + 1,) * 2)
