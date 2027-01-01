@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""CLIMATH(m) 확률과 통계 앞표지 시안 (2027-01-01): python climath_cover_m_prob.py <표지 폴더> <물결|노을|달|도넛1|도넛2|도넛눕1|도넛눕2|도넛결1|도넛결2|도넛결3|원본1|원본2|유리모음1|유리모음2|유리자리1|유리자리2|유리흰|유리한방울|유리두방울|유리세움|유리옮김1|유리옮김2|유리확정|유리더1|유리더2|유리돌림1|유리돌림2|유리올림1|유리올림2|유리정면1|유리정면2|유리노랑1|유리노랑2|유리노랑3|도넛뺌|펼침|확정>
+"""CLIMATH(m) 확률과 통계 앞표지 시안 (2027-01-01): python climath_cover_m_prob.py <표지 폴더> <물결|노을|달|도넛1|도넛2|도넛눕1|도넛눕2|도넛결1|도넛결2|도넛결3|원본1|원본2|유리모음1|유리모음2|유리자리1|유리자리2|유리흰|유리한방울|유리두방울|유리세움|유리옮김1|유리옮김2|유리확정|유리더1|유리더2|유리돌림1|유리돌림2|유리올림1|유리올림2|유리정면1|유리정면2|유리노랑1|유리노랑2|유리노랑3|업1|업2|업3|도넛뺌|펼침|확정>
 보관해 둔 시안 셋(climath_cover_m_mi2_b.py)의 그림은 그대로, 제목만 '확률과 통계'로. 제목 글자는 C 확률과 통계 앞표지의 흰 글자를 떼어 씀 → 시안/CLIMATH_m_확률과통계_앞표지_시안<종류>.png"""
 import os, sys
 HERE1 = os.path.dirname(os.path.abspath(__file__)); K1 = sys.argv[2]
@@ -134,6 +134,44 @@ word_a = prob_word(); WO = grow(word_a, 2)
 def cover(band):
     im = np.ones((H, W, 3)) * 254.0; im[:250] = cur[:250]; im[1680:] = cur[1680:]; im[BY0:BY1] = np.clip(band, 0, 255)
     im = over(im, LO, (255, 255, 255)); im = over(im, L, (4, 5, 6)); im = over(im, mm, WHITE); im = over(im, WO, BLACK); im = over(im, word_a, WHITE); title_lines(im); return im
+BG5 = [(0, C(30, 56, 132)), (.30, C(40, 72, 152)), (.60, C(50, 80, 156)), (.78, C(84, 94, 146)), (.90, C(134, 112, 132)), (1, C(180, 136, 118))]      # 업그레이드 바탕: 위는 더 깊은 파랑, 아래는 맑은 살구빛 갈색
+SX, SY, SR = 938, 882, 319
+def warm(): return np.exp(-(np.maximum(np.hypot(X - SX, Yb - SY) - SR * .55, 0) / 190) ** 2)                     # 노란 원에 가까울수록 1
+def cdots(im, P, rad, al, Z=3, hot=C(255, 226, 150), cold=C(226, 232, 250)):
+    """점무늬: 노란 원 가까이의 점은 노란빛을 받음"""
+    m = np.zeros((h * Z, W * Z), np.float32); o = np.argsort(rad)
+    for (x_, y_), r_, a_ in zip(P[o], rad[o], al[o]):
+        if r_ > .25 and a_ > .02 and -8 < x_ < W + 8 and BY0 - 8 < y_ < BY1 + 8: cv2.circle(m, (round(x_ * Z * 8), round((y_ - BY0) * Z * 8)), round(r_ * Z * 8), float(a_), -1, cv2.LINE_8, 3)
+    a = cv2.resize(m, (W, h), interpolation=cv2.INTER_AREA)[..., None]; w_ = warm()[..., None]; return im * (1 - a) + (cold * (1 - w_) + hot * w_) * a
+def wave(fr=1.0):                                                        # 지금 점무늬와 같은 물결
+    U, V = np.meshgrid(np.linspace(0, 1, 118), np.linspace(0, 1, 40)); tw = 2 * np.pi
+    px = 1500 - 1560 * U + 150 * np.sin(tw * (V * .55 + U * .5)) * V; py = 470 + 560 * U + 200 * np.sin(tw * (U * 1.05 + .08)) + (V - .5) * (430 * np.cos(tw * (U * .62 + .05)) + 60) + 40 * np.sin(tw * (U * 1.7 + V * .7))
+    dep = .5 + .5 * np.sin(tw * (U * 1.05 + V * .5 + .2)); al = (.18 + .62 * dep) * np.sin(np.pi * np.clip(V, .02, .98)) ** .6 * np.clip(np.sin(np.pi * np.clip(U * .96 + .02, 0, 1)) * 2.2, 0, 1)
+    return np.stack([px.ravel(), py.ravel()], 1), (.9 + 2.9 * dep).ravel(), (al * fr).ravel()
+def sun2(b, fade=(.30, 1.0), halo=.55):
+    d = np.hypot(X - SX, Yb - SY); a = np.radians(30); t = np.clip((((X - SX) * np.cos(a) + (Yb - SY) * np.sin(a)) / SR + 1) / 2, 0, 1)
+    g_ = np.exp(-(np.maximum(d - SR * .8, 0) / 135) ** 1.5) * halo * (1 - .75 * st(t, .25, .95)); b = b + (C(150, 128, 176) - b) * (g_ * .62)[..., None]                      # 둘레로 번지는 은은한 빛
+    al = np.clip(SR - d + .5, 0, 1) * (1 - st(t, *fade)); c = grad([(0, C(255, 214, 84)), (.25, C(255, 196, 56)), (.55, C(253, 170, 74)), (.80, C(240, 142, 110)), (1, C(206, 128, 150))], t)
+    c = c + (C(255, 246, 206) - c) * (.55 * np.exp(-((SR - d) / 26) ** 2) * (1 - st(t, .0, .55)))[..., None]; return b * (1 - al[..., None]) + c * al[..., None]                         # 왼쪽 위 테두리의 밝은 빛
+def ball(b, x, y, r, c0, c1):                                             # 작은 공(왼쪽 위에서 빛)
+    d = np.hypot(X - x, Yb - y); t = np.clip(np.hypot(X - x + r * .4, Yb - y + r * .45) / (1.6 * r), 0, 1)[..., None]; a = np.clip(r - d + .5, 0, 1)[..., None]; return b * (1 - a) + (c0 * (1 - t) + c1 * t) * a
+def up(k):
+    t = (Yb - BY0) / h; b = grad(BG5, np.clip(t + .03 * np.sin(X / W * 2.4 + .4) * st(X, 0, 500), 0, 1)); g2 = np.random.default_rng(11)
+    if k == "업1":                                                       # 빛과 궤도
+        b = sun2(b); P, rd_, al = wave(); b = cdots(b, P, rd_, al * 1.05)
+        for r_, a0, a1, a_ in ((392, 196, 372, .62), (470, 150, 330, .34), (470, 20, 74, .30)): b = circ(b, SX, SY, r_, 1.5, a_, a0, a1)
+        q = lambda r_, an: (SX + r_ * np.cos(np.radians(an)), SY + r_ * np.sin(np.radians(an)))
+        b = ball(b, *q(392, 318), 17, C(255, 255, 255), C(196, 208, 244)); b = ball(b, *q(470, 46), 26, C(255, 226, 130), C(240, 146, 70)); b = ball(b, *q(470, 205), 9, C(255, 255, 255), C(206, 216, 246))
+    if k == "업2":                                                       # 30도 방향으로 점이 되어 흩어지는 원(확률)
+        b = sun2(b, (.34, .80)); P, rd_, al = wave(.9); b = cdots(b, P, rd_, al); a = np.radians(30); N = 4200; u = g2.beta(1.6, 2.5, N) * 860 - 130; sp = np.sqrt(np.clip(1 - (u / SR) ** 2, 0, 1)) * SR; v = np.where(u < 210, g2.uniform(-1, 1, N) * sp, g2.normal(0, 1, N) * (158 + .04 * u))
+        px, py = SX + u * np.cos(a) - v * np.sin(a), SY + u * np.sin(a) + v * np.cos(a); f = np.clip((u + 130) / 900, 0, 1); rd2 = (1.1 + 3.1 * g2.random(N) ** 2.6) * (1 - .40 * f); al2 = np.clip((u + 130) / 170, 0, 1) * (1 - f) ** .9 * (.45 + .55 * g2.random(N))
+        b = cdots(b, np.stack([px, py], 1), rd2, al2, hot=C(255, 214, 104), cold=C(255, 226, 186))
+    if k == "업3":                                                       # 점으로 그린 정규분포 산 + 뒤에 뜬 노란 원
+        b = sun2(b, (.42, 1.06)); R_ = 46; u = np.linspace(-3.5, 3.5, 190)
+        for j in range(R_):
+            z = j / (R_ - 1); sc = .74 + .50 * z; base = 1010 + 420 * z ** 1.25; am = 640 * np.exp(-((z - .30) / .30) ** 2); px = 700 + u * 232 * sc; py = base - am * np.exp(-u * u / 2) + 10 * np.sin(u * 1.7 + z * 6)
+            sl = np.abs(u) * np.exp(-u * u / 2); al = (.22 + .50 * (1 - z) + .22 * sl) * (.30 + .70 * st(z, 0, .12)) * (1 - st(z, .62, 1.0)) * np.clip((3.5 - np.abs(u)) * .9 + .25, 0, 1); b = cdots(b, np.stack([px, py], 1), np.full(190, 1.15 + 1.25 * z) + .5 * sl, al, Z=2)
+    return grain(b, 5.0)
 def fix(k="유리더1", final=False):
     """앞표지 시안 k 에 맞춘 책등(x 1178~1413)·뒤표지(x 1178~1473): 띠 = 그 바탕의 왼쪽 끝 세로 색 + 같은 고운 입자(원·도넛·점무늬는 접힘선에서 끝남). final 이면 정식 파일로.
     책등 글자 = C 확률과 통계 책등의 제목을 흰색으로, ⓒ 자리에 (m) 공통수학1 책등의 ⓜ(가운데 같은 자리)."""
@@ -153,4 +191,4 @@ def fix(k="유리더1", final=False):
 if __name__ == "__main__":
     if K1 == "확정": fix(final=True)
     elif K1 == "펼침": fix()
-    else: sv(cover(like_ref(K1) if K1.startswith("원본") else art("노을" if K1.startswith(("도넛", "유리")) else K1)), f"시안/CLIMATH_m_확률과통계_앞표지_시안{K1}.png")
+    else: sv(cover(like_ref(K1) if K1.startswith("원본") else up(K1) if K1.startswith("업") else art("노을" if K1.startswith(("도넛", "유리")) else K1)), f"시안/CLIMATH_m_확률과통계_앞표지_시안{K1}.png")
