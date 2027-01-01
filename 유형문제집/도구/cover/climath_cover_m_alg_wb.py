@@ -47,9 +47,9 @@ paper(fr, (0, Y0, fr.shape[1], Y1)).save(os.path.join(CDIR, TAG + "_앞표지.pn
 # 책등: ⓜ 아래 '워크북' 둥근 네모 상자
 sp = load("책등")
 dark = sp.max(2) < 80; INK = BLACK
-if not dark[600:740, 1330:1400].any():                    # 흰 글씨 책등((m) 미적분Ⅰ·Ⅱ): 상자도 흰색
+if not dark[600:760, 1330:1400].any():                    # 흰 글씨 책등((m) 미적분Ⅰ·Ⅱ): 상자도 흰색
     dark = sp.min(2) > 215; INK = np.array((252.0, 252.0, 252.0))
-ys, xs = np.where(dark[600:740, 1330:1400])
+ys, xs = np.where(dark[600:760, 1330:1400])
 m_bot = ys.max() + 600                                     # ⓜ 아랫끝(652)
 xs = xs[ys > ys.max() - 30]; cx = (xs.min() + xs.max()) / 2 + 1330                      # ⓜ 가운데(1364)
 kind = "워크북"
