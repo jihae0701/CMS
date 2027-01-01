@@ -49,6 +49,8 @@ sp = load("책등")
 dark = sp.max(2) < 80; INK = BLACK
 if not dark[600:760, 1330:1400].any():                    # 흰 글씨 책등((m) 미적분Ⅰ·Ⅱ): 상자도 흰색
     dark = sp.min(2) > 215; INK = np.array((252.0, 252.0, 252.0))
+GAP = 22                                                   # ⓜ과 상자 사이 빈 줄 22px = 3.2mm (사용자 '간격 3.2mm로 하기')
+bg_ = np.median(sp[:, 1334:1340], 1)[:, None]; dark = np.zeros(sp.shape[:2], bool); dark[:, 1334:1396] = abs(sp[:, 1334:1396] - bg_).max(2) > 60
 ys, xs = np.where(dark[600:760, 1330:1400])
 m_bot = ys.max() + 600                                     # ⓜ 아랫끝(652)
 xs = xs[ys > ys.max() - 30]; cx = (xs.min() + xs.max()) / 2 + 1330                      # ⓜ 가운데(1364)
@@ -60,7 +62,7 @@ ft = ImageFont.truetype(FB("SemiBold"), ksz)
 tb = ft.getbbox(kind, anchor="ls")
 BW_, PADL = 34, 9
 BL = int(tb[2] - tb[0] + 2 * PADL)
-sby0, sbx0 = int(m_bot + 17), int(round(cx - BW_ / 2))     # 공통수학1 (m): ⓜ 아랫끝 748 → 상자 765
+sby0, sbx0 = int(m_bot + GAP), int(round(cx - BW_ / 2))     # 공통수학1 (m): ⓜ 아랫끝 748 → 상자 765
 
 
 def draw_box(dr, S):
