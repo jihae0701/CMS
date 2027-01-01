@@ -63,9 +63,9 @@ def art(k):
         else: b = bars(b, [700 + 66 * i for i in range(8)], [306 + 89 * i for i in range(9)], lambda x, y: 0 if hid(x, y) or (x <= 766 and y > 430) else .88 * (1 - .68 * st(y, 560, 1060)), np.where(ins, C(255, 232, 196), C(255, 184, 104)))
         m = curtain(-150, 980, 1500, 1610, 34, 10, 52, 4.4, .10, .62); u = np.hypot(X - x0, Yb - yd) < r1
         b = over(b, m * .72 * (1 - .45 * st(X, 950, 1450)), np.where(u[..., None], C(206, 190, 248) if k[:3] in ("남보라", "막대그") or k in ("확정", "두호") else C(240, 186, 222), C(178, 146, 226)))
-        b = circ(b, x0, yu, r0 + 66, 1.8, .97, 147, 205 if k == "두호" else 214)
+        b = circ(b, x0, yu, r0 + 66, 1.8, .97, 143 if k == "두호" else 147, 210 if k == "두호" else 214)
         gx, gy = (304.4, 675.5) if k == "두호" else (288, 682)      # 왼쪽 작은 고리: 호에서 84px(오른쪽 고리는 90px)
-        if k == "두호": b = circ(b, x0, yd, r1 + 66, 1.8, .97, -40, 3); b = over(b, shape(lambda d, p: d.ellipse([p(1296 - 13.6, 1155 - 13.6), p(1296 + 13.6, 1155 + 13.6)], outline=255, width=round(2.3 * Q))) * .95, (222, 232, 255))      # 아래 큰 원 오른쪽의 흰 호와 작은 고리(위 원의 것과 점대칭인 짝, 물결과 안 겹침)
+        if k == "두호": b = circ(b, x0, yd, r1 + 66, 1.8, .97, -42, 7); b = over(b, shape(lambda d, p: d.ellipse([p(1296 - 13.6, 1155 - 13.6), p(1296 + 13.6, 1155 + 13.6)], outline=255, width=round(2.3 * Q))) * .95, (222, 232, 255))      # 아래 큰 원 오른쪽의 흰 호와 작은 고리(위 원의 것과 점대칭인 짝, 물결과 안 겹침)
         return grain(over(b, shape(lambda d, p: d.ellipse([p(gx - 13.6, gy - 13.6), p(gx + 13.6, gy + 13.6)], outline=255, width=round(2.3 * Q))) * .95, (222, 232, 255)), .5)
     WV = os.environ.get("WV", "1")
     if k in ("막대주황", "막대연두"):              # 2027-01-01 막대1에서: 막대 색 주황빛/연두빛, 왼쪽으로 옮겨 위 원과 겹침, 아래 원 색 되돌림, 흰 호는 큰 원 왼쪽으로
