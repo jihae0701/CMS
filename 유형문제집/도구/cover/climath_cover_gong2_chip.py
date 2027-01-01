@@ -18,7 +18,7 @@ def dot(cx, cy, r, tone, ang=60, al=1.):                                  # 뒤�
     m = np.clip(r - np.hypot(Xk - cx, Yk - cy) + .5, 0, 1) * al; v = ((Xk - cx) * np.cos(np.radians(ang)) + (Yk - cy) * np.sin(np.radians(ang))) / r * .5 + .5
     BG = BG * (1 - m[..., None]) + (np.array(tone[0], float) * (1 - v[..., None]) + np.array(tone[1], float) * v[..., None]) * m[..., None]
 SH = []; VEIL = []; TMP = os.environ.get("CHIP_TMP", "/tmp")
-def disc(cx, cy, r, th, n, z, absorb, rough=0., ior=1.45):                # 유리 원판: 가운데 (cx,cy), 반지름, 두께, 바라보는 방향 n, 앞뒤 위치 z, 빛을 먹는 양(rgb), 뿌연 정도
+def disc(cx, cy, r, th, n, z, absorb, rough=0., ior=1.45, solid=None):                # 유리 원판: 가운데 (cx,cy), 반지름, 두께, 바라보는 방향 n, 앞뒤 위치 z, 빛을 먹는 양(rgb), 뿌연 정도
     if rough: VEIL.append((cx, cy, r))
     rb = th * .32; k = np.linspace(0, np.pi / 2, 9); pr = [(r * f, th / 2) for f in (0, .5, .9)] + [(r - rb + rb * np.sin(t), th / 2 - rb + rb * np.cos(t)) for t in k]; pr += [(x, -y) for x, y in pr[::-1]]; pr = np.array(pr); N = 360; a = np.arange(N) * 2 * np.pi / N
     V = np.stack([np.outer(pr[:, 0], np.cos(a)), np.outer(pr[:, 0], np.sin(a)), np.outer(pr[:, 1], np.ones(N))], -1); g = np.array([[0, 1]] * 3 + [(np.sin(t), np.cos(t)) for t in k]); g = np.r_[g, g[::-1] * (1, -1)]; Nn = np.stack([np.outer(g[:, 0], np.cos(a)), np.outer(g[:, 0], np.sin(a)), np.outer(g[:, 1], np.ones(N))], -1)
@@ -27,8 +27,12 @@ def disc(cx, cy, r, th, n, z, absorb, rough=0., ior=1.45):                # 유�
     bs = {"type": "roughdielectric", "distribution": "ggx", "alpha": rough, "int_ior": ior} if rough else {"type": "dielectric", "int_ior": ior}
     fn = os.path.join(TMP, "%s_d%d.obj" % (MODE, len(SH))); F1 = F + 1
     with open(fn, "w") as w: w.write("".join("v %.6f %.6f %.6f\n" % tuple(v) for v in V) + "".join("vn %.6f %.6f %.6f\n" % tuple(v) for v in Nn) + "".join("f %d//%d %d//%d %d//%d\n" % (x, x, y, y, z_, z_) for x, y, z_ in F1))
+    if solid is not None: SH.append({"type": "obj", "filename": fn, "bsdf": {"type": "diffuse", "reflectance": {"type": "rgb", "value": [float(v) for v in solid]}}}); return
     SH.append({"type": "obj", "filename": fn, "bsdf": bs, "interior": {"type": "homogeneous", "albedo": 0., "sigma_t": {"type": "rgb", "value": [float(v / max(absorb)) for v in absorb]}, "scale": float(max(absorb))}})
-cv, cm, cw = np.array((.42, 1.15, .05)), np.array((1.6, .10, .10)), np.array((.10, .06, .04))      # 보라 유리, 푸른 민트 유리, 맑은 유리
+cv, cm, cw = np.array((.37, 1.15, .05)), np.array((1.6, .10, .10)), np.array((.10, .06, .04))      # 보라 유리, 푸른 민트 유리, 맑은 유리
+co = np.array((.03, 1.0, 2.6))
+def orange(cx, cy, r, th, n, z):                                       # 작은 주황 칩: 주황 유리 + 뒷면에 얇은 밝은 판(푸른 바탕에서도 색이 탁해지지 않게)
+    u = np.array(n, float); u /= np.linalg.norm(u); k = th * .36; disc(cx, cy, r, th, n, z, co); disc(cx - u[0] * k, cy + u[1] * k, r * .80, th * .08, n, z - u[2] * k / U, co, solid=(1., .66, .26))
 exec(open(os.path.join(HERE, "climath_cover_gong2_chip_layout.py"), encoding="utf-8").read().split("#== %s ---" % MODE)[1].split("#==")[0])
 eh, ew = 128, 256; ty, tx = np.mgrid[0:eh, 0:ew] / np.array((eh, ew)).reshape(2, 1, 1); env = .80 + .55 * np.cos(ty * np.pi)[..., None] * np.ones(3) * .5 + np.array((.02, .0, .10)); 
 for c0, c1, w0, w1, p in ((.10, .30, .25, .15, 1.3), (.62, .30, .12, .20, .6), (.38, .55, .06, .25, .5)): env += p * (np.exp(-((tx - c0) / w0) ** 6 - ((ty - c1) / w1) ** 6))[..., None]
