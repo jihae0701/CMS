@@ -1,0 +1,62 @@
+# -*- coding: utf-8 -*-
+"""CLIMATH(m) 미적분Ⅱ 앞표지 새 시안 (2027-01-01): python climath_cover_m_mi2_b.py <표지 폴더> <물결|노을|달>
+보내 주신 미리캔버스 화면 세 장은 분위기(색·원·결)만 참고하고 그림은 모두 새로 그림. 짜임·글자는 M 미적분Ⅰ과 같고 제목 줄 끝은 둥근 네모."""
+import os, sys
+HERE0 = os.path.dirname(os.path.abspath(__file__)); K = sys.argv[2]; sys.argv = sys.argv[:2] + ["_"]
+exec(open(os.path.join(HERE0, "climath_cover_m_mi2.py"), encoding="utf-8").read().split("def title_lines(im)")[0].replace("__file__", repr(os.path.join(HERE0, "x"))))
+X, Yb = xx[:h], yy[:h] + BY0; C = lambda *v: np.array(v, float); st = lambda v, a, b: (lambda t: t * t * (3 - 2 * t))(np.clip((v - a) / (b - a), 0, 1)); rng = np.random.default_rng(7)
+def grad(stops, t): p, c = zip(*stops); return np.stack([np.interp(t, p, [q[i] for q in c]) for i in range(3)], -1)
+def along(ang, x=W / 2, y=965, r=900): a = np.radians(ang); return ((X - x) * np.cos(a) + (Yb - y) * np.sin(a)) / r / 2 + .5      # 방향으로 0~1
+def orb(im, x, y, r, col, al, soft=0.0, sang=180):                     # 원: col·al 은 수 또는 밭, soft: sang 쪽 가장자리를 번지게(px)
+    d = np.hypot(X - x, Yb - y); k = .5 + .5 * np.cos(np.arctan2(Yb - y, X - x) - np.radians(sang)); s = .8 + soft * k ** 2; m = 1 - st(d, r - s * 1.0, r + s * .6)
+    a = (m * al)[..., None]; return im * (1 - a) + col * a
+def circ(im, x, y, r, w=1.4, a=.8, a0=0, a1=360):
+    t = np.radians(np.linspace(a0, a1, 500)); return path(im, list(zip(x + r * np.cos(t), y + r * np.sin(t))), w, a)
+def many(polys, w, Z=3):                                              # 선 여러 줄(살짝 비치게 쌓음)
+    acc = np.zeros((h, W))
+    for p in polys:
+        m = Image.new("L", (W * Z, h * Z), 0); ImageDraw.Draw(m).line([(q[0] * Z, (q[1] - BY0) * Z) for q in p], fill=255, width=round(w * Z), joint="curve"); acc = np.maximum(acc, np.asarray(m.resize((W, h), Image.BOX)).astype(float) / 255)
+    return acc
+def dots(im, P, rad, al, col=(255, 255, 255), Z=3):                     # 점무늬
+    m = np.zeros((h * Z, W * Z), np.float32)
+    for (px, py), r_, a_ in zip(P, rad, al):
+        if r_ > .25 and a_ > .02 and -5 < px < W + 5 and BY0 - 5 < py < BY1 + 5: cv2.circle(m, (round(px * Z * 8), round((py - BY0) * Z * 8)), round(r_ * Z * 8), float(a_), -1, cv2.LINE_8, 3)
+    return over(im, cv2.resize(m, (W, h), interpolation=cv2.INTER_AREA), col)
+def grain(im, a): n = rng.normal(0, 1, (h, W)); n = n * .75 + cv2.GaussianBlur(n, (0, 0), 1.0) * .9; return im + (n * a)[..., None]
+def art(k):
+    if k == "물결":
+        b = grad([(0, C(104, 126, 240)), (.55, C(92, 106, 226)), (1, C(104, 92, 208))], along(62)); pk = C(226, 148, 206)
+        b = orb(b, 250, 470, 455, C(150, 128, 226), .42); b = orb(b, 205, 520, 318, grad([(0, C(238, 160, 206)), (1, C(176, 132, 220))], along(70, 205, 520, 318)), .88)       # 왼쪽 위 원과 옅은 겹원
+        b = orb(b, 1235, 1385, 372, grad([(0, C(232, 146, 200)), (1, C(150, 122, 222))], along(70, 1235, 1385, 372)), .80)                                                 # 오른쪽 아래 원
+        b = circ(b, 420, 330, 330, 1.5, .75); b = circ(b, 330, 560, 405, 1.3, .55)
+        u = np.linspace(-.03, 1.03, 320); N = 54; L1 = []
+        for i in range(N):
+            t = i / (N - 1); y = 640 + 560 * np.maximum(u, 0) ** 1.15 + 120 * np.sin(2 * np.pi * (u * 1.5 + .62 + .10 * t)) * (.5 + .5 * u) + (t - .25) * (250 + 260 * np.sin(np.pi * (u * .95 + .05)) ** 2) + 26 * np.sin(2 * np.pi * (u * 3.1 + t * .8)) * u
+            L1.append(list(zip(u * W, y)))
+        m = many(L1, .95); b = over(b, m * .62 * (.55 + .45 * st(X, 0, 700)), (250, 190, 224))
+        return grain(b, .8)
+    if k == "노을":
+        t = (Yb - BY0) / h; b = grad([(0, C(36, 66, 158)), (.52, C(40, 72, 164)), (.78, C(98, 96, 154)), (1, C(206, 142, 104))], np.clip(t + .05 * np.sin(X / W * 2.4 + .4) - .02, 0, 1))
+        b = orb(b, 1210, 455, 330, C(150, 172, 232), .55 * (1 - st(Yb, 230, 700)))                                                                                        # 위쪽 옅은 원
+        g = st(Yb, 760, 1420); b = orb(b, 255, 1085, 372, grad([(0, C(246, 168, 92)), (.45, C(206, 138, 118)), (1, C(92, 92, 156))], np.clip((Yb - 713) / 744, 0, 1)), .97 - .75 * st(Yb, 960, 1440))                 # 왼쪽 큰 노을 원
+        b = orb(b, 1130, 1560, 330, C(206, 212, 232), .62 * (1 - st(Yb, 1250, 1640)))                                                                                     # 오른쪽 아래 옅은 원
+        U, V = np.meshgrid(np.linspace(0, 1, 118), np.linspace(0, 1, 40)); tw = 2 * np.pi
+        px = 1500 - 1560 * U + 150 * np.sin(tw * (V * .55 + U * .5)) * V; py = 470 + 560 * U + 200 * np.sin(tw * (U * 1.05 + .08)) + (V - .5) * (430 * np.cos(tw * (U * .62 + .05)) + 60) + 40 * np.sin(tw * (U * 1.7 + V * .7))
+        dep = .5 + .5 * np.sin(tw * (U * 1.05 + V * .5 + .2)); rd_ = .9 + 2.9 * dep; al = (.18 + .62 * dep) * np.sin(np.pi * np.clip(V, .02, .98)) ** .6 * np.clip(np.sin(np.pi * np.clip(U * .96 + .02, 0, 1)) * 2.2, 0, 1)
+        b = dots(b, np.stack([px.ravel(), py.ravel()], 1), rd_.ravel(), al.ravel(), (226, 232, 250)); return grain(b, 4.2)
+    p = np.clip(along(118, 740, 900, 820), 0, 1); b = grad([(0, C(98, 84, 214)), (.30, C(150, 92, 206)), (.62, C(196, 130, 190)), (1, C(160, 196, 200))], p)
+    def moon(x, y, r, ang, al=1., soft=0, sa=180): return lambda im: orb(im, x, y, r, grad([(0, C(132, 210, 204)), (.26, C(168, 196, 200)), (.44, C(242, 166, 176)), (.58, C(232, 150, 180)), (.72, C(200, 130, 192)), (1, C(150, 114, 206))], np.clip(along(ang, x, y, r), 0, 1)), al, soft, sa)
+    b = moon(770, 850, 500, 128, .96, 150, 155)(b); b = moon(130, 1400, 215, 150, .94, 46, 200)(b); b = moon(1385, 1330, 190, 118, .94, 46, 160)(b); b = moon(1330, 420, 84, 120, .9, 40, 200)(b)
+    b = circ(b, 770, 850, 556, 1.3, .55, -200, 95); b = circ(b, 748, 872, 612, 1.2, .38, 20, 250)
+    for x, y0, l, c in ((210, 380, 120, (255, 244, 236)), (300, 980, 130, (196, 246, 236)), (255, 560, 76, (255, 226, 214)), (1180, 300, 130, (255, 236, 222)), (1262, 590, 110, (206, 250, 242)), (1236, 1130, 84, (255, 240, 232)), (420, 1320, 74, (255, 236, 236))):        # 내려오는 빛줄기
+        f = np.exp(-((X - x) / 1.9) ** 2) * st(Yb, y0, y0 + l * .7) * (1 - st(Yb, y0 + l * .92, y0 + l)); b = over(b, f * .8, c)
+    return grain(b, 2.6)
+def title_lines(im):
+    for cy in (1441.65, 1577.65):
+        for t, c, rr in ((1.45, (45, 38, 45), 2.4), (0, (255, 255, 255), .95)):
+            X0, Y0, w0, h0 = 445, int(cy) - 10, 590, 20; m = Image.new("L", (w0 * 8, h0 * 8), 0)
+            ImageDraw.Draw(m).rounded_rectangle(((455.3 - t - X0) * 8, (cy - 2.1 - t - Y0) * 8, (1020.3 + t - X0) * 8 - 1, (cy + 2.1 + t - Y0) * 8 - 1), radius=rr * 8, fill=255)
+            a = np.asarray(m.resize((w0, h0), Image.LANCZOS)).astype(float) / 255; im[Y0:Y0 + h0, X0:X0 + w0] = over(im[Y0:Y0 + h0, X0:X0 + w0], a, c)
+if __name__ == "__main__":
+    im = np.ones((H, W, 3)) * 254.0; im[:250] = cur[:250]; im[1680:] = cur[1680:]; im[BY0:BY1] = np.clip(art(K), 0, 255)
+    im = over(im, LO, (255, 255, 255)); im = over(im, L, (4, 5, 6)); im = over(im, mm, WHITE); im = over(im, WO, BLACK); im = over(im, word_a, WHITE); title_lines(im); sv(im, f"시안/CLIMATH_m_미적분2_앞표지_시안{K}.png")
