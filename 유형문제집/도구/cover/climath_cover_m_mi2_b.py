@@ -46,7 +46,7 @@ def art(k):
         m = curtain(-150, 470, 1500, 1690, 92, 11.5, 66, 4.6, .10, .62); u = (np.hypot(X - x0, Yb - yu) < r0) | (np.hypot(X - x0, Yb - yd) < r1)
         b = over(b, m * .72 * (1 - .45 * st(X, 950, 1450)), np.where(u[..., None], C(236, 176, 218), C(178, 146, 226)))
         b = circ(b, x0, yu, r0 + 66, 1.8, .97, 147, 214)      # 흰 호: 위 원 왼쪽(가운데 같음)
-        return grain(over(b, shape(lambda d, p: d.ellipse([p(250 - 17, 408 - 17), p(250 + 17, 408 + 17)], outline=255, width=round(2.3 * Q))) * .95, (222, 232, 255)), .5)
+        return grain(over(b, shape(lambda d, p: d.ellipse([p(288 - 13.6, 682 - 13.6), p(288 + 13.6, 682 + 13.6)], outline=255, width=round(2.3 * Q))) * .95, (222, 232, 255)), .5)
     if k in ("막대1", "막대2"):                    # 2027-01-01 위 원 흰 선 없애기, 아래 원 호는 원을 따라, 아래 원 둘레 연보라 없애기, 두 원 음영 차, 대수의 막대 무늬 응용
         b = grad([(0, C(124, 152, 248)), (.42, C(96, 112, 230)), (1, C(64, 50, 162))], (Yb - BY0) / h) + rng.uniform(-.5, .5, (h, W, 1)); x0, yu, yd, r0, r1 = 737, 505, 1375, 315, 445
         if k == "막대1": b = bars(b, [1096 + 66 * i for i in range(6)], [306 + 89 * i for i in range(9)], lambda x, y: .62 * (1 - .75 * st(y, 560, 1060)) * (.55 + .45 * st(x, 1090, 1300)))
