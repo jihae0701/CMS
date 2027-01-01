@@ -72,7 +72,7 @@ def art(k):
                 b = disc(b, x0 + R0 * t, y0 - R0, R0, *col, 60, 1, a1); b = path(b, [(x0 + R0 * t + R0 * np.cos(z), y0 - R0 + R0 * np.sin(z)) for z in np.linspace(0, 2 * np.pi, 400)], 1.3, .8)
                 b = path(b, [(x0 + R0 * t, y0 - R0), P(t)], 1.3, .8); b = ring(b, *P(t), 11)
             b = path(b, [P(t) for t in np.linspace(-1.9, 2 * np.pi + 1.9, 1500)], 2.2); b = path(b, [(-5, y0), (W + 5, y0)], 1.5)
-    elif k in ("디자인1", "디자인2", "디자인3", "그라1", "그라2", "그라3", "그라2이동", "그라2뺌", "그라2파랑", "그라2파랑만"):      # 2027-01-01 '꼭 수학과 연관없는 곡선이어도 돼 디자인적으로 예쁘게'
+    elif k in ("디자인1", "디자인2", "디자인3", "그라1", "그라2", "그라3", "그라2이동", "그라2뺌", "그라2파랑", "그라2파랑만", "그라2파랑고운선"):      # 2027-01-01 '꼭 수학과 연관없는 곡선이어도 돼 디자인적으로 예쁘게'
         g = (112, 100, 190); b = np.ones((h, W, 3)) * g; mix = lambda c, t: np.array([np.interp(t, np.linspace(0, 1, len(c)), [q[i] for q in c]) for i in range(3)])
         PAL = [(255, 158, 176), (250, 190, 196), (176, 168, 240), (118, 206, 236)]
         gr = k.startswith("그라")                     # 2027-01-01 '두 원을 가운데로 조금씩 이동하고 배경색 보라 그라데이션'
@@ -82,12 +82,15 @@ def art(k):
             z = xx[:h] * v[0] + yy[:h] * v[1]; z = (z - z.min()) / (z.max() - z.min()); b = np.stack([np.interp(z, (0, .5, 1), [c[i] for c in cs]) for i in range(3)], -1)
             b = b + np.random.default_rng(1).uniform(-.5, .5, b.shape)   # 띠 지는 것 막기
         if k == "디자인1" or gr:                                # 가는 선 46줄이 비틀리며 흐르는 물결
-            if k not in ("그라2뺌", "그라2파랑만"): b = disc(b, *((915, 790) if k in ("그라2이동", "그라2파랑") else (1010, 625) if gr else (1120, 560)), 240, (255, 140, 168), (122, 104, 192), 110, .85, 0)
+            if k not in ("그라2뺌", "그라2파랑만"): b = disc(b, *((915, 790) if k in ("그라2이동", "그라2파랑", "그라2파랑고운선") else (1010, 625) if gr else (1120, 560)), 240, (255, 140, 168), (122, 104, 192), 110, .85, 0)
             b = disc(b, *((500, 1100, 280) if k.startswith("그라2파랑") else (450, 1105, 250) if gr else (330, 1180, 250)), (92, 190, 222), (112, 110, 200), -60, .85, 0)
             X = np.linspace(-20, W + 20, 260); N = 46
             for i in range(N):
                 t = i / (N - 1); u = (X + 20) / (W + 40)
                 y = 1150 - 560 * u + 210 * np.sin(2 * np.pi * (u * 1.05 + .12)) + (t - .5) * 430 * np.cos(2 * np.pi * (u * .78 + .04)) + 46 * np.sin(2 * np.pi * (u * 1.6 + t * .55))
+                if k == "그라2파랑고운선":                # 같은 선을 수식 거리로 그림: 촘촘한 곳에 계단 무늬가 생기지 않음(굵기 1.67px 그대로)
+                    f = lambda x: (lambda u: 1150 - 560 * u + 210 * np.sin(2 * np.pi * (u * 1.05 + .12)) + (t - .5) * 430 * np.cos(2 * np.pi * (u * .78 + .04)) + 46 * np.sin(2 * np.pi * (u * 1.6 + t * .55)))((x + 20) / (W + 40))
+                    x_ = np.arange(W) + .5; sl = (f(x_ + .5) - f(x_ - .5)); dd = np.abs(np.arange(h)[:, None] + .5 + BY0 - f(x_)[None]) / np.hypot(1, sl)[None]; b = over(b, np.clip(1.667 / 2 + .5 - dd, 0, 1) * .92, mix(PAL, t)); continue
                 m = Image.new("L", (W * 3, h * 3), 0); ImageDraw.Draw(m).line([(p * 3, (q - BY0) * 3) for p, q in zip(X, y)], fill=255, width=5, joint="curve")
                 b = over(b, np.asarray(m.resize((W, h), Image.BOX)).astype(float) / 255 * .92, mix(PAL, t))
         elif k == "디자인2":                              # 겹쳐 흐르는 색 면(아래로 갈수록 앞, 옅은 그림자)
