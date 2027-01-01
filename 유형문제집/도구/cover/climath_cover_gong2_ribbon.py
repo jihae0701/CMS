@@ -36,11 +36,12 @@ def sheets(im, t, px, py, hh, lean, a0, edge, first=None):
         if cov.max() == 0: continue
         s = np.clip((V - top) / HH, 0, 1); half = (uu[-1] - uu[0]) / 2; f = np.sqrt(np.clip(1 - ((U - (uu[0] + uu[-1]) / 2) / half) ** 2, 0, 1)); q = (U - uu[0]) / (2 * half)      # f: 정면 1, 접히는 곳 0
         me = LAST if LAST and i == len(segs) - 1 else OUT if front else IN; tb, td, tl, tn = (np.array(c, float) for c in TONE[me]); fr = float(front)
-        xa = lambda n: .13 if n == "짙은보라" else .26 if KIND in "다라" and n == "파랑" else 0; ex = xa(me)
+        xa = lambda n: .13 if n == "짙은보라" else .26 if KIND in "다라마" and n == "파랑" else 0; ex = xa(me)
         if GRAD:                                                                         # 면마다 가운데에서 제 색, 접히는 곳에서는 이웃 면과 똑같이 섞인 색 → 색이 띠를 따라 이어짐
             fs = [(j % 2 == 0) == first for j in range(len(segs))]; ns = [LAST if LAST and j == len(segs) - 1 else OUT if v else IN for j, v in enumerate(fs)]; tk = [t[a_] + (t[b_ - 1] - t[a_]) * (.62 if j == 0 else .38 if j == len(segs) - 1 else .5) for j, (a_, b_) in enumerate(segs)]
             ps = np.clip(np.interp(T, tk, np.arange(len(tk))), 0, len(tk) - 1.0001); i0 = ps.astype(int); e_ = ps - i0; e_ = e_ * e_ * (3 - 2 * e_); gm = lambda v: np.asarray(v, float)[i0] * (1 - (e_ if np.ndim(v) == 1 else e_[..., None])) + np.asarray(v, float)[i0 + 1] * (e_ if np.ndim(v) == 1 else e_[..., None])
             tb, td, tl, tn = (gm([TONE[n][c] for n in ns]) for c in range(4)); ex = gm([xa(n) for n in ns]); fr = gm([float(v) for v in fs])
+            if HEAD and i == 0: hw = (1 - st((T - t[a]) / (t[b - 1] - t[a]), .40, .92)) * (1 - .40 * np.clip((V - top) / HH, 0, 1)) * HEAD; tb, td, tl, tn = (mix(v, TONE["짙은보라"][c], hw) for c, v in enumerate((tb, td, tl, tn)))      # 띠가 시작하는 위쪽에 보랏빛
         base = tb + (s - .5)[..., None] * 14; deep = np.broadcast_to(td, im.shape); lite = np.broadcast_to(tl, im.shape); w = (1 - f) ** 1.6; col = mix(base, deep, np.clip(w * (.6 + .35 * fr), 0, 1))
         if GLASS:                                                                        # 유리: 그림자, 굴절, 맑은 가운데, 진한 접힘, 또렷한 빛줄기
             cs = cv2.GaussianBlur(cov.astype(np.float32), (0, 0), 9 * K); cs = cv2.warpAffine(cs, np.float32([[1, 0, 5 * K], [0, 1, 10 * K]]), cs.shape[::-1], borderMode=cv2.BORDER_REPLICATE); im = im * (1 - .07 * (cs * (1 - cov * .5))[..., None])
@@ -61,7 +62,7 @@ def sheets(im, t, px, py, hh, lean, a0, edge, first=None):
         rim = np.exp(-np.minimum(U - uu[0], uu[-1] - U) / 2.2) * cov; im = mix(im, lite, rim * .5); full[sl_] = im
     return full
 TONE = {"보라": ((168, 172, 255), (104, 98, 236), (230, 228, 255), (58, 46, 170)), "파랑": ((122, 190, 255), (30, 108, 242), (208, 236, 255), (8, 36, 140)), "민트": ((140, 236, 214), (18, 178, 172), (216, 255, 240), (4, 96, 108)), "짙은보라": ((180, 150, 255), (112, 66, 236), (238, 230, 255), (58, 26, 158)), "푸른민트": ((98, 222, 236), (6, 160, 204), (214, 252, 255), (0, 78, 122)), "연두": ((190, 240, 170), (70, 190, 120), (238, 255, 220), (20, 110, 70))}
-LAST = None; GRAD = KIND == "라"; GLASS = KIND in "가나다라"; OUT, IN = {"1": ("파랑", "민트"), "2": ("보라", "민트"), "3": ("민트", "보라"), "가": ("짙은보라", "푸른민트"), "나": ("푸른민트", "짙은보라"), "다": ("푸른민트", "짙은보라"), "라": ("푸른민트", "짙은보라")}[KIND]
+LAST = None; HEAD = 0; GRAD = KIND in "라마"; GLASS = KIND in "가나다라마"; OUT, IN = {"1": ("파랑", "민트"), "2": ("보라", "민트"), "3": ("민트", "보라"), "가": ("짙은보라", "푸른민트"), "나": ("푸른민트", "짙은보라"), "다": ("푸른민트", "짙은보라"), "라": ("푸른민트", "짙은보라"), "마": ("푸른민트", "짙은보라")}[KIND]
 pi = np.pi
 if KIND in "123":
     im = ribbon(im, 1335, 285, 345, 118, 800, 330, -.20, -1.9 * pi, 4.2 * pi, flip=-1, sway=115, wob=(.16, .55, .4))      # 오른쪽: 위에서 아래로 내려가며 바깥으로
@@ -70,10 +71,10 @@ else:             # 지금 표지의 띠가 지나가는 길을 따름: 오른�
     # 점마다 (x, 윗선 y, 굵기). 위로 갈수록 굵게, 위쪽 띠의 접힌 곳은 모두 화면 안에
     R = [(1760, 130, 1.55), (1600, 150, 1.53), (1420, 192, 1.5), (1250, 250, 1.46), (1135, 318, 1.42), (1092, 384, 1.38), (1115, 448, 1.34), (1205, 522, 1.3), (1320, 594, 1.26), (1405, 660, 1.22), (1436, 718, 1.18), (1412, 768, 1.14), (1330, 800, 1.1), (1200, 816, 1.07), (1040, 822, 1.03), (900, 828, 1), (822, 842, .97), (795, 876, .94), (828, 928, .92), (900, 985, .9), (1000, 1056, .87), (1110, 1138, .84), (1206, 1232, .8), (1262, 1322, .76), (1270, 1385, .73), (1232, 1452, .7), (1150, 1510, .67), (1020, 1566, .64), (880, 1620, .6), (760, 1676, .57), (690, 1740, .55)]
     Lf = [(-170, 1228, 1.7), (-60, 1244, 1.66), (60, 1254, 1.6), (200, 1258, 1.5), (290, 1262, 1.42), (340, 1284, 1.35), (352, 1318, 1.28), (326, 1368, 1.2), (250, 1440, 1.1), (160, 1520, 1), (100, 1580, .92), (76, 1622, .86), (100, 1648, .82), (160, 1642, .78), (270, 1614, .74), (380, 1590, .7), (450, 1590, .67), (496, 1620, .64), (516, 1680, .6), (500, 1760, .6)]
-    LAST = "민트" if KIND in "다라" else None; im = follow(im, R, 335, -.13, first=False, edge=1.15); LAST = None                # 다: 오른쪽 띠 맨 아래 면은 민트
-    if KIND in "다라":                                                       # 오른쪽은 '나' 그대로, 왼쪽은 매끈한 민트·파랑 띠(띠2의 길)
-        OUT, IN = "민트", "파랑"; Lf = [(-260, 960, 2.12), (-120, 1030, 2.), (20, 1100, 1.87), (150, 1162, 1.72), (260, 1212, 1.58), (335, 1254, 1.44), (362, 1302, 1.33), (338, 1350, 1.24), (285, 1398, 1.16), (225, 1448, 1.08), (175, 1498, 1.), (156, 1542, .93), (178, 1578, .87), (245, 1604, .81), (330, 1626, .76), (410, 1652, .73), (455, 1692, .7), (440, 1740, .67), (380, 1800, .64)]
-    im = follow(im, Lf, 165, -.01 if KIND in "다라" else .08, edge=.8, first=False)
+    LAST = "민트" if KIND in "다라마" else None; im = follow(im, R, 335, -.13, first=False, edge=1.15); LAST = None                # 다: 오른쪽 띠 맨 아래 면은 민트
+    if KIND in "다라마":                                                       # 오른쪽은 '나' 그대로, 왼쪽은 매끈한 민트·파랑 띠(띠2의 길)
+        OUT, IN = "민트", "파랑"; HEAD = .85 if KIND == "마" else 0; Lf = [(-260, 960, 2.12), (-120, 1030, 2.), (20, 1100, 1.87), (150, 1162, 1.72), (260, 1212, 1.58), (335, 1254, 1.44), (362, 1302, 1.33), (338, 1350, 1.24), (285, 1398, 1.16), (225, 1448, 1.08), (175, 1498, 1.), (156, 1542, .93), (178, 1578, .87), (245, 1604, .81), (330, 1626, .76), (410, 1652, .73), (455, 1692, .7), (440, 1740, .67), (380, 1800, .64)]
+    im = follow(im, Lf, 165, -.01 if KIND in "다라마" else .08, edge=.8, first=False)
 band = cv2.resize(im.astype(np.float32), (W, Y1 - Y0), interpolation=cv2.INTER_AREA).astype(float) + np.random.default_rng(1).uniform(-.5, .5, (Y1 - Y0, W, 1)); o = cur.copy(); o[Y0 - 8:Y0] = 254.; o[Y1:Y1 + 8] = 254.; o[Y0:Y1] = band
 def over(o, a, c): return o * (1 - a[..., None]) + np.asarray(c, float) * a[..., None]
 ang = np.degrees(np.arctan2(yy - CY, xx - CX)); rc = np.hypot(xx - CX, yy - CY); cut = rc[(L > .9) & (rc < 130)].min(); RC = np.clip(cut + .5 - rc, 0, 1) * np.clip(rc - (cut - 4) + .5, 0, 1) * ((ang > 150) | (ang < -42)) * (xx < 989)
