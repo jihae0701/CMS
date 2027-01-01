@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""CLIMATH(m) 미적분Ⅱ 앞표지 새 시안 (2027-01-01): python climath_cover_m_mi2_b.py <표지 폴더> <물결|노을|달|발표회1|발표회2|발표회1그라1~3|나란히1|나란히2|위아래1~6|위아래5선1~7>
+"""CLIMATH(m) 미적분Ⅱ 앞표지 새 시안 (2027-01-01): python climath_cover_m_mi2_b.py <표지 폴더> <물결|노을|달|발표회1|발표회2|발표회1그라1~3|나란히1|나란히2|위아래1~6|위아래5선1~7|막대1|막대2>
 보내 주신 미리캔버스 화면 세 장은 분위기(색·원·결)만 참고하고 그림은 모두 새로 그림. 짜임·글자는 M 미적분Ⅰ과 같고 제목 줄 끝은 둥근 네모."""
 import os, sys
 HERE0 = os.path.dirname(os.path.abspath(__file__)); K = sys.argv[2]; sys.argv = sys.argv[:2] + ["_"]
@@ -30,7 +30,24 @@ def curtain(x0, y0, x1, y1, N, off, A, n, ph, dph, flip=False):           # 커�
         p = np.array((x0, y0)) + np.outer(s * ln, d) + np.outer(off * i + a * np.sin(w), nn) + np.outer(-a * .42 * np.sin(2 * w + .5), d)
         out.append([((W - q[0]) if flip else q[0], q[1]) for q in p])
     return many(out, 1.35)
+def bars(im, cols, rows, al, col=(236, 190, 232), w=15, l=55):   # 대수 표지의 세로 막대 무늬(폭 15, 길이 55, 사이 66×89, 위가 둥글고 아래로 사라짐); al(x, y) = 진하기
+    for cx in cols:
+        for y0 in rows:
+            a = al(cx, y0)
+            if a > .01 and y0 + l < BY1: m = shape(lambda d, p: d.rounded_rectangle([*p(cx - w / 2, y0), *p(cx + w / 2, y0 + l + w)], radius=w / 2 * Q, fill=255)) * np.clip(1 - (Yb - y0) / l, 0, 1) ** .9; im = over(im, m * a, col)
+    return im
 def art(k):
+    if k in ("막대1", "막대2"):                    # 2027-01-01 위 원 흰 선 없애기, 아래 원 호는 원을 따라, 아래 원 둘레 연보라 없애기, 두 원 음영 차, 대수의 막대 무늬 응용
+        b = grad([(0, C(124, 152, 248)), (.42, C(96, 112, 230)), (1, C(64, 50, 162))], (Yb - BY0) / h) + rng.uniform(-.5, .5, (h, W, 1)); x0, yu, yd, r0, r1 = 737, 505, 1375, 315, 445
+        if k == "막대1": b = bars(b, [1096 + 66 * i for i in range(6)], [306 + 89 * i for i in range(9)], lambda x, y: .62 * (1 - .75 * st(y, 560, 1060)) * (.55 + .45 * st(x, 1090, 1300)))
+        else: b = bars(b, [44 + 66 * i for i in range(22)], [290 + 89 * i for i in range(16)], lambda x, y: 0 if abs(x - 1241) < 40 and abs(y + 30 - 1094) < 60 else (.44 - .18 * st(y, 300, 1500)) * (1 - .72 * st(y - .62 * x, 420, 640)))      # 물결 자리는 옅게, 작은 고리 자리는 비움
+        b = orb(b, x0, yu, r0 + 140, C(186, 139, 207), .15)
+        g2 = lambda y, q, c0, c1: grad([(0, c0), (1, c1)], np.clip((Yb - y) / q / 2 + .5, 0, 1))
+        b = orb(b, x0, yu, r0, g2(yu, r0, C(232, 186, 226), C(168, 146, 230)), .94); b = orb(b, x0, yd, r1, g2(yd, r1, C(192, 110, 194), C(112, 66, 182)), .96)      # 위는 밝게, 아래는 짙게
+        m = curtain(-150, 470, 1500, 1690, 92, 11.5, 66, 4.6, .10, .62); u = (np.hypot(X - x0, Yb - yu) < r0) | (np.hypot(X - x0, Yb - yd) < r1)
+        b = over(b, m * .72 * (1 - .45 * st(X, 950, 1450)), np.where(u[..., None], C(232, 164, 216), C(178, 146, 226)))
+        b = circ(b, x0, yd, r1 + 66, 1.7, .95, -56, 24)                                                                    # 아래 원과 가운데가 같은 호
+        return grain(over(b, shape(lambda d, p: d.ellipse([p(1241 - 17, 1094 - 17), p(1241 + 17, 1094 + 17)], outline=255, width=round(2.3 * Q))) * .95, (214, 226, 255)), .5)
     if k in ("위아래1", "위아래2", "위아래3", "위아래4", "위아래5", "위아래6", "위아래5선1", "위아래5선2", "위아래5선3", "위아래5선4", "위아래5선5", "위아래5선6", "위아래5선7"):                # 2027-01-01 '원 위아래로' (제목 줄 y 1441 에 안 걸리게)
         b = grad([(0, C(124, 152, 248)), (.42, C(96, 112, 230)), (1, C(64, 50, 162))], (Yb - BY0) / h) + rng.uniform(-.5, .5, (h, W, 1)); x0 = 737
         yu, yd, r0, r1 = {"1": (648, 1046, 356, 356), "2": (565, 1135, 283, 283), "3": (530, 1290, 335, 335), "4": (440, 1440, 356, 356), "5": (505, 1375, 315, 445), "6": (490, 1555, 315, 565)}[k[3]]      # 위·아래 원 높이, 반지름(3·4 간격 넓게, 5·6 아래 원 더 크게)
