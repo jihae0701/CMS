@@ -1,17 +1,17 @@
 # -*- coding: utf-8 -*-
-"""CLIMATH(m) 확률과 통계 앞표지 시안 (2027-01-01): python climath_cover_m_prob.py <표지 폴더> <물결|노을|달|도넛1|도넛2|도넛눕1|도넛눕2|도넛결1|도넛결2|도넛결3|원본1|원본2|펼침|확정>
+"""CLIMATH(m) 확률과 통계 앞표지 시안 (2027-01-01): python climath_cover_m_prob.py <표지 폴더> <물결|노을|달|도넛1|도넛2|도넛눕1|도넛눕2|도넛결1|도넛결2|도넛결3|원본1|원본2|유리1|유리2|펼침|확정>
 보관해 둔 시안 셋(climath_cover_m_mi2_b.py)의 그림은 그대로, 제목만 '확률과 통계'로. 제목 글자는 C 확률과 통계 앞표지의 흰 글자를 떼어 씀 → 시안/CLIMATH_m_확률과통계_앞표지_시안<종류>.png"""
 import os, sys
 HERE1 = os.path.dirname(os.path.abspath(__file__)); K1 = sys.argv[2]
 SRC1 = open(os.path.join(HERE1, "climath_cover_m_mi2_b.py"), encoding="utf-8").read().split('if __name__ == "__main__"')[0]
-if K1.startswith("도넛"):                                  # 2027-01-01 '왼쪽 주황 원을 도넛모양으로 변형': 노을 그림에서 왼쪽 원만 바꿔 그림(나머지·입자 그대로)
-    i = SRC1.index("g = st(Yb, 760, 1420); b = orb(b, 255, 1085, 372"); j = SRC1.index("\n", i); SRC1 = SRC1[:i] + "b = donut(b, K1)" + SRC1[j:]
+if K1.startswith(("도넛", "유리")):                                  # 2027-01-01 '왼쪽 주황 원을 도넛모양으로 변형': 노을 그림에서 왼쪽 원만 바꿔 그림(나머지·입자 그대로)
+    i = SRC1.index("g = st(Yb, 760, 1420); b = orb(b, 255, 1085, 372"); j = SRC1.index("\n", i); SRC1 = SRC1[:i] + ("b = donut(b, K1)" if not K1.startswith("유리") else "pass") + SRC1[j:]
     if K1.startswith("도넛눕"):                            # 바탕 아래쪽 주황빛 약하게
         o = "(.78, C(98, 96, 154)), (1, C(206, 142, 104))"; assert o in SRC1; SRC1 = SRC1.replace(o, "(.78, C(90, 92, 158)), (1, C(166, 126, 136))")
-    if K1.startswith("도넛결"):                            # 참고 화면의 색감: 차분한 파랑 → 옅은 갈색빛, 입자 조금 더
+    if K1.startswith(("도넛결", "유리")):                            # 참고 화면의 색감: 차분한 파랑 → 옅은 갈색빛, 입자 조금 더
         o = "[(0, C(36, 66, 158)), (.52, C(40, 72, 164)), (.78, C(98, 96, 154)), (1, C(206, 142, 104))]"; assert o in SRC1; SRC1 = SRC1.replace(o, "BG1").replace("return grain(b, 4.2)", "return grain(b, 5.6)")
-        if K1 == "도넛결3":                                # '저 배경을 그대로 쓰되 … 원본과 거의 같게 보이게': 색·입자·사라지는 결만 더 가깝게(배치는 우리 것)
-            SRC1 = SRC1.replace("grad(BG1", "grad(BG3").replace("grain(b, 5.6)", "grain(b, 7.0)").replace("C(150, 172, 232), .55", "C(132, 152, 204), .55").replace("C(206, 212, 232), .62", "C(160, 166, 192), .66")
+        if K1 == "도넛결3" or K1.startswith("유리"):                                # '저 배경을 그대로 쓰되 … 원본과 거의 같게 보이게': 색·입자·사라지는 결만 더 가깝게(배치는 우리 것)
+            SRC1 = SRC1.replace("grad(BG1", "grad(BG3").replace("grain(b, 5.6)", "grain(b, 7.0)").replace("C(150, 172, 232), .55", "C(132, 152, 204), .55").replace("C(206, 212, 232), .62", "C(160, 166, 192), .66").replace("return grain(b, 7.0)", "return grain(glasses(b, K1), 7.0)")
 exec(SRC1.replace("__file__", repr(os.path.join(HERE1, "x"))))
 BG1 = [(0, C(42, 73, 156)), (.50, C(44, 75, 154)), (.74, C(72, 86, 140)), (1, C(156, 122, 108))]
 BG3 = [(0, C(42, 73, 151)), (.60, C(44, 75, 149)), (.74, C(64, 82, 139)), (.88, C(104, 102, 122)), (1, C(150, 119, 103))]
@@ -49,6 +49,31 @@ def donut(im, k, x=255, y=1085, r=372):
         f = np.clip(nx * L_[0] + ny * L_[1] + nz * L_[2], 0, 1); dark = grad([(0, C(206, 112, 74)), (.5, C(160, 88, 98)), (1, C(92, 74, 132))], v); lite = grad([(0, C(255, 212, 146)), (.5, C(248, 186, 140)), (1, C(196, 150, 160))], v)
         t = f[..., None]; col = np.where(t < .62, dark + (col - dark) * np.clip(t / .62, 0, 1), col + (lite - col) * np.clip((t - .62) / .38, 0, 1)); al = .98 - .30 * st(Yb, 1100, 1450)
     a = (m * al)[..., None]; return im * (1 - a) + col * a
+def disc3(im, x, y, r, tilt, lean, th, tint, deep, dens=.011, base=.10, Z=2, refr=.16):
+    """유리 원판(모서리 둥근 얇은 원기둥)을 3차원으로 셈: 빛이 지나는 두께가 길수록(테두리) 진한 색, 뒤 그림은 살짝 밀려 비침, 왼쪽 위 빛의 윤기와 가장자리 반사"""
+    rr = th * .42; n = int(2 * (r + th) + 16) * Z; u = (np.arange(n) + .5) / Z - n / Z / 2; px, py = [q.ravel() for q in np.meshgrid(u, u)]; a, l = np.radians(tilt), np.radians(lean); nn = np.array((np.sin(l) * np.sin(a), -np.cos(l) * np.sin(a), np.cos(a)))
+    def sd(P): h_ = P @ nn; q = P - h_[:, None] * nn; e = np.linalg.norm(q, axis=1); dx, dy = e - (r - rr), np.abs(h_) - (th / 2 - rr); return np.minimum(np.maximum(dx, dy), 0) + np.hypot(np.maximum(dx, 0), np.maximum(dy, 0)) - rr
+    def march(sg):
+        P = np.stack([px, py, np.full(px.size, sg * (r + th + 10.))], 1); act = np.hypot(px, py) < r + th; hit = np.zeros(px.size, bool)
+        for _ in range(140):
+            i = np.nonzero(act)[0]
+            if not len(i): break
+            d = sd(P[i]); hit[i[d < .08]] = True; act[i[d < .08]] = False; g = i[d >= .08]; P[g, 2] -= sg * d[d >= .08]; act[g[sg * P[g, 2] < -r - th - 10]] = False
+        return P, hit
+    F, hf = march(1); B, hb = march(-1); i = np.nonzero(hf & hb)[0]; F, B = F[i], B[i]
+    def nor(P): e = .25; g = np.stack([sd(P + e * np.eye(3)[c]) - sd(P - e * np.eye(3)[c]) for c in range(3)], 1); return g / np.maximum(np.linalg.norm(g, axis=1), 1e-6)[:, None]
+    N, M_ = nor(F), nor(B); ln = np.clip(F[:, 2] - B[:, 2], 0, None); flat = np.abs(N @ nn)                                       # flat 1 = 넓은 면, 0 = 옆면
+    sx = np.clip(F[:, 0] + x - N[:, 0] * ln * refr, 0, W - 1).astype(np.float32); sy = np.clip(F[:, 1] + y - BY0 - N[:, 1] * ln * refr, 0, h - 1).astype(np.float32); from scipy.ndimage import map_coordinates; bgc = np.stack([map_coordinates(im[..., c], [sy, sx], order=1) for c in range(3)], 1)
+    T = (1 - base) * np.exp(-dens * ln); v = np.clip((F[:, 1] + F[:, 0] * .35 + r) / (2 * r), 0, 1)[:, None]; body = C(*tint) * (1 - v) + (C(*tint) * .62 + C(70, 84, 140) * .38) * v; body = body * flat[:, None] + C(*deep) * (1 - flat[:, None])
+    col = bgc * T[:, None] + body * (1 - T)[:, None]; L_ = np.array((-.45, -.66, .60)); L_ /= np.linalg.norm(L_); Hh = L_ + (0, 0, 1); Hh /= np.linalg.norm(Hh)
+    fres = np.clip(1 - np.abs(N[:, 2]), 0, 1) ** 3; sp = np.clip(N @ Hh, 0, 1) ** 60 * (1 - flat * .85); bk = np.clip(M_ @ np.array((.45, .66, -.60)), 0, 1) ** 24 * (1 - np.abs(M_ @ nn)); sheen = np.exp(-((F[:, 0] * .8 + F[:, 1] * 1.5 + r * .45) / (r * .36)) ** 2) * flat * .13
+    for w_, c_ in ((fres * .30, (255, 226, 206)), (sp * .85, (255, 246, 236)), (bk * .45, (255, 214, 186)), (sheen, (255, 238, 224))): col = col + (C(*c_) - col) * np.clip(w_, 0, 1)[:, None]
+    buf = np.zeros((n * n, 4)); buf[i, :3] = col; buf[i, 3] = 1; m = n // Z; buf = buf.reshape(m, Z, m, Z, 4).mean((1, 3)); x0, y0 = round(x - m / 2), round(y - m / 2) - BY0; xa, xb, ya, yb_ = max(0, x0), min(W, x0 + m), max(0, y0), min(h, y0 + m)
+    o = im.copy(); c = buf[ya - y0:yb_ - y0, xa - x0:xb - x0]; sh = cv2.GaussianBlur(np.pad(c[..., 3], 0).astype(np.float32), (0, 0), 1); o[ya:yb_, xa:xb] = o[ya:yb_, xa:xb] * (1 - c[..., 3:]) + c[..., :3]; return o
+def glasses(im, k):
+    PEACH, AMBER = ((250, 186, 142), (214, 104, 78)), ((250, 142, 74), (206, 72, 44))
+    if k == "유리1": return disc3(im, 338, 1055, 322, 56, 16, 40, *PEACH, base=.34)
+    b = disc3(im, 1262, 985, 205, 64, -34, 30, *PEACH, base=.26); b = disc3(b, 338, 1075, 322, 58, 16, 40, *PEACH, base=.34); return disc3(b, 262, 770, 100, 50, 28, 30, *AMBER, base=.72)
 def sheet(im, ctr, wid, n, rows, lo, hi, ph, al0=.62, f0=.12, f1=.2):
     """천처럼 휘는 점무늬: 가운데 길 ctr, 너비 wid. 점은 길을 따라 조금 길쭉하고, 크기·진하기가 완만하게 바뀌며 양 끝·가장자리에서 사라짐"""
     from scipy.interpolate import PchipInterpolator as PC
@@ -99,4 +124,4 @@ def fix(k="도넛결3", final=False):
 if __name__ == "__main__":
     if K1 == "확정": fix(final=True)
     elif K1 == "펼침": fix()
-    else: sv(cover(like_ref(K1) if K1.startswith("원본") else art("노을" if K1.startswith("도넛") else K1)), f"시안/CLIMATH_m_확률과통계_앞표지_시안{K1}.png")
+    else: sv(cover(like_ref(K1) if K1.startswith("원본") else art("노을" if K1.startswith(("도넛", "유리")) else K1)), f"시안/CLIMATH_m_확률과통계_앞표지_시안{K1}.png")
