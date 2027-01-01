@@ -14,12 +14,14 @@ import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 
 CDIR, PDIR = sys.argv[1:3]
+# 다른 책: 뒤에 <책 이름> <띠 y0> <띠 y1+1> <책등 띠 x0>  예) CLIMATH_c_미적분2 264 1666 1178 (2027-01-01)
+OPT = sys.argv[3:] or ["CLIMATH_m_대수", "254", "1672", "510"]
 FB = lambda w: os.path.join(PDIR, "Pretendard-%s.otf" % w)
 BLACK = np.array((14.0, 16.0, 16.0))
 PAPER = 240
-SRC = "CLIMATH_m_대수"
-TAG = "CLIMATH_m_대수_워크북"
-Y0, Y1 = 254, 1672
+SRC = OPT[0]
+TAG = SRC + "_워크북"
+Y0, Y1, SX0 = map(int, OPT[1:4])
 
 
 def supersample(draw_fn, w, h, S=4):
@@ -45,9 +47,9 @@ paper(fr, (0, Y0, fr.shape[1], Y1)).save(os.path.join(CDIR, TAG + "_앞표지.pn
 # 책등: ⓜ 아래 '워크북' 둥근 네모 상자
 sp = load("책등")
 dark = sp.max(2) < 80
-ys, xs = np.where(dark[600:700, 1330:1400])
+ys, xs = np.where(dark[600:740, 1330:1400])
 m_bot = ys.max() + 600                                     # ⓜ 아랫끝(652)
-cx = (xs.min() + xs.max()) / 2 + 1330                      # ⓜ 가운데(1364)
+xs = xs[ys > ys.max() - 30]; cx = (xs.min() + xs.max()) / 2 + 1330                      # ⓜ 가운데(1364)
 kind = "워크북"
 f2 = ImageFont.truetype(FB("SemiBold"), 100)
 b2 = f2.getbbox("가", anchor="ls")
@@ -73,7 +75,7 @@ bm = np.rot90(np.maximum(supersample(draw_box, BL, BW_), supersample(draw_kind, 
 hh, ww = bm.shape
 reg = sp[sby0:sby0 + hh, sbx0:sbx0 + ww]
 sp[sby0:sby0 + hh, sbx0:sbx0 + ww] = reg * (1 - bm[..., None]) + BLACK * bm[..., None]
-paper(sp, (510, Y0, 1414, Y1)).save(os.path.join(CDIR, TAG + "_책등.png"))
+paper(sp, (SX0, Y0, 1414, Y1)).save(os.path.join(CDIR, TAG + "_책등.png"))
 print("ⓜ 아랫끝", m_bot, "가운데 x", cx, "책등 상자", (sbx0, sby0, sbx0 + ww - 1, sby0 + hh - 1))
 
 # 뒤표지
