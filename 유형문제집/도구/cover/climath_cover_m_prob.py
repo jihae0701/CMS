@@ -1,17 +1,18 @@
 # -*- coding: utf-8 -*-
-"""CLIMATH(m) 확률과 통계 앞표지 시안 (2027-01-01): python climath_cover_m_prob.py <표지 폴더> <물결|노을|달|도넛1|도넛2|도넛눕1|도넛눕2|도넛결1|도넛결2|도넛결3|원본1|원본2|유리1|유리2|도넛뺌|펼침|확정>
+"""CLIMATH(m) 확률과 통계 앞표지 시안 (2027-01-01): python climath_cover_m_prob.py <표지 폴더> <물결|노을|달|도넛1|도넛2|도넛눕1|도넛눕2|도넛결1|도넛결2|도넛결3|원본1|원본2|유리모음1|유리모음2|도넛뺌|펼침|확정>
 보관해 둔 시안 셋(climath_cover_m_mi2_b.py)의 그림은 그대로, 제목만 '확률과 통계'로. 제목 글자는 C 확률과 통계 앞표지의 흰 글자를 떼어 씀 → 시안/CLIMATH_m_확률과통계_앞표지_시안<종류>.png"""
 import os, sys
 HERE1 = os.path.dirname(os.path.abspath(__file__)); K1 = sys.argv[2]
 SRC1 = open(os.path.join(HERE1, "climath_cover_m_mi2_b.py"), encoding="utf-8").read().split('if __name__ == "__main__"')[0]
 if K1.startswith(("도넛", "유리")):                                  # 2027-01-01 '왼쪽 주황 원을 도넛모양으로 변형': 노을 그림에서 왼쪽 원만 바꿔 그림(나머지·입자 그대로)
     i = SRC1.index("g = st(Yb, 760, 1420); b = orb(b, 255, 1085, 372"); j = SRC1.index("\n", i); SRC1 = SRC1[:i] + ("b = donut(b, K1)" if not K1.startswith("유리") and K1 != "도넛뺌" else "pass") + SRC1[j:]
+    if K1.startswith("유리모음"): m0 = SRC1.index("b = orb(b, 1130, 1560, 330"); SRC1 = SRC1[:m0] + "pass" + SRC1[SRC1.index("\n", m0):]      # 오른쪽 아래 흰 원 뺌
     if K1.startswith("도넛눕"):                            # 바탕 아래쪽 주황빛 약하게
         o = "(.78, C(98, 96, 154)), (1, C(206, 142, 104))"; assert o in SRC1; SRC1 = SRC1.replace(o, "(.78, C(90, 92, 158)), (1, C(166, 126, 136))")
     if K1.startswith(("도넛결", "유리")) or K1 == "도넛뺌":                            # 참고 화면의 색감: 차분한 파랑 → 옅은 갈색빛, 입자 조금 더
         o = "[(0, C(36, 66, 158)), (.52, C(40, 72, 164)), (.78, C(98, 96, 154)), (1, C(206, 142, 104))]"; assert o in SRC1; SRC1 = SRC1.replace(o, "BG1").replace("return grain(b, 4.2)", "return grain(b, 5.6)")
         if K1 in ("도넛결3", "도넛뺌") or K1.startswith("유리"):                                # '저 배경을 그대로 쓰되 … 원본과 거의 같게 보이게': 색·입자·사라지는 결만 더 가깝게(배치는 우리 것)
-            SRC1 = SRC1.replace("grad(BG1", "grad(BG3").replace("grain(b, 5.6)", "grain(b, 7.0)").replace("C(150, 172, 232), .55", "C(132, 152, 204), .55").replace("C(206, 212, 232), .62", "C(160, 166, 192), .66").replace("return grain(b, 7.0)", "return grain(glasses(b, K1) if K1.startswith('유리') else b, 7.0)")
+            SRC1 = SRC1.replace("grad(BG1", "grad(BG3").replace("grain(b, 5.6)", "grain(b, 7.0)").replace("C(150, 172, 232), .55", "C(132, 152, 204), .55").replace("C(206, 212, 232), .62", "C(160, 166, 192), .66").replace("return grain(b, 7.0)", "return grain(glasses(grain(b, 6.4), K1), 2.0) if K1.startswith('유리') else grain(b, 7.0)")
 exec(SRC1.replace("__file__", repr(os.path.join(HERE1, "x"))))
 BG1 = [(0, C(42, 73, 156)), (.50, C(44, 75, 154)), (.74, C(72, 86, 140)), (1, C(156, 122, 108))]
 BG3 = [(0, C(42, 73, 151)), (.60, C(44, 75, 149)), (.74, C(64, 82, 139)), (.88, C(104, 102, 122)), (1, C(150, 119, 103))]
@@ -49,31 +50,39 @@ def donut(im, k, x=255, y=1085, r=372):
         f = np.clip(nx * L_[0] + ny * L_[1] + nz * L_[2], 0, 1); dark = grad([(0, C(206, 112, 74)), (.5, C(160, 88, 98)), (1, C(92, 74, 132))], v); lite = grad([(0, C(255, 212, 146)), (.5, C(248, 186, 140)), (1, C(196, 150, 160))], v)
         t = f[..., None]; col = np.where(t < .62, dark + (col - dark) * np.clip(t / .62, 0, 1), col + (lite - col) * np.clip((t - .62) / .38, 0, 1)); al = .98 - .30 * st(Yb, 1100, 1450)
     a = (m * al)[..., None]; return im * (1 - a) + col * a
-def disc3(im, x, y, r, tilt, lean, th, tint, deep, dens=.011, base=.10, Z=2, refr=.16):
-    """유리 원판(모서리 둥근 얇은 원기둥)을 3차원으로 셈: 빛이 지나는 두께가 길수록(테두리) 진한 색, 뒤 그림은 살짝 밀려 비침, 왼쪽 위 빛의 윤기와 가장자리 반사"""
-    rr = th * .42; n = int(2 * (r + th) + 16) * Z; u = (np.arange(n) + .5) / Z - n / Z / 2; px, py = [q.ravel() for q in np.meshgrid(u, u)]; a, l = np.radians(tilt), np.radians(lean); nn = np.array((np.sin(l) * np.sin(a), -np.cos(l) * np.sin(a), np.cos(a)))
-    def sd(P): h_ = P @ nn; q = P - h_[:, None] * nn; e = np.linalg.norm(q, axis=1); dx, dy = e - (r - rr), np.abs(h_) - (th / 2 - rr); return np.minimum(np.maximum(dx, dy), 0) + np.hypot(np.maximum(dx, 0), np.maximum(dy, 0)) - rr
+def disc3(im, x, y, r, tilt, lean, th, tint, deep, a0=.50, a1=.14, Z=3, refr=.25, edge=.80, dens=.008):
+    """유리 원판(모서리 둥근 얇은 원기둥)을 3차원으로 셈. 넓은 면은 맑게(왼쪽 위 a0 → 오른쪽 아래 a1 만큼만 색이 낌), 테두리는 진한 색 + 밝은 줄, 뒤 그림은 살짝 밀려 비치고 뒤쪽 모서리 줄도 비침"""
+    from scipy.ndimage import map_coordinates
+    rr = th * .46; n = int(2 * (r + th) + 16) * Z; u = (np.arange(n) + .5) / Z - n / Z / 2; px, py = [q.ravel() for q in np.meshgrid(u, u)]; a, l = np.radians(tilt), np.radians(lean); nn = np.array((np.sin(l) * np.sin(a), -np.cos(l) * np.sin(a), np.cos(a)))
+    def sd(P): h_ = P @ nn; e = np.sqrt(np.maximum((P * P).sum(1) - h_ * h_, 0)); dx, dy = e - (r - rr), np.abs(h_) - (th / 2 - rr); return np.minimum(np.maximum(dx, dy), 0) + np.hypot(np.maximum(dx, 0), np.maximum(dy, 0)) - rr
+    ea = np.hypot(px * np.cos(l) + py * np.sin(l), (-px * np.sin(l) + py * np.cos(l)) / max(np.cos(a), .15)); inside = (np.hypot(px, py) < r + th) & (np.abs(-px * np.sin(l) + py * np.cos(l)) < r * np.cos(a) + th)
     def march(sg):
-        P = np.stack([px, py, np.full(px.size, sg * (r + th + 10.))], 1); act = np.hypot(px, py) < r + th; hit = np.zeros(px.size, bool)
-        for _ in range(140):
-            i = np.nonzero(act)[0]
-            if not len(i): break
-            d = sd(P[i]); hit[i[d < .08]] = True; act[i[d < .08]] = False; g = i[d >= .08]; P[g, 2] -= sg * d[d >= .08]; act[g[sg * P[g, 2] < -r - th - 10]] = False
+        P = np.stack([px, py, np.full(px.size, sg * (r + th + 10.))], 1); act = inside.copy(); hit = np.zeros(px.size, bool)
+        for _ in range(160):
+            k_ = np.nonzero(act)[0]
+            if not len(k_): break
+            d = sd(P[k_]); ok = d < .06; hit[k_[ok]] = True; act[k_[ok]] = False; g = k_[~ok]; P[g, 2] -= sg * d[~ok]; act[g[sg * P[g, 2] < -r - th - 10]] = False
         return P, hit
-    F, hf = march(1); B, hb = march(-1); i = np.nonzero(hf & hb)[0]; F, B = F[i], B[i]
+    F, hf = march(1); B, hb = march(-1); k_ = np.nonzero(hf & hb)[0]; F, B = F[k_], B[k_]
     def nor(P): e = .25; g = np.stack([sd(P + e * np.eye(3)[c]) - sd(P - e * np.eye(3)[c]) for c in range(3)], 1); return g / np.maximum(np.linalg.norm(g, axis=1), 1e-6)[:, None]
-    N, M_ = nor(F), nor(B); ln = np.clip(F[:, 2] - B[:, 2], 0, None); flat = np.abs(N @ nn)                                       # flat 1 = 넓은 면, 0 = 옆면
-    sx = np.clip(F[:, 0] + x - N[:, 0] * ln * refr, 0, W - 1).astype(np.float32); sy = np.clip(F[:, 1] + y - BY0 - N[:, 1] * ln * refr, 0, h - 1).astype(np.float32); from scipy.ndimage import map_coordinates; bgc = np.stack([map_coordinates(im[..., c], [sy, sx], order=1) for c in range(3)], 1)
-    T = (1 - base) * np.exp(-dens * ln); v = np.clip((F[:, 1] + F[:, 0] * .35 + r) / (2 * r), 0, 1)[:, None]; body = C(*tint) * (1 - v) + (C(*tint) * .62 + C(70, 84, 140) * .38) * v; body = body * flat[:, None] + C(*deep) * (1 - flat[:, None])
-    col = bgc * T[:, None] + body * (1 - T)[:, None]; L_ = np.array((-.45, -.66, .60)); L_ /= np.linalg.norm(L_); Hh = L_ + (0, 0, 1); Hh /= np.linalg.norm(Hh)
-    fres = np.clip(1 - np.abs(N[:, 2]), 0, 1) ** 3; sp = np.clip(N @ Hh, 0, 1) ** 60 * (1 - flat * .85); bk = np.clip(M_ @ np.array((.45, .66, -.60)), 0, 1) ** 24 * (1 - np.abs(M_ @ nn)); sheen = np.exp(-((F[:, 0] * .8 + F[:, 1] * 1.5 + r * .45) / (r * .36)) ** 2) * flat * .13
-    for w_, c_ in ((fres * .30, (255, 226, 206)), (sp * .85, (255, 246, 236)), (bk * .45, (255, 214, 186)), (sheen, (255, 238, 224))): col = col + (C(*c_) - col) * np.clip(w_, 0, 1)[:, None]
-    buf = np.zeros((n * n, 4)); buf[i, :3] = col; buf[i, 3] = 1; m = n // Z; buf = buf.reshape(m, Z, m, Z, 4).mean((1, 3)); x0, y0 = round(x - m / 2), round(y - m / 2) - BY0; xa, xb, ya, yb_ = max(0, x0), min(W, x0 + m), max(0, y0), min(h, y0 + m)
-    o = im.copy(); c = buf[ya - y0:yb_ - y0, xa - x0:xb - x0]; sh = cv2.GaussianBlur(np.pad(c[..., 3], 0).astype(np.float32), (0, 0), 1); o[ya:yb_, xa:xb] = o[ya:yb_, xa:xb] * (1 - c[..., 3:]) + c[..., :3]; return o
+    N, M_ = nor(F), nor(B); ln = np.clip(F[:, 2] - B[:, 2], 0, None); c1, c2 = N @ nn, M_ @ -nn; face = st(c1, .90, .995); rim = 1 - face
+    of = (N[:, :2] * rim[:, None] * .9 + nn[:2] * .35) * (ln * refr)[:, None]; sx, sy = np.clip(F[:, 0] + x - of[:, 0], 0, W - 1), np.clip(F[:, 1] + y - BY0 - of[:, 1], 0, h - 1); bgc = np.stack([map_coordinates(im[..., c], [sy, sx], order=1) for c in range(3)], 1)
+    g = lambda v, m, s_: np.exp(-((v - m) / s_) ** 2); ang = np.arctan2(F[:, 1], F[:, 0]); lit = .5 + .5 * np.cos(ang - np.radians(-125))                       # 왼쪽 위에서 밝음
+    v = np.clip((F[:, 0] * .55 + F[:, 1] * .85 / max(np.cos(a), .3) + r) / (2 * r), 0, 1); al = a0 + (a1 - a0) * v ** .8; col = bgc * (1 - al)[:, None] + C(*tint) * al[:, None]                       # 넓은 면
+    er = edge * (1 - np.exp(-dens * ln * 2.2)) + .12; rc = bgc * (1 - er)[:, None] + (C(*deep) * (.72 + .5 * lit)[:, None]).clip(0, 255) * er[:, None]; col = col * face[:, None] + rc * rim[:, None]                           # 테두리 색
+    W_ = C(255, 250, 246); add = lambda w_, c=W_: col + (c - col) * np.clip(w_, 0, 1)[:, None]
+    col = add(g(c1, .80, .10) * rim * (.35 + .55 * lit)); col = add(g(c1, .18, .07) * (.10 + .30 * (1 - lit))); col = add(g(c1, .45, .10) * .22 * g(ang, -2.2, .7))             # 테두리를 따라 흐르는 밝은 줄
+    bk = (1 - st(c2, .55, .99)) * face; col = col + (C(*deep) * .55 + C(*tint) * .45 - col) * (bk * .55)[:, None]; col = add(g(c2, .70, .14) * face * .42)                                                     # 비쳐 보이는 뒤쪽 모서리
+    d_ = (F[:, 0] * np.cos(l) + F[:, 1] * np.sin(l)) / r + .35 * (-F[:, 0] * np.sin(l) + F[:, 1] * np.cos(l)) / r / max(np.cos(a), .3); col = add((g(d_, -.42, .16) * .16 + g(d_, -.12, .05) * .09) * face)                          # 넓은 면의 윤기 띠
+    buf = np.zeros((n * n, 4)); buf[k_, :3] = col; buf[k_, 3] = 1; m = n // Z; buf = buf.reshape(m, Z, m, Z, 4).mean((1, 3)); x0, y0 = round(x - m / 2), round(y - m / 2) - BY0; xa, xb, ya, yb_ = max(0, x0), min(W, x0 + m), max(0, y0), min(h, y0 + m)
+    o = im.copy(); c = buf[ya - y0:yb_ - y0, xa - x0:xb - x0]; o[ya:yb_, xa:xb] = o[ya:yb_, xa:xb] * (1 - c[..., 3:]) + c[..., :3]; return o
+GL = {"복숭아": ((255, 206, 176), (226, 112, 88)), "흰": ((238, 242, 255), (176, 190, 232)), "분홍": ((244, 200, 214), (196, 120, 150)), "주황": ((255, 132, 78), (222, 58, 36))}
+SETS = {  # (x, y, 반지름, 눕힘, 기울기, 두께, 색, 왼쪽 위 진하기, 오른쪽 아래 진하기) 뒤 → 앞
+    "유리모음1": [(1232, 1352, 262, 30, -24, 16, "흰", .40, .12), (1385, 800, 150, 70, 64, 18, "복숭아", .62, .26), (1112, 1205, 232, 69, -30, 26, "분홍", .58, .20), (1222, 1020, 244, 66, 9, 22, "복숭아", .66, .28), (1262, 850, 88, 56, 24, 34, "주황", .92, .80), (1436, 905, 46, 74, 84, 26, "주황", .92, .80)],
+    "유리모음2": [(262, 1330, 236, 28, 22, 16, "흰", .40, .12), (110, 905, 138, 70, -62, 18, "복숭아", .62, .26), (330, 1235, 236, 69, 28, 26, "분홍", .58, .20), (262, 1055, 240, 66, -8, 22, "복숭아", .66, .28), (236, 880, 84, 56, -24, 34, "주황", .92, .80), (1300, 1290, 190, 34, -20, 15, "흰", .36, .10), (1362, 1130, 66, 58, 28, 28, "주황", .92, .80)]}
 def glasses(im, k):
-    PEACH, AMBER = ((250, 186, 142), (214, 104, 78)), ((250, 142, 74), (206, 72, 44))
-    if k == "유리1": return disc3(im, 338, 1055, 322, 56, 16, 40, *PEACH, base=.34)
-    b = disc3(im, 1262, 985, 205, 64, -34, 30, *PEACH, base=.26); b = disc3(b, 338, 1075, 322, 58, 16, 40, *PEACH, base=.34); return disc3(b, 262, 770, 100, 50, 28, 30, *AMBER, base=.72)
+    for x, y, r, t_, l_, th, c, a0, a1 in SETS[k]: im = disc3(im, x, y, r, t_, l_, th, *GL[c], a0, a1)
+    return im
 def sheet(im, ctr, wid, n, rows, lo, hi, ph, al0=.62, f0=.12, f1=.2):
     """천처럼 휘는 점무늬: 가운데 길 ctr, 너비 wid. 점은 길을 따라 조금 길쭉하고, 크기·진하기가 완만하게 바뀌며 양 끝·가장자리에서 사라짐"""
     from scipy.interpolate import PchipInterpolator as PC
