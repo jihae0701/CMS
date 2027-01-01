@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""CLIMATH(m) 미적분Ⅱ 앞표지 새 시안 (2027-01-01): python climath_cover_m_mi2_b.py <표지 폴더> <물결|노을|달|발표회1|발표회2|발표회1그라1~3>
+"""CLIMATH(m) 미적분Ⅱ 앞표지 새 시안 (2027-01-01): python climath_cover_m_mi2_b.py <표지 폴더> <물결|노을|달|발표회1|발표회2|발표회1그라1~3|나란히1|나란히2>
 보내 주신 미리캔버스 화면 세 장은 분위기(색·원·결)만 참고하고 그림은 모두 새로 그림. 짜임·글자는 M 미적분Ⅰ과 같고 제목 줄 끝은 둥근 네모."""
 import os, sys
 HERE0 = os.path.dirname(os.path.abspath(__file__)); K = sys.argv[2]; sys.argv = sys.argv[:2] + ["_"]
@@ -31,6 +31,15 @@ def curtain(x0, y0, x1, y1, N, off, A, n, ph, dph, flip=False):           # 커�
         out.append([((W - q[0]) if flip else q[0], q[1]) for q in p])
     return many(out, 1.35)
 def art(k):
+    if k in ("나란히1", "나란히2"):                # 2027-01-01 '두 원을 가로로 정렬하고 배경은 아래쪽이 진하게 그라데이션'
+        b = grad([(0, C(124, 152, 248)), (.42, C(96, 112, 230)), (1, C(64, 50, 162))], (Yb - BY0) / h) + rng.uniform(-.5, .5, (h, W, 1)); y0 = 880
+        xl, xr, r0 = (262, 1212, 318) if k == "나란히1" else (470, 1004, 372)                                     # 가운데(737)에서 같은 거리
+        b = orb(b, xr, y0, r0 + 150, C(186, 139, 207), .15); b = orb(b, xl, y0, r0 + 150, C(186, 139, 207), .15)
+        col = lambda x: grad([(0, C(206, 150, 210)), (1, C(150, 118, 210))], np.clip((Yb - y0) / r0 / 2 + .5, 0, 1))
+        b = orb(b, xl, y0, r0, col(xl), .94); b = orb(b, xr, y0, r0, col(xr), .94 if k == "나란히1" else .72)
+        m = curtain(-150, 470, 1500, 1690, 92, 11.5, 66, 4.6, .10, .62); u = np.minimum(np.hypot(X - xl, Yb - y0), np.hypot(X - xr, Yb - y0)) < r0
+        b = over(b, m * .72 * (1 - .45 * st(X, 950, 1450)), np.where(u[..., None], C(236, 176, 218), C(178, 146, 226)))
+        b = circ(b, xr - (20 if k == "나란히1" else 70), y0 - 95, r0 + 20, 1.6, .85); b = circ(b, xr + (20 if k == "나란히1" else -40), y0 + 10, r0 + (88 if k == "나란히1" else 70), 1.3, .55); return grain(b, .5)
     if k in ("발표회1", "발표회2", "발표회1그라1", "발표회1그라2", "발표회1그라3"):                # 2027-01-01 '졸업작품발표회 느낌 살리기 가위 실 그림 빼고 원 색감 곡선 물결등 활용'
         F = k == "발표회2"; fx = lambda x: W - x if F else x; b = np.ones((h, W, 3)) * (95, 112, 228)
         if "그라" in k:                            # 2027-01-01 '오른쪽 위 원 있는 시안에서 바탕 그라데이션'
