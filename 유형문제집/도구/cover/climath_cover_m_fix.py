@@ -20,7 +20,7 @@ ys = np.nonzero((al[480:780] > .5).any(1))[0] + 480; g = np.split(ys, np.nonzero
 for book, src, (z, cs), two in (("미적분1", "시안/CLIMATH_m_미적분1_앞표지_시안파랑원더스밈왼쪽", strip1(), False), ("미적분2", "시안/CLIMATH_m_미적분2_앞표지_시안그라2파랑만", strip2(), True)):
     if book not in (sys.argv[2:] or ["미적분1"]): continue      # 미적분2는 아직 고민 중(2027-01-01) — 정해지면 인수로 미적분2
     st = np.stack([np.interp(z, (0, .5, 1), [c[i] for c in cs]) for i in range(3)], -1)[:, None]
-    a = rd(src); sv(a, f"CLIMATH_m_{book}_앞표지"); e = np.abs(np.median(a[Y0:Y1, :6], 1) - st[:, 0]).max(1); print(book, "앞표지 끝과 색 차: 가운데값 %.1f, 95%% %.1f" % (np.median(e), np.percentile(e, 95)))
+    a = rd(src); a[250:Y0] = 254.0; a[Y1:1690] = 254.0; sv(a, f"CLIMATH_m_{book}_앞표지"); e = np.abs(np.median(a[Y0:Y1, :6], 1) - st[:, 0]).max(1); print(book, "앞표지 끝과 색 차: 가운데값 %.1f, 95%% %.1f" % (np.median(e), np.percentile(e, 95)))
     A = al.copy()
     if two:
         i, m = al[slice(*I)].copy(), al[slice(*M)].copy(); A[I[0]:M[1]] = 0; A[slice(*I)] = i
