@@ -14,7 +14,7 @@ import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 
 CDIR, PDIR = sys.argv[1:3]
-# 다른 책: 뒤에 <책 이름> <띠 y0> <띠 y1+1> <책등 띠 x0>  예) CLIMATH_c_미적분2 264 1666 1178 (2027-01-01)
+# 다른 책: 뒤에 <책 이름> <띠 y0> <띠 y1+1> <책등 띠 x0>  예) CLIMATH_c_미적분2 264 1666 1178 (2027-01-01). 뒤표지 띠 x0이 1178이 아니면 하나 더: CLIMATH_공통수학2_m 264 1666 1178 1172
 OPT = sys.argv[3:] or ["CLIMATH_m_대수", "264", "1666", "510"]
 FB = lambda w: os.path.join(PDIR, "Pretendard-%s.otf" % w)
 BLACK = np.array((14.0, 16.0, 16.0))
@@ -84,5 +84,5 @@ print("ⓜ 아랫끝", m_bot, "가운데 x", cx, "책등 상자", (sbx0, sby0, s
 
 # 뒤표지
 bk = load("뒤표지")
-paper(bk, (1178, Y0, bk.shape[1], Y1)).save(os.path.join(CDIR, TAG + "_뒤표지.png"))
+paper(bk, (int(OPT[4]) if len(OPT) > 4 else 1178, Y0, bk.shape[1], Y1)).save(os.path.join(CDIR, TAG + "_뒤표지.png"))
 print("->", [TAG + "_%s.png" % n for n in ("앞표지", "책등", "뒤표지")])
