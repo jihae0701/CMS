@@ -28,7 +28,12 @@ m2 = open(os.path.join(HERE, "climath_cover_m_mi2.py"), encoding="utf-8").read()
 L, LO, MM = (G[k][Y0:Y1].astype(float) for k in ("L", "LO", "mm")); CX, CY = G["CX"], G["CY"]; rc = np.hypot(xx - CX, yy - CY); ang = np.degrees(np.arctan2(yy - CY, xx - CX))
 cut = rc[(L > .9) & (rc < 130)].min(); RC = np.clip(cut + .5 - rc, 0, 1) * np.clip(rc - (cut - 4) + .5, 0, 1) * ((ang > 150) | (ang < -42)) * (xx < 989)   # ⓜ 둘레 흰 호
 box = (xx > 458) & (xx < 1003) & (yy > 468) & (yy < 1280) & ~((xx < 471) & (np.abs(yy - 1008) < 9))
-arc = w * (w > .08) * (((xx > 835) & (xx < 895) & (yy > 628) & (yy < 676)) | ((xx > 985) & (yy > 676) & (yy < 692)))   # 위 원호의 글자 사이 토막은 떼어 낸 그대로
+# 위 원호의 글자 사이 토막: 원본에서 읽은 점(839,633)(867.5,655)(895.5,670.5)을 지나는 매끈한 선 + 'I' 오른쪽 이음
+from PIL import ImageDraw
+pc = np.polyfit((839, 867.5, 895.5), (633, 655, 670.5), 2); im = Image.new("L", (200 * 8, 80 * 8), 0); dr = ImageDraw.Draw(im); P8 = lambda x, y: ((x - 820 + .5) * 8, (y - 620 + .5) * 8)
+dr.line([P8(x, np.polyval(pc, x)) for x in np.linspace(839, 899, 60)], fill=255, width=10); dr.line([P8(980, 687.6), P8(987, 687.3)], fill=255, width=10)
+arc = np.zeros((Y1 - Y0, W)); arc[620 - Y0:700 - Y0, 820:1020] = np.asarray(im.resize((200, 80), Image.BOX)) / 255 * .85
+arc = np.maximum(arc, w * (w > .08) * ((xx > 985) & (yy > 676) & (yy < 692)))
 side = (rb < 300) & ~box & (yy > 760) & ~((xx < 480) & (np.abs(yy - 1008) < 9)); w[side] = 0; t[side] = 1
 wn, tn = arc, 1 - arc
 for A, c in ((LO, 1.0), (RC, 1.0), (L, 0.016), (MM, .988)): wn = wn * (1 - A) + c * A; tn = tn * (1 - A)
