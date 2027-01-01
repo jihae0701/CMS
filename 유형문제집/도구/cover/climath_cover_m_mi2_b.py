@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""CLIMATH(m) 미적분Ⅱ 앞표지 새 시안 (2027-01-01): python climath_cover_m_mi2_b.py <표지 폴더> <물결|노을|달>
+"""CLIMATH(m) 미적분Ⅱ 앞표지 새 시안 (2027-01-01): python climath_cover_m_mi2_b.py <표지 폴더> <물결|노을|달|발표회1|발표회2>
 보내 주신 미리캔버스 화면 세 장은 분위기(색·원·결)만 참고하고 그림은 모두 새로 그림. 짜임·글자는 M 미적분Ⅰ과 같고 제목 줄 끝은 둥근 네모."""
 import os, sys
 HERE0 = os.path.dirname(os.path.abspath(__file__)); K = sys.argv[2]; sys.argv = sys.argv[:2] + ["_"]
@@ -23,7 +23,21 @@ def dots(im, P, rad, al, col=(255, 255, 255), Z=3):                     # 점무
         if r_ > .25 and a_ > .02 and -5 < px < W + 5 and BY0 - 5 < py < BY1 + 5: cv2.circle(m, (round(px * Z * 8), round((py - BY0) * Z * 8)), round(r_ * Z * 8), float(a_), -1, cv2.LINE_8, 3)
     return over(im, cv2.resize(m, (W, h), interpolation=cv2.INTER_AREA), col)
 def grain(im, a): n = rng.normal(0, 1, (h, W)); n = n * .75 + cv2.GaussianBlur(n, (0, 0), 1.0) * .9; return im + (n * a)[..., None]
+def curtain(x0, y0, x1, y1, N, off, A, n, ph, dph, flip=False):           # 커튼 주름처럼 접히며 비스듬히 흘러내리는 가는 선들: 한 줄마다 off 만큼 옆으로, 물결은 조금씩 밀림
+    s = np.linspace(-.12, 1.12, 900); D = np.array((x1 - x0, y1 - y0), float); ln = np.hypot(*D); d = D / ln; nn = np.array((-d[1], d[0])); out = []
+    for i in range(N):
+        t = i / 65; w = 2 * np.pi * (n * s + ph + dph * t + .05 * np.sin(2 * np.pi * (t * 1.3 + s * .7))); a = A * (1 - .35 * t) * (.72 + .28 * np.sin(2 * np.pi * (s * .8 + t * .5 + .1)))
+        p = np.array((x0, y0)) + np.outer(s * ln, d) + np.outer(off * i + a * np.sin(w), nn) + np.outer(-a * .42 * np.sin(2 * w + .5), d)
+        out.append([((W - q[0]) if flip else q[0], q[1]) for q in p])
+    return many(out, 1.35)
 def art(k):
+    if k in ("발표회1", "발표회2"):                # 2027-01-01 '졸업작품발표회 느낌 살리기 가위 실 그림 빼고 원 색감 곡선 물결등 활용'
+        F = k == "발표회2"; fx = lambda x: W - x if F else x; b = np.ones((h, W, 3)) * (95, 112, 228)
+        b = orb(b, fx(1105), 560, 520, C(186, 139, 207), .15); b = orb(b, fx(1190), 500, 335, C(188, 140, 207), 1.0)
+        lo = grad([(0, C(168, 132, 212)), (1, C(150, 133, 211))], np.clip(along(90, 0, 1500, 420), 0, 1)); b = orb(b, fx(270), 1500, 425, lo, .97)
+        m = curtain(-150, 470, 1500, 1690, 92, 11.5, 66, 4.6, .10, .62, F); u = np.hypot(X - fx(270), Yb - 1500) < 425; fade = (1 - .45 * st(np.abs(X - fx(0)), 950, 1450))
+        b = over(b, m * .80 * fade, np.where(u[..., None], C(232, 158, 208), C(190, 152, 226)))
+        b = circ(b, fx(1010), 395, 322, 1.6, .85); b = circ(b, fx(1160), 560, 415, 1.3, .6); return grain(b, .5)
     if k == "물결":
         b = grad([(0, C(104, 126, 240)), (.55, C(92, 106, 226)), (1, C(104, 92, 208))], along(62)); pk = C(226, 148, 206)
         b = orb(b, 250, 470, 455, C(150, 128, 226), .42); b = orb(b, 205, 520, 318, grad([(0, C(238, 160, 206)), (1, C(176, 132, 220))], along(70, 205, 520, 318)), .88)       # 왼쪽 위 원과 옅은 겹원
