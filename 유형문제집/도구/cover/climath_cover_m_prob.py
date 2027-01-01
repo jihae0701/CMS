@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""CLIMATH(m) 확률과 통계 앞표지 시안 (2027-01-01): python climath_cover_m_prob.py <표지 폴더> <물결|노을|달|도넛1|도넛2|도넛눕1|도넛눕2|도넛결1|도넛결2|도넛결3|원본1|원본2|유리모음1|유리모음2|유리자리1|유리자리2|유리흰|유리한방울|유리두방울|유리세움|유리옮김1|유리옮김2|유리확정|유리더1|유리더2|유리돌림1|유리돌림2|유리올림1|유리올림2|유리정면1|유리정면2|유리노랑1|유리노랑2|유리노랑3|업1|업2|업3|합1|합2|부숨1|부숨2|부숨3|부숨4|도넛뺌|펼침|확정>
+"""CLIMATH(m) 확률과 통계 앞표지 시안 (2027-01-01): python climath_cover_m_prob.py <표지 폴더> <물결|노을|달|도넛1|도넛2|도넛눕1|도넛눕2|도넛결1|도넛결2|도넛결3|원본1|원본2|유리모음1|유리모음2|유리자리1|유리자리2|유리흰|유리한방울|유리두방울|유리세움|유리옮김1|유리옮김2|유리확정|유리더1|유리더2|유리돌림1|유리돌림2|유리올림1|유리올림2|유리정면1|유리정면2|유리노랑1|유리노랑2|유리노랑3|업1|업2|업3|합1|합2|부숨1|부숨2|부숨3|부숨4|부숨5|부숨6|도넛뺌|펼침|확정>
 보관해 둔 시안 셋(climath_cover_m_mi2_b.py)의 그림은 그대로, 제목만 '확률과 통계'로. 제목 글자는 C 확률과 통계 앞표지의 흰 글자를 떼어 씀 → 시안/CLIMATH_m_확률과통계_앞표지_시안<종류>.png"""
 import os, sys
 HERE1 = os.path.dirname(os.path.abspath(__file__)); K1 = sys.argv[2]
@@ -179,6 +179,22 @@ def broken(b, far=400, cut=.40, sp=6.4, big=4.7, seed=5, Z=3, cols=None, rim=C(2
     for q in o:
         if -8 < px[q] < W + 8 and BY0 - 8 < py[q] < BY1 + 8: cv2.circle(m, (round(px[q] * Z * 8), round((py[q] - BY0) * Z * 8)), round(rd_[q] * Z * 8), float(al[q]), -1, cv2.LINE_8, 3)
     A = np.maximum(cv2.resize(m, (W, h), interpolation=cv2.INTER_AREA), np.clip(SR - d + .5, 0, 1) * (te < cut))[..., None]; print("꽉 찬 넓이", round(float(((d < SR) & (te < cut)).sum() / (d < SR).sum()), 2)); return b * (1 - A) + c * A
+def paper(b, cols, sp=11.0, far=300, cut=.74, bow=.15, seed=5, Z=3):
+    """broken과 같은 꽉 찬 원인데 네모난 종이 조각으로 부서짐: 경계에선 조각이 모눈처럼 맞붙고, 멀어질수록 돌고 기울고 작아지며 성기게. 조각마다 밝기가 조금씩 다름. 원 테두리 빛은 없음"""
+    a = np.radians(SA); ca, sa = np.cos(a), np.sin(a); d = np.hypot(X - SX, Yb - SY); U = ((X - SX) * ca + (Yb - SY) * sa) / SR; V = (-(X - SX) * sa + (Yb - SY) * ca) / SR; t = (U + 1) / 2; col = lambda q: grad(cols, np.clip(q, 0, 1))
+    b = b + (C(150, 128, 176) - b) * (.34 * np.exp(-(np.maximum(d - SR * .8, 0) / 135) ** 1.5) * (1 - st(t, .15, .62)))[..., None]
+    A = (np.clip(SR - d + .5, 0, 1) * (t + bow * V ** 2 < cut))[..., None]; b = b * (1 - A) + col(t) * A
+    g2 = np.random.default_rng(seed); g_ = np.arange(-SR, SR, sp); u, v = [e.ravel() for e in np.meshgrid(g_, g_)]; tq = (u / SR + 1) / 2 + bow * (v / SR) ** 2; go = np.clip((tq - cut) / (1 - cut), 0, 1)
+    ok = (np.hypot(u, v) < SR - sp * .4) & (tq > cut - .03) & (g2.random(u.size) > .34 * st(go, .05, 1)); u, v, go = u[ok], v[ok], go[ok]; n = u.size; go = np.clip(go - .10 * g2.random(n) ** .7 * (go < .22), 0, 1); R = lambda lo, hi: g2.uniform(lo, hi, n)
+    D = far * go ** 1.25 * g2.random(n) ** 2.4; jt = sp * .62 * st(go, .0, .42); u2 = u + D + R(-1, 1) * jt; v2 = v * (1 + .22 * D / far) + g2.normal(0, 1, n) * D * .10 + R(-1, 1) * jt
+    f = st(go, .02, .40); side = sp * (1.12 - .58 * go ** .8) * (1 - .30 * f * g2.random(n)) * (1 - .35 * (D / far) ** .6); w_, h_ = side, side * (1 - f * R(0, .55)); ro = a + f * R(-1, 1) * 1.3; sk = f * R(-.35, .35)
+    cx, cy = SX + u2 * ca - v2 * sa, SY + u2 * sa + v2 * ca; cc = col((u / SR + 1) / 2); li = f * R(-1, 1); cc = np.where(li[:, None] > 0, cc + (C(255, 236, 170) - cc) * (li * .50)[:, None], cc + (C(246, 150, 44) - cc) * (-li * .62)[:, None])
+    al = np.where((cx > 425) & (cx < 1050) & (cy > 1405), .35, 1.0); m = np.zeros((h * Z, W * Z, 4), np.float32)
+    for q in range(n):
+        if not (-20 < cx[q] < W + 20 and BY0 - 20 < cy[q] < BY1 + 20): continue
+        x_ = np.array([-1, 1, 1, -1]) * w_[q] / 2; y_ = np.array([-1, -1, 1, 1]) * h_[q] / 2; x_ = x_ + sk[q] * y_; co, si = np.cos(ro[q]), np.sin(ro[q])
+        cv2.fillPoly(m, [np.round(np.stack([cx[q] + x_ * co - y_ * si, cy[q] - BY0 + x_ * si + y_ * co], 1) * Z * 8).astype(np.int32)], [float(e * al[q]) for e in cc[q]] + [float(al[q])], cv2.LINE_8, 3)
+    m = cv2.resize(m, (W, h), interpolation=cv2.INTER_AREA); return b * (1 - m[..., 3:]) + m[..., :3]
 def ball(b, x, y, r, c0, c1):                                             # 작은 공(왼쪽 위에서 빛)
     d = np.hypot(X - x, Yb - y); t = np.clip(np.hypot(X - x + r * .4, Yb - y + r * .45) / (1.6 * r), 0, 1)[..., None]; a = np.clip(r - d + .5, 0, 1)[..., None]; return b * (1 - a) + (c0 * (1 - t) + c1 * t) * a
 def up(k):
@@ -198,8 +214,8 @@ def up(k):
         q = lambda r_, an: (SX + r_ * np.cos(np.radians(an)), SY + r_ * np.sin(np.radians(an)))
         b = ball(b, *q(392, 318), 17, C(255, 255, 255), C(196, 208, 244)); b = ball(b, *q(470, 22), 25, C(255, 226, 130), C(240, 146, 70)); b = ball(b, *q(470, 187), 10, C(255, 255, 255), C(206, 216, 246))
     if k.startswith("부숨"):                                            # 합1에서: 투명 그라데이션 없이 부서짐만, 오른쪽 공은 작게·흰색, 왼쪽 작은 공은 노랑·조금 크게·M 옆
-        P, rd_, al = wave(.95); b = cdots(b, P, rd_, al); new = k in ("부숨3", "부숨4"); OR = [(0, C(250, 140, 48)), (.22, C(253, 162, 52)), (.50, C(255, 192, 60)), (.78, C(255, 206, 78)), (1, C(255, 204, 84))]      # 부숨3·4: 3분의 2 넘게 꽉 찬 원, 위쪽 주황빛
-        b = {"부숨1": lambda: broken(b), "부숨2": lambda: broken(b, 440, .40, 8.4, 6.1), "부숨3": lambda: broken(b, 300, .74, 6.0, 4.5, cols=OR, rim=C(255, 214, 150), bow=.15), "부숨4": lambda: broken(b, 260, .84, 6.0, 4.5, cols=OR, rim=C(255, 214, 150), bow=.15)}[k]()
+        P, rd_, al = wave(.95); b = cdots(b, P, rd_, al); new = k not in ("부숨1", "부숨2"); OR = [(0, C(250, 140, 48)), (.22, C(253, 162, 52)), (.50, C(255, 192, 60)), (.78, C(255, 206, 78)), (1, C(255, 204, 84))]      # 부숨3·4: 3분의 2 넘게 꽉 찬 원, 위쪽 주황빛
+        b = {"부숨1": lambda: broken(b), "부숨2": lambda: broken(b, 440, .40, 8.4, 6.1), "부숨5": lambda: paper(b, OR, 10.5), "부숨6": lambda: paper(b, OR, 15.0, 340), "부숨3": lambda: broken(b, 300, .74, 6.0, 4.5, cols=OR, rim=C(255, 214, 150), bow=.15), "부숨4": lambda: broken(b, 260, .84, 6.0, 4.5, cols=OR, rim=C(255, 214, 150), bow=.15)}[k]()
         for r_, a0, a1, a_ in ((392, 196, 372, .62), (470, 150, 330, .34), (470, 350, 412, .30)): b = circ(b, SX, SY, r_, 1.5, a_, a0, a1)
         q = lambda r_, an: (SX + r_ * np.cos(np.radians(an)), SY + r_ * np.sin(np.radians(an)))
         b = ball(b, *q(392, 318), 17, C(255, 255, 255), C(196, 208, 244)); b = ball(b, *q(470, 22), 13, C(255, 255, 255), C(200, 211, 245)); b = ball(b, *q(470, 166), 22, C(255, 206, 92), C(243, 136, 36)) if new else ball(b, *q(470, 166), 16, C(255, 228, 130), C(246, 164, 58))
