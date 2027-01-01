@@ -19,7 +19,7 @@ def dot(cx, cy, r, tone, ang=60, al=1.):                                  # 뒤�
     BG = BG * (1 - m[..., None]) + (np.array(tone[0], float) * (1 - v[..., None]) + np.array(tone[1], float) * v[..., None]) * m[..., None]
 SH = []; VEIL = []; TMP = os.environ.get("CHIP_TMP", "/tmp")
 def disc(cx, cy, r, th, n, z, absorb, rough=0., ior=1.45, solid=None):                # 유리 원판: 가운데 (cx,cy), 반지름, 두께, 바라보는 방향 n, 앞뒤 위치 z, 빛을 먹는 양(rgb), 뿌연 정도
-    if rough and n[2] > .9: VEIL.append((cx, cy, r))
+    if rough and n[2] > .98: VEIL.append((cx, cy, r))
     rb = th * .32; k = np.linspace(0, np.pi / 2, 9); pr = [(r * f, th / 2) for f in (0, .5, .9)] + [(r - rb + rb * np.sin(t), th / 2 - rb + rb * np.cos(t)) for t in k]; pr += [(x, -y) for x, y in pr[::-1]]; pr = np.array(pr); N = 360; a = np.arange(N) * 2 * np.pi / N
     V = np.stack([np.outer(pr[:, 0], np.cos(a)), np.outer(pr[:, 0], np.sin(a)), np.outer(pr[:, 1], np.ones(N))], -1); g = np.array([[0, 1]] * 3 + [(np.sin(t), np.cos(t)) for t in k]); g = np.r_[g, g[::-1] * (1, -1)]; Nn = np.stack([np.outer(g[:, 0], np.cos(a)), np.outer(g[:, 0], np.sin(a)), np.outer(g[:, 1], np.ones(N))], -1)
     n = np.array(n, float); n /= np.linalg.norm(n); up = np.array((0, 1., 0)) if abs(n[1]) < .95 else np.array((1., 0, 0)); e1 = np.cross(up, n); e1 /= np.linalg.norm(e1); e2 = np.cross(n, e1); R = np.stack([e1, e2, n])
