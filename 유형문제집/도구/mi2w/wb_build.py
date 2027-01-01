@@ -158,7 +158,9 @@ def height(pr):
 MAP = []; first0 = first
 for j, u in enumerate(SEL):
     f = re.sub(r'<hp:masterPage idRef="masterpage\d+"/>\s*<hp:masterPage idRef="masterpage\d+"/>', '<hp:masterPage idRef="masterpage%d"/><hp:masterPage idRef="masterpage%d"/>' % (2 * j, 2 * j + 1), first0, count=1)
-    PR = load(u); body = []; i = 0; col = 0
+    PR = load(u)
+    if C: assert [q["con"] for q in PR] == sorted(q["con"] for q in PR), "개념 차례가 어긋남"       # C 워크북은 본책 개념 순서대로
+    body = []; i = 0; col = 0
     while i < len(PR):
         a = height(PR[i]); b = height(PR[i + 1]) if i + 1 < len(PR) else 99
         two = a + b <= 34
