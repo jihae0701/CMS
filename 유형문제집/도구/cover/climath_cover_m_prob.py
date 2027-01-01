@@ -1,17 +1,17 @@
 # -*- coding: utf-8 -*-
-"""CLIMATH(m) 확률과 통계 앞표지 시안 (2027-01-01): python climath_cover_m_prob.py <표지 폴더> <물결|노을|달|도넛1|도넛2|도넛눕1|도넛눕2|도넛결1|도넛결2|도넛결3|원본1|원본2|유리1|유리2|펼침|확정>
+"""CLIMATH(m) 확률과 통계 앞표지 시안 (2027-01-01): python climath_cover_m_prob.py <표지 폴더> <물결|노을|달|도넛1|도넛2|도넛눕1|도넛눕2|도넛결1|도넛결2|도넛결3|원본1|원본2|유리1|유리2|도넛뺌|펼침|확정>
 보관해 둔 시안 셋(climath_cover_m_mi2_b.py)의 그림은 그대로, 제목만 '확률과 통계'로. 제목 글자는 C 확률과 통계 앞표지의 흰 글자를 떼어 씀 → 시안/CLIMATH_m_확률과통계_앞표지_시안<종류>.png"""
 import os, sys
 HERE1 = os.path.dirname(os.path.abspath(__file__)); K1 = sys.argv[2]
 SRC1 = open(os.path.join(HERE1, "climath_cover_m_mi2_b.py"), encoding="utf-8").read().split('if __name__ == "__main__"')[0]
 if K1.startswith(("도넛", "유리")):                                  # 2027-01-01 '왼쪽 주황 원을 도넛모양으로 변형': 노을 그림에서 왼쪽 원만 바꿔 그림(나머지·입자 그대로)
-    i = SRC1.index("g = st(Yb, 760, 1420); b = orb(b, 255, 1085, 372"); j = SRC1.index("\n", i); SRC1 = SRC1[:i] + ("b = donut(b, K1)" if not K1.startswith("유리") else "pass") + SRC1[j:]
+    i = SRC1.index("g = st(Yb, 760, 1420); b = orb(b, 255, 1085, 372"); j = SRC1.index("\n", i); SRC1 = SRC1[:i] + ("b = donut(b, K1)" if not K1.startswith("유리") and K1 != "도넛뺌" else "pass") + SRC1[j:]
     if K1.startswith("도넛눕"):                            # 바탕 아래쪽 주황빛 약하게
         o = "(.78, C(98, 96, 154)), (1, C(206, 142, 104))"; assert o in SRC1; SRC1 = SRC1.replace(o, "(.78, C(90, 92, 158)), (1, C(166, 126, 136))")
-    if K1.startswith(("도넛결", "유리")):                            # 참고 화면의 색감: 차분한 파랑 → 옅은 갈색빛, 입자 조금 더
+    if K1.startswith(("도넛결", "유리")) or K1 == "도넛뺌":                            # 참고 화면의 색감: 차분한 파랑 → 옅은 갈색빛, 입자 조금 더
         o = "[(0, C(36, 66, 158)), (.52, C(40, 72, 164)), (.78, C(98, 96, 154)), (1, C(206, 142, 104))]"; assert o in SRC1; SRC1 = SRC1.replace(o, "BG1").replace("return grain(b, 4.2)", "return grain(b, 5.6)")
-        if K1 == "도넛결3" or K1.startswith("유리"):                                # '저 배경을 그대로 쓰되 … 원본과 거의 같게 보이게': 색·입자·사라지는 결만 더 가깝게(배치는 우리 것)
-            SRC1 = SRC1.replace("grad(BG1", "grad(BG3").replace("grain(b, 5.6)", "grain(b, 7.0)").replace("C(150, 172, 232), .55", "C(132, 152, 204), .55").replace("C(206, 212, 232), .62", "C(160, 166, 192), .66").replace("return grain(b, 7.0)", "return grain(glasses(b, K1), 7.0)")
+        if K1 in ("도넛결3", "도넛뺌") or K1.startswith("유리"):                                # '저 배경을 그대로 쓰되 … 원본과 거의 같게 보이게': 색·입자·사라지는 결만 더 가깝게(배치는 우리 것)
+            SRC1 = SRC1.replace("grad(BG1", "grad(BG3").replace("grain(b, 5.6)", "grain(b, 7.0)").replace("C(150, 172, 232), .55", "C(132, 152, 204), .55").replace("C(206, 212, 232), .62", "C(160, 166, 192), .66").replace("return grain(b, 7.0)", "return grain(glasses(b, K1) if K1.startswith('유리') else b, 7.0)")
 exec(SRC1.replace("__file__", repr(os.path.join(HERE1, "x"))))
 BG1 = [(0, C(42, 73, 156)), (.50, C(44, 75, 154)), (.74, C(72, 86, 140)), (1, C(156, 122, 108))]
 BG3 = [(0, C(42, 73, 151)), (.60, C(44, 75, 149)), (.74, C(64, 82, 139)), (.88, C(104, 102, 122)), (1, C(150, 119, 103))]
@@ -105,10 +105,10 @@ word_a = prob_word(); WO = grow(word_a, 2)
 def cover(band):
     im = np.ones((H, W, 3)) * 254.0; im[:250] = cur[:250]; im[1680:] = cur[1680:]; im[BY0:BY1] = np.clip(band, 0, 255)
     im = over(im, LO, (255, 255, 255)); im = over(im, L, (4, 5, 6)); im = over(im, mm, WHITE); im = over(im, WO, BLACK); im = over(im, word_a, WHITE); title_lines(im); return im
-def fix(k="도넛결3", final=False):
+def fix(k="도넛뺌", final=False):
     """앞표지 시안 k 에 맞춘 책등(x 1178~1413)·뒤표지(x 1178~1473): 띠 = 그 바탕의 왼쪽 끝 세로 색 + 같은 고운 입자(원·도넛·점무늬는 접힘선에서 끝남). final 이면 정식 파일로.
     책등 글자 = C 확률과 통계 책등의 제목을 흰색으로, ⓒ 자리에 (m) 공통수학1 책등의 ⓜ(가운데 같은 자리)."""
-    bg, gr = {"노을": ([(0, C(36, 66, 158)), (.52, C(40, 72, 164)), (.78, C(98, 96, 154)), (1, C(206, 142, 104))], 4.2), "도넛결3": (BG3, 7.0)}[k]
+    bg, gr = {"노을": ([(0, C(36, 66, 158)), (.52, C(40, 72, 164)), (.78, C(98, 96, 154)), (1, C(206, 142, 104))], 4.2), "도넛결3": (BG3, 7.0), "도넛뺌": (BG3, 7.0)}[k]
     out = (lambda n: "CLIMATH_m_확률과통계_" + n) if final else (lambda n: "시안/CLIMATH_m_확률과통계_%s_시안%s" % (n, k))
     fr = rd("시안/CLIMATH_m_확률과통계_앞표지_시안%s.png" % k); t = (Yb[:, 0] - BY0) / h
     if final: sv(fr, out("앞표지") + ".png")
