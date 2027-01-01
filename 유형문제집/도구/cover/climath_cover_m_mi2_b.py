@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""CLIMATH(m) 미적분Ⅱ 앞표지 새 시안 (2027-01-01): python climath_cover_m_mi2_b.py <표지 폴더> <물결|노을|달|발표회1|발표회2|발표회1그라1~3|나란히1|나란히2|위아래1~6|위아래5선1~7|막대1|막대2>
+"""CLIMATH(m) 미적분Ⅱ 앞표지 새 시안 (2027-01-01): python climath_cover_m_mi2_b.py <표지 폴더> <물결|노을|달|발표회1|발표회2|발표회1그라1~3|나란히1|나란히2|위아래1~6|위아래5선1~7|막대1|막대2|막대주황|막대연두>
 보내 주신 미리캔버스 화면 세 장은 분위기(색·원·결)만 참고하고 그림은 모두 새로 그림. 짜임·글자는 M 미적분Ⅰ과 같고 제목 줄 끝은 둥근 네모."""
 import os, sys
 HERE0 = os.path.dirname(os.path.abspath(__file__)); K = sys.argv[2]; sys.argv = sys.argv[:2] + ["_"]
@@ -37,6 +37,16 @@ def bars(im, cols, rows, al, col=(236, 190, 232), w=15, l=55):   # 대수 표지
             if a > .01 and y0 + l < BY1: m = shape(lambda d, p: d.rounded_rectangle([*p(cx - w / 2, y0), *p(cx + w / 2, y0 + l + w)], radius=w / 2 * Q, fill=255)) * np.clip(1 - (Yb - y0) / l, 0, 1) ** .9; im = over(im, m * a, col)
     return im
 def art(k):
+    if k in ("막대주황", "막대연두"):              # 2027-01-01 막대1에서: 막대 색 주황빛/연두빛, 왼쪽으로 옮겨 위 원과 겹침, 아래 원 색 되돌림, 흰 호는 큰 원 왼쪽으로
+        b = grad([(0, C(124, 152, 248)), (.42, C(96, 112, 230)), (1, C(64, 50, 162))], (Yb - BY0) / h) + rng.uniform(-.5, .5, (h, W, 1)); x0, yu, yd, r0, r1 = 737, 505, 1375, 315, 445
+        g2 = lambda y, q, c0, c1: grad([(0, c0), (1, c1)], np.clip((Yb - y) / q / 2 + .5, 0, 1))
+        b = orb(b, x0, yu, r0 + 140, C(186, 139, 207), .15); b = orb(b, x0, yu, r0, g2(yu, r0, C(232, 186, 226), C(168, 146, 230)), .94)
+        b = bars(b, [964 + 66 * i for i in range(6)], [306 + 89 * i for i in range(9)], lambda x, y: 0 if (x < 1000 and y > 600) or (x < 1060 and y > 1000) else .85 * (1 - .70 * st(y, 560, 1060)), (255, 184, 104) if k == "막대주황" else (200, 242, 128))
+        b = orb(b, x0, yd, r1, g2(yd, r1, C(212, 154, 210), C(150, 118, 212)), .94)                                          # 위아래5의 아래 원 색
+        m = curtain(-150, 470, 1500, 1690, 92, 11.5, 66, 4.6, .10, .62); u = (np.hypot(X - x0, Yb - yu) < r0) | (np.hypot(X - x0, Yb - yd) < r1)
+        b = over(b, m * .72 * (1 - .45 * st(X, 950, 1450)), np.where(u[..., None], C(236, 176, 218), C(178, 146, 226)))
+        b = circ(b, x0, yd, r1 + 66, 1.8, .97, 156, 236)
+        return grain(over(b, shape(lambda d, p: d.ellipse([p(233 - 17, 1094 - 17), p(233 + 17, 1094 + 17)], outline=255, width=round(2.3 * Q))) * .95, (222, 232, 255)), .5)
     if k in ("막대1", "막대2"):                    # 2027-01-01 위 원 흰 선 없애기, 아래 원 호는 원을 따라, 아래 원 둘레 연보라 없애기, 두 원 음영 차, 대수의 막대 무늬 응용
         b = grad([(0, C(124, 152, 248)), (.42, C(96, 112, 230)), (1, C(64, 50, 162))], (Yb - BY0) / h) + rng.uniform(-.5, .5, (h, W, 1)); x0, yu, yd, r0, r1 = 737, 505, 1375, 315, 445
         if k == "막대1": b = bars(b, [1096 + 66 * i for i in range(6)], [306 + 89 * i for i in range(9)], lambda x, y: .62 * (1 - .75 * st(y, 560, 1060)) * (.55 + .45 * st(x, 1090, 1300)))
