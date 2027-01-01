@@ -1,14 +1,34 @@
 # -*- coding: utf-8 -*-
-"""CLIMATH(m) 확률과 통계 앞표지 시안 (2027-01-01): python climath_cover_m_prob.py <표지 폴더> <물결|노을|달|도넛1|도넛2|확정>
+"""CLIMATH(m) 확률과 통계 앞표지 시안 (2027-01-01): python climath_cover_m_prob.py <표지 폴더> <물결|노을|달|도넛1|도넛2|도넛눕1|도넛눕2|확정>
 보관해 둔 시안 셋(climath_cover_m_mi2_b.py)의 그림은 그대로, 제목만 '확률과 통계'로. 제목 글자는 C 확률과 통계 앞표지의 흰 글자를 떼어 씀 → 시안/CLIMATH_m_확률과통계_앞표지_시안<종류>.png"""
 import os, sys
 HERE1 = os.path.dirname(os.path.abspath(__file__)); K1 = sys.argv[2]
 SRC1 = open(os.path.join(HERE1, "climath_cover_m_mi2_b.py"), encoding="utf-8").read().split('if __name__ == "__main__"')[0]
 if K1.startswith("도넛"):                                  # 2027-01-01 '왼쪽 주황 원을 도넛모양으로 변형': 노을 그림에서 왼쪽 원만 바꿔 그림(나머지·입자 그대로)
     i = SRC1.index("g = st(Yb, 760, 1420); b = orb(b, 255, 1085, 372"); j = SRC1.index("\n", i); SRC1 = SRC1[:i] + "b = donut(b, K1)" + SRC1[j:]
+    if K1.startswith("도넛눕"):                            # 바탕 아래쪽 주황빛 약하게
+        o = "(.78, C(98, 96, 154)), (1, C(206, 142, 104))"; assert o in SRC1; SRC1 = SRC1.replace(o, "(.78, C(90, 92, 158)), (1, C(166, 126, 136))")
 exec(SRC1.replace("__file__", repr(os.path.join(HERE1, "x"))))
+def torus(im, x, y, r, tilt, lean, hole=.40, Z=2):
+    """입체 고리를 3차원으로 셈: 화면 안의 기울기 lean 도 축을 잡고 tilt 도만큼 눕힘(아래쪽이 앞으로). 왼쪽 위 빛 + 구멍 안 그늘 + 옅은 윤기"""
+    R1, r1 = r * (1 + hole) / 2, r * (1 - hole) / 2; n = int(2 * r + 24) * Z; u = (np.arange(n) + .5) / Z - n / Z / 2; px, py = [q.ravel() for q in np.meshgrid(u, u)]; a, l = np.radians(tilt), np.radians(lean)
+    ax = np.array((np.cos(l), np.sin(l), 0)); nn = np.array((np.sin(l) * np.sin(a) * -1, np.cos(l) * np.sin(a), np.cos(a))) * (1, -1, 1)   # 고리 면의 법선(z가 보는 쪽)
+    def sdf(P): h_ = P @ nn; q = P - h_[:, None] * nn; e = np.linalg.norm(q, axis=1); return np.hypot(e - R1, h_) - r1, q / np.maximum(e, 1e-6)[:, None]
+    P = np.stack([px, py, np.full(px.size, r + 20.)], 1); act = np.hypot(px, py) < r + 4; hit = np.zeros(px.size, bool)
+    for _ in range(90):
+        i = np.nonzero(act)[0]
+        if not len(i): break
+        d, _q = sdf(P[i]); hit[i[d < .15]] = True; act[i[d < .15]] = False; g = i[d >= .15]; P[g, 2] -= d[d >= .15]; act[g[P[g, 2] < -r - 20]] = False
+    i = np.nonzero(hit)[0]; d, q = sdf(P[i]); N = P[i] - q * R1; N /= np.linalg.norm(N, axis=1)[:, None]; L_ = np.array((-.45, -.62, .64)); L_ /= np.linalg.norm(L_)
+    f = np.clip(N @ L_, -1, 1) * .5 + .5; inner = np.clip(-(N * q).sum(1), 0, 1); f = f * (1 - .30 * inner); Hh = L_ + (0, 0, 1); Hh /= np.linalg.norm(Hh); sp = np.clip(N @ Hh, 0, 1) ** 26
+    v = np.clip((P[i, 1] + r) / (2 * r), 0, 1); dark = grad([(0, C(190, 98, 76)), (.5, C(142, 78, 100)), (1, C(84, 68, 134))], v); mid = grad([(0, C(246, 168, 92)), (.5, C(226, 146, 108)), (1, C(166, 116, 142))], v); lite = grad([(0, C(255, 214, 150)), (.5, C(252, 194, 146)), (1, C(214, 166, 164))], v)
+    t = st(f, .12, 1.0)[:, None]; col = np.where(t < .55, dark + (mid - dark) * t / .55, mid + (lite - mid) * (t - .55) / .45); col = col + (C(255, 240, 220) - col) * (sp * .28)[:, None]
+    buf = np.zeros((n * n, 4)); buf[i, :3] = col; buf[i, 3] = 1; buf = buf.reshape(n, n, 4).reshape(n // Z, Z, n // Z, Z, 4).mean((1, 3)); m = n // Z; x0, y0 = round(x - m / 2), round(y - m / 2) - BY0
+    xa, xb = max(0, x0), min(W, x0 + m); ya, yb_ = max(0, y0), min(h, y0 + m); c = buf[ya - y0:yb_ - y0, xa - x0:xb - x0]; A_ = c[..., 3:] ; fade = (.98 - .22 * st(Yb[ya:yb_, xa:xb], 1150, 1480))[..., None]; o = im.copy()
+    b0 = o[ya:yb_, xa:xb]; o[ya:yb_, xa:xb] = b0 * (1 - A_ * fade) + c[..., :3] * fade; return o
 def donut(im, k, x=255, y=1085, r=372):
     """도넛1 = 평평한 고리(구멍 반지름 0.5배) / 도넛2 = 통통한 입체 고리(왼쪽 위에서 빛)"""
+    if k.startswith("도넛눕"): return torus(im, x, y, r, *{"도넛눕1": (36, -24), "도넛눕2": (50, -24)}[k])
     d = np.hypot(X - x, Yb - y); q = {"도넛1": .50, "도넛2": .40}[k] * r; m = (1 - st(d, r - 1, r + .8)) * st(d, q - .8, q + 1); v = np.clip((Yb - y + r) / (2 * r), 0, 1)
     col = grad([(0, C(248, 172, 94)), (.5, C(222, 144, 108)), (1, C(150, 112, 142))], v); al = .97 - .45 * st(Yb, 1060, 1450)
     if k == "도넛2":
