@@ -12,7 +12,7 @@ src = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "climath_cov
 exec(src.split("# ---------------------------------------------------------------- 앞표지")[0])     # black_alpha·vgrad·lines 그대로 씀
 PLAN = {   # 왼쪽 위·아래, 오른쪽 위·아래, 도형 왼쪽·오른쪽 색
     "1": ((250, 190, 212), (246, 208, 214), (140, 176, 238), (176, 204, 246), (206, 220, 250), (253, 222, 232)),
-    "2": ((104, 160, 238), (196, 236, 236), (255, 238, 150), (255, 186, 158), (255, 243, 200), (206, 226, 250)),
+    "2": ((104, 160, 238), (196, 236, 236), (255, 238, 146), (255, 208, 150), (255, 243, 200), (206, 226, 250)),
     "3": ((96, 190, 198), (156, 216, 220), (248, 168, 170), (252, 206, 196), (253, 222, 216), (204, 236, 238)),
 }
 cur = rd("시안/이전_CLIMATH_c_미적분1_앞표지.png"); H, W = cur.shape[:2]; h = BY1 - BY0
@@ -38,7 +38,7 @@ def mask(kind, S=4):
 
 for kind in (sys.argv[2:] or list("123")):
     lt, lb, rt, rb, sl, sr = PLAN[kind]
-    band = np.empty((h, W, 3)); band[:, :SPLIT] = vgrad(lt, lb, h)[:, None]; band[:, SPLIT:] = vgrad(rt, rb, h)[:, None]
+    band = np.empty((h, W, 3)); band[:, :SPLIT] = vgrad(lt, lb, h)[:, None]; u = (np.linspace(0, 1, h) ** (1.7 if kind == '2' else 1))[:, None]; band[:, SPLIT:] = (np.array(rt, float) * (1 - u) + np.array(rb, float) * u)[:, None]     # 2번은 노랑이 더 아래까지
     q = np.empty((h, W, 3)); q[:, :SPLIT] = sl; q[:, SPLIT:] = sr; m = mask(kind); band = band * (1 - m) + q * m
     im = cur.copy(); im[250:BY0] = 254.0; im[BY1:1680] = 254.0; im[BY0:BY1] = band
     im = im * (1 - alpha[..., None]) + BLACK * alpha[..., None]; lines(im)
