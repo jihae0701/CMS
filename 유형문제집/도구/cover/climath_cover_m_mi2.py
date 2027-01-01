@@ -52,6 +52,26 @@ def art(k):
         for n in range(4):                                # sin = cos 인 점
             x = 60 + (np.pi / 4 + n * np.pi) / w
             if 0 < x < W: b = ring(b, x, 860 - 330 * np.sin((x - 60) * w))
+    elif k in ("보라1", "보라2", "보라3"):      # 2027-01-01 '보라색, 사인 곡선 말고 다른 곡선으로'
+        g = (112, 100, 190); b = np.ones((h, W, 3)) * g; pink = ((255, 140, 168), (122, 104, 192)); blue = ((106, 128, 220), (92, 190, 222))
+        if k == "보라1":                                # y = e^x, y = ln x, y = x
+            ox, oy, u = 690, 905, 232; P = lambda x, y: (ox + u * x, oy - u * y)
+            b = disc(b, 905, 620, 205, *pink, 60, 1, .2); b = disc(b, 590, 1060, 285, *blue, 55)
+            for n in np.arange(-3.1, 3.3, .075):       # y = x 점선(제목 위까지)
+                if n > -1.95: b = path(b, [P(n, n), P(n + .04, n + .04)], 1.3, .75)
+            b = path(b, [P(x, np.exp(x)) for x in np.linspace(-3.1, 1.06, 500)], 2); b = path(b, [P(np.exp(y), y) for y in np.linspace(-2.02, 1.3, 500)], 2)
+            for x in (-1.75, .9): b = ring(b, *P(x, np.exp(x))); b = ring(b, *P(np.exp(x), x))
+        elif k == "보라2":                              # 등각나선 r = a e^(bθ)
+            b = disc(b, 560, 640, 205, *pink, 60, 1, .2); b = disc(b, 850, 1040, 285, *blue, 55)
+            q = np.log(1.9) / (2 * np.pi); c = (775, 850); r = lambda t: 292 * np.exp(q * (t - np.pi / 2)); P = lambda t: (c[0] + r(t) * np.cos(t), c[1] + r(t) * np.sin(t))
+            b = path(b, [P(t) for t in np.linspace(-6 * np.pi, 3.62 * np.pi, 3000)], 2)
+            for t in (np.pi * 1.87, np.pi * 2.22, np.pi * 2.86): b = ring(b, *P(t))
+        else:                                            # 사이클로이드와 구르는 원
+            R0 = 212; x0 = 737 - np.pi * R0; y0 = 1352; P = lambda t: (x0 + R0 * (t - np.sin(t)), y0 - R0 * (1 - np.cos(t)))
+            for t, col, a1 in ((1.45, pink, .2), (4.35, blue, 1)):
+                b = disc(b, x0 + R0 * t, y0 - R0, R0, *col, 60, 1, a1); b = path(b, [(x0 + R0 * t + R0 * np.cos(z), y0 - R0 + R0 * np.sin(z)) for z in np.linspace(0, 2 * np.pi, 400)], 1.3, .8)
+                b = path(b, [(x0 + R0 * t, y0 - R0), P(t)], 1.3, .8); b = ring(b, *P(t), 11)
+            b = path(b, [P(t) for t in np.linspace(-1.9, 2 * np.pi + 1.9, 1500)], 2.2); b = path(b, [(-5, y0), (W + 5, y0)], 1.5)
     else:
         g = (40, 150, 140); b = np.ones((h, W, 3)) * g
         fx = lambda x: 1060 - 400 * np.sin((x - 130) / 1214 * np.pi) - 250 * ((x - 130) / 1214) ** 2
