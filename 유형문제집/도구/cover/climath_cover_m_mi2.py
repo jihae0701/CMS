@@ -72,6 +72,45 @@ def art(k):
                 b = disc(b, x0 + R0 * t, y0 - R0, R0, *col, 60, 1, a1); b = path(b, [(x0 + R0 * t + R0 * np.cos(z), y0 - R0 + R0 * np.sin(z)) for z in np.linspace(0, 2 * np.pi, 400)], 1.3, .8)
                 b = path(b, [(x0 + R0 * t, y0 - R0), P(t)], 1.3, .8); b = ring(b, *P(t), 11)
             b = path(b, [P(t) for t in np.linspace(-1.9, 2 * np.pi + 1.9, 1500)], 2.2); b = path(b, [(-5, y0), (W + 5, y0)], 1.5)
+    elif k in ("디자인1", "디자인2", "디자인3"):      # 2027-01-01 '꼭 수학과 연관없는 곡선이어도 돼 디자인적으로 예쁘게'
+        g = (112, 100, 190); b = np.ones((h, W, 3)) * g; mix = lambda c, t: np.array([np.interp(t, np.linspace(0, 1, len(c)), [q[i] for q in c]) for i in range(3)])
+        PAL = [(255, 158, 176), (250, 190, 196), (176, 168, 240), (118, 206, 236)]
+        if k == "디자인1":                                # 가는 선 46줄이 비틀리며 흐르는 물결
+            b = disc(b, 1120, 560, 240, (255, 140, 168), (122, 104, 192), 110, .85, 0); b = disc(b, 330, 1180, 250, (92, 190, 222), (112, 110, 200), -60, .85, 0)
+            X = np.linspace(-20, W + 20, 260); N = 46
+            for i in range(N):
+                t = i / (N - 1); u = (X + 20) / (W + 40)
+                y = 1150 - 560 * u + 210 * np.sin(2 * np.pi * (u * 1.05 + .12)) + (t - .5) * 430 * np.cos(2 * np.pi * (u * .78 + .04)) + 46 * np.sin(2 * np.pi * (u * 1.6 + t * .55))
+                m = Image.new("L", (W * 3, h * 3), 0); ImageDraw.Draw(m).line([(p * 3, (q - BY0) * 3) for p, q in zip(X, y)], fill=255, width=5, joint="curve")
+                b = over(b, np.asarray(m.resize((W, h), Image.BOX)).astype(float) / 255 * .92, mix(PAL, t))
+        elif k == "디자인2":                              # 겹쳐 흐르는 색 면(아래로 갈수록 앞, 옅은 그림자)
+            LAY = [(540, 150, 1.0, .05, (132, 118, 208), (150, 128, 214)), (760, 170, .95, .30, (196, 132, 206), (136, 134, 222)), (960, 150, .9, .52, (255, 150, 176), (176, 140, 220)),
+                   (1130, 140, .95, .78, (255, 196, 178), (150, 168, 238)), (1310, 110, 1.05, 1.02, (122, 150, 232), (110, 208, 232))]
+            X = np.linspace(-10, W + 10, 400); u = X / W
+            for y0, A, fr, ph, c0, c1 in LAY:
+                y = y0 - 230 * (u - .5) + A * np.sin(2 * np.pi * (u * fr + ph)) + A * .25 * np.sin(2 * np.pi * (u * 2.1 * fr + ph * 2))
+                m = shape(lambda d, p: d.polygon([p(q, r) for q, r in zip(X, y)] + [p(W + 10, 1700), p(-10, 1700)], fill=255))
+                sh = cv2.GaussianBlur(np.roll(m, -10, 0).astype(np.float32), (0, 0), 20); b = over(b, sh * .20, (60, 44, 130))
+                t = np.clip((xx[:h] / W * .75 + (yy[:h] + BY0 - y0) / 900 * .25), 0, 1)[..., None]; col = np.array(c0, float) * (1 - t) + np.array(c1, float) * t
+                b = b * (1 - m[..., None]) + col * m[..., None]; b = path(b, list(zip(X, y)), 1.2, .55)
+        else:                                            # 굵은 리본 한 줄이 고리를 만들며 지나감
+            from scipy.interpolate import CubicSpline
+            P = np.array([(-160, 1240), (120, 1290), (330, 1050), (250, 700), (420, 430), (760, 400), (1090, 560), (1240, 860), (1120, 1180), (900, 1250), (850, 1020), (1060, 760), (1330, 560), (1640, 420)], float)
+            d = np.r_[0, np.cumsum(np.hypot(*np.diff(P, axis=0).T) ** .6)]; tt = np.linspace(0, d[-1], 1500); c = CubicSpline(d, P)(tt); c[:, 1] -= BY0; Z = 2; w = 128
+            C2 = [(92, 196, 226), (120, 140, 232), (196, 130, 214), (255, 146, 172), (255, 190, 166), (255, 150, 176), (150, 136, 226), (104, 200, 230)]
+            base = Image.fromarray(b.astype(np.uint8)).resize((W * Z, h * Z)); K = 30; n = len(c)
+            for j in range(0, n, K):                     # 겹치는 곳에 옅은 그림자가 지도록 토막마다 얹음
+                seg = c[max(0, j - 1):j + K + 1] * Z; full = Image.new("L", base.size, 0); ds = ImageDraw.Draw(full); ds.line([tuple(q) for q in seg], fill=255, width=w * Z, joint="curve")
+                for q in seg[::6]: ds.ellipse([q[0] - w * Z / 2, q[1] - w * Z / 2, q[0] + w * Z / 2, q[1] + w * Z / 2], fill=255)
+                if 900 < j < 1260:
+                    a = cv2.GaussianBlur(np.asarray(full).astype(np.float32) / 255, (0, 0), 26) * .16; near = Image.new("L", base.size, 0); dn = ImageDraw.Draw(near)
+                    for q in c[max(0, j - 240):j + 1:4] * Z: dn.ellipse([q[0] - w * Z / 2, q[1] - w * Z / 2, q[0] + w * Z / 2, q[1] + w * Z / 2], fill=255)
+                    a = a * (1 - np.asarray(near) / 255.0); arr = np.asarray(base).astype(np.float32); base = Image.fromarray((arr * (1 - a[..., None]) + np.array((56, 40, 120), np.float32) * a[..., None]).astype(np.uint8))
+                dr = ImageDraw.Draw(base)
+                for i in range(max(1, j), min(n, j + K)):
+                    col = tuple(int(v) for v in mix(C2, i / n)); q = c[i] * Z; dr.ellipse([q[0] - w * Z / 2, q[1] - w * Z / 2, q[0] + w * Z / 2, q[1] + w * Z / 2], fill=col)
+            b = np.asarray(base.resize((W, h), Image.LANCZOS)).astype(float)
+            b = ring(b, 250, 430); b = ring(b, 1330, 1290)
     else:
         g = (40, 150, 140); b = np.ones((h, W, 3)) * g
         fx = lambda x: 1060 - 400 * np.sin((x - 130) / 1214 * np.pi) - 250 * ((x - 130) / 1214) ** 2
