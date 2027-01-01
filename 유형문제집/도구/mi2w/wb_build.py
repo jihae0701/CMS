@@ -1,5 +1,6 @@
 # -*- coding: utf-8 -*-
-"""CLIMATH(m) 미적분Ⅱ 워크북(HWPX) 만들기.  python3 도구/mi2w/wb_build.py <출력.hwpx> [단원 …]
+"""CLIMATH(m) 미적분Ⅱ 워크북(HWPX) 만들기.  python3 도구/mi2w/wb_build.py <출력.hwpx> [단원 …] [--c]
+--c 를 붙이면 CLIMATH(C) 미적분Ⅱ 워크북(문항 CLIMATH_c/미적분2/워크북/문항, 머리글 ⓒ, 그림 mi2cw_*)
 틀 = 사용자가 확정한 CLIMATH(m) 대수 워크북(쪽·2단·바탕쪽·글자/문단 모양·조건 상자·보기 상자). 구역 = 단원, 번호는 단원을 넘어 이어짐, 풀이는 미주.
 문항 = CLIMATH_m/미적분2/워크북/문항/wNN.py 의 PROBS: dict(src, q=[줄…], box=[조건 줄…], bogi=[보기 줄…], q2=[상자 뒤 줄…], pic=PNG 이름, ans, sol=[줄…], chk=검산식)
 한 단에 두 문항씩(길면 한 문항), 사이에 풀이 자리 빈 줄.
@@ -10,7 +11,8 @@ sys.path[:0] = [HERE, os.path.join(ROOT, "도구", "guide"), os.path.join(ROOT, 
 from extract import top_paras
 from mac import tx
 TPL = os.path.join(ROOT, "CLIMATH_m", "대수", "워크북", "CLIMATH(m)_대수_워크북.hwpx")
-QDIR = os.path.join(ROOT, "CLIMATH_m", "미적분2", "워크북", "문항")
+C = "--c" in sys.argv; BR, PX = ("c", "mi2cw") if C else ("m", "mi2w"); sys.argv = [a for a in sys.argv if a != "--c"]
+QDIR = os.path.join(ROOT, "CLIMATH_" + BR, "미적분2", "워크북", "문항")
 PICDIR = os.path.join(ROOT, "도구", "그림")
 UNITS = ["수열의 극한", "급수", "지수함수와 로그함수의 미분", "삼각함수의 미분", "여러 가지 미분법", "도함수의 활용 (1)", "도함수의 활용 (2)", "부정적분", "정적분", "정적분의 활용"]
 OUT = sys.argv[1]
@@ -54,7 +56,7 @@ for n in drop:
     iid = os.path.basename(n).rsplit(".", 1)[0]
     hpf = re.sub(r'<opf:item id="%s"[^>]*/>' % re.escape(iid), "", hpf); hpf = re.sub(r'<opf:itemref idref="%s"[^>]*/>' % re.escape(iid), "", hpf)
 NAMES = [n for n in NAMES if n not in drop]
-hpf = re.sub(r"<opf:title>.*?</opf:title>", "<opf:title>CLIMATH(m) 미적분Ⅱ 워크북</opf:title>", hpf, count=1, flags=re.S)
+hpf = re.sub(r"<opf:title>.*?</opf:title>", "<opf:title>CLIMATH(%s) 미적분Ⅱ 워크북</opf:title>" % BR, hpf, count=1, flags=re.S)
 head = files["Contents/header.xml"].decode()
 head = re.sub(r'secCnt="\d+"', 'secCnt="%d"' % NU, head, count=1)
 # 바탕쪽 'Ⅱ' 글자: 37·63 글자 모양을 본떠 글꼴만 굴림(11번 글자 모양의 글꼴)으로
@@ -64,7 +66,7 @@ for c in ("37", "63"):
     ROM[c] = str(cnt); add += re.sub(r"<hh:fontRef [^>]*/>", f11, x.replace('id="%s"' % c, 'id="%d"' % cnt, 1), count=1); cnt += 1
 head = head.replace("</hh:charProperties>", add + "</hh:charProperties>", 1); head = re.sub(r'(<hh:charProperties itemCnt=")\d+', r"\g<1>%d" % cnt, head, count=1)
 files["Contents/header.xml"] = head.encode()
-files["Preview/PrvText.txt"] = "CLIMATH(m) 미적분Ⅱ 워크북".encode()
+files["Preview/PrvText.txt"] = ("CLIMATH(%s) 미적분Ⅱ 워크북" % BR).encode()
 strip = lambda s: re.sub(r"<hp:linesegarray>.*?</hp:linesegarray>", "", s, flags=re.S)
 mps = [files["Contents/masterpage0.xml"].decode(), files["Contents/masterpage1.xml"].decode()]
 for j, u in enumerate(SEL):
@@ -73,6 +75,7 @@ for j, u in enumerate(SEL):
         m = strip(mps[k]); a = m
         m = m.replace("<hp:t>1. 지수</hp:t>", "<hp:t>%s</hp:t>" % html.escape(title)); assert m != a; a = m
         m = re.sub(r'<hp:run charPrIDRef="(\d+)"><hp:t>대수</hp:t></hp:run>', lambda q: '<hp:run charPrIDRef="%s"><hp:t>미적분</hp:t></hp:run><hp:run charPrIDRef="%s"><hp:t>Ⅱ</hp:t></hp:run>' % (q[1], ROM[q[1]]), m); assert m != a and "대수" not in m
+        if C and k == 0: assert m.count("ⓜ") == 1; m = m.replace("ⓜ", "ⓒ")
         m = re.sub(r'(<masterPage [^>]*\bid=")masterpage\d+"', r'\g<1>masterpage%d"' % (2 * j + k), m, count=1)
         if j:
             m = re.sub(r'(\s(?:id|instid)=")(\d{6,})"', lambda q: '%s%d"' % (q[1], (int(q[2]) + 7919 * j) if q[2] != "2147483648" else 2147483648), m)
@@ -107,12 +110,12 @@ def box(tpl, lines):
 
 pt = open(os.path.join(ROOT, "도구", "alg", "alg_wb_build.py"), encoding="utf-8").read()
 exec(pt[pt.index("PIC_TPL = ("):pt.index("def pic_para")])
-WIDTHS = json.load(open(os.path.join(PICDIR, "mi2w_widths.json"))) if os.path.exists(os.path.join(PICDIR, "mi2w_widths.json")) else {}
+WIDTHS = json.load(open(os.path.join(PICDIR, PX + "_widths.json"))) if os.path.exists(os.path.join(PICDIR, PX + "_widths.json")) else {}
 
 
 def pic_xml(name):
     from PIL import Image
-    path = os.path.join(PICDIR, "mi2w_%s.png" % name); W = WIDTHS[name]; pw, ph = Image.open(path).size; H = int(W * ph / pw); k = len(NEWBIN) + 1; iid = "mi2w%d" % k
+    path = os.path.join(PICDIR, "%s_%s.png" % (PX, name)); W = WIDTHS[name]; pw, ph = Image.open(path).size; H = int(W * ph / pw); k = len(NEWBIN) + 1; iid = "mi2w%d" % k
     NEWBIN.append(("BinData/%s.png" % iid, open(path, "rb").read(), iid))
     return PIC_TPL % (3930000000 + k, 3940000000 + k, W, H, W, H, W // 2, H // 2, iid, W, W, H, H, pw * 75, ph * 75, pw * 75, ph * 75, W, H), H
 
@@ -148,7 +151,7 @@ def height(pr):
     h = sum(est(l) for l in pr["q"] + pr.get("q2", [])) + sum(est(l) for l in pr.get("box", []) + pr.get("bogi", [])) + (2 if pr.get("box") else 0) + (4 if pr.get("bogi") else 0)
     if pr.get("pic"):
         from PIL import Image
-        a, b = Image.open(os.path.join(PICDIR, "mi2w_%s.png" % pr["pic"])).size; h += WIDTHS[pr["pic"]] * b / a / 1600
+        a, b = Image.open(os.path.join(PICDIR, "%s_%s.png" % (PX, pr["pic"]))).size; h += WIDTHS[pr["pic"]] * b / a / 1600
     return h
 
 
