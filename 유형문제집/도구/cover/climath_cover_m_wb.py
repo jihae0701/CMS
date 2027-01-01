@@ -15,7 +15,7 @@ from PIL import Image, ImageDraw, ImageFont
 CDIR, ODIR, PDIR = sys.argv[1:4]
 FB = lambda w: os.path.join(PDIR, "Pretendard-%s.otf" % w)
 BLACK = np.array((14.0, 16.0, 16.0))
-PAPER = 232        # 2026-11-19 240 → 2027-01-01 232(연회색을 아주 조금 진하게)
+PAPER = 231        # 2026-11-19 240 → 2027-01-01 232(연회색을 아주 조금 진하게)
 TAG = "CLIMATH_공통수학1_m_워크북"
 
 

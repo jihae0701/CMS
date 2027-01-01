@@ -46,7 +46,7 @@ def supersample(draw_fn, w, h, S=4):
     return np.asarray(big.resize((w, h), Image.LANCZOS)).astype(float) / 255.0
 
 
-PAPER = 232        # 2026-11-19 사용자 '워크북들은 흰색 부분들이 아주 연한 회색이 되게': 색 띠 밖 흰 종이 → #F0F0F0 → 2027-01-01 #E8E8E8
+PAPER = 231        # 2026-11-19 사용자 '워크북들은 흰색 부분들이 아주 연한 회색이 되게': 색 띠 밖 흰 종이 → #F0F0F0 → 2027-01-01 #E8E8E8
 
 
 def paper(img, band):
